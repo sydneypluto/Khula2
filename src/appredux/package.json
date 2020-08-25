@@ -1,0 +1,7 @@
+{
+    "name": "appredux",
+    "main": "index.tsx",
+    "version": "0.0.1",
+    "description": "Khula Web Redux",
+    "files": []
+}

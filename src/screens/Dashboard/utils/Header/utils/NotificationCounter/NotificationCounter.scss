@@ -1,0 +1,41 @@
+.bell-parent {
+    color: $accent-grey;
+    font-size: x-large;
+    margin-left: 70px;
+
+    .bell {
+        font-size: x-large;
+        font-weight: 100;
+    }
+
+
+    .number-background {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+        height: 14px;
+        position: absolute;
+        margin-left: 14px;
+        width: 14px;
+        border-radius: 8px;
+        background-color: $accent-grey;
+    }
+
+    .chocolate-background {
+        background-color: $chocolate;
+    }
+
+    .notification-number {
+        color: white;
+        font-size: 10px;
+        font-weight: 300;
+    }
+}
+
+@media all and (max-width: $breakpoint-tablet) {
+
+    .bell-parent {
+        margin-left: 10px
+    }
+}

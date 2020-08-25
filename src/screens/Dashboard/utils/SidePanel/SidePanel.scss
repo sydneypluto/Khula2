@@ -1,0 +1,198 @@
+@import "./Panels/Panels.scss";
+$container-height:calc(100vh - #{$header-height});
+$panel-width:420px;
+
+.sidepanel-container{
+    color: $grey;
+    position: absolute;
+    right: -$panel-width;
+    z-index: 12;
+    height: $container-height;
+    display: flex;
+    -webkit-transition: all 0.3s ease-in-out;
+    -moz-transition: all 0.3s ease-in-out;
+    -ms-transition: all 0.3s ease-in-out;
+    -o-transition: all 0.3s ease-in-out;
+    transition: all 0.3s ease-in-out;
+    &.open{
+        right: 0;   
+    }
+    .sidepanel-opacity{
+        flex: 1;
+        background-color: $white;
+        opacity: 0.6;
+        width: 100vw;
+
+        &.open{
+            display: block;
+            animation-delay: 0.3s;
+            -webkit-animation: fadeInFromNone 0.3s ease-out;
+            -moz-animation: fadeInFromNone 0.3s ease-out;
+            -o-animation: fadeInFromNone 0.3s ease-out;
+            animation: fadeInFromNone 0.3s ease-out;
+        }
+        &.closed{
+            display: none;
+            -webkit-animation: fadeOutToNone 0.2s ease-out;
+            -moz-animation: fadeOutToNone 0.2s ease-out;
+            -o-animation: fadeOutToNone 0.2s ease-out;
+            animation: fadeOutToNone 0.2s ease-out;
+        }
+    }
+    .sidepanel-content{
+        width: $panel-width;
+        box-shadow: -2px 2px 6px #00000029;
+        background-color: #FFF;
+        position: absolute;
+        right: 0;
+        height: $container-height;
+    }
+
+    .close-ic{
+        position: absolute;
+        right: 1.5rem;
+        top: 1.5rem;
+    }
+
+    .side-panel-view{
+        height: 100%;
+        overflow: auto;
+    }
+}
+
+@-webkit-keyframes fadeInFromNone {
+    0% {
+        display: none;
+        opacity: 0;
+    }
+
+    1% {
+        display: block;
+        opacity: 0;
+    }
+
+    100% {
+        display: block;
+        opacity: 0.6;
+    }
+}
+
+@-moz-keyframes fadeInFromNone {
+    0% {
+        display: none;
+        opacity: 0;
+    }
+
+    1% {
+        display: block;
+        opacity: 0;
+    }
+
+    100% {
+        display: block;
+        opacity: 0.6;
+    }
+}
+
+@-o-keyframes fadeInFromNone {
+    0% {
+        display: none;
+        opacity: 0;
+    }
+
+    1% {
+        display: block;
+        opacity: 0;
+    }
+
+    100% {
+        display: block;
+        opacity: 0.6;
+    }
+}
+
+@keyframes fadeInFromNone {
+    0% {
+        display: none;
+        opacity: 0;
+    }
+
+    1% {
+        display: block;
+        opacity: 0;
+    }
+
+    100% {
+        display: block;
+        opacity: 0.6;
+    }
+}
+
+
+@-webkit-keyframes fadeOutToNone {
+    0% {
+        display: block;
+        opacity: 0.6;
+    }
+
+    1% {
+        display: none;
+        opacity: 0;
+    }
+
+    100% {
+        display: none;
+        opacity: 0;
+    }
+}
+
+@-moz-keyframes fadeOutToNone {
+    0% {
+        display: block;
+        opacity: 0.6;
+    }
+
+    1% {
+        display: none;
+        opacity: 0;
+    }
+
+    100% {
+        display: none;
+        opacity: 0;
+    }
+}
+
+@-o-keyframes fadeOutToNone {
+    0% {
+        display: block;
+        opacity: 0.6;
+    }
+
+    1% {
+        display: none;
+        opacity: 0;
+    }
+
+    100% {
+        display: none;
+        opacity: 0;
+    }
+}
+
+@keyframes fadeOutToNone {
+    0% {
+        display: block;
+        opacity: 0.6;
+    }
+
+    1% {
+        display: none;
+        opacity: 0;
+    }
+
+    100% {
+        display: none;
+        opacity: 0;
+    }
+}

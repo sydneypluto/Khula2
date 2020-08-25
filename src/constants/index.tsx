@@ -1,0 +1,24 @@
+import configFile from "../config.json"
+import dotenv from "dotenv"
+dotenv.config()
+const config:any = configFile
+const environment:any = process.env.REACT_APP_ENV?process.env.REACT_APP_ENV:"development"
+export const IMAGE_API_ROOT = config[environment].imageApiRoot
+export const GRAPH_API = config[environment].graphApi
+export const GOOGLE_API_KEY = "AIzaSyAqjBK8fP6gSGZS9oocUYv-bDM-b88cOoo"
+
+export const _GetImagePath = (name:string) => name?`${IMAGE_API_ROOT}${name.replace(/ /g,"").toLowerCase()}.png`:"";
+export const _GetCategoryImagePath = (name:string) => `https://khula-farmer-profiles.s3.us-east-2.amazonaws.com/products-images/${name ? name.toLocaleLowerCase().replace(/ /g, '').trim() === 'saad' ? 'seedtreatment' : name.toLocaleLowerCase().replace(/ /g, '').trim() : ""}.png`;
+export const _NumberWithSpaces = (x:any) => (typeof x === "number" ? x.toFixed(2) : x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+export const _ToTitleCase = (phrase:string) => phrase.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+export const _CleanCategoriesStringArray = (name:any) => _ToTitleCase(name.toString().toLocaleLowerCase().replace(/,/g,", "));
+
+export const _IsLink = (strURL: string) => {
+    var regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
+    return regexp.test(strURL);
+}
+
+export enum SIDE_PANEL_VIEW{
+    CART="cart",
+    INVOICE="invoice",
+}

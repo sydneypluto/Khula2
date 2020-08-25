@@ -1,0 +1,72 @@
+.cart-container{
+    height: 100%;
+    align-items: center;
+    color: $light-text-grey;
+    .body{
+        width: 75%;
+        flex: 1;
+        .heading{
+            text-align: center;
+            padding: 3rem 0;
+        }
+        .center-row{
+            align-items: center;
+        }
+        .empty-content{
+            align-items: center;
+            .description{
+                width: 60%;
+                text-align: center;
+                margin-top: 8px;
+                margin-bottom: 20px;
+            }
+            .show-me{
+                margin-top: 80px;
+            }
+        }
+        .item-line{
+            flex: 1;
+            margin-bottom: 12px;
+            .number{
+                color: $khula-green;
+                margin-right: 15px;
+                padding-bottom: 8px;
+            }
+            .inner{
+                flex: 1;
+                padding-bottom: 8px;
+                border-bottom: 1px solid $accent-grey;
+                .details{
+                    flex: 1;
+                    text-transform: capitalize;
+                    .name{
+                        margin-bottom: 3px;
+                    }
+                    img{
+                        margin-right: 10px;
+                    }
+                }
+                .amount{
+    
+                }
+            }
+        }
+        .total-container{
+            flex: 1;
+            justify-content: flex-end;
+            text-transform: capitalize;
+            margin-top: 30px;
+            .total{
+                margin-left: 5px;
+                color: $khula-green;
+            }
+        }
+
+    }
+    .footer{
+        display: flex;
+        justify-content: center;
+        padding: 10px 0;
+        padding-bottom: 30px;
+    }
+}

@@ -1,0 +1,33 @@
+$size:14px;
+.radio-form-container{
+    font-size: 14px;
+    font-weight: 300;
+    width: fit-content;
+    .form-check{
+        align-items: center;
+        .form-check-input{
+           width: $size;
+           height: $size;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           border-radius: 100%;
+           border: 1px solid $light-text-grey;
+           margin-right: 5px;
+           .circle{
+                display: none;
+                width: $size - 4;
+                height: $size - 4;
+                border-radius: 100%;
+                background-color: $light-text-grey;
+                background-color: $khula-green;
+           }
+           &.checked{
+                border: 1px solid $khula-green;
+                .circle{
+                    display: block;
+                }
+           }
+        }
+    }
+}

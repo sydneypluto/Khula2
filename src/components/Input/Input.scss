@@ -1,0 +1,74 @@
+$input-height:48px;
+$label-height:16px;
+$legend-padding:8px;
+.khula-input-component-container{
+    border: 1px solid $text-grey;
+    border-radius: 25px;
+    height: $input-height;
+    width: 250px;
+    font-weight: 100;
+    padding: 0;
+    font-size: 13px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    .khula-label-item-container{
+        position: absolute;
+        text-transform: capitalize;
+        top: -8px;
+        left: 0;
+        right: 0;
+        height: calc(8px + #{$input-height});
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        margin: 0 20px;
+        padding: 0 $legend-padding;
+        padding-top: 2px;
+        -webkit-transition: all 0.1s ease-in-out;
+        -moz-transition: all 0.1s ease-in-out;
+        -ms-transition: all 0.1s ease-in-out;
+        -o-transition: all 0.1s ease-in-out;
+        transition: all 0.1s ease-in-out;
+        .khula-label{
+            color: $light-text-grey;
+        }
+    }
+    .khula-legend-item{
+        text-align: start;
+        margin-left: 20px;
+        color: transparent;
+        text-transform: capitalize;
+        padding: 0;
+        width: 0;
+        position: absolute;
+        top:-8px;
+    }
+    .khula-input{
+        background-color: transparent;
+        outline: 0;
+        border: none;
+        color: $light-text-grey;
+        font-family: Roboto;
+        font-weight: 300;
+        font-size: 13px;
+        width: calc(100% - 2*(20px + #{$legend-padding}));
+        margin: auto calc(20px + #{$legend-padding});
+
+        &.whiteBackground {
+            color: $grey;
+        }
+    }
+    &.open{
+        .khula-label-item-container{
+            height: $label-height;
+            right: unset;
+            padding-top: 0;
+        }
+        .khula-legend-item{
+            width: auto;
+            padding:0 $legend-padding;
+            background-color: $white;
+        }
+    }
+}

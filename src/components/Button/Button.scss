@@ -1,0 +1,50 @@
+.khula-button{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: solid 1px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: $light-text-grey;
+    .btn-title{
+      line-height: 15px;
+    }
+    &.secondary{
+        background-color: $light-text-grey;
+        color: $white;
+    }
+    &.disabled{
+        color: $disabled-button;
+        &.secondary{
+            background-color: $disabled-button;
+            color: $white;
+        }
+    }
+    &.active{
+      &.ripple {
+          background-position: center;
+          transition: background 0.8s;
+          &.secondary{
+              &:hover {
+                background: $charcoal radial-gradient(circle, transparent 1%, $charcoal 1%) center/15000%;
+              }
+              &:active {
+                background-color: $light-text-grey;
+                background-size: 100%;
+                transition: background 0s;
+              }
+          }
+          &.primary{
+              &:hover {
+                background: $bg-color radial-gradient(circle, transparent 1%, $bg-color 1%) center/15000%;
+              }
+              &:active {
+                background-color: $accent-grey;
+                background-size: 100%;
+                transition: background 0s;
+              }
+          }
+        }
+
+    }
+}

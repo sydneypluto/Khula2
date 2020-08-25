@@ -1,0 +1,31 @@
+.khula-search-bar-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 350px;
+    border-radius: 100px;
+    border: solid 1px $silver;
+    padding: 10px;
+    height: 1rem;
+    background-color: $white;
+
+    .search-input {
+        flex: 1;
+        border: 0;
+        height: 0.7rem;
+        font-weight: 100;
+        font-family: Roboto;
+        background-color: inherit;
+
+        &:focus {
+            outline: 0;
+        }
+    }
+}
+
+@media (max-width: $breakpoint-tablet) {
+    .khula-search-bar-container {
+        width: 150px;
+    }
+}

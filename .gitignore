@@ -1,0 +1,14 @@
+node_modules/**/*
+npm-debug.*
+*.jks
+*.p12
+*.key
+*.mobileprovision
+*.DS_Store
+/package-lock.json
+/yarn.lock
+/yarn-error.log
+
+# production
+/build
+src/assets/styles/*.css

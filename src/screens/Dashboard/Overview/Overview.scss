@@ -1,0 +1,181 @@
+
+
+.overview-container {
+    .banner-container {
+        height: 250px;
+        overflow: hidden;
+
+        .banner-img {
+            height: 125%;
+            width: 100%;
+            object-fit: cover
+        }
+    }
+
+    .header {
+        display: flex;
+        padding: 10px;
+        padding-top: 20px;
+        padding-bottom: 0px;
+        justify-content: space-between;
+
+        .text {
+            font-size: 18px;
+            color: $light-text-grey;
+            font-weight: 100;
+            opacity: 0.9;
+        }
+
+        .w-70 {
+            width: 75%;
+        }
+
+        .w-30 {
+            width: 25%;
+        }
+    }
+    .body {
+        padding: 20px;
+
+        .stats {
+            display: flex;
+        }
+
+        .notifications {
+            width: 100%;
+            display: flex;
+            margin: 30px 0px;
+        }
+
+        .farmers-section {
+            width: 100%;
+            display: flex;
+            margin: 30px 0px;
+            margin-bottom: 20px;
+
+            .farmers {
+                width: 50%;
+                position: relative;
+                margin-right: 30px;
+
+                .farmers-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+
+                    .farmers-title {
+                        width: 50%;
+                        text-align: left;
+                        letter-spacing: 0px;
+                        color: $light-text-grey;
+                        font-weight: 100;
+                        opacity: 1;
+                    }
+
+                    .farmers-invite-container {
+                        display: flex;
+                        align-items: center;
+                        opacity: 0.6;
+                        color: $light-text-grey;
+
+                        .farmers-invite-text {
+                            color: $light-text-grey;
+                            margin-right: 10px;
+                        }
+                    }
+                }
+
+                .bottom-right {
+                    width: 99%;
+                    margin-top: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-end;
+
+                    .view-all {
+                        padding: 14px;
+                        font-size: 12px;
+                        letter-spacing: 0px;
+                        text-align: right;
+                        font-weight: 100;
+                        color: $silver;
+                        opacity: 1;
+                        padding-right: 10px;
+                        cursor: pointer;
+                        padding: 20px;
+                        padding-right: 10px
+                    }
+
+                    .arrow {
+                        color: $silver;
+                        opacity: 1;
+                        padding-bottom: 2px;
+                        padding-right: 15px;
+                        cursor: pointer;
+                    }
+                }
+            }
+
+            .company {
+                width: 50%;
+
+                .company-title {
+                    width: 50%;
+                    text-align: left;
+                    letter-spacing: 0px;
+                    color: $light-text-grey;
+                    font-weight: 100;
+                    opacity: 1;
+                }
+
+            }
+        }
+    }
+
+    .heading-text {
+        font-size: 18px;
+        color: $light-text-grey;
+    }
+
+}
+
+@media (max-width: $breakpoint-tablet) {
+    .home-container {
+        .body {
+            padding: 20px;
+
+            .stats {
+                display: block;
+
+            }
+
+            .notifications {
+                display: block;
+            }
+
+            .farmers-section {
+                width: 100%;
+                margin-top: 20px;
+                display: block;
+
+                .content {
+                    display: block;
+                }
+
+                .company {
+                    width: 100%;
+                }
+
+                .farmers {
+                    width: 100%;
+
+                    .farmers-title {
+                        width: 100%;
+                    }
+                }
+            }
+
+        }
+        
+    }
+}

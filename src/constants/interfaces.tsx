@@ -1,0 +1,272 @@
+import { SIDE_PANEL_VIEW } from 'constants/index';
+export interface IRouteScreenProps {
+    history?: any,
+    location?: any,
+    match?: any
+}
+export interface IGenericType {
+    id?: any
+    name?: string
+    type?: string
+    category?:number
+}
+export interface IAuthResponseDTO {
+    success: boolean
+    verified?: boolean
+    token?: string
+    message?: string
+    state?: number
+    active?: number
+}
+export interface IGenericResponseDTO {
+    success?: boolean
+    message?: string
+    reference?: string
+}
+export interface IVoucherTransactions {
+    insertedOn: Date,
+    state: number,
+    price: number,
+    id: number
+    product: IProductDetails
+}
+
+export interface IFarmProfile {
+    userType?: any
+    numberOfEmployees?: any
+    corporateRegNumber?: any
+    businessType?: any
+    beeScore?: any
+    farmName?: any
+    farmerName?: any
+    businessTypes?: any
+    turnover?: any
+    race?: any
+    gender?: any
+    farmFenced?: any
+    farmPloughed?: any
+    landOwnership?: any
+    leaseLength?: any
+    farmSize?: any
+    irrigationHectares?: any
+    irrigationOther?: any
+    irrigationTypes?: any
+    soilTest?: any
+    soilTestInterest?: any
+    sprayingProgram?: any
+    fertilizationProgram?: any
+    infrastructureTypes?: any
+    bankOptions?: any
+    fundingOptions?: any
+    financeOptions?: any
+    lookingForFinance?: any
+    waterTests?: any
+    waterDetails?: any
+    waterOther?: any
+    waterRights?: any
+    waterCapacity?: any
+    otherCertification?: any
+    activeCertification?: any
+    pastCertification?: any
+    experienceList?: any
+    mentorshipProgram?: any
+    farmingYears?: any
+    electricity?: any
+    insurance?: any
+}
+export interface IClientUserProfile {
+    name: string
+    surname: string
+    email: string
+    phone: string
+    location?: string
+    insertedOn?: string
+    updateDate?: string
+    picture?: string
+    latlong?: string
+    active: boolean
+    clientRole: number
+    resetPasswordToken?: string
+    verified?: boolean
+    company?: ICompanyProfile
+}
+export interface ICompanyProfile {
+    id: number
+    name: string
+    location?: string
+    image?: string
+    deliveryAddress?: string
+    invoiceAddress?: string
+    buyerType?: number
+}
+export  interface IProductDetails {
+    id:number,
+    name:string,
+    price:number,
+    category:string,
+    date?:Date,
+    stockCode:string,
+    size:number,
+    measurement:string,
+    productType:string,
+    lastUpdated:Date,
+    produce?:string,
+    bugs?:string,
+    activeIngredient:string,
+    tradeName?:string,
+    variety?:string
+}
+export interface IVoucherDetails {
+    id: number,
+    value: number,
+    assignedAmount: number,
+    farmer: IFarmProfile,
+    categories:Array<string>
+    transactions: Array<IVoucherTransactions>
+    paid?: boolean
+    farmerDetails:IFarmerProfile
+
+}
+export interface IVoucherInvoice {
+    id:number,
+    insertedOn:Date,
+    updatedDate?:Date,
+    paid:boolean,
+    assignedAmount:number,
+    vouchers:Array<IVoucherDetails>
+}
+export interface IFarmerProfile {
+    id:number
+    name: string,
+    surname: string,
+    image: string,
+    farmProfileData: IFarmerProfileData,
+    coverPhoto: string,
+    createdOn: string,
+    updatedOn: string
+    rating: number,
+    totalTraded: number,
+    deliveriesCompleted: number,
+    produce: Array<IProduceLink>,
+    distance: string,
+    preferred: boolean,
+    voucherStatus?: boolean,
+    farmSize?: number,
+    numberOfVouchers?: number
+}
+
+export interface IFarmerProfileData {
+    farmLatLong: string
+    farmName: string
+    farmType: string
+    province: string
+    farmSize: string
+    farmPloughed: string
+    waterTestInLastTwelveMonths: string
+    soilTestInLastTwelveMonths: boolean
+    turnover: string
+    landOwnership: string
+    certification: Array<IGenericType>
+    funding: Array<IGenericType>
+    infrastructure: Array<IGenericType>
+    irrigation: Array<IGenericType>
+}
+export interface IProduceLink {
+    produce: IProduce
+}
+export interface IProduce {
+    name: string,
+    category: string
+}
+
+export interface IVoucherTypeCreation{
+    voucherLevel:number
+    key:any
+    name?:string
+    image?:string
+    category?:string
+    description?:string
+}
+export interface IVoucherInCreation{
+    voucherType:Array<IVoucherTypeCreation>
+    amount:number
+    farmers:Array<IFarmerProfile>
+}
+export interface IProductSubcategory{
+    key:any
+    voucherLevel:number
+    category:string
+    description:string
+}
+export interface IProductCategory{
+    name:string
+    id:any
+    image:string
+    voucherLevel:number
+    key:any
+    subCategory?:Array<IProductSubcategory>
+}
+export interface ICartItem{
+    category:Array<IVoucherTypeCreation>
+    amount:number
+    farmer:IFarmerProfile
+}
+
+export interface IChartItem {
+    label?: string,
+    type?: string,
+    fill?: false,
+    lineTension?: number,
+    backgroundColor?: string,
+    borderColor?: string,
+    borderCapStyle?: string,
+    borderDash?: Array<any>,
+    borderDashOffset?: number, //float
+    borderJoinStyle?: string,
+    pointBorderColor?: string,
+    pointBackgroundColor?: string,
+    pointBorderWidth?: number,
+    pointHoverRadius?: number,
+    pointHoverBackgroundColor?: string,
+    pointHoverBorderColor?: string,
+    pointHoverBorderWidth?:number,
+    pointRadius?:number,
+    pointHitRadius?:number,
+    data?: Array<number>,
+    borderWidth?: number,
+    hoverBackgroundColor?: string
+    hoverBorderColor?: string
+}
+
+export interface IChartDataAlias {
+    labels?: Array<string>,
+    datasets: Array<IChartItem>
+}
+
+export interface IStatIteam {
+    title?: string
+    image?: number | string
+    amount?: number | string
+    completed?: number
+}
+
+export interface  IPanelTypeInformation {
+    panelType: SIDE_PANEL_VIEW,
+    data?: any
+}
+export interface ISidePanel{
+    open: boolean,
+    panelInfo?: IPanelTypeInformation,
+    withoutOverlay?: boolean
+}
+export interface IFarmerFilter {
+    certification?: Array<any>
+    farmSize?: {
+        min:number
+        max:number
+    }
+    landOwnership?: Array<string>
+    province?: Array<string>
+    produceType?: Array<any>
+    lookingForFunding?: Boolean
+}

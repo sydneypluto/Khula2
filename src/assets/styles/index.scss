@@ -1,0 +1,107 @@
+@import "./dimensions.scss";
+@import "./colors.scss";
+@import "./grid.scss";
+@import "./utilities.scss";
+@import "../../screens/index.scss";
+@import "../../components/index.scss";
+@import "fonts/icomoon/style.css";
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
+
+.white {
+    color: $white;
+}
+
+.green {
+    color: $khula-green;
+}
+
+.bg-green {
+    background-color: $khula-green;
+}
+
+.bg-light-green {
+    background-color: $light-green;
+}
+
+.bg-white {
+    background-color: $white;
+}
+.bold{
+    font-weight: 500;
+}
+.row {
+    display: flex;
+    flex-direction: row;
+}
+.column{
+    display: flex;
+    flex-direction: column;
+}
+.block{
+    display: block;
+}
+
+.roboto {
+    font-family: 'Roboto', sans-serif;
+}
+
+.center {
+    margin: auto;
+}
+
+.pointer {
+    cursor: pointer;
+}
+
+.justify-content-center {
+    display: flex;
+    justify-content: center;
+}
+
+.center-text {
+    text-align: center;
+}
+
+.no-bullet {
+    list-style-type: none;
+}
+
+.col-sm{
+    width:70%;
+    margin: 0.5rem;
+    float: left;
+}
+
+@media (min-width: $breakpoint-mobile) {
+.col-sm{
+    width:90%;
+    margin: 0.5rem;
+    float: left;
+}
+
+}
+@media (min-width:  $breakpoint-tablet) {
+    .col-m{
+        width:30%;
+        margin: 0.5rem;
+        float: left;
+    }
+
+}
+@media (min-width: $breakpoint-laptop) {
+    .col-l{
+        width:23%;
+        margin: 0.5rem;
+        float: left;
+    }
+
+}
+
+@media (min-width: $breakpoint-laptop) {
+    .col-xl{
+        width:15%;
+        margin: 0.5rem;
+        float: left;
+    }
+
+}

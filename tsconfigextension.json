@@ -1,0 +1,22 @@
+{
+    "compilerOptions": {
+        "baseUrl": "src",
+        "paths": {
+            "appredux/*": [
+                "./appredux/*"
+            ],
+            "assets/*": [
+                "./assets/*"
+            ],
+            "components/*": [
+                "./components/*"
+            ],
+            "constants/*": [
+                "./constants/*"
+            ],
+            "screens/*": [
+                "./screens/*"
+            ]
+        }
+    }
+}
