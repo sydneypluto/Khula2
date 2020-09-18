@@ -29,8 +29,6 @@ class App extends React.Component<AppProps> {
     NavigationService.setTopLevelNavigator(history)
     dotenv.config()
     console.log("Environment:",process.env.REACT_APP_ENV)
-    /****
-     * TO-DO: Auth Checks
     if (JSON.stringify(user) === "{}") {
       this.setState({ loading: true }, () => {
         lshGETAUTH().then(token => {
@@ -48,7 +46,7 @@ class App extends React.Component<AppProps> {
           }
         }).catch((e)=>console.log("error:",e))
       })
-    }*/
+    }
   }
   render() {
     const { loading } = this.state
