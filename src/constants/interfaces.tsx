@@ -74,21 +74,32 @@ export interface IFarmProfile {
     electricity?: any
     insurance?: any
 }
-export interface IClientUserProfile {
+export interface ISupplierUserProfile {
     name: string
     surname: string
     email: string
     phone: string
-    location?: string
-    insertedOn?: string
-    updateDate?: string
-    picture?: string
+    address?: string
+    pictureUrl?: string
     latlong?: string
-    active: boolean
-    clientRole: number
-    resetPasswordToken?: string
-    verified?: boolean
-    company?: ICompanyProfile
+    isActive: boolean
+    depot?: IDepot
+}
+export interface IDepot {
+    id: number
+    nulandisId: number
+    code: string
+    name: string
+    isActive: boolean
+    contact: string
+    phone: string
+    address1: string
+    address2: string
+    address3: string
+    address4: string
+    address5: string
+    latitude: string
+    longitude: string
 }
 export interface ICompanyProfile {
     id: number

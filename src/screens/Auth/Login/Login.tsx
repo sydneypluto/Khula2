@@ -5,7 +5,7 @@ import Logo from 'assets/images/logo.png';
 import { Input } from 'components';
 import AuthButton from '../utils/AuthButton/AuthButton';
 import NavigationService from 'constants/NavigationService';
-import { apiDASHBOARDLOGIN } from 'constants/Api';
+import { login } from 'constants/Api';
 
 export default class Login extends React.Component<IRouteScreenProps>{
     state:{
@@ -20,7 +20,7 @@ export default class Login extends React.Component<IRouteScreenProps>{
     doLogin(){
         const { username, password } = this.state
             this.setState({ loading: true }, () => {
-                apiDASHBOARDLOGIN(username, password).then((response) => {
+                login(username, password).then((response) => {
                     if (response.success) {
                         NavigationService.navigate("/")
                         this.setState({ loading: false })
@@ -44,7 +44,7 @@ export default class Login extends React.Component<IRouteScreenProps>{
                     <div className="header animate__animated animate__fadeInDown">Log in to your Khula account!</div>
                     <div className="sub-header animate__animated animate__fadeInDown">Log in to your account so you explore the Market and buy good food anywhere</div>
                     <div className="form animate__animated animate__fadeInUp">
-                        <Input onChangeText={(username)=>this.setState({username})} className="input" placeholder="Username/Surname"/>
+                        <Input onChangeText={(username)=>this.setState({username})} className="input" placeholder="Email"/>
                         <Input onChangeText={(password)=>this.setState({password})} className="input last-input" placeholder="password" type="password"/>
                         <div className="forgot-password">
                             <span>FORGOT PASSWORD</span>
