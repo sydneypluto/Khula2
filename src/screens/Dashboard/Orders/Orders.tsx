@@ -11,38 +11,46 @@ import Paper from '@material-ui/core/Paper';
 
 export default class Orders extends React.Component<IRouteScreenProps>{
 
+    createRow(name: string, calories: number, fat: number, carbs: number, protein: number): OrderRow{
+        return { key: name, name, calories, fat, carbs, protein };
+    }
+
+    demoRows: OrderRow[] = [
+        this.createRow('Frozen yoghurt', 159, 6.0, 24, 4.0),
+        this.createRow('Ice cream sandwich', 237, 9.0, 37, 4.3),
+        this.createRow('Eclair', 262, 16.0, 24, 6.0),
+        this.createRow('Cupcake', 305, 3.7, 67, 4.3),
+        this.createRow('Gingerbread', 356, 16.0, 49, 3.9),
+    ]
+
     render() {
         return (
             <div className="orders-container page-container roboto">
                 <div className="orders-title">Depot Orders</div>
                 <div className="orders-section">
-                    <OrdersTable/>
+                    <OrdersTable rows={this.demoRows}/>
                 </div>
             </div>
         )
     }
 }
 
-export function OrdersTable() {
+type OrderRow = {
+    key: string
+    name: string
+    calories: number
+    fat: number
+    carbs: number
+    protein: number
+}
+
+export function OrdersTable(props: {rows: OrderRow[]}) {
 
     const useStyles = makeStyles({
         table: {
             minWidth: 650,
         },
     });
-
-    function createData(name: string, calories: number, fat: number, carbs: number, protein: number){
-        return { name, calories, fat, carbs, protein };
-    }
-
-    const rows = [
-        createData('Frozen yoghurt', 159, 6.0, 24, 4.0),
-        createData('Ice cream sandwich', 237, 9.0, 37, 4.3),
-        createData('Eclair', 262, 16.0, 24, 6.0),
-        createData('Cupcake', 305, 3.7, 67, 4.3),
-        createData('Gingerbread', 356, 16.0, 49, 3.9),
-    ];
-
     const classes = useStyles();
 
     return (
@@ -58,11 +66,9 @@ export function OrdersTable() {
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {rows.map((row) => (
-                        <TableRow key={row.name}>
-                            <TableCell component="th" scope="row">
-                                {row.name}
-                            </TableCell>
+                    {props.rows.map((row) => (
+                        <TableRow key={row.key}>
+                            <TableCell component="th" scope="row">{row.name}</TableCell>
                             <TableCell align="right">{row.calories}</TableCell>
                             <TableCell align="right">{row.fat}</TableCell>
                             <TableCell align="right">{row.carbs}</TableCell>
