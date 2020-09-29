@@ -36,7 +36,7 @@ export class Team extends React.Component<TeamProps>{
 
         return (
             <div className="teams-container page-container roboto">
-                <div className="teams-title">Your Team</div>
+                <div className="teams-title">My Team</div>
                 <div className="teams-btn pointer" onClick={() => this.addMember()}>+ Add team member </div>
                 <div className="teams-section">
                     {
