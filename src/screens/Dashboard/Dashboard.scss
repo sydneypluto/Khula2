@@ -1,6 +1,7 @@
 @import "./utils/index.scss";
 @import "./Overview/Overview.scss";
-
+@import "./utils/index.scss";
+@import "./Team/Team.scss";
 .dashboard-container{
     background-color: $bg-color;
     overflow: hidden;

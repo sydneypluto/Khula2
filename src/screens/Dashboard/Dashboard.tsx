@@ -11,7 +11,8 @@ import Products from './Products/Products';
 import Farmers from './Farmers/Farmers';
 import Analytics from './Analytics/Analytics';
 import Vouchers from './Vouchers/Vouchers';
-import Team from './Team/Team';
+import {Team} from "screens/Dashboard/Team/Team";
+
 type DashboardProps = {
     history?:any
 }

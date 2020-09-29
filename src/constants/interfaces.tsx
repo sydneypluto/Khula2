@@ -75,6 +75,7 @@ export interface IFarmProfile {
     insurance?: any
 }
 export interface ISupplierUserProfile {
+    id: string
     name: string
     surname: string
     email: string
@@ -100,6 +101,19 @@ export interface IDepot {
     address5: string
     latitude: string
     longitude: string
+}
+export interface ISupplierUserInput {
+    id?: string
+    name?: string
+    surname?: string
+    email?: string
+    password?: string
+    phone?: string
+    address?: string
+    pictureUrl?: string
+    latlong?: string
+    isActive?: boolean
+    depotId?: number
 }
 export interface ICompanyProfile {
     id: number
