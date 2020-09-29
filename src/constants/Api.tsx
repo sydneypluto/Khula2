@@ -1,9 +1,9 @@
 import { GraphQLClient } from 'graphql-request'
-import { GRAPH_API, _IsLink } from 'constants/index'
+import { GRAPH_API } from 'constants/index'
 import { lshREMOVEAUTH, lshSAVEAUTH, lshGETAUTH } from 'constants/LocalStorageService';
 import NavigationService from './NavigationService';
 import {IAuthResponseDTO, IGenericResponseDTO, ISupplierUserInput, ISupplierUserProfile} from "constants/interfaces";
-import { raSET_USER } from '../appredux/actions';
+import { raSET_USER } from 'appredux/actions';
 
 function graphqlRequestHandler(name: any, query: any, variables: any, headers = {}): Promise<any> {
     return new Promise(

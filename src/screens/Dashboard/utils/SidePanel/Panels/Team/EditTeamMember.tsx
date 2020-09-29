@@ -27,7 +27,6 @@ class EditTeamMember extends React.Component<EditTeamMemberProp>{
     }
 
     componentDidMount() {
-        console.log()
         this.setState({...this.props.teamMember})
     }
 
