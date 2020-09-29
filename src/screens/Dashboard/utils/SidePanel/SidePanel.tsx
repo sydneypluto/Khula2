@@ -8,6 +8,7 @@ import Invoice from './Panels/Invoice/Invoice';
 import AddTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/AddTeamMember";
 import EditTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember";
 import RemoveTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember";
+import OrderDetails from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderDetails";
 
 type SidePanelProps = {
     children?: any
@@ -49,6 +50,7 @@ class SidePanel extends React.Component<SidePanelProps>{
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ADD_TEAM_MEMBER && <AddTeamMember/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.EDIT_TEAM_MEMBER && <EditTeamMember teamMember={sidepanel.panelInfo.data}/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.REMOVE_TEAM_MEMBER && <RemoveTeamMember teamMember={sidepanel.panelInfo.data}/>}
+                        { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ORDER_DETAILS && <OrderDetails order={sidepanel.panelInfo.data}/>}
                     </div>
                 </div>
             </div>

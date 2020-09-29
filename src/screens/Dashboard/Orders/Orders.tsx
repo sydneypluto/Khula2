@@ -2,8 +2,19 @@ import React from 'react';
 import {IRouteScreenProps} from 'constants/interfaces';
 import moment from 'moment';
 import {createRow, OrderRow, OrdersTable} from "screens/Dashboard/Orders/OrdersTable";
+import {SIDE_PANEL_VIEW} from "constants/index";
+import {raTOGGLE_SIDEPANEL} from "appredux/actions";
 
 export default class Orders extends React.Component<IRouteScreenProps>{
+
+    //todo should open order details with order inteface object
+    openOrderDetails(order: OrderRow) {
+        const type = {
+            panelType: SIDE_PANEL_VIEW.ORDER_DETAILS,
+            data: order
+        }
+        raTOGGLE_SIDEPANEL(true, type, true)
+    }
 
     demoRows: OrderRow[] = [
         createRow(1000, moment().subtract(10, 'months').toDate(), "Janine Williamse", 15, 5000, "Not Paid", "Deliver", "Accepted"),
@@ -18,7 +29,7 @@ export default class Orders extends React.Component<IRouteScreenProps>{
             <div className="orders-container page-container roboto">
                 <div className="orders-title">Depot Orders</div>
                 <div className="orders-section">
-                    <OrdersTable rows={this.demoRows}/>
+                    <OrdersTable rows={this.demoRows} onRowClick={row => this.openOrderDetails(row)}/>
                 </div>
             </div>
         )

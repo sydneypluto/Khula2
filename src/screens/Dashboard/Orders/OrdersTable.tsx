@@ -42,7 +42,7 @@ export function createRow(orderNumber: number,
     };
 }
 
-export function OrdersTable(props: { rows: OrderRow[] }) {
+export function OrdersTable(props: { rows: OrderRow[], onRowClick: (row: OrderRow) => any}) {
 
     const useStyles = makeStyles({
         table: {
@@ -77,7 +77,7 @@ export function OrdersTable(props: { rows: OrderRow[] }) {
                 </TableHead>
                 <TableBody>
                     {props.rows.map((row) => (
-                        <TableRow className="order-row" key={row.key}>
+                        <TableRow className="order-row" key={row.key} onClick={() => props.onRowClick(row)}>
                             <TableCell align="right" component="th" scope="row">{row.orderNumber}</TableCell>
                             <TableCell>{formatDate(row.date)}</TableCell>
                             <TableCell>{row.farmerName}</TableCell>
