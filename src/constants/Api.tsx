@@ -134,7 +134,7 @@ export async function getTeam(): Promise<ISupplierUserProfile[]> {
             (resolve, reject) => {
                 const query = `
                 query {
-                    farmInputSuppliers{
+                    farmInputSuppliersMyTeam{
                         id
                         name
                         surname
@@ -163,7 +163,7 @@ export async function getTeam(): Promise<ISupplierUserProfile[]> {
                     } 
                 }`
                 const variables = {}
-                graphqlRequestHandler("farmInputSuppliers", query, variables, headers)
+                graphqlRequestHandler("farmInputSuppliersMyTeam", query, variables, headers)
                     .then((teamMembers: ISupplierUserProfile[])  => {
                         resolve(teamMembers)
                     })
