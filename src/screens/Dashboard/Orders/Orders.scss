@@ -8,8 +8,13 @@
 
   .orders-section{
 
-    .MuiTableCell-body{
+    .order-row{
       font-weight: 300;
+    }
+
+    .order-row:hover{
+      background-color: $hover-background;
+      cursor: pointer;
     }
 
   }

@@ -77,7 +77,7 @@ export function OrdersTable(props: { rows: OrderRow[] }) {
                 </TableHead>
                 <TableBody>
                     {props.rows.map((row) => (
-                        <TableRow key={row.key}>
+                        <TableRow className="order-row" key={row.key}>
                             <TableCell align="right" component="th" scope="row">{row.orderNumber}</TableCell>
                             <TableCell>{formatDate(row.date)}</TableCell>
                             <TableCell>{row.farmerName}</TableCell>
