@@ -50,7 +50,7 @@ class SidePanel extends React.Component<SidePanelProps>{
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ADD_TEAM_MEMBER && <AddTeamMember/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.EDIT_TEAM_MEMBER && <EditTeamMember teamMember={sidepanel.panelInfo.data}/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.REMOVE_TEAM_MEMBER && <RemoveTeamMember teamMember={sidepanel.panelInfo.data}/>}
-                        { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ORDER_DETAILS && <OrderDetails order={sidepanel.panelInfo.data}/>}
+                        { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ORDER_DETAILS && <OrderDetails invoice={sidepanel.panelInfo.data}/>}
                     </div>
                 </div>
             </div>

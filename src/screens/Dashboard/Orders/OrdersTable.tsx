@@ -9,41 +9,12 @@ import TableRow from "@material-ui/core/TableRow";
 import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
 import React from "react";
+import {IFarmInputInvoice} from "constants/interfaces";
 
-export type PaymentMethod = "Not Paid" | "Voucher" | "Cash" | "Account";
-export type DeliveryMethod = "Deliver" | "Pickup";
-export type OrderStatus = "Accepted" | "Transporting to depot" | "Pending depot collection" | "Delivering" | "Completed"
-
-export type OrderRow = {
-    key: string
-    orderNumber: number
-    date: Date
-    farmerName: string
-    productCount: number
-    total: number
-    paymentMethod: PaymentMethod
-    deliveryMethod: DeliveryMethod
-    orderStatus: OrderStatus
-}
-
-export function createRow(orderNumber: number,
-                          date: Date,
-                          farmerName: string,
-                          productCount: number,
-                          total: number,
-                          paymentMethod: PaymentMethod,
-                          deliveryMethod: DeliveryMethod,
-                          orderStatus: OrderStatus,
-): OrderRow{
-    return {
-        key: orderNumber.toString(),
-        orderNumber, date, farmerName, productCount, total,
-        paymentMethod, deliveryMethod, orderStatus
-    };
-}
-
-export function OrdersTable(props: { rows: OrderRow[], onRowClick: (row: OrderRow) => any}) {
-
+export function OrdersTable(props: {
+    invoices: IFarmInputInvoice[],
+    onInvoiceSelect: (invoice: IFarmInputInvoice) => any
+}) {
     const useStyles = makeStyles({
         table: {
             minWidth: 650,
@@ -51,41 +22,43 @@ export function OrdersTable(props: { rows: OrderRow[], onRowClick: (row: OrderRo
     });
     const classes = useStyles();
 
-    function formatDate(date: Date) {
+    function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
     }
 
-    function formatAmount(amount: number) {
+    function formatAmount(amount: number): string {
         return "R " + _NumberWithSpaces(amount);
+    }
+
+    function formatOrderStatus(invoice: IFarmInputInvoice): string {
+        let currStep = invoice.orderStatus.find(s => s.status === "IN_PROGRESS");
+        currStep = currStep ? currStep : invoice.orderStatus[0];
+        return currStep.description;
     }
 
     return (
         <TableContainer component={Paper}>
-            <Table className={classes.table} aria-label="a dense table">
+            <Table className={classes.table} aria-label="orders table">
                 <TableHead>
                     <TableRow>
-                        <TableCell align="right">Order</TableCell>
+                        <TableCell>Order</TableCell>
                         <TableCell>Date</TableCell>
                         <TableCell>Farmer</TableCell>
                         <TableCell align="right">Inputs</TableCell>
                         <TableCell align="right">Total&nbsp;(R)</TableCell>
-                        <TableCell>Payment Method</TableCell>
-                        <TableCell>Delivery Method</TableCell>
                         <TableCell>Order Status</TableCell>
-                        <TableCell align="right">Chat</TableCell>
+                        <TableCell align="right"/>
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {props.rows.map((row) => (
-                        <TableRow className="order-row" key={row.key} onClick={() => props.onRowClick(row)}>
-                            <TableCell align="right" component="th" scope="row">{row.orderNumber}</TableCell>
-                            <TableCell>{formatDate(row.date)}</TableCell>
-                            <TableCell>{row.farmerName}</TableCell>
-                            <TableCell align="right">{row.productCount}</TableCell>
-                            <TableCell align="right">{formatAmount(row.total)}</TableCell>
-                            <TableCell>{row.paymentMethod}</TableCell>
-                            <TableCell>{row.deliveryMethod}</TableCell>
-                            <TableCell>{row.orderStatus}</TableCell>
+                    {props.invoices.map((invoice) => (
+                        <TableRow className="order-row" key={invoice.id} onClick={() => props.onInvoiceSelect(invoice)}>
+                            <TableCell component="th" scope="row">{invoice.invoiceNumber}</TableCell>
+                            <TableCell>{formatDate(new Date(parseInt(invoice.insertedDate)))}</TableCell>
+                            <TableCell>{invoice.farmer.name + " " + invoice.farmer.surname}</TableCell>
+                            <TableCell align="right">{invoice.orders.length}</TableCell>
+                            <TableCell align="right">{formatAmount(invoice.total)}</TableCell>
+                            <TableCell>{formatOrderStatus(invoice)}</TableCell>
                             <TableCell align="right">chat</TableCell>
                         </TableRow>
                     ))}

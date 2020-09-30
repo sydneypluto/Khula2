@@ -1,14 +1,13 @@
 import React from 'react'
 import TextField from '@material-ui/core/TextField'
 import {raTOGGLE_SIDEPANEL} from 'appredux/actions'
-import {ISupplierUserProfile} from "constants/interfaces";
+import {IFarmInputInvoice, ISupplierUserProfile} from "constants/interfaces";
 import {connect} from "react-redux";
 import moment from "moment";
-import {OrderRow} from "screens/Dashboard/Orders/OrdersTable";
 
 type OrderDetailsProps = {
     user: ISupplierUserProfile,
-    order: OrderRow //todo create order interface based on API
+    invoice: IFarmInputInvoice
 }
 
 class OrderDetails extends React.Component<OrderDetailsProps> {
@@ -29,9 +28,16 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
         return moment(date).format("YYYY-MM-DD");
     }
 
+    formatOrderStatus(): string {
+        const invoice = this.props.invoice
+        let currStep = invoice.orderStatus.find(s => s.status === "IN_PROGRESS");
+        currStep = currStep ? currStep : invoice.orderStatus[0];
+        return currStep.description;
+    }
+
     render() {
 
-        const { orderNumber, date, farmerName, paymentMethod, deliveryMethod, orderStatus } = this.props.order
+        const invoice = this.props.invoice
 
         return (
             //todo create generic side panel container
@@ -43,9 +49,9 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
                             <TextField
                                 disabled
                                 className="text-input"
-                                label="Order Number"
+                                label="Invoice Number"
                                 variant="outlined"
-                                value={orderNumber}
+                                value={invoice.invoiceNumber}
                             />
                             <br/>
                             <TextField
@@ -53,7 +59,7 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
                                 className="text-input"
                                 label="Date"
                                 variant="outlined"
-                                value={this.formatDate(date)}
+                                value={this.formatDate(new Date(parseInt(invoice.insertedDate)))}
                             />
                             <br/>
                             <TextField
@@ -61,23 +67,7 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
                                 className="text-input"
                                 label="Farmer"
                                 variant="outlined"
-                                value={farmerName}
-                            />
-                            <br/>
-                            <TextField
-                                disabled
-                                className="text-input"
-                                label="Payment Method"
-                                variant="outlined"
-                                value={paymentMethod}
-                            />
-                            <br/>
-                            <TextField
-                                disabled
-                                className="text-input"
-                                label="Delivery Method"
-                                variant="outlined"
-                                value={deliveryMethod}
+                                value={invoice.farmer.name + " " + invoice.farmer.surname}
                             />
                             <br/>
                             <TextField
@@ -85,7 +75,7 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
                                 className="text-input"
                                 label="Order Status"
                                 variant="outlined"
-                                value={orderStatus}
+                                value={this.formatOrderStatus()}
                             />
                             <br/>
                         </form>

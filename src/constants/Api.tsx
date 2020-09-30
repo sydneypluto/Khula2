@@ -2,7 +2,13 @@ import { GraphQLClient } from 'graphql-request'
 import { GRAPH_API } from 'constants/index'
 import { lshREMOVEAUTH, lshSAVEAUTH, lshGETAUTH } from 'constants/LocalStorageService';
 import NavigationService from './NavigationService';
-import {IAuthResponseDTO, IGenericResponseDTO, ISupplierUserInput, ISupplierUserProfile} from "constants/interfaces";
+import {
+    IAuthResponseDTO,
+    IFarmInputInvoice,
+    IGenericResponseDTO,
+    ISupplierUserInput,
+    ISupplierUserProfile
+} from "constants/interfaces";
 import { raSET_USER } from 'appredux/actions';
 
 function graphqlRequestHandler(name: any, query: any, variables: any, headers = {}): Promise<any> {
@@ -250,6 +256,74 @@ export async function deleteTeamMember(user: ISupplierUserProfile, teamMemberId:
                 graphqlRequestHandler("farmInputSupplierDelete", query, variables, headers)
                     .then((response: boolean)  => {
                         resolve({success: true})
+                    })
+                    .catch(error => {
+                        reject(error)
+                    })
+            }
+        )
+    })
+}
+
+
+export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise(
+            (resolve, reject) => {
+                const query = `
+                query {
+                    farmInputInvoicesAtDepot{
+                        id
+                        invoiceNumber
+                        insertedDate
+                        updatedDate
+                        isPaid
+                        latitude
+                        longitude
+                        address
+                        total
+                        outstanding
+                        orders{
+                            id
+                            quantity
+                            price
+                            isDelivered
+                            dueDate
+                            product{
+                                id
+                                name
+                                category
+                                stockCode
+                                size
+                                measurement
+                                grade
+                                activeIngredient
+                                tradeName
+                                image
+                            }
+                        }
+                        farmer{
+                            id
+                            name
+                            surname
+                            email
+                            phone
+                            image
+                        }
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                    } 
+                }`
+                const variables = {}
+                graphqlRequestHandler("farmInputInvoicesAtDepot", query, variables, headers)
+                    .then((invoices: IFarmInputInvoice[])  => {
+                        resolve(invoices)
                     })
                     .catch(error => {
                         reject(error)

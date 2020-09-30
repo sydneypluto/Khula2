@@ -295,3 +295,58 @@ export interface IFarmerFilter {
     produceType?: Array<any>
     lookingForFunding?: Boolean
 }
+
+export interface IFarmInputInvoice {
+    id: number
+    invoiceNumber: string
+    insertedDate: string
+    updatedDate: string
+    isPaid: boolean
+    latitude: string
+    longitude: string
+    address: string
+    total: number
+    outstanding: number
+    farmer: IFarmer
+    orders: IFarmInputOrder[]
+    orderStatus: [{
+        index: number
+        status: OrderStep
+        description: string
+    }]
+}
+
+export type OrderStep = "PENDING" | "IN_PROGRESS" | "COMPLETED"
+
+export interface IFarmer {
+    id: number
+    name: string
+    surname: string
+    email: string
+    phone: string
+    image: string
+}
+
+export interface IFarmInputOrder {
+    id: number
+    product: IFarmInputProduct
+    quantity: number
+    price: number
+    isDelivered: boolean
+    dueDate: string
+}
+
+export interface IFarmInputProduct{
+    id: number
+    name: string
+    price: number
+    category: string
+    stockCode: string
+    size: number
+    measurement: string
+    grade: string
+    isActive: boolean
+    activeIngredient: string
+    tradeName: string
+    image: string
+}
