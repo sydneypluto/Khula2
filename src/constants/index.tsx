@@ -25,4 +25,5 @@ export enum SIDE_PANEL_VIEW{
     EDIT_TEAM_MEMBER="edit_team_member",
     REMOVE_TEAM_MEMBER="remove_team_member",
     ORDER_DETAILS="order_details",
+    ORDER_CHAT="order_chat",
 }

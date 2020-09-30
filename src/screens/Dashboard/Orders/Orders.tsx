@@ -38,6 +38,15 @@ export default class Orders extends React.Component<IRouteScreenProps>{
         raTOGGLE_SIDEPANEL(true, type, true);
     }
 
+    openOrderChat(invoice: IFarmInputInvoice){
+        console.log("opening order chat", invoice)
+        const type = {
+            panelType: SIDE_PANEL_VIEW.ORDER_CHAT,
+            data: invoice
+        }
+        raTOGGLE_SIDEPANEL(true, type, true);
+    }
+
     render() {
         const { isLoading, invoices } = this.state;
         return (
@@ -51,7 +60,11 @@ export default class Orders extends React.Component<IRouteScreenProps>{
                         </div>
                         :
                         <div className="orders-section">
-                            <OrdersTable invoices={invoices} onInvoiceSelect={row => this.openOrderDetails(row)}/>
+                            <OrdersTable
+                                invoices={invoices}
+                                onInvoiceSelect={invoice => this.openOrderDetails(invoice)}
+                                onInvoiceChat={invoice => this.openOrderChat(invoice)}
+                            />
                         </div>
                 }
             </div>

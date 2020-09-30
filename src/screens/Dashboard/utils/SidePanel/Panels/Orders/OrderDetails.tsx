@@ -4,6 +4,7 @@ import {raTOGGLE_SIDEPANEL} from 'appredux/actions'
 import {IFarmInputInvoice, ISupplierUserProfile} from "constants/interfaces";
 import {connect} from "react-redux";
 import moment from "moment";
+import {SIDE_PANEL_VIEW} from "constants/index";
 
 type OrderDetailsProps = {
     user: ISupplierUserProfile,
@@ -19,9 +20,13 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
         raTOGGLE_SIDEPANEL(false, undefined)
     }
 
-    chat() {
-        const { user } = this.props
-        //todo navigate to chat
+    openOrderChat(){
+        const invoice = this.props.invoice;
+        const type = {
+            panelType: SIDE_PANEL_VIEW.ORDER_CHAT,
+            data: invoice
+        }
+        raTOGGLE_SIDEPANEL(true, type, true);
     }
 
     formatDate(date: Date) {
@@ -81,7 +86,7 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
                         </form>
                         <div className="btns row">
                             <div className="bck-btn next-btn white-btn pointer" onClick={() => this.cancel()}>Cancel</div>
-                            <div className="bck-btn next-btn pointer" onClick={() => this.chat()}>Chat</div>
+                            <div className="bck-btn next-btn pointer" onClick={() => this.openOrderChat()}>Chat</div>
                         </div>
                     </div>
                 </div>

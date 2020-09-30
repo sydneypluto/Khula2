@@ -14,6 +14,7 @@ import {IFarmInputInvoice} from "constants/interfaces";
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
+    onInvoiceChat: (invoice: IFarmInputInvoice) => any
 }) {
     const useStyles = makeStyles({
         table: {
@@ -48,18 +49,24 @@ export function OrdersTable(props: {
                         <TableCell align="right">Total&nbsp;(R)</TableCell>
                         <TableCell>Order Status</TableCell>
                         <TableCell align="right"/>
+                        <TableCell align="right"/>
                     </TableRow>
                 </TableHead>
                 <TableBody>
                     {props.invoices.map((invoice) => (
-                        <TableRow className="order-row" key={invoice.id} onClick={() => props.onInvoiceSelect(invoice)}>
+                        <TableRow className="order-row" key={invoice.id}>
                             <TableCell component="th" scope="row">{invoice.invoiceNumber}</TableCell>
                             <TableCell>{formatDate(new Date(parseInt(invoice.insertedDate)))}</TableCell>
                             <TableCell>{invoice.farmer.name + " " + invoice.farmer.surname}</TableCell>
                             <TableCell align="right">{invoice.orders.length}</TableCell>
                             <TableCell align="right">{formatAmount(invoice.total)}</TableCell>
                             <TableCell>{formatOrderStatus(invoice)}</TableCell>
-                            <TableCell align="right">chat</TableCell>
+                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
+                                detail
+                            </TableCell>
+                            <TableCell align="right" onClick={() => props.onInvoiceChat(invoice)}>
+                                chat
+                            </TableCell>
                         </TableRow>
                     ))}
                 </TableBody>

@@ -9,6 +9,7 @@ import AddTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/AddTeam
 import EditTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember";
 import RemoveTeamMember from "screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember";
 import OrderDetails from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderDetails";
+import OrderChat from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderChat";
 
 type SidePanelProps = {
     children?: any
@@ -51,6 +52,7 @@ class SidePanel extends React.Component<SidePanelProps>{
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.EDIT_TEAM_MEMBER && <EditTeamMember teamMember={sidepanel.panelInfo.data}/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.REMOVE_TEAM_MEMBER && <RemoveTeamMember teamMember={sidepanel.panelInfo.data}/>}
                         { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ORDER_DETAILS && <OrderDetails invoice={sidepanel.panelInfo.data}/>}
+                        { sidepanel?.panelInfo?.panelType===SIDE_PANEL_VIEW.ORDER_CHAT && <OrderChat invoice={sidepanel.panelInfo.data}/>}
                     </div>
                 </div>
             </div>
