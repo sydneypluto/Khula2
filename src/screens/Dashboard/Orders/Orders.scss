@@ -12,6 +12,10 @@
       font-weight: 300;
     }
 
+    .MuiInput-underline:before {
+      border: none !important;
+    }
+
     .order-row:hover{
       background-color: $hover-background;
     }
