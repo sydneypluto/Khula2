@@ -10,6 +10,9 @@ import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
 import React from "react";
 import {IFarmInputInvoice} from "constants/interfaces";
+import KeyboardArrowRightIcon from '@material-ui/icons/KeyboardArrowRight';
+import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import {IconButton} from "@material-ui/core";
 
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
@@ -39,7 +42,7 @@ export function OrdersTable(props: {
 
     return (
         <TableContainer component={Paper}>
-            <Table className={classes.table} aria-label="orders table">
+            <Table className={classes.table} aria-label="orders table" size="small">
                 <TableHead>
                     <TableRow>
                         <TableCell>Order</TableCell>
@@ -49,23 +52,24 @@ export function OrdersTable(props: {
                         <TableCell align="right">Total&nbsp;(R)</TableCell>
                         <TableCell>Order Status</TableCell>
                         <TableCell align="right"/>
-                        <TableCell align="right"/>
                     </TableRow>
                 </TableHead>
                 <TableBody>
                     {props.invoices.map((invoice) => (
-                        <TableRow className="order-row" key={invoice.id}>
-                            <TableCell component="th" scope="row">{invoice.invoiceNumber}</TableCell>
-                            <TableCell>{formatDate(new Date(parseInt(invoice.insertedDate)))}</TableCell>
-                            <TableCell>{invoice.farmer.name + " " + invoice.farmer.surname}</TableCell>
-                            <TableCell align="right">{invoice.orders.length}</TableCell>
-                            <TableCell align="right">{formatAmount(invoice.total)}</TableCell>
-                            <TableCell>{formatOrderStatus(invoice)}</TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
-                                detail
-                            </TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceChat(invoice)}>
-                                chat
+                        <TableRow className="order-row" key={invoice.id} >
+                            <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>{invoice.invoiceNumber}</TableCell>
+                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>{formatDate(new Date(parseInt(invoice.insertedDate)))}</TableCell>
+                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>{invoice.farmer.name + " " + invoice.farmer.surname}</TableCell>
+                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>{invoice.orders.length}</TableCell>
+                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>{formatAmount(invoice.total)}</TableCell>
+                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>{formatOrderStatus(invoice)}</TableCell>
+                            <TableCell align="right" >
+                                <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    <KeyboardArrowRightIcon fontSize="inherit"/>
+                                </IconButton>
+                                <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
+                                    <ChatBubbleOutlineIcon fontSize="inherit"/>
+                                </IconButton>
                             </TableCell>
                         </TableRow>
                     ))}
