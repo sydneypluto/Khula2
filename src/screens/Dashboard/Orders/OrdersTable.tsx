@@ -1,4 +1,3 @@
-import {makeStyles} from "@material-ui/core/styles";
 import moment from "moment";
 import {_NumberWithSpaces} from "constants/index";
 import TableContainer from "@material-ui/core/TableContainer";
@@ -36,9 +35,9 @@ export function OrdersTable(props: {
                         <TableCell>Order</TableCell>
                         <TableCell>Date</TableCell>
                         <TableCell>Farmer</TableCell>
+                        <TableCell>Order Status</TableCell>
                         <TableCell align="right">Inputs</TableCell>
                         <TableCell align="right">Total&nbsp;(R)</TableCell>
-                        <TableCell>Order Status</TableCell>
                         <TableCell align="right"/>{/* icons*/}
                     </TableRow>
                 </TableHead>
@@ -54,14 +53,14 @@ export function OrdersTable(props: {
                             <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                 {invoice.farmer.name + " " + invoice.farmer.surname}
                             </TableCell>
+                            <TableCell>
+                                <OrderStatusSelect key={invoice.id} invoice={invoice}/>
+                            </TableCell>
                             <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
                                 {invoice.orders.length}
                             </TableCell>
                             <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
                                 {formatAmount(invoice.total)}
-                            </TableCell>
-                            <TableCell>
-                                <OrderStatusSelect key={invoice.id} invoice={invoice}/>
                             </TableCell>
                             <TableCell align="right" >
                                 <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>
