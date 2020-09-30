@@ -39,7 +39,6 @@ export default class Orders extends React.Component<IRouteScreenProps>{
     }
 
     openOrderChat(invoice: IFarmInputInvoice){
-        console.log("opening order chat", invoice)
         const type = {
             panelType: SIDE_PANEL_VIEW.ORDER_CHAT,
             data: invoice
