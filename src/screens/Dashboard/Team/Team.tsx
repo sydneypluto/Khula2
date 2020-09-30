@@ -24,6 +24,7 @@ export class Team extends React.Component<TeamProps>{
         raTOGGLE_SIDEPANEL(true, type, true)
     }
 
+    //todo loading indicator and message when there aren't any team members
     componentDidMount(){
         getTeam().then((team: any) => {
             this.setState({ team })
