@@ -33,12 +33,7 @@ class OrderChat extends React.Component<OrderDetailsProps> {
         isEditingProducts: false,
     }
 
-    componentDidMount() {
-    }
-
-    cancel() {
-        raTOGGLE_SIDEPANEL(false, undefined)
-    }
+    componentDidMount() {}
 
     render() {
 
@@ -68,8 +63,6 @@ function mapStateToProps(state: any) {
 export default connect(mapStateToProps)(OrderChat)
 
 function OrderDetailContainer(props: {invoice: IFarmInputInvoice}) {
-
-    const [isEditing, setIsEditing] = useState(false);
 
     function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
@@ -123,6 +116,29 @@ export function OrderProductsTable(props: {
     invoice: IFarmInputInvoice,
 }) {
     const [isEditing, setIsEditing] = useState(false);
+    const [orders, setOrders] = useState(props.invoice.orders.map(order => ({...order})));
+
+    function total(){
+        const sumReducer = (sum: number, order: IFarmInputOrder) => sum + order.price * order.quantity;
+        return orders.reduce(sumReducer, 0)
+    }
+
+    function cloneOrders() {
+        const ordersClone = orders.map(order => ({...order}))
+        ordersClone.forEach(order => order.product = ({...order.product}));
+        return ordersClone;
+    }
+
+    function updateQty(orderIndex: number, qty: number) {
+        const updatedOrders = cloneOrders();
+        updatedOrders[orderIndex].quantity = qty
+        setOrders(updatedOrders)
+    }
+
+    function cancel() {
+        setOrders(props.invoice.orders);
+        setIsEditing(false);
+    }
 
     return (
         <div className="order-products-table-container">
@@ -144,7 +160,7 @@ export function OrderProductsTable(props: {
                             size="small"
                             color="secondary"
                             startIcon={<CloseIcon />}
-                            onClick={() => setIsEditing(false)}
+                            onClick={() => cancel()}
                         >
                             Cancel
                         </Button>
@@ -170,7 +186,7 @@ export function OrderProductsTable(props: {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {props.invoice.orders.map((order: IFarmInputOrder) => (
+                        {orders.map((order: IFarmInputOrder, index: number) => (
                             <TableRow className="order-product-row" key={order.id} >
                                 <TableCell className="order-product-name">
                                     {order.product.name}
@@ -184,7 +200,9 @@ export function OrderProductsTable(props: {
                                             size="small"
                                             defaultValue={order.quantity}
                                             type="number"
-                                            InputProps={{ inputProps: { min: 0} }}                                            variant="outlined"
+                                            InputProps={{ inputProps: { min: 0} }}
+                                            variant="outlined"
+                                            onChange={event => updateQty(index, parseInt(event.target.value))}
                                         /> :
                                         order.quantity
                                     }
@@ -197,9 +215,8 @@ export function OrderProductsTable(props: {
                         <TableRow>
                             <TableCell/>
                             <TableCell/>
-                            <TableCell/>
-                            <TableCell className="total" align="right">
-                                {_NumberWithSpaces(props.invoice.total)}
+                            <TableCell colSpan={2} className="total" align="right">
+                                {_NumberWithSpaces(total())}
                             </TableCell>
                         </TableRow>
                     </TableBody>
