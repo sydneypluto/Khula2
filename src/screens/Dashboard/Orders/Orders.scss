@@ -23,3 +23,73 @@
   }
 
 }
+
+.order-chat-container{
+  .header{
+    font-size: 1.5rem;
+    margin: 1.5rem 0 0 1.5rem;
+    display: flex;
+    align-items: center;
+    .icon-ios-people{
+      margin: 0 0.5rem;
+    }
+  }
+  .sub-header{
+    font-weight: 100;
+    margin: 0.5rem 0 0 1.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .mid-section{
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .order-products-container{
+    width: 100%;
+
+    .heading{
+      font-size: .875rem;
+    }
+
+    .MuiAccordionSummary-root{
+      padding: 0 1.5rem;
+    }
+
+    .MuiAccordionDetails-root{
+      padding-top: 0;
+    }
+
+    .order-products-inner-container{
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      .button-row{
+        padding-bottom: 1rem;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+        width: 100%;
+      }
+
+      .order-products-table{
+        width: 100%;
+
+        .MuiTableCell-root{
+          font-size: 0.75rem;
+        }
+
+        .MuiTableCell-sizeSmall{
+          padding: 0.5rem;
+        }
+
+        .order-product-name{
+          width: 40%;
+        }
+      }
+    }
+  }
+}

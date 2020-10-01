@@ -1,72 +1,34 @@
-import React from 'react'
-import TextField from '@material-ui/core/TextField'
+import React, {useState} from 'react'
 import {raTOGGLE_SIDEPANEL} from 'appredux/actions'
-import {IFarmInputInvoice, ISupplierUserProfile} from "constants/interfaces";
+import {IFarmInputInvoice, IFarmInputOrder, ISupplierUserProfile} from "constants/interfaces";
 import {connect} from "react-redux";
-import moment from "moment";
-import { makeStyles } from '@material-ui/core/styles';
 import Accordion from '@material-ui/core/Accordion';
 import AccordionSummary from '@material-ui/core/AccordionSummary';
 import AccordionDetails from '@material-ui/core/AccordionDetails';
 import Typography from '@material-ui/core/Typography';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import {Box, Button} from '@material-ui/core';
+import EditIcon from '@material-ui/icons/Edit';
+import {_NumberWithSpaces} from "constants/index";
+import TableContainer from "@material-ui/core/TableContainer";
+import Table from "@material-ui/core/Table";
+import TableHead from "@material-ui/core/TableHead";
+import TableRow from "@material-ui/core/TableRow";
+import TableCell from "@material-ui/core/TableCell";
+import TableBody from "@material-ui/core/TableBody";
 
 type OrderDetailsProps = {
     user: ISupplierUserProfile,
     invoice: IFarmInputInvoice
 }
 
-function InputsContainer() {
-
-    const useStyles = makeStyles((theme) => ({
-        root: {
-            width: '100%',
-        },
-        heading: {
-            fontSize: theme.typography.pxToRem(15),
-            fontWeight: theme.typography.fontWeightRegular,
-        },
-    }));
-
-    const classes = useStyles();
-
-    return (
-        <div className={classes.root}>
-            <Accordion>
-                <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
-                    aria-controls="panel1a-content"
-                    id="panel1a-header"
-                >
-                    <Typography className={classes.heading}>Accordion 1</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                    <Typography>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse malesuada lacus ex,
-                        sit amet blandit leo lobortis eget.
-                    </Typography>
-                </AccordionDetails>
-            </Accordion>
-            <Accordion>
-                <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
-                    aria-controls="panel2a-content"
-                    id="panel2a-header"
-                >
-                    <Typography className={classes.heading}>Accordion 2</Typography>
-                </AccordionSummary>
-                <AccordionDetails>
-                    <Typography>
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse malesuada lacus ex,
-                        sit amet blandit leo lobortis eget.
-                    </Typography>
-                </AccordionDetails>
-            </Accordion>
-        </div>
-    );
-}
-
 class OrderChat extends React.Component<OrderDetailsProps> {
+
+    state: {
+        isEditingProducts: boolean
+    } = {
+        isEditingProducts: false,
+    }
 
     componentDidMount() {
     }
@@ -80,12 +42,11 @@ class OrderChat extends React.Component<OrderDetailsProps> {
         const invoice = this.props.invoice
 
         return (
-            //todo create generic side panel container
-            <div className="add-member-container roboto">
+            <div className="order-chat-container roboto">
                 <div>
                     <div className="header">Order Chat</div>
                     <div className="sub-header">{invoice.invoiceNumber}</div>
-                    <InputsContainer/>
+                    <ProductInfoContainer invoice={invoice}/>
                 </div>
             </div>
         )
@@ -99,3 +60,74 @@ function mapStateToProps(state: any) {
 }
 
 export default connect(mapStateToProps)(OrderChat)
+
+function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
+
+    const [isEditing, setIsEditing] = useState(false);
+
+    return (
+        <div className="order-products-container">
+            <Accordion>
+                <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    aria-controls="panel1a-content"
+                    id="panel1a-header"
+                >
+                    <Typography className="heading">Product Information</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                    <Box className="order-products-inner-container">
+                        <Box className="button-row">
+                            <Button
+                                size="small"
+                                variant="contained"
+                                color="primary"
+                                startIcon={<EditIcon />}
+                            >
+                                Edit
+                            </Button>
+                        </Box>
+                        <OrderProductsTable invoice={props.invoice}/>
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
+        </div>
+    );
+}
+
+export function OrderProductsTable(props: {
+    invoice: IFarmInputInvoice,
+}) {
+    return (
+        <TableContainer className="order-products-table">
+            <Table className="order-products-table" aria-label="order products table" size="small">
+                <TableHead>
+                    <TableRow>
+                        <TableCell>Product</TableCell>
+                        <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
+                        <TableCell align="right">Qty</TableCell>
+                        <TableCell align="right">Total&nbsp;(R)</TableCell>
+                    </TableRow>
+                </TableHead>
+                <TableBody>
+                    {props.invoice.orders.map((order: IFarmInputOrder) => (
+                        <TableRow className="order-product-row" key={order.id} >
+                            <TableCell className="order-product-name">
+                                {order.product.name}
+                            </TableCell>
+                            <TableCell align="right">
+                                {_NumberWithSpaces(order.price)}
+                            </TableCell>
+                            <TableCell align="right">
+                                {order.quantity}
+                            </TableCell>
+                            <TableCell align="right">
+                                {_NumberWithSpaces(order.price * order.quantity)}
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </TableContainer>
+    );
+}
