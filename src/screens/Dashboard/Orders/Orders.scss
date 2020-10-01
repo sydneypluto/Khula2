@@ -152,6 +152,10 @@
           width: 40%;
         }
 
+        .order-product-qty{
+          width: 20%;
+        }
+
         .MuiTableCell-head{
           color: $khula-charcoal;
         }
@@ -168,10 +172,15 @@
         .MuiInputBase-input{
           font-weight: 300;
           font-size: 0.75rem;
+          padding: 0.4rem;
         }
 
         .MuiInput-underline:before {
           border: none !important;
+        }
+
+        .total{
+          font-weight: 500;
         }
       }
     }

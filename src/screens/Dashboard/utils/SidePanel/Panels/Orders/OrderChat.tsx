@@ -7,7 +7,7 @@ import AccordionSummary from '@material-ui/core/AccordionSummary';
 import AccordionDetails from '@material-ui/core/AccordionDetails';
 import Typography from '@material-ui/core/Typography';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import {Box, Button, Divider} from '@material-ui/core';
+import {Box, Button, Divider, TextField} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import CloseIcon from '@material-ui/icons/Close';
 import SaveIcon from '@material-ui/icons/Save';
@@ -178,14 +178,30 @@ export function OrderProductsTable(props: {
                                 <TableCell align="right">
                                     {_NumberWithSpaces(order.price)}
                                 </TableCell>
-                                <TableCell align="right">
-                                    {order.quantity}
+                                <TableCell className="order-product-qty" align="right">
+                                    {isEditing ?
+                                        <TextField
+                                            size="small"
+                                            defaultValue={order.quantity}
+                                            type="number"
+                                            InputProps={{ inputProps: { min: 0} }}                                            variant="outlined"
+                                        /> :
+                                        order.quantity
+                                    }
                                 </TableCell>
                                 <TableCell align="right">
                                     {_NumberWithSpaces(order.price * order.quantity)}
                                 </TableCell>
                             </TableRow>
                         ))}
+                        <TableRow>
+                            <TableCell/>
+                            <TableCell/>
+                            <TableCell/>
+                            <TableCell className="total" align="right">
+                                {_NumberWithSpaces(props.invoice.total)}
+                            </TableCell>
+                        </TableRow>
                     </TableBody>
                 </Table>
             </TableContainer>
