@@ -63,9 +63,9 @@ export function OrdersTable(props: {
                                 {formatAmount(invoice.total)}
                             </TableCell>
                             <TableCell align="right" >
-                                <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>
-                                    <LaunchIcon fontSize="inherit"/>
-                                </IconButton>
+                                {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
+                                {/*    <LaunchIcon fontSize="inherit"/>*/}
+                                {/*</IconButton>*/}
                                 <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
                                     <ChatBubbleOutlineIcon fontSize="inherit"/>
                                 </IconButton>

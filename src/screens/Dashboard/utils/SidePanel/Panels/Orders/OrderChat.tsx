@@ -7,8 +7,10 @@ import AccordionSummary from '@material-ui/core/AccordionSummary';
 import AccordionDetails from '@material-ui/core/AccordionDetails';
 import Typography from '@material-ui/core/Typography';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import {Box, Button} from '@material-ui/core';
+import {Box, Button, Divider} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
+import CloseIcon from '@material-ui/icons/Close';
+import SaveIcon from '@material-ui/icons/Save';
 import {_NumberWithSpaces} from "constants/index";
 import TableContainer from "@material-ui/core/TableContainer";
 import Table from "@material-ui/core/Table";
@@ -16,6 +18,7 @@ import TableHead from "@material-ui/core/TableHead";
 import TableRow from "@material-ui/core/TableRow";
 import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
+import moment from "moment";
 
 type OrderDetailsProps = {
     user: ISupplierUserProfile,
@@ -44,8 +47,11 @@ class OrderChat extends React.Component<OrderDetailsProps> {
         return (
             <div className="order-chat-container roboto">
                 <div>
-                    <div className="header">Order Chat</div>
+                    <div className="header">Order</div>
                     <div className="sub-header">{invoice.invoiceNumber}</div>
+                    <Divider variant="middle" />
+                    <OrderDetailContainer invoice={invoice}/>
+                    <Divider variant="middle" />
                     <ProductInfoContainer invoice={invoice}/>
                 </div>
             </div>
@@ -60,6 +66,39 @@ function mapStateToProps(state: any) {
 }
 
 export default connect(mapStateToProps)(OrderChat)
+
+function OrderDetailContainer(props: {invoice: IFarmInputInvoice}) {
+
+    const [isEditing, setIsEditing] = useState(false);
+
+    function formatDate(date: Date): string {
+        return moment(date).format("YYYY-MM-DD");
+    }
+
+    return (
+        <div className="order-detail-container">
+            <Accordion>
+                <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    aria-controls="panel1a-content"
+                    id="panel1a-header"
+                >
+                    <Typography className="heading">Details</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                    <Box className="order-detail-inner-container">
+                        <Box className="date-container">
+                            Date: {formatDate(new Date(parseInt(props.invoice.insertedDate)))}
+                        </Box>
+                        <Box className="farmers-container">
+                            Farmer: {props.invoice.farmer.name + " " + props.invoice.farmer.surname}
+                        </Box>
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
+        </div>
+    );
+}
 
 function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
 
@@ -78,16 +117,41 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
                 <AccordionDetails>
                     <Box className="order-products-inner-container">
                         <Box className="button-row">
-                            <Button
-                                size="small"
-                                variant="contained"
-                                color="primary"
-                                startIcon={<EditIcon />}
-                            >
-                                Edit
-                            </Button>
+                            {!isEditing ?
+                                <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    startIcon={<EditIcon />}
+                                    onClick={() => setIsEditing(true)}
+                                >
+                                    Edit
+                                </Button>
+                                :
+                                <div>
+                                    <Button
+                                        style={{marginRight: "0.5rem"}}
+                                        size="small"
+                                        variant="contained"
+                                        color="secondary"
+                                        startIcon={<CloseIcon />}
+                                        onClick={() => setIsEditing(false)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        size="small"
+                                        variant="contained"
+                                        color="primary"
+                                        startIcon={<SaveIcon />}
+                                        onClick={() => setIsEditing(false)}
+                                    >
+                                        Save
+                                    </Button>
+                                </div>
+                            }
                         </Box>
-                        <OrderProductsTable invoice={props.invoice}/>
+                        <OrderProductsTable invoice={props.invoice} isEditing={isEditing}/>
                     </Box>
                 </AccordionDetails>
             </Accordion>
@@ -97,6 +161,7 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
 
 export function OrderProductsTable(props: {
     invoice: IFarmInputInvoice,
+    isEditing: boolean
 }) {
     return (
         <TableContainer className="order-products-table">

@@ -49,16 +49,9 @@ class OrderDetails extends React.Component<OrderDetailsProps> {
             <div className="add-member-container roboto">
                 <div>
                     <div className="header">Order Details</div>
+                    <div className="sub-header">{invoice.invoiceNumber}</div>
                     <div className="form">
                         <form noValidate autoComplete="off">
-                            <TextField
-                                disabled
-                                className="text-input"
-                                label="Invoice Number"
-                                variant="outlined"
-                                value={invoice.invoiceNumber}
-                            />
-                            <br/>
                             <TextField
                                 disabled
                                 className="text-input"
