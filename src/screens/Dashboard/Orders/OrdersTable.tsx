@@ -24,7 +24,7 @@ export function OrdersTable(props: {
     }
 
     function formatAmount(amount: number): string {
-        return "R " + _NumberWithSpaces(amount);
+        return _NumberWithSpaces(amount);
     }
 
     return (
