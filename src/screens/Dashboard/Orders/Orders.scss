@@ -1,25 +1,47 @@
 .orders-container {
   margin:2rem;
+  color: $khula-charcoal;
 
   .orders-title{
     font-size:1.4rem;
     margin-bottom: 2rem;
+    color: $khula-charcoal;
   }
 
   .orders-section{
 
-    .order-row{
-      font-weight: 300;
-    }
+    .orders-table{
 
-    .MuiInput-underline:before {
-      border: none !important;
-    }
+      .order-row{
+        font-weight: 300;
+      }
 
-    .order-row:hover{
-      background-color: $hover-background;
-    }
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
 
+      .MuiTableCell-body{
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .MuiInput-root {
+        padding: 0 !important;
+      }
+
+      .MuiInputBase-input{
+        font-weight: 300;
+        font-size: 0.875rem;
+      }
+
+      .MuiInput-underline:before {
+        border: none !important;
+      }
+
+      .order-row:hover{
+        background-color: $hover-background;
+      }
+    }
   }
 
 }
