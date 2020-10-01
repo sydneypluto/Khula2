@@ -112,16 +112,16 @@ function OrderStatusSelect(props: {invoice: IFarmInputInvoice}) {
             >
                 {allOrderStatuses.map(status => <option key={status} value={status}>{status}</option>)}
             </Select>
-            <Dialog disableBackdropClick disableEscapeKeyDown open={open} onClose={handleCancel}>
-                <DialogTitle>{props.invoice.invoiceNumber} - Update order status</DialogTitle>
-                <DialogContent>
+            <Dialog className="order-confirmation-dialog" disableEscapeKeyDown open={open} onClose={handleCancel}>
+                <DialogTitle className="heading">{props.invoice.invoiceNumber} - Update order status</DialogTitle>
+                <DialogContent className="body">
                     Are you sure you want to update the order status?
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={handleCancel} color="primary">
+                    <Button className="cancel-button" onClick={handleCancel}>
                         Cancel
                     </Button>
-                    <Button onClick={handleAccept} color="primary">
+                    <Button className="accept-button" onClick={handleAccept}>
                         Update
                     </Button>
                 </DialogActions>
