@@ -101,9 +101,6 @@ function OrderDetailContainer(props: {invoice: IFarmInputInvoice}) {
 }
 
 function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
-
-    const [isEditing, setIsEditing] = useState(false);
-
     return (
         <div className="order-products-container">
             <Accordion>
@@ -115,44 +112,7 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
                     <Typography className="heading">Product Information</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                    <Box className="order-products-inner-container">
-                        <Box className="button-row">
-                            {!isEditing ?
-                                <Button
-                                    size="small"
-                                    variant="contained"
-                                    color="primary"
-                                    startIcon={<EditIcon />}
-                                    onClick={() => setIsEditing(true)}
-                                >
-                                    Edit
-                                </Button>
-                                :
-                                <div>
-                                    <Button
-                                        style={{marginRight: "0.5rem"}}
-                                        size="small"
-                                        variant="contained"
-                                        color="secondary"
-                                        startIcon={<CloseIcon />}
-                                        onClick={() => setIsEditing(false)}
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        size="small"
-                                        variant="contained"
-                                        color="primary"
-                                        startIcon={<SaveIcon />}
-                                        onClick={() => setIsEditing(false)}
-                                    >
-                                        Save
-                                    </Button>
-                                </div>
-                            }
-                        </Box>
-                        <OrderProductsTable invoice={props.invoice} isEditing={isEditing}/>
-                    </Box>
+                    <OrderProductsTable invoice={props.invoice}/>
                 </AccordionDetails>
             </Accordion>
         </div>
@@ -161,38 +121,74 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
 
 export function OrderProductsTable(props: {
     invoice: IFarmInputInvoice,
-    isEditing: boolean
 }) {
+    const [isEditing, setIsEditing] = useState(false);
+
     return (
-        <TableContainer className="order-products-table">
-            <Table className="order-products-table" aria-label="order products table" size="small">
-                <TableHead>
-                    <TableRow>
-                        <TableCell>Product</TableCell>
-                        <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
-                        <TableCell align="right">Qty</TableCell>
-                        <TableCell align="right">Total&nbsp;(R)</TableCell>
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {props.invoice.orders.map((order: IFarmInputOrder) => (
-                        <TableRow className="order-product-row" key={order.id} >
-                            <TableCell className="order-product-name">
-                                {order.product.name}
-                            </TableCell>
-                            <TableCell align="right">
-                                {_NumberWithSpaces(order.price)}
-                            </TableCell>
-                            <TableCell align="right">
-                                {order.quantity}
-                            </TableCell>
-                            <TableCell align="right">
-                                {_NumberWithSpaces(order.price * order.quantity)}
-                            </TableCell>
+        <div className="order-products-table-container">
+            <Box className="button-row">
+                {!isEditing ?
+                    <Button
+                        className="primary-button"
+                        size="small"
+                        color="primary"
+                        startIcon={<EditIcon />}
+                        onClick={() => setIsEditing(true)}
+                    >
+                        Edit
+                    </Button>
+                    :
+                    <div>
+                        <Button
+                            style={{marginRight: "0.5rem"}}
+                            size="small"
+                            color="secondary"
+                            startIcon={<CloseIcon />}
+                            onClick={() => setIsEditing(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            className="primary-button"
+                            size="small"
+                            startIcon={<SaveIcon />}
+                            onClick={() => setIsEditing(false)}
+                        >
+                            Save
+                        </Button>
+                    </div>
+                }
+            </Box>
+            <TableContainer className="order-products-table">
+                <Table className="order-products-table" aria-label="order products table" size="small">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell>Product</TableCell>
+                            <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
+                            <TableCell align="right">Qty</TableCell>
+                            <TableCell align="right">Total&nbsp;(R)</TableCell>
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                        {props.invoice.orders.map((order: IFarmInputOrder) => (
+                            <TableRow className="order-product-row" key={order.id} >
+                                <TableCell className="order-product-name">
+                                    {order.product.name}
+                                </TableCell>
+                                <TableCell align="right">
+                                    {_NumberWithSpaces(order.price)}
+                                </TableCell>
+                                <TableCell align="right">
+                                    {order.quantity}
+                                </TableCell>
+                                <TableCell align="right">
+                                    {_NumberWithSpaces(order.price * order.quantity)}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+        </div>
     );
 }

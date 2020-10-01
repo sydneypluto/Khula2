@@ -120,7 +120,7 @@
 
   .order-products-container{
 
-    .order-products-inner-container{
+    .order-products-table-container{
       display: flex;
       flex-direction: column;
       width: 100%;
@@ -131,6 +131,10 @@
         flex-direction: row;
         justify-content: flex-end;
         width: 100%;
+
+        .primary-button{
+          color: $khula-green;
+        }
       }
 
       .order-products-table{
