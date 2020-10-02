@@ -63,6 +63,10 @@
 }
 
 .order-chat-container{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
   .header{
     font-size: 1.5rem;
     margin: 1.5rem 0 0 1.5rem;
@@ -183,6 +187,78 @@
           font-weight: 500;
         }
       }
+    }
+  }
+}
+
+.order-chat-comp-container{
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+
+  .order-chat-comp-inner{
+    padding: 1.5rem;
+    margin-bottom: 7rem;
+
+    .received-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      margin-bottom: 1rem;
+    }
+
+    .sent-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .MuiCardContent-root{
+      padding: 0.5rem;
+    }
+
+    .sent-message{
+      background-color: #F2FFFA;
+    }
+
+    .message-text{
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+      font-weight: 300;
+    }
+  }
+
+  .order-chat-input-container{
+    width: 100%;
+    background-color: $bg-color;
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    padding: 1rem;
+
+    .text-input{
+      flex: 1;
+      font-size: 0.875rem;
+    }
+
+    .text-input .MuiOutlinedInput-root{
+      border-radius: 50px;
+      border-width: 0;
+      background-color: $white;
+      margin-right: 1rem;
+    }
+
+    .MuiInputBase-input{
+      font-weight: 300;
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+    }
+
+    .send-button{
+      margin-right: 2rem;
     }
   }
 }

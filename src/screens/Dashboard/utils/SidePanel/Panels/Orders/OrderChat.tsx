@@ -1,5 +1,4 @@
 import React, {useState} from 'react'
-import {raTOGGLE_SIDEPANEL} from 'appredux/actions'
 import {IFarmInputInvoice, IFarmInputOrder, ISupplierUserProfile} from "constants/interfaces";
 import {connect} from "react-redux";
 import Accordion from '@material-ui/core/Accordion';
@@ -19,6 +18,7 @@ import TableRow from "@material-ui/core/TableRow";
 import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
 import moment from "moment";
+import OrderChatComp, {Message} from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderChatComp";
 
 type OrderDetailsProps = {
     user: ISupplierUserProfile,
@@ -28,27 +28,55 @@ type OrderDetailsProps = {
 class OrderChat extends React.Component<OrderDetailsProps> {
 
     state: {
-        isEditingProducts: boolean
+        isEditingProducts: boolean,
+        messages: Message[],
     } = {
         isEditingProducts: false,
+        messages: [
+            {isMe: false, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: false, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: false, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: false, text: "I've accepted"},
+            {isMe: false, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: false, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+            {isMe: true, text: "I've accepted"},
+        ]
     }
 
     componentDidMount() {}
 
+    handleProductUpdates(orders: IFarmInputOrder[]){
+        orders.forEach(order => {
+            this.addMessage({isMe: true, text: `Update ${order.product.name} qty to ${order.quantity}`})
+        })
+    }
+
+    addMessage(message: Message){
+        const messages = this.state.messages
+        messages.push(message)
+        this.setState({ messages })
+    }
+
     render() {
 
         const invoice = this.props.invoice
+        const {messages} = this.state
 
         return (
             <div className="order-chat-container roboto">
-                <div>
-                    <div className="header">Order</div>
-                    <div className="sub-header">{invoice.invoiceNumber}</div>
-                    <Divider variant="middle" />
-                    <OrderDetailContainer invoice={invoice}/>
-                    <Divider variant="middle" />
-                    <ProductInfoContainer invoice={invoice}/>
-                </div>
+                <div className="header">Order</div>
+                <div className="sub-header">{invoice.invoiceNumber}</div>
+                <Divider variant="middle" />
+                <OrderDetailContainer invoice={invoice}/>
+                <Divider variant="middle" />
+                <ProductInfoContainer invoice={invoice} onOrderUpdate={updatedOrders => this.handleProductUpdates(updatedOrders)}/>
+                <OrderChatComp messages={messages} onMessageSend={(message) => this.addMessage(message)}/>
             </div>
         )
     }
@@ -93,7 +121,16 @@ function OrderDetailContainer(props: {invoice: IFarmInputInvoice}) {
     );
 }
 
-function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
+function ProductInfoContainer(props: {invoice: IFarmInputInvoice, onOrderUpdate: (orders: IFarmInputOrder[]) => any}) {
+
+    function updatedOrders(orders: IFarmInputOrder[]) {
+        const originalOrders = props.invoice.orders;
+        //todo fix this hack
+        const updatedOrders = orders.filter((order, index) => originalOrders[index].quantity !== order.quantity);
+        props.onOrderUpdate(updatedOrders)
+        console.log("updated orders", updatedOrders)
+    }
+
     return (
         <div className="order-products-container">
             <Accordion>
@@ -105,7 +142,7 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
                     <Typography className="heading">Product Information</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                    <OrderProductsTable invoice={props.invoice}/>
+                    <OrderProductsTable invoice={props.invoice} onOrderChange={orders => updatedOrders(orders)}/>
                 </AccordionDetails>
             </Accordion>
         </div>
@@ -114,6 +151,7 @@ function ProductInfoContainer(props: {invoice: IFarmInputInvoice}) {
 
 export function OrderProductsTable(props: {
     invoice: IFarmInputInvoice,
+    onOrderChange: (orders: IFarmInputOrder[]) => any,
 }) {
     const [isEditing, setIsEditing] = useState(false);
     const [orders, setOrders] = useState(props.invoice.orders.map(order => ({...order})));
@@ -137,6 +175,11 @@ export function OrderProductsTable(props: {
 
     function cancel() {
         setOrders(props.invoice.orders);
+        setIsEditing(false);
+    }
+
+    function submit(){
+        props.onOrderChange(orders);
         setIsEditing(false);
     }
 
@@ -168,7 +211,7 @@ export function OrderProductsTable(props: {
                             className="primary-button"
                             size="small"
                             startIcon={<SaveIcon />}
-                            onClick={() => setIsEditing(false)}
+                            onClick={() => submit()}
                         >
                             Save
                         </Button>
