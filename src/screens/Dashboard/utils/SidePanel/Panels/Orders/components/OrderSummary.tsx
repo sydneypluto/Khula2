@@ -15,7 +15,7 @@ export function OrderSummary(props: { invoice: IFarmInputInvoice }) {
     }
 
     return (
-        <div className="order-detail-container">
+        <div className="order-summary-container">
             <Accordion>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon/>}
@@ -25,7 +25,7 @@ export function OrderSummary(props: { invoice: IFarmInputInvoice }) {
                     <Typography className="heading">Details</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                    <Box className="order-detail-inner-container">
+                    <Box className="order-summary-inner-container">
                         <Box className="date-container">
                             Date: {formatDate(new Date(parseInt(props.invoice.insertedDate)))}
                         </Box>

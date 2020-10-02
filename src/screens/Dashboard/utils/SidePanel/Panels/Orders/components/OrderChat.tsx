@@ -36,7 +36,7 @@ export default class OrderChat extends React.Component<OrderChatProps>{
         const { text } = this.state
 
         return (
-            <div className="order-chat-comp-container">
+            <div className="order-chat-container">
                 <div className="order-chat-comp-inner">
                     {messages.map(message => (
                         <Box className={message.isMe ? "sent-message-container" : "received-message-container"}>

@@ -77,6 +77,7 @@
       margin: 0 0.5rem;
     }
   }
+
   .sub-header{
     font-weight: 100;
     margin: 0.5rem 0 0 1.5rem;
@@ -90,7 +91,7 @@
     justify-content: space-evenly;
   }
 
-  .order-products-container, .order-detail-container{
+  .order-summary-container, .order-products-container{
     width: 100%;
 
     .heading{
@@ -107,11 +108,10 @@
     }
   }
 
-  .order-detail-container{
-
+  .order-summary-container{
     font-size: .875rem;
 
-    .order-detail-inner-container{
+    .order-summary-inner-container{
       display: flex;
       flex-direction: column;
       width: 100%;
@@ -121,77 +121,77 @@
     }
 
   }
+}
 
-  .order-products-container{
+.order-products-container{
 
-    .order-products-table-container{
+  .order-products-table-container{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    .button-row{
+      padding-bottom: 1rem;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
+      justify-content: flex-end;
       width: 100%;
 
-      .button-row{
-        padding-bottom: 1rem;
-        display: flex;
-        flex-direction: row;
-        justify-content: flex-end;
-        width: 100%;
+      .primary-button{
+        color: $khula-green;
+      }
+    }
 
-        .primary-button{
-          color: $khula-green;
-        }
+    .order-products-table{
+      width: 100%;
+
+      .MuiTableCell-root{
+        font-size: 0.75rem;
       }
 
-      .order-products-table{
-        width: 100%;
+      .MuiTableCell-sizeSmall{
+        padding: 0.5rem;
+      }
 
-        .MuiTableCell-root{
-          font-size: 0.75rem;
-        }
+      .order-product-name{
+        width: 40%;
+      }
 
-        .MuiTableCell-sizeSmall{
-          padding: 0.5rem;
-        }
+      .order-product-qty{
+        width: 20%;
+      }
 
-        .order-product-name{
-          width: 40%;
-        }
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
 
-        .order-product-qty{
-          width: 20%;
-        }
+      .MuiTableCell-body{
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
 
-        .MuiTableCell-head{
-          color: $khula-charcoal;
-        }
+      .MuiInput-root {
+        padding: 0 !important;
+      }
 
-        .MuiTableCell-body{
-          color: $khula-charcoal;
-          font-weight: 300;
-        }
+      .MuiInputBase-input{
+        font-weight: 300;
+        font-size: 0.75rem;
+        padding: 0.4rem;
+      }
 
-        .MuiInput-root {
-          padding: 0 !important;
-        }
+      .MuiInput-underline:before {
+        border: none !important;
+      }
 
-        .MuiInputBase-input{
-          font-weight: 300;
-          font-size: 0.75rem;
-          padding: 0.4rem;
-        }
-
-        .MuiInput-underline:before {
-          border: none !important;
-        }
-
-        .total{
-          font-weight: 500;
-        }
+      .total{
+        font-weight: 500;
       }
     }
   }
 }
 
-.order-chat-comp-container{
+.order-chat-container{
   width: 100%;
   flex: 1;
   overflow: auto;
