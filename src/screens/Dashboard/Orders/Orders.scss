@@ -1,0 +1,264 @@
+.orders-container {
+  margin:2rem;
+  color: $khula-charcoal;
+
+  .orders-title{
+    font-size:1.4rem;
+    margin-bottom: 2rem;
+    color: $khula-charcoal;
+  }
+
+  .orders-section{
+
+    .orders-table{
+
+      .order-row{
+        font-weight: 300;
+      }
+
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
+
+      .MuiTableCell-body{
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .MuiInput-root {
+        padding: 0 !important;
+      }
+
+      .MuiInputBase-input{
+        font-weight: 300;
+        font-size: 0.875rem;
+      }
+
+      .MuiInput-underline:before {
+        border: none !important;
+      }
+
+      .order-row:hover{
+        background-color: $hover-background;
+      }
+    }
+  }
+}
+
+.order-confirmation-dialog{
+
+  .heading h2{
+    font-size:1.2rem;
+    color: $khula-charcoal;
+    font-weight: 300;
+  }
+
+  .body{
+    color: $khula-charcoal;
+  }
+
+  .accept-button{
+    color: $khula-green;
+  }
+}
+
+.order-chat-container{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .header{
+    font-size: 1.5rem;
+    margin: 1.5rem 0 0 1.5rem;
+    display: flex;
+    align-items: center;
+    color: $khula-charcoal;
+    .icon-ios-people{
+      margin: 0 0.5rem;
+    }
+  }
+
+  .sub-header{
+    font-weight: 100;
+    margin: 0.5rem 0 0 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .mid-section{
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .order-summary-container, .order-products-container{
+    width: 100%;
+
+    .heading{
+      font-size: .875rem;
+      color: $khula-charcoal;
+    }
+
+    .MuiAccordionSummary-root{
+      padding: 0 1.5rem;
+    }
+
+    .MuiAccordionDetails-root{
+      padding-top: 0;
+    }
+  }
+
+  .order-summary-container{
+    font-size: .875rem;
+
+    .order-summary-inner-container{
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      color: $khula-charcoal;
+    }
+
+  }
+}
+
+.order-products-container{
+
+  .order-products-table-container{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    .button-row{
+      padding-bottom: 1rem;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      width: 100%;
+
+      .primary-button{
+        color: $khula-green;
+      }
+    }
+
+    .order-products-table{
+      width: 100%;
+
+      .MuiTableCell-root{
+        font-size: 0.75rem;
+      }
+
+      .MuiTableCell-sizeSmall{
+        padding: 0.5rem;
+      }
+
+      .order-product-name{
+        width: 40%;
+      }
+
+      .order-product-qty{
+        width: 20%;
+      }
+
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
+
+      .MuiTableCell-body{
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .MuiInput-root {
+        padding: 0 !important;
+      }
+
+      .MuiInputBase-input{
+        font-weight: 300;
+        font-size: 0.75rem;
+        padding: 0.4rem;
+      }
+
+      .MuiInput-underline:before {
+        border: none !important;
+      }
+
+      .total{
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.order-chat-container{
+  width: 100%;
+  flex: 1;
+  overflow: auto;
+
+  .order-chat-comp-inner{
+    padding: 1.5rem;
+    margin-bottom: 7rem;
+
+    .received-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      margin-bottom: 1rem;
+    }
+
+    .sent-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .MuiCardContent-root{
+      padding: 0.5rem;
+    }
+
+    .sent-message{
+      background-color: #F2FFFA;
+    }
+
+    .message-text{
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+      font-weight: 300;
+    }
+  }
+
+  .order-chat-input-container{
+    width: 100%;
+    background-color: $bg-color;
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    padding: 1rem;
+
+    .text-input{
+      flex: 1;
+      font-size: 0.875rem;
+    }
+
+    .text-input .MuiOutlinedInput-root{
+      border-radius: 50px;
+      border-width: 0;
+      background-color: $white;
+      margin-right: 1rem;
+    }
+
+    .MuiInputBase-input{
+      font-weight: 300;
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+    }
+
+    .send-button{
+      margin-right: 2rem;
+    }
+  }
+}

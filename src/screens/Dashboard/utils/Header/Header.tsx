@@ -1,12 +1,12 @@
 import React from 'react'
 import Logo from 'assets/images/Logo.svg'
 import { connect } from 'react-redux';
-import { IClientUserProfile, ICartItem } from 'constants/interfaces';
+import { ISupplierUserProfile, ICartItem } from 'constants/interfaces';
 import { raTOGGLE_SIDEPANEL } from 'appredux/actions';
 import { SIDE_PANEL_VIEW } from 'constants/index';
 
 type HeaderProps = {
-  user: IClientUserProfile
+  user: ISupplierUserProfile
   cart: Array<ICartItem>
 }
 class Header extends React.Component<HeaderProps> {
@@ -16,7 +16,7 @@ class Header extends React.Component<HeaderProps> {
     profilePicture: ""
   }
   componentDidMount() {
-    this.setState({profilePicture:this.props.user.picture})
+    this.setState({profilePicture: this.props.user.pictureUrl})
   }
   onError() {
       this.setState({ profilePicture: `http://khula.co.za/images/user.png` })
@@ -32,12 +32,6 @@ class Header extends React.Component<HeaderProps> {
             <div className="logo">
               <img src={Logo} alt="logo" />
             </div>
-            {
-              user.company && user.company.image && user.company.image.length>0 &&
-              <div className="company-logo">
-                <img src={user.company.image} alt="logo" />
-              </div>
-            }
           </div>
           <div className="links">
             <div className="links-ic">
@@ -51,7 +45,7 @@ class Header extends React.Component<HeaderProps> {
             </div>
             <div className="profile-container">
               <span className="profile-name">{user.name} {user.surname}</span>
-              <img className="profile-ic" src={"https://picsum.photos/200"} alt="user-profile" onError={(e) => this.onError()}/>
+              <img className="profile-ic" src={profilePicture} alt="user-profile" onError={(e) => this.onError()}/>
             </div>
           </div>
         </div>

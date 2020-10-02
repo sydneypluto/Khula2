@@ -6,12 +6,13 @@ import Header from './utils/Header/Header';
 import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
 import Accounts from './Accounts/Accounts';
-import Deliveries from './Deliveries/Deliveries';
+import Orders from './Orders/Orders';
 import Products from './Products/Products';
 import Farmers from './Farmers/Farmers';
 import Analytics from './Analytics/Analytics';
 import Vouchers from './Vouchers/Vouchers';
-import Team from './Team/Team';
+import {Team} from "screens/Dashboard/Team/Team";
+
 type DashboardProps = {
     history?:any
 }
@@ -37,7 +38,7 @@ class Dashboard extends React.Component<DashboardProps> {
                         <Switch>
                             <Route path="/" exact component={Overview} />
                             <Route path="/my-accounts" exact component={Accounts}/>
-                            <Route path="/deliveries" exact component={Deliveries}/>
+                            <Route path="/orders" exact component={Orders}/>
                             <Route path="/products" exact component={Products}/>
                             <Route path="/your-farmers" exact component={Farmers}/>
                             <Route path="/analytics" exact component={Analytics}/>

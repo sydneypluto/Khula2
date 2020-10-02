@@ -9,7 +9,7 @@ import { Loader } from './components';
 import Dashboard from 'screens/Dashboard/Dashboard';
 import Login from 'screens/Auth/Login/Login';
 import { lshGETAUTH } from 'constants/LocalStorageService';
-import { apiGETMYDASHBOARDPROFILE } from 'constants/Api';
+import { saveMyProfile } from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
 
 type AppProps = {
@@ -29,13 +29,11 @@ class App extends React.Component<AppProps> {
     NavigationService.setTopLevelNavigator(history)
     dotenv.config()
     console.log("Environment:",process.env.REACT_APP_ENV)
-    /****
-     * TO-DO: Auth Checks
     if (JSON.stringify(user) === "{}") {
       this.setState({ loading: true }, () => {
         lshGETAUTH().then(token => {
           if (token) {
-            apiGETMYDASHBOARDPROFILE().then(() => {
+            saveMyProfile().then(() => {
               const pathName=history.location?history.location.pathname?history.location.pathname:"":""
               this.setState({ loading: false })
               if(pathName.indexOf("login")>-1){
@@ -48,7 +46,7 @@ class App extends React.Component<AppProps> {
           }
         }).catch((e)=>console.log("error:",e))
       })
-    }*/
+    }
   }
   render() {
     const { loading } = this.state

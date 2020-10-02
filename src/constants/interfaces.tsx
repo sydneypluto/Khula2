@@ -74,21 +74,46 @@ export interface IFarmProfile {
     electricity?: any
     insurance?: any
 }
-export interface IClientUserProfile {
+export interface ISupplierUserProfile {
+    id: string
     name: string
     surname: string
     email: string
     phone: string
-    location?: string
-    insertedOn?: string
-    updateDate?: string
-    picture?: string
+    address?: string
+    pictureUrl?: string
     latlong?: string
-    active: boolean
-    clientRole: number
-    resetPasswordToken?: string
-    verified?: boolean
-    company?: ICompanyProfile
+    isActive: boolean
+    depot?: IDepot
+}
+export interface IDepot {
+    id: number
+    nulandisId: number
+    code: string
+    name: string
+    isActive: boolean
+    contact: string
+    phone: string
+    address1: string
+    address2: string
+    address3: string
+    address4: string
+    address5: string
+    latitude: string
+    longitude: string
+}
+export interface ISupplierUserInput {
+    id?: string
+    name?: string
+    surname?: string
+    email?: string
+    password?: string
+    phone?: string
+    address?: string
+    pictureUrl?: string
+    latlong?: string
+    isActive?: boolean
+    depotId?: number
 }
 export interface ICompanyProfile {
     id: number
@@ -269,4 +294,59 @@ export interface IFarmerFilter {
     province?: Array<string>
     produceType?: Array<any>
     lookingForFunding?: Boolean
+}
+
+export interface IFarmInputInvoice {
+    id: number
+    invoiceNumber: string
+    insertedDate: string
+    updatedDate: string
+    isPaid: boolean
+    latitude: string
+    longitude: string
+    address: string
+    total: number
+    outstanding: number
+    farmer: IFarmer
+    orders: IFarmInputOrder[]
+    orderStatus: [{
+        index: number
+        status: OrderStep
+        description: string
+    }]
+}
+
+export type OrderStep = "PENDING" | "IN_PROGRESS" | "COMPLETED"
+
+export interface IFarmer {
+    id: number
+    name: string
+    surname: string
+    email: string
+    phone: string
+    image: string
+}
+
+export interface IFarmInputOrder {
+    id: number
+    product: IFarmInputProduct
+    quantity: number
+    price: number
+    isDelivered: boolean
+    dueDate: string
+}
+
+export interface IFarmInputProduct{
+    id: number
+    name: string
+    price: number
+    category: string
+    stockCode: string
+    size: number
+    measurement: string
+    grade: string
+    isActive: boolean
+    activeIngredient: string
+    tradeName: string
+    image: string
 }
