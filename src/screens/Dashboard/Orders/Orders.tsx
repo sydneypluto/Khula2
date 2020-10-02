@@ -30,10 +30,9 @@ export default class Orders extends React.Component<IRouteScreenProps>{
         })
     }
 
-    //todo rename to order detail
-    openOrderChat(invoice: IFarmInputInvoice){
+    openOrderDetail(invoice: IFarmInputInvoice){
         const type = {
-            panelType: SIDE_PANEL_VIEW.ORDER_CHAT,
+            panelType: SIDE_PANEL_VIEW.ORDER_DETAIL,
             data: invoice
         }
         raTOGGLE_SIDEPANEL(true, type, true);
@@ -54,8 +53,8 @@ export default class Orders extends React.Component<IRouteScreenProps>{
                         <div className="orders-section">
                             <OrdersTable
                                 invoices={invoices}
-                                onInvoiceSelect={invoice => this.openOrderChat(invoice)}
-                                onInvoiceChat={invoice => this.openOrderChat(invoice)}
+                                onInvoiceSelect={invoice => this.openOrderDetail(invoice)}
+                                onInvoiceChat={invoice => this.openOrderDetail(invoice)}
                             />
                         </div>
                 }

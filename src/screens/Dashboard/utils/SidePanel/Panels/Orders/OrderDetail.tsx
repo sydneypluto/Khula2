@@ -20,12 +20,12 @@ import TableBody from "@material-ui/core/TableBody";
 import moment from "moment";
 import OrderChatComp, {Message} from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderChatComp";
 
-type OrderDetailsProps = {
+type OrderDetailProps = {
     user: ISupplierUserProfile,
     invoice: IFarmInputInvoice
 }
 
-class OrderChat extends React.Component<OrderDetailsProps> {
+class OrderDetail extends React.Component<OrderDetailProps> {
 
     state: {
         isEditingProducts: boolean,
@@ -88,7 +88,7 @@ function mapStateToProps(state: any) {
     });
 }
 
-export default connect(mapStateToProps)(OrderChat)
+export default connect(mapStateToProps)(OrderDetail)
 
 function OrderDetailContainer(props: {invoice: IFarmInputInvoice}) {
 
