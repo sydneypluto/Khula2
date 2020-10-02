@@ -110,7 +110,7 @@ class EditTeamMember extends React.Component<EditTeamMemberProp>{
             <div className="add-member-container roboto">
                 {!shouldShowSuccess &&
                     <div>
-                        <div className="header"><span className="icon-ios-people"/>Edit team details</div>
+                        <div className="header"><span className="icon-ios-people"/>Edit Team Member</div>
                         <div className="row member-info-holder">
                             <div className="img-holder"><img className="img" src={teamMember.pictureUrl} alt={teamMember.name}/></div>
                             <div className="member-info">

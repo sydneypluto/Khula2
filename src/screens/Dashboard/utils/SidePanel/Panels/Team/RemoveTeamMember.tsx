@@ -51,7 +51,7 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp>{
                 {
                     !shouldShowSuccess &&
                     <div>
-                        <div className="header"><span className="icon-ios-people"/>Remove team member</div>
+                        <div className="header"><span className="icon-ios-people"/>Remove Team Member</div>
                         <div className="sub-header" style={{margin:"2rem"}}>Are you sure you want to remove the following profile on your team members?</div>
                         <div className="row member-info-holder">
                             <div className="img-holder"><img className="img" src={teamMember.pictureUrl} alt={teamMember.name} /> </div>

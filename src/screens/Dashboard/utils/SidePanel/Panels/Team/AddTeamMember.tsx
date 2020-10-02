@@ -121,7 +121,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                 {
                     !shouldShowSuccess &&
                     <div>
-                        <div className="header">Team member details</div>
+                        <div className="header">Team Member Details</div>
                         <div className="sub-header">Tell us more about your team member</div>
                         <div className="form">
                             <form noValidate autoComplete="off">

@@ -3,6 +3,7 @@
 
     .teams-title{
         font-size:1.4rem;
+        color: $khula-charcoal;
     }
     .teams-section{
         background-color: $white;
@@ -33,8 +34,16 @@
             margin: 0 0.5rem;
         }
     }
+    .img-holder{
+        margin: 0 1.5rem 0 1rem;
+        .img{
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+    }
     .member-info-holder{
-        margin: 1rem;
+        margin: 1rem 1.5rem;
         .img{
             width: 30px;
             height: 30px;
@@ -45,6 +54,10 @@
         .member-role{
             margin: 0;
         }
+    }
+    .member-info{
+        display: flex;
+        align-items: center;
     }
     .sub-header{
         font-weight: 100;
@@ -102,6 +115,28 @@
                 justify-content: center;
                 align-items: center;
             }
+            .img-holder{
+                margin: 0 1.5rem 0 1rem;
+                .img{
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                }
+            }
+            .member-name{
+                font-weight: 500;
+            }
+            .member-contact{
+                font-size: 12px;
+                margin: 0.4rem 0;
+            }
+            .member-info{
+                width: 300px;
+                .not-verified{
+                    font-size: 10px;
+                    color: $error-txt-red;
+                }
+            }
             .action-btns{
                 display: flex;
                 flex-direction: row;
@@ -122,26 +157,4 @@
             }
         }
     }
-}
-.img-holder{
-    margin: 0 1rem;
-    .img{
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-    }
-}
-.member-info{
-    width: 300px;
-    .not-verified{
-        font-size: 10px;
-        color: $error-txt-red;
-    }
-}
-.member-name{
-    font-weight: 500;
-}
-.member-contact{
-    font-size: 12px;
-    margin: 0.4rem 0;
 }
