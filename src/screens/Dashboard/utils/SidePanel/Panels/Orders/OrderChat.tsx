@@ -7,12 +7,12 @@ export type Message = {
     isMe: boolean
 }
 
-type OrderChatCompProps = {
+type OrderChatProps = {
     messages: Message[]
     onMessageSend: (message: Message) => any
 }
 
-export default class OrderChatComp extends React.Component<OrderChatCompProps>{
+export default class OrderChat extends React.Component<OrderChatProps>{
 
     state: {
         text: string

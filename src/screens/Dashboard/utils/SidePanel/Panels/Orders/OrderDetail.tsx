@@ -18,7 +18,7 @@ import TableRow from "@material-ui/core/TableRow";
 import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
 import moment from "moment";
-import OrderChatComp, {Message} from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderChatComp";
+import OrderChat, {Message} from "screens/Dashboard/utils/SidePanel/Panels/Orders/OrderChat";
 
 type OrderDetailProps = {
     user: ISupplierUserProfile,
@@ -76,7 +76,7 @@ class OrderDetail extends React.Component<OrderDetailProps> {
                 <OrderDetailContainer invoice={invoice}/>
                 <Divider variant="middle" />
                 <ProductInfoContainer invoice={invoice} onOrderUpdate={updatedOrders => this.handleProductUpdates(updatedOrders)}/>
-                <OrderChatComp messages={messages} onMessageSend={(message) => this.addMessage(message)}/>
+                <OrderChat messages={messages} onMessageSend={(message) => this.addMessage(message)}/>
             </div>
         )
     }
