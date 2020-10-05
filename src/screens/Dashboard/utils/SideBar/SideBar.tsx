@@ -29,13 +29,13 @@ export default class Sidebar extends React.Component<SidebarProps> {
             <div className={`navmenu-container open`} >
                 <div className="top-btns">
                     <SideBarItem to="/" title="Overview"/>
-                    <SideBarItem to="/my-accounts" title="My Accounts"/>
-                    <SideBarItem to="/orders" title="Orders"/>
-                    <SideBarItem to="/products" title="Products"/>
-                    <SideBarItem to="/your-farmers" title="Your Farmers"/>
-                    <SideBarItem to="/analytics" title="Analytics"/>
-                    <SideBarItem to="/vouchers" title="Vouchers"/>
                     <SideBarItem to="/my-team" title="My Team"/>
+                    <SideBarItem to="/orders" title="Orders"/>
+                    {/*<SideBarItem to="/my-accounts" title="My Accounts"/>*/}
+                    {/*<SideBarItem to="/products" title="Products"/>*/}
+                    {/*<SideBarItem to="/your-farmers" title="Your Farmers"/>*/}
+                    {/*<SideBarItem to="/analytics" title="Analytics"/>*/}
+                    {/*<SideBarItem to="/vouchers" title="Vouchers"/>*/}
                 </div>
                 <div className="bottom-btns">
                     <div className="logout-btn btn" onClick={()=>this.logout()}>
