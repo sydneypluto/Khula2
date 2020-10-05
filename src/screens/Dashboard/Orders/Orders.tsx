@@ -42,7 +42,7 @@ export default class Orders extends React.Component<IRouteScreenProps>{
         const { isLoading, invoices } = this.state;
         return (
             <div className="orders-container page-container roboto">
-                <div className="orders-title">Depot Orders</div>
+                <div className="orders-title">Orders</div>
                 {isLoading ?
                     <Loader/> :
                     invoices.length === 0 ?
