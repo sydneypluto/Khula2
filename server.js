@@ -33,7 +33,7 @@ app.get('*', function (req, res) {
 });
 
 
-var PORT = process.env.PORT || 8808
+var PORT = process.env.PORT || 8888
 
 /* Start server */
 server.listen(PORT, function (){
