@@ -71,6 +71,100 @@
             color: $khula-charcoal;
         }
 
+        .summary-stats{
+            margin-bottom: 2rem;
+
+            .order-summary-card .MuiCardContent-root{
+                padding: 0;
+            }
+
+            .order-summary-card{
+
+                .list-item{
+                    text-decoration: none;
+                    color: $khula-charcoal;
+                }
+
+                .list-item span{
+                    font-weight: 300;
+                }
+            }
+
+            .order-stats-card{
+                background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+
+                .order-stats-card-title{
+                    font-size: 1rem;
+                    color: $white;
+                    background-color: transparent;
+                }
+
+                .order-stats-card-subtitle-container{
+                    display: flex;
+                    flex-direction: row;
+                    align-items: flex-end;
+                    margin-bottom: 1rem;
+
+                    .stat{
+                        color: $white;
+                        font-size: 2rem;
+                        margin-right: 0.3rem;
+                    }
+
+                    .text{
+                        color: $white;
+                        font-size: 1rem;
+                        margin-bottom: 0.35rem;
+                        font-weight: 300;
+                    }
+                }
+
+                .MuiCardActions-root{
+                    justify-content: flex-end;
+                }
+
+                .button{
+                    color: $white;
+                }
+
+                .summary-stats-container{
+                    display: flex;
+                    flex-direction: row;
+
+                    .stat-container{
+                        flex: 1;
+                        margin-right: 2rem;
+
+                        .stat-line{
+                            display: flex;
+                            flex-direction: row;
+                            align-items: flex-end;
+                        }
+
+                        .title{
+                            color: $white;
+                        }
+
+                        .icon{
+                            color: $white;
+                        }
+
+                        .stat{
+                            color: $white;
+                            font-size: 1.6rem;
+                            margin-right: 0.3rem;
+                        }
+
+                        .text{
+                            color: $white;
+                            font-weight: 300;
+                            margin-bottom: 0.2rem;
+                        }
+                    }
+                }
+            }
+        }
+
         .overview-subtitle{
             font-size:1.2rem;
             margin-bottom: 2rem;
