@@ -5,6 +5,7 @@ import MemberItem from './utils/TeamMemberItem'
 import {getTeam} from 'constants/Api'
 import { connect } from 'react-redux'
 import {ISupplierUserProfile} from 'constants/interfaces'
+import Loader from "components/Loader/Loader";
 
 type TeamProps = {
     user: ISupplierUserProfile
@@ -12,7 +13,11 @@ type TeamProps = {
 
 export class Team extends React.Component<TeamProps>{
 
-    state = {
+    state: {
+        isLoading: boolean
+        team: ISupplierUserProfile[]
+    } = {
+        isLoading: true,
         team: [],
     }
 
@@ -24,30 +29,44 @@ export class Team extends React.Component<TeamProps>{
         raTOGGLE_SIDEPANEL(true, type, true)
     }
 
-    //todo loading indicator and message when there aren't any team members
     componentDidMount(){
-        getTeam().then((team: any) => {
-            this.setState({ team })
+        this.setState({isLoading: true}, () => {
+            getTeam()
+                .then((team: ISupplierUserProfile[]) => {
+                    this.setState({ team, isLoading: false })
+                })
+                .catch(err => {
+                    alert("Error loading team members");
+                    console.error(err);
+                    this.setState({ team: [], isLoading: false })
+                })
         })
     }
 
     render() {
-        const { team } = this.state
+        const { team, isLoading } = this.state
         const { user } = this.props
 
         return (
             <div className="teams-container page-container roboto">
                 <div className="teams-title">My Team</div>
                 <div className="teams-btn pointer" onClick={() => this.addMember()}>+ Add team member </div>
-                <div className="teams-section">
-                    {
-                        team && team.map((data, index) =>
-                            <div className="teams-line-item" key={index}>
-                                <MemberItem teamMember={data} index={index}/>
+                {isLoading ? <Loader/> :
+                    team.length === 0 ?
+                        <div className="teams-section">
+                            <div className="p-8 my-8">
+                                No team members
                             </div>
-                        )
-                    }
-                </div>
+                        </div>
+                        :
+                        <div className="teams-section">
+                            {team.map((teamMember, index) =>
+                            <div className="teams-line-item" key={index}>
+                                <MemberItem teamMember={teamMember} index={index}/>
+                            </div>
+                            )}
+                        </div>
+                }
             </div>
         )
     }

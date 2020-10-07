@@ -1,66 +1,6 @@
 .overview-container {
     width: 100%;
 
-    .overview-banner-container{
-        background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-        padding: 3rem 3rem;
-        display: flex;
-        flex-direction: row;
-
-        .overview-banner-img img{
-            height: 140px;
-        }
-
-        .overview-banner-main-container{
-
-            .overview-banner-text-container{
-
-                margin: 0 3rem;
-                flex: 1;
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-end;
-
-                .overview-banner-title{
-                    color: $white;
-                    font-size: 1.5rem;
-                    font-weight: 500;
-                    margin-bottom: 1rem;
-                }
-
-                .overview-banner-subtitle{
-                    color: $white;
-                    font-size: 1rem;
-                    font-weight: 300;
-                    margin-bottom: 1rem;
-                }
-            }
-
-            .overview-banner-partnership-container{
-
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-end;
-                align-items: flex-end;
-
-                .overview-banner-partnership-img img{
-                    width: 130px;
-                }
-
-                .overview-banner-subtitle{
-                    color: $white;
-                    font-size: 1rem;
-                    font-weight: 300;
-                    margin-bottom: 1rem;
-                    margin-right: .9rem;
-                }
-
-            }
-
-        }
-
-    }
-
     .overview-body-container{
         margin:2rem;
         color: $khula-charcoal;
@@ -69,6 +9,26 @@
             font-size:1.4rem;
             margin-bottom: 2rem;
             color: $khula-charcoal;
+        }
+
+        .summary-stats{
+            margin-bottom: 2rem;
+
+            .order-count-card .MuiCardContent-root{
+                padding: 0;
+            }
+
+            .order-count-card{
+
+                .list-item{
+                    text-decoration: none;
+                    color: $khula-charcoal;
+                }
+
+                .list-item span{
+                    font-weight: 300;
+                }
+            }
         }
 
         .overview-subtitle{
@@ -93,4 +53,139 @@
     }
 
 }
+
+.overview-banner-container{
+    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+    padding: 3rem 3rem;
+    display: flex;
+    flex-direction: row;
+
+    .overview-banner-img img{
+        height: 140px;
+    }
+
+    .overview-banner-main-container{
+
+        .overview-banner-text-container{
+
+            margin: 0 3rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+
+            .overview-banner-title{
+                color: $white;
+                font-size: 1.5rem;
+                font-weight: 500;
+                margin-bottom: 1rem;
+            }
+
+            .overview-banner-subtitle{
+                color: $white;
+                font-size: 1rem;
+                font-weight: 300;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .overview-banner-partnership-container{
+
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+
+            .overview-banner-partnership-img img{
+                width: 130px;
+            }
+
+            .overview-banner-subtitle{
+                color: $white;
+                font-size: 1rem;
+                font-weight: 300;
+                margin-bottom: 1rem;
+                margin-right: .9rem;
+            }
+
+        }
+
+    }
+
+}
+
+.order-stats-card{
+    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+
+    .order-stats-card-title{
+        font-size: 1rem;
+        color: $white;
+        background-color: transparent;
+    }
+
+    .order-stats-card-subtitle-container{
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        margin-bottom: 1rem;
+
+        .stat{
+            color: $white;
+            font-size: 2rem;
+            margin-right: 0.3rem;
+        }
+
+        .text{
+            color: $white;
+            font-size: 1rem;
+            margin-bottom: 0.35rem;
+            font-weight: 300;
+        }
+    }
+
+    .MuiCardActions-root{
+        justify-content: flex-end;
+    }
+
+    .button{
+        color: $white;
+    }
+
+    .summary-stats-container{
+        display: flex;
+        flex-direction: row;
+
+        .stat-container{
+            flex: 1;
+            margin-right: 2rem;
+
+            .stat-line{
+                display: flex;
+                flex-direction: row;
+                align-items: flex-end;
+            }
+
+            .title{
+                color: $white;
+            }
+
+            .icon{
+                color: $white;
+            }
+
+            .stat{
+                color: $white;
+                font-size: 1.6rem;
+                margin-right: 0.3rem;
+            }
+
+            .text{
+                color: $white;
+                font-weight: 300;
+                margin-bottom: 0.2rem;
+            }
+        }
+    }
+}
+
 
