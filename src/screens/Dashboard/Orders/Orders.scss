@@ -41,6 +41,19 @@
       .order-row:hover{
         background-color: $hover-background;
       }
+
+      .farmer-col{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+
+        img{
+          height: 25px;
+          width: 25px;
+          border-radius: 25px;
+          margin-right: 0.5rem;
+        }
+      }
     }
   }
 }
