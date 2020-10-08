@@ -35,13 +35,13 @@ class Header extends React.Component<HeaderProps> {
           </div>
           <div className="links">
             <div className="links-ic">
-              <div className="icon-container">
-                <span className="icon icon-voucher" onClick={()=>null}/>
-              </div>
-              <div className="icon-container">
-                {cart.length>0 && <div className="badge">{cart.length}</div>}
-                <span className="icon icon-cart" onClick={()=>raTOGGLE_SIDEPANEL(true,{panelType:SIDE_PANEL_VIEW.CART})}/>
-              </div>
+              {/*<div className="icon-container">*/}
+              {/*  <span className="icon icon-voucher" onClick={()=>null}/>*/}
+              {/*</div>*/}
+              {/*<div className="icon-container">*/}
+              {/*  {cart.length>0 && <div className="badge">{cart.length}</div>}*/}
+              {/*  <span className="icon icon-cart" onClick={()=>raTOGGLE_SIDEPANEL(true,{panelType:SIDE_PANEL_VIEW.CART})}/>*/}
+              {/*</div>*/}
             </div>
             <div className="profile-container">
               <span className="profile-name">{user.name} {user.surname}</span>
