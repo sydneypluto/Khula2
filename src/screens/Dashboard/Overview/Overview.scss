@@ -9,6 +9,8 @@
             font-size:1.4rem;
             margin-bottom: 2rem;
             color: $khula-charcoal;
+            font-weight: 300;
+            //text-decoration: underline;
         }
 
         .summary-stats{
@@ -84,7 +86,7 @@
             .overview-banner-subtitle{
                 color: $white;
                 font-size: 1rem;
-                font-weight: 300;
+                font-weight: 100;
                 margin-bottom: 1rem;
             }
         }
@@ -117,10 +119,34 @@
 .order-stats-card{
     background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
 
-    .order-stats-card-title{
-        font-size: 1rem;
-        color: $white;
-        background-color: transparent;
+    .title-row{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+
+        .order-stats-card-title{
+            font-size: 1rem;
+            color: $white;
+            background-color: transparent;
+        }
+
+        .action-btn{
+            background-color:rgba(0,0,0,0.2);
+            padding: 0.3rem 1rem;
+            border-bottom-left-radius: 10px;
+            margin-top: -1rem;
+            margin-right: -1rem;
+
+            .MuiButton-label{
+                font-weight: 300;
+                font-size: 0.6rem;
+                margin-top: 2px;
+            }
+
+            .MuiIconButton-root{
+                padding: 0;
+            }
+        }
     }
 
     .order-stats-card-subtitle-container{
@@ -139,7 +165,7 @@
             color: $white;
             font-size: 1rem;
             margin-bottom: 0.35rem;
-            font-weight: 300;
+            font-weight: 100;
         }
     }
 
@@ -159,6 +185,10 @@
             flex: 1;
             margin-right: 2rem;
 
+            .title-row{
+                justify-content: flex-end;
+            }
+
             .stat-line{
                 display: flex;
                 flex-direction: row;
@@ -167,6 +197,7 @@
 
             .title{
                 color: $white;
+                font-weight: 100;
             }
 
             .icon{
@@ -181,8 +212,12 @@
 
             .text{
                 color: $white;
-                font-weight: 300;
+                font-weight: 100;
                 margin-bottom: 0.2rem;
+            }
+
+            .today-icon{
+                color: #F8BD83;
             }
         }
     }

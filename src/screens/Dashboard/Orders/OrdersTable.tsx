@@ -51,7 +51,10 @@ export function OrdersTable(props: {
                                 {formatDate(new Date(parseInt(invoice.insertedDate)))}
                             </TableCell>
                             <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                {invoice.farmer.name + " " + invoice.farmer.surname}
+                                <div className="farmer-col">
+                                    <img src={invoice.farmer.image} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
+                                    {invoice.farmer.name + " " + invoice.farmer.surname}
+                                </div>
                             </TableCell>
                             <TableCell>
                                 <OrderStatusSelect key={invoice.id} invoice={invoice}/>
