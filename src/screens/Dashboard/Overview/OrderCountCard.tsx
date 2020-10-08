@@ -15,7 +15,7 @@ export function OrderCountCard() {
                         <ListItem button>
                             <ListItemText primary="13 orders to fulfil"/>
                             <ListItemSecondaryAction>
-                                <IconButton edge="end" aria-label="delete">
+                                <IconButton edge="end">
                                     <ChevronRightIcon/>
                                 </IconButton>
                             </ListItemSecondaryAction>
@@ -25,7 +25,7 @@ export function OrderCountCard() {
                         <ListItem button>
                             <ListItemText primary="5 paid orders"/>
                             <ListItemSecondaryAction>
-                                <IconButton edge="end" aria-label="delete">
+                                <IconButton edge="end" >
                                     <ChevronRightIcon/>
                                 </IconButton>
                             </ListItemSecondaryAction>
@@ -35,7 +35,7 @@ export function OrderCountCard() {
                         <ListItem button>
                             <ListItemText primary="5 unpaid orders"/>
                             <ListItemSecondaryAction>
-                                <IconButton edge="end" aria-label="delete">
+                                <IconButton edge="end">
                                     <ChevronRightIcon/>
                                 </IconButton>
                             </ListItemSecondaryAction>
