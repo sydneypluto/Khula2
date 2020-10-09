@@ -371,3 +371,12 @@ export interface IInputMessage {
         replacementProduct: IFarmInputProduct
     }
 }
+
+export interface IOrderReplacement {
+    invoiceId: number,
+    orderId: number,
+    previousProductStockCode: string,
+    replacementProductStockCode: string,
+    quantity: number,
+    price: number
+}

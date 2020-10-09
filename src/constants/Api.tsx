@@ -5,7 +5,9 @@ import NavigationService from './NavigationService';
 import {
     IAuthResponseDTO,
     IFarmInputInvoice,
-    IGenericResponseDTO, IInputMessage,
+    IGenericResponseDTO,
+    IInputMessage,
+    IOrderReplacement,
     ISupplierUserInput,
     ISupplierUserProfile
 } from "constants/interfaces";
@@ -297,6 +299,7 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                                 category
                                 stockCode
                                 size
+                                price
                                 measurement
                                 grade
                                 activeIngredient
@@ -418,6 +421,50 @@ export async function sendTextOrderMessage(invoiceId: number, message: string): 
                 }
             }`
             const variables = {invoiceId, message}
+            graphqlRequestHandler("inputChat", query, variables, headers)
+                .then((response: IGenericResponseDTO) => {
+                    resolve(response);
+                })
+                .catch(error => {
+                    reject(error);
+                })
+            }
+        )
+    })
+}
+
+export async function sendReplacementOrderMessage(orderReplacement: IOrderReplacement): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        const variables = {
+            invoiceId: orderReplacement.invoiceId,
+            orderId: orderReplacement.orderId,
+            previousProduct: orderReplacement.previousProductStockCode,
+            replacementProduct: orderReplacement.replacementProductStockCode,
+            quantity: orderReplacement.quantity,
+            price: orderReplacement.price,
+        }
+        return new Promise((resolve, reject) => {
+            const query = `
+                mutation variables($invoiceId: ID!, $orderId: ID!, $previousProduct: String!, $replacementProduct: String!, $quantity: Float!, $price: Float!){
+                    inputChat(chatInput:{
+                        mType:3,
+                        invoiceIndex: $invoiceId
+                        replacementInfo:{
+                            orderId: $orderId
+                            previousProduct: $previousProduct,
+                            replacementProduct: $replacementProduct,
+                            quantity: $quantity,
+                            price: $price
+                        }
+                    }){
+                        success
+                        message
+                    }
+                }
+            `
             graphqlRequestHandler("inputChat", query, variables, headers)
                 .then((response: IGenericResponseDTO) => {
                     resolve(response);
