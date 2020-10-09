@@ -399,3 +399,35 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
         )
     })
 }
+
+export async function sendTextOrderMessage(invoiceId: number, message: string): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise((resolve, reject) => {
+            const query = `
+            mutation variables($invoiceId: ID!, $message: String){
+                inputChat(chatInput:{
+                    invoiceIndex: $invoiceId
+                    textMessage: $message,
+                    mType:1
+                }){
+                    success
+                    message
+                }
+            }`
+            const variables = {invoiceId, message}
+            graphqlRequestHandler("inputChat", query, variables, headers)
+                .then((response: IGenericResponseDTO) => {
+                    resolve(response);
+                })
+                .catch(error => {
+                    reject(error);
+                })
+            }
+        )
+    })
+}
+
+

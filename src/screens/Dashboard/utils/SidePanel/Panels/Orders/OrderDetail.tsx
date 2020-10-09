@@ -5,7 +5,7 @@ import {Divider} from '@material-ui/core';
 import OrderChat, {Message} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderChat";
 import {OrderSummary} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderSummary";
 import {OrderProductInfo} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderProductInfo";
-import {getOrderMessages} from "constants/Api";
+import {getOrderMessages, sendTextOrderMessage} from "constants/Api";
 import {Loader} from "components/index";
 
 type OrderDetailProps = {
@@ -26,16 +26,22 @@ class OrderDetail extends React.Component<OrderDetailProps> {
     }
 
     componentDidMount() {
-        this.setState({isLoadingChat: true},  () => {
-            //todo remove hardcoded invoice id
-            getOrderMessages(54)
+        this.loadMessages()
+    }
+
+    loadMessages(){
+        this.setState({isLoadingChat: true}, () => {
+            getOrderMessages(this.props.invoice.id)
                 .then(messages => {
                     //todo remove this hack mapping
                     const mappedMessages: Message[] = messages.map(message => ({
                         isMe: message.senderType !== "FARMER",
                         text: message.textData ? message.textData.message : `Replace ${message.productData?.previousProduct.name} with ${message.productData?.replacementProduct.name}`
                     }))
-                    this.setState({isLoadingMessages: false, messages: mappedMessages});
+                    return mappedMessages;
+                })
+                .then(messages => {
+                    this.setState({isLoadingMessages: false, messages});
                 })
                 .catch(error => {
                     alert("Error loading messages for invoice");
@@ -49,6 +55,19 @@ class OrderDetail extends React.Component<OrderDetailProps> {
         orders.forEach(order => {
             this.addMessage({isMe: true, text: `Update ${order.product.name} qty to ${order.quantity}`})
         })
+    }
+
+    handleMessageSend(message: Message){
+        sendTextOrderMessage(this.props.invoice.id, message.text)
+            .then(response => {
+                if (response.success) this.loadMessages()
+                else throw new Error(response.message)
+            })
+            .catch(error => {
+                alert("Error loading messages for invoice");
+                console.error(error);
+                this.setState({isLoadingMessages: false, messages: []});
+            })
     }
 
     addMessage(message: Message){
@@ -71,7 +90,7 @@ class OrderDetail extends React.Component<OrderDetailProps> {
                 <Divider variant="middle" />
                 <OrderProductInfo invoice={invoice} onOrderUpdate={updatedOrders => this.handleProductUpdates(updatedOrders)}/>
                 {isLoadingMessages ? <div className="p-8"><Loader/></div> :
-                    <OrderChat messages={messages} onMessageSend={(message) => this.addMessage(message)}/>
+                    <OrderChat messages={messages} onMessageSend={(message) => this.handleMessageSend(message)}/>
                 }
             </div>
         )
