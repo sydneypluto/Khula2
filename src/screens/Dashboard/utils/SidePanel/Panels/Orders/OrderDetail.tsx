@@ -30,7 +30,7 @@ class OrderDetail extends React.Component<OrderDetailProps> {
     }
 
     loadMessages(){
-        this.setState({isLoadingChat: true}, () => {
+        this.setState({isLoadingMessages: true}, () => {
             getOrderMessages(this.props.invoice.id)
                 .then(messages => {
                     //todo remove this hack mapping
