@@ -5,6 +5,7 @@ import NavigationService from './NavigationService';
 import {
     IAuthResponseDTO,
     IFarmInputInvoice,
+    IFarmInputProduct,
     IGenericResponseDTO,
     IInputMessage,
     IOrderReplacement,
@@ -477,4 +478,33 @@ export async function sendReplacementOrderMessage(orderReplacement: IOrderReplac
     })
 }
 
-
+export async function getInputProducts(): Promise<IFarmInputProduct[]> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise(
+            (resolve, reject) => {
+                const query = `
+                query {
+                    farmInputProductsActive{
+                        id
+                        name
+                        category
+                        stockCode
+                        price
+                        image
+                    } 
+                }`
+                const variables = {}
+                graphqlRequestHandler("farmInputProductsActive", query, variables, headers)
+                    .then((products: IFarmInputProduct[])  => {
+                        resolve(products)
+                    })
+                    .catch(error => {
+                        reject(error)
+                    })
+            }
+        )
+    })
+}

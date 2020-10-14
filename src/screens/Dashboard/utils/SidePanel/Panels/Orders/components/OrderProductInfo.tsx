@@ -1,10 +1,11 @@
-import {IFarmInputInvoice, IFarmInputOrder} from "constants/interfaces";
+import {IFarmInputInvoice, IFarmInputOrder, IFarmInputProduct} from "constants/interfaces";
 import Accordion from "@material-ui/core/Accordion";
 import AccordionSummary from "@material-ui/core/AccordionSummary";
 import ExpandMoreIcon from "@material-ui/icons/ExpandMore";
 import Typography from "@material-ui/core/Typography";
 import AccordionDetails from "@material-ui/core/AccordionDetails";
 import React, {useState} from "react";
+import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Box, Button, TextField} from "@material-ui/core";
 import EditIcon from "@material-ui/icons/Edit";
 import CloseIcon from "@material-ui/icons/Close";
@@ -17,13 +18,24 @@ import TableCell from "@material-ui/core/TableCell";
 import TableBody from "@material-ui/core/TableBody";
 import {_NumberWithSpaces} from "constants/index";
 
-export function OrderProductInfo(props: { invoice: IFarmInputInvoice, onOrderUpdate: (orders: IFarmInputOrder[]) => any }) {
+export function OrderProductInfo(props: {
+    invoice: IFarmInputInvoice,
+    allInputProducts: IFarmInputProduct[],
+    onOrderUpdate: (updatedOrders: IFarmInputOrder[]) => any
+}) {
 
-    function updatedOrders(orders: IFarmInputOrder[]) {
-        const originalOrders = props.invoice.orders;
-        //todo fix this hack
-        const updatedOrders = orders.filter((order, index) => originalOrders[index].quantity !== order.quantity);
-        props.onOrderUpdate(updatedOrders)
+    function handleOrderSubmit(orders: IFarmInputOrder[]){
+
+        const prevOrders: { [id: number]: IFarmInputOrder } = {};
+        props.invoice.orders.forEach(order => prevOrders[order.id] = order);
+        const currOrders: { [id: number]: IFarmInputOrder } = {};
+        orders.forEach(order => currOrders[order.id] = order);
+
+        const updatedOrders: IFarmInputOrder[] = orders.filter((order) =>
+            prevOrders[order.id].quantity !== currOrders[order.id].quantity ||
+            prevOrders[order.id].product.id !== currOrders[order.id].product.id
+        )
+        if (updatedOrders) props.onOrderUpdate(updatedOrders);
     }
 
     return (
@@ -37,7 +49,11 @@ export function OrderProductInfo(props: { invoice: IFarmInputInvoice, onOrderUpd
                     <Typography className="heading">Product Information</Typography>
                 </AccordionSummary>
                 <AccordionDetails>
-                    <OrderProductsTable invoice={props.invoice} onOrderChange={orders => updatedOrders(orders)}/>
+                    <OrderProductsTable
+                        invoice={props.invoice}
+                        allInputProducts={props.allInputProducts}
+                        onSubmit={orders => handleOrderSubmit(orders)}
+                    />
                 </AccordionDetails>
             </Accordion>
         </div>
@@ -46,7 +62,8 @@ export function OrderProductInfo(props: { invoice: IFarmInputInvoice, onOrderUpd
 
 function OrderProductsTable(props: {
     invoice: IFarmInputInvoice,
-    onOrderChange: (orders: IFarmInputOrder[]) => any,
+    allInputProducts: IFarmInputProduct[],
+    onSubmit: (orders: IFarmInputOrder[]) => any,
 }) {
     const [isEditing, setIsEditing] = useState(false);
     const [orders, setOrders] = useState(props.invoice.orders.map(order => ({...order})));
@@ -68,13 +85,20 @@ function OrderProductsTable(props: {
         setOrders(updatedOrders)
     }
 
+    function updateProduct(orderIndex: number, product: IFarmInputProduct) {
+        const updatedOrders = cloneOrders();
+        updatedOrders[orderIndex].product = product
+        updatedOrders[orderIndex].price = product.price
+        setOrders(updatedOrders)
+    }
+
     function cancel() {
         setOrders(props.invoice.orders);
         setIsEditing(false);
     }
 
     function submit() {
-        props.onOrderChange(orders);
+        props.onSubmit(orders);
         setIsEditing(false);
     }
 
@@ -127,7 +151,20 @@ function OrderProductsTable(props: {
                         {orders.map((order: IFarmInputOrder, index: number) => (
                             <TableRow className="order-product-row" key={order.id}>
                                 <TableCell className="order-product-name">
-                                    {order.product.name}
+                                    {isEditing ?
+                                        <Autocomplete
+                                            id="inputs"
+                                            disableClearable
+                                            options={props.allInputProducts}
+                                            getOptionLabel={(product: IFarmInputProduct) => product.name}
+                                            size="small"
+                                            // style={{ width: 300 }}
+                                            value={order.product}
+                                            onChange={(event, value) => updateProduct(index, value)}
+                                            renderInput={(params) => <TextField {...params} size="small" variant="outlined" />}
+                                        /> :
+                                        order.product.name
+                                    }
                                 </TableCell>
                                 <TableCell align="right">
                                     {_NumberWithSpaces(order.price)}
