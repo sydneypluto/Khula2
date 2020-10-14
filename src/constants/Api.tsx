@@ -356,6 +356,8 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
                     replacementData{
                         id
                         orderId
+                        previousQuantity
+                        previousPrice
                         quantity
                         price
                         response
@@ -441,20 +443,18 @@ export async function sendReplacementOrderMessage(orderReplacement: IOrderReplac
         const variables = {
             invoiceId: orderReplacement.invoiceId,
             orderId: orderReplacement.orderId,
-            previousProduct: orderReplacement.previousProductStockCode,
             replacementProduct: orderReplacement.replacementProductStockCode,
             quantity: orderReplacement.quantity,
             price: orderReplacement.price,
         }
         return new Promise((resolve, reject) => {
             const query = `
-                mutation variables($invoiceId: ID!, $orderId: ID!, $previousProduct: String!, $replacementProduct: String!, $quantity: Float!, $price: Float!){
+                mutation variables($invoiceId: ID!, $orderId: ID!, $replacementProduct: String!, $quantity: Float!, $price: Float!){
                     inputChat(chatInput:{
                         mType:3,
                         invoiceIndex: $invoiceId
                         replacementInfo:{
                             orderId: $orderId
-                            previousProduct: $previousProduct,
                             replacementProduct: $replacementProduct,
                             quantity: $quantity,
                             price: $price

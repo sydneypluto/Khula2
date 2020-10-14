@@ -364,18 +364,19 @@ export interface IInputMessage {
     productData?: {
         id: string
         orderId: string
-        quantity: number
-        price: number
         response: "PENDING" | "ACCEPTED" | "REIMBURSEMENT"
         previousProduct: IFarmInputProduct
+        previousQuantity: number
+        previousPrice: number
         replacementProduct: IFarmInputProduct
+        quantity: number
+        price: number
     }
 }
 
 export interface IOrderReplacement {
     invoiceId: number,
     orderId: number,
-    previousProductStockCode: string,
     replacementProductStockCode: string,
     quantity: number,
     price: number

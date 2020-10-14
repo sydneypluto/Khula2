@@ -7,6 +7,7 @@ import {OrderSummary} from "screens/Dashboard/utils/SidePanel/Panels/Orders/comp
 import {OrderProductInfo} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderProductInfo";
 import {getOrderMessages, sendReplacementOrderMessage, sendTextOrderMessage} from "constants/Api";
 import {Loader} from "components/index";
+import {_NumberWithSpaces} from "constants/index";
 
 type OrderDetailProps = {
     user: ISupplierUserProfile,
@@ -36,7 +37,9 @@ class OrderDetail extends React.Component<OrderDetailProps> {
                     //todo remove this hack mapping
                     const mappedMessages: Message[] = messages.map(message => ({
                         isMe: message.senderType !== "FARMER",
-                        text: message.textData ? message.textData.message : `Replace ${message.productData?.previousProduct.name} with ${message.productData?.quantity} x ${message.productData?.replacementProduct.name}`
+                        text: message.textData ?
+                            message.textData.message :
+                            `Replace ${message.productData?.previousQuantity} x ${message.productData?.previousProduct.name} @ R${_NumberWithSpaces(message.productData?.previousPrice)} \nwith ${message.productData?.quantity} x ${message.productData?.replacementProduct.name} @ R${_NumberWithSpaces(message.productData?.price)}`
                     }))
                     return mappedMessages;
                 })
@@ -64,7 +67,6 @@ class OrderDetail extends React.Component<OrderDetailProps> {
                 orderId: order.id,
                 quantity: order.quantity,
                 price: order.product.price,
-                previousProductStockCode: prevOrder.product.stockCode,
                 replacementProductStockCode: order.product.stockCode,
             }
         }
