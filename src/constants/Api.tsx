@@ -508,3 +508,34 @@ export async function getInputProducts(): Promise<IFarmInputProduct[]> {
         )
     })
 }
+
+export async function updateInputOrderStatus(invoiceId: number, orderStatusId: number): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise(
+            (resolve, reject) => {
+                const variables = {invoiceId, orderStatusId}
+                const query = `
+                mutation variables($invoiceId: ID!, $orderStatusId: Int!){
+                    farmInputInvoiceSaveOrderStatus(id: $invoiceId, orderStatusId: $orderStatusId){
+                        id
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                    }
+                }`
+                graphqlRequestHandler("farmInputInvoiceSaveOrderStatus", query, variables, headers)
+                    .then((inputInvoice: IFarmInputInvoice)  => {
+                        resolve({success: true})
+                    })
+                    .catch(error => {
+                        reject(error)
+                    })
+            }
+        )
+    })
+}
