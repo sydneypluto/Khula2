@@ -381,7 +381,8 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
                 .then((messages: any[]) => {
                     const mappedMessages: IInputMessage[] = messages.map(message => ({
                         invoiceId: message.invoiceIndex,
-                        messageType: message.mType === 1 ? "TEXT" : message.mType === 2 ? "IMAGE" : "PRODUCT",
+                        // todo message type comes back as string. should be number
+                        messageType: message.mType === "1" ? "TEXT" : message.mType === "2" ? "IMAGE" : "PRODUCT",
                         date: new Date(parseInt(message.sent)),
                         isRead: message.messageRead,
                         senderType: message.sender === 1 ? "FARMER" : "SUPPLIER",
