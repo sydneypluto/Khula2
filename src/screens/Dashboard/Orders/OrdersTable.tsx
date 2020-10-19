@@ -34,9 +34,19 @@ export function OrdersTable(props: {
 
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
-    const [searchTerm, setSearchTerm] = React.useState("");
+    const [rows, setRows] = React.useState(props.invoices);
 
     const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
+
+    const handleSearchUpdate = (searchTerm: string) => {
+        if (searchTerm) searchTerm = searchTerm.toLowerCase();
+        const rows = !searchTerm ? props.invoices : props.invoices.filter(invoice =>
+            invoice.invoiceNumber.toLowerCase().includes(searchTerm) ||
+            (invoice.farmer.name + " " + invoice.farmer.surname).toLowerCase().includes(searchTerm) ||
+            (invoiceDate(invoice)).toLowerCase().includes(searchTerm)
+        );
+        setRows(rows);
+    };
 
     const handleChangePage = (event: any, newPage: number) => {
         setPage(newPage);
@@ -55,12 +65,17 @@ export function OrdersTable(props: {
         return _NumberWithSpaces(amount);
     }
 
+    function invoiceDate(invoice: IFarmInputInvoice){
+        return formatDate(new Date(parseInt(invoice.insertedDate)))
+    }
+
     return (
         <div>
             <Paper component="form" className="orders-table-search-container">
                 <InputBase
                     className="orders-table-search-input"
-                    placeholder="Search orders "
+                    placeholder="Search orders"
+                    onChange={(event) => handleSearchUpdate(event.target.value)}
                 />
                 <SearchIcon className="orders-table-search-icon "/>
             </Paper>
@@ -79,15 +94,15 @@ export function OrdersTable(props: {
                     </TableHead>
                     <TableBody>
                         {(rowsPerPage > 0
-                                ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                                : props.invoices
+                                ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                : rows
                         ).map((invoice) => (
                             <TableRow className="order-row" key={invoice.id} >
                                 <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
                                     {invoice.invoiceNumber}
                                 </TableCell>
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                    {formatDate(new Date(parseInt(invoice.insertedDate)))}
+                                    {invoiceDate(invoice)}
                                 </TableCell>
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     <div className="farmer-col">
@@ -120,7 +135,7 @@ export function OrdersTable(props: {
                             <TablePagination
                                 rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
                                 colSpan={7}
-                                count={props.invoices.length}
+                                count={rows.length}
                                 rowsPerPage={rowsPerPage}
                                 page={page}
                                 SelectProps={{
