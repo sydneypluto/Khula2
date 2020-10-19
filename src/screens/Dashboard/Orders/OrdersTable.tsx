@@ -10,6 +10,7 @@ import TableBody from "@material-ui/core/TableBody";
 import React from "react";
 import {IFarmInputInvoice} from "constants/interfaces";
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import SearchIcon from '@material-ui/icons/Search';
 import {
     Button,
     Dialog,
@@ -17,7 +18,10 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
-    Select, TableFooter, TablePagination
+    InputBase,
+    Select,
+    TableFooter,
+    TablePagination
 } from "@material-ui/core";
 import {updateInputOrderStatus} from "constants/Api";
 import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
@@ -30,6 +34,7 @@ export function OrdersTable(props: {
 
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
+    const [searchTerm, setSearchTerm] = React.useState("");
 
     const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
 
@@ -51,77 +56,86 @@ export function OrdersTable(props: {
     }
 
     return (
-        <TableContainer component={Paper}>
-            <Table className="orders-table" aria-label="orders table" size="small">
-                <TableHead>
-                    <TableRow>
-                        <TableCell>Order</TableCell>
-                        <TableCell>Date</TableCell>
-                        <TableCell>Farmer</TableCell>
-                        <TableCell>Order Status</TableCell>
-                        <TableCell align="right">Inputs</TableCell>
-                        <TableCell align="right">Total&nbsp;(R)</TableCell>
-                        <TableCell align="right"/>{/* icons*/}
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {(rowsPerPage > 0
-                            ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                            : props.invoices
-                    ).map((invoice) => (
-                        <TableRow className="order-row" key={invoice.id} >
-                            <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {invoice.invoiceNumber}
-                            </TableCell>
-                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                {formatDate(new Date(parseInt(invoice.insertedDate)))}
-                            </TableCell>
-                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                <div className="farmer-col">
-                                    <img src={invoice.farmer.image} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
-                                    {invoice.farmer.name + " " + invoice.farmer.surname}
-                                </div>
-                            </TableCell>
-                            <TableCell>
-                                <OrderStatusSelect key={invoice.id} invoice={invoice}/>
-                            </TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {invoice.orders.length}
-                            </TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {formatAmount(invoice.total)}
-                            </TableCell>
-                            <TableCell align="right" >
-                                {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
-                                {/*    <LaunchIcon fontSize="inherit"/>*/}
-                                {/*</IconButton>*/}
-                                <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
-                                    <ChatBubbleOutlineIcon fontSize="inherit"/>
-                                </IconButton>
-                            </TableCell>
+        <div>
+            <Paper component="form" className="orders-table-search-container">
+                <InputBase
+                    className="orders-table-search-input"
+                    placeholder="Search orders "
+                />
+                <SearchIcon className="orders-table-search-icon "/>
+            </Paper>
+            <TableContainer component={Paper}>
+                <Table className="orders-table" aria-label="orders table" size="small">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell>Order</TableCell>
+                            <TableCell>Date</TableCell>
+                            <TableCell>Farmer</TableCell>
+                            <TableCell>Order Status</TableCell>
+                            <TableCell align="right">Inputs</TableCell>
+                            <TableCell align="right">Total&nbsp;(R)</TableCell>
+                            <TableCell align="right"/>{/* icons*/}
                         </TableRow>
-                    ))}
-                </TableBody>
-                <TableFooter>
-                    <TableRow>
-                        <TablePagination
-                            rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
-                            colSpan={7}
-                            count={props.invoices.length}
-                            rowsPerPage={rowsPerPage}
-                            page={page}
-                            SelectProps={{
-                                inputProps: { 'aria-label': 'rows per page' },
-                                native: true,
-                            }}
-                            onChangePage={handleChangePage}
-                            onChangeRowsPerPage={handleChangeRowsPerPage}
-                            ActionsComponent={TablePaginationActions}
-                        />
-                    </TableRow>
-                </TableFooter>
-            </Table>
-        </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                        {(rowsPerPage > 0
+                                ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                : props.invoices
+                        ).map((invoice) => (
+                            <TableRow className="order-row" key={invoice.id} >
+                                <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.invoiceNumber}
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {formatDate(new Date(parseInt(invoice.insertedDate)))}
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    <div className="farmer-col">
+                                        <img src={invoice.farmer.image} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
+                                        {invoice.farmer.name + " " + invoice.farmer.surname}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <OrderStatusSelect key={invoice.id} invoice={invoice}/>
+                                </TableCell>
+                                <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.orders.length}
+                                </TableCell>
+                                <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {formatAmount(invoice.total)}
+                                </TableCell>
+                                <TableCell align="right" >
+                                    {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
+                                    {/*    <LaunchIcon fontSize="inherit"/>*/}
+                                    {/*</IconButton>*/}
+                                    <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
+                                        <ChatBubbleOutlineIcon fontSize="inherit"/>
+                                    </IconButton>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                    <TableFooter>
+                        <TableRow>
+                            <TablePagination
+                                rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
+                                colSpan={7}
+                                count={props.invoices.length}
+                                rowsPerPage={rowsPerPage}
+                                page={page}
+                                SelectProps={{
+                                    inputProps: { 'aria-label': 'rows per page' },
+                                    native: true,
+                                }}
+                                onChangePage={handleChangePage}
+                                onChangeRowsPerPage={handleChangeRowsPerPage}
+                                ActionsComponent={TablePaginationActions}
+                            />
+                        </TableRow>
+                    </TableFooter>
+                </Table>
+            </TableContainer>
+        </div>
     );
 }
 
