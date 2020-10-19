@@ -345,6 +345,7 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
             const query = `
             query variables($invoiceId: ID!){
                 getInputMessages(lastId: 0, invoiceIndex: $invoiceId){
+                    id
                     invoiceIndex
                     mType
                     sent
@@ -380,6 +381,7 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
             graphqlRequestHandler("getInputMessages", query, variables, headers)
                 .then((messages: any[]) => {
                     const mappedMessages: IInputMessage[] = messages.map(message => ({
+                        id: message.id,
                         invoiceId: message.invoiceIndex,
                         // todo message type comes back as string. should be number
                         messageType: message.mType === "1" ? "TEXT" : message.mType === "2" ? "IMAGE" : "PRODUCT",

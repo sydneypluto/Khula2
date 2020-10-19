@@ -352,7 +352,8 @@ export interface IFarmInputProduct{
 }
 
 export interface IInputMessage {
-    invoiceId: String
+    id: string
+    invoiceId: string
     messageType: "TEXT" | "IMAGE" | "PRODUCT"
     date: Date
     isRead: boolean
