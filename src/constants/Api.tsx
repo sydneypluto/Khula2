@@ -368,11 +368,15 @@ export async function getOrderMessages(invoiceId: number): Promise<IInputMessage
                             id
                             name
                             stockCode
+                            category
+                            image
                         }
                         replacementProduct{
                             id
                             name
                             stockCode
+                            category
+                            image
                         }
                     }
                 } 

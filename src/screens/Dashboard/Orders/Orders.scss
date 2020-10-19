@@ -241,6 +241,44 @@
       color: $khula-charcoal;
       font-weight: 300;
     }
+
+    .product-replace-message{
+
+      .text{
+        font-size: 0.75rem;
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .text-highlight{
+        font-size: 0.75rem;
+        color: $khula-green;
+        font-weight: 500;
+      }
+
+      .product-replace-container{
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 0.5rem;
+
+        .product-replace-info{
+          flex: 1;
+
+          .image {
+            height: 100px;
+          }
+        }
+      }
+
+      .response-container{
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+    }
   }
 
   .order-chat-input-container{

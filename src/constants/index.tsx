@@ -12,6 +12,7 @@ export const _GetCategoryImagePath = (name:string) => `https://khula-farmer-prof
 export const _NumberWithSpaces = (x:any) => (typeof x === "number" ? x.toFixed(2) : x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 export const _ToTitleCase = (phrase:string) => phrase.toLowerCase().split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 export const _CleanCategoriesStringArray = (name:any) => _ToTitleCase(name.toString().toLocaleLowerCase().replace(/,/g,", "));
+export const _GetSoilPath = () => "https://khula-farmer-profiles.s3.us-east-2.amazonaws.com/products-images/soil.png"
 
 export const _IsLink = (strURL: string) => {
     var regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
