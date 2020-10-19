@@ -314,6 +314,11 @@ export interface IFarmInputInvoice {
         status: OrderStep
         description: string
     }]
+    currOrderStatus: {
+        index: number
+        status: OrderStep
+        description: string
+    }
 }
 
 export type OrderStep = "PENDING" | "IN_PROGRESS" | "COMPLETED"

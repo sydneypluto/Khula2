@@ -41,9 +41,10 @@ export function OrdersTable(props: {
     const handleSearchUpdate = (searchTerm: string) => {
         if (searchTerm) searchTerm = searchTerm.toLowerCase();
         const rows = !searchTerm ? props.invoices : props.invoices.filter(invoice =>
-            invoice.invoiceNumber.toLowerCase().includes(searchTerm) ||
-            (invoice.farmer.name + " " + invoice.farmer.surname).toLowerCase().includes(searchTerm) ||
-            (invoiceDate(invoice)).toLowerCase().includes(searchTerm)
+            invoice.invoiceNumber.toLowerCase().includes(searchTerm)
+            || (invoice.farmer.name + " " + invoice.farmer.surname).toLowerCase().includes(searchTerm)
+            || (invoiceDate(invoice)).toLowerCase().includes(searchTerm)
+            || (invoice.currOrderStatus.description).toLowerCase().includes(searchTerm)
         );
         setRows(rows);
     };
