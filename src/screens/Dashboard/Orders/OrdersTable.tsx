@@ -17,15 +17,30 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
-    Select
+    Select, TableFooter, TablePagination
 } from "@material-ui/core";
 import {updateInputOrderStatus} from "constants/Api";
+import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
 
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
     onInvoiceChat: (invoice: IFarmInputInvoice) => any
 }) {
+
+    const [page, setPage] = React.useState(0);
+    const [rowsPerPage, setRowsPerPage] = React.useState(10);
+
+    const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
+
+    const handleChangePage = (event: any, newPage: number) => {
+        setPage(newPage);
+    };
+
+    const handleChangeRowsPerPage = (event: any) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
+    };
 
     function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
@@ -50,7 +65,10 @@ export function OrdersTable(props: {
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {props.invoices.map((invoice) => (
+                    {(rowsPerPage > 0
+                            ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                            : props.invoices
+                    ).map((invoice) => (
                         <TableRow className="order-row" key={invoice.id} >
                             <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
                                 {invoice.invoiceNumber}
@@ -84,6 +102,24 @@ export function OrdersTable(props: {
                         </TableRow>
                     ))}
                 </TableBody>
+                <TableFooter>
+                    <TableRow>
+                        <TablePagination
+                            rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
+                            colSpan={7}
+                            count={props.invoices.length}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            SelectProps={{
+                                inputProps: { 'aria-label': 'rows per page' },
+                                native: true,
+                            }}
+                            onChangePage={handleChangePage}
+                            onChangeRowsPerPage={handleChangeRowsPerPage}
+                            ActionsComponent={TablePaginationActions}
+                        />
+                    </TableRow>
+                </TableFooter>
             </Table>
         </TableContainer>
     );
