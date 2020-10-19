@@ -350,3 +350,35 @@ export interface IFarmInputProduct{
     tradeName: string
     image: string
 }
+
+export interface IInputMessage {
+    id: string
+    invoiceId: string
+    messageType: "TEXT" | "IMAGE" | "PRODUCT"
+    date: Date
+    isRead: boolean
+    senderType: "FARMER" | "SUPPLIER"
+    textData?: {
+        id: string
+        message: string
+    }
+    productData?: {
+        id: string
+        orderId: string
+        response: "PENDING" | "ACCEPTED" | "REIMBURSEMENT"
+        previousProduct: IFarmInputProduct
+        previousQuantity: number
+        previousPrice: number
+        replacementProduct: IFarmInputProduct
+        quantity: number
+        price: number
+    }
+}
+
+export interface IOrderReplacement {
+    invoiceId: number,
+    orderId: number,
+    replacementProductStockCode: string,
+    quantity: number,
+    price: number
+}

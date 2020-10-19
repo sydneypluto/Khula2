@@ -5,7 +5,10 @@ import NavigationService from './NavigationService';
 import {
     IAuthResponseDTO,
     IFarmInputInvoice,
+    IFarmInputProduct,
     IGenericResponseDTO,
+    IInputMessage,
+    IOrderReplacement,
     ISupplierUserInput,
     ISupplierUserProfile
 } from "constants/interfaces";
@@ -265,7 +268,6 @@ export async function deleteTeamMember(user: ISupplierUserProfile, teamMemberId:
     })
 }
 
-
 export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
     return lshGETAUTH().then(data => {
         const headers = {
@@ -298,6 +300,7 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                                 category
                                 stockCode
                                 size
+                                price
                                 measurement
                                 grade
                                 activeIngredient
@@ -324,6 +327,217 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                 graphqlRequestHandler("farmInputInvoicesAtDepot", query, variables, headers)
                     .then((invoices: IFarmInputInvoice[])  => {
                         resolve(invoices)
+                    })
+                    .catch(error => {
+                        reject(error)
+                    })
+            }
+        )
+    })
+}
+
+export async function getOrderMessages(invoiceId: number): Promise<IInputMessage[]> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise((resolve, reject) => {
+            const query = `
+            query variables($invoiceId: ID!){
+                getInputMessages(lastId: 0, invoiceIndex: $invoiceId){
+                    id
+                    invoiceIndex
+                    mType
+                    sent
+                    messageRead
+                    sender
+                    textMessageData{
+                        id
+                        textMessage
+                    }
+                    replacementData{
+                        id
+                        orderId
+                        previousQuantity
+                        previousPrice
+                        quantity
+                        price
+                        response
+                        editable
+                        previousProduct{
+                            id
+                            name
+                            stockCode
+                            category
+                            image
+                        }
+                        replacementProduct{
+                            id
+                            name
+                            stockCode
+                            category
+                            image
+                        }
+                    }
+                } 
+            }`
+            const variables = {invoiceId}
+            graphqlRequestHandler("getInputMessages", query, variables, headers)
+                .then((messages: any[]) => {
+                    const mappedMessages: IInputMessage[] = messages.map(message => ({
+                        id: message.id,
+                        invoiceId: message.invoiceIndex,
+                        // todo message type comes back as string. should be number
+                        messageType: message.mType === "1" ? "TEXT" : message.mType === "2" ? "IMAGE" : "PRODUCT",
+                        date: new Date(parseInt(message.sent)),
+                        isRead: message.messageRead,
+                        senderType: message.sender === 1 ? "FARMER" : "SUPPLIER",
+                        textData: !message.textMessageData ? undefined : {
+                            id: message.textMessageData.id,
+                            message: message.textMessageData.textMessage,
+                        },
+                        productData: !message.replacementData ? undefined : {
+                            ...message.replacementData,
+                            response: message.replacementData.response === 0 ? "PENDING" : message.replacementData.response === 1 ? "ACCEPTED" : "REIMBURSEMENT",
+                            previousProduct: message.replacementData.previousProduct,
+                            replacementProduct: message.replacementData.replacementProduct,
+                        }
+                    }));
+                    resolve(mappedMessages);
+                })
+                .catch(error => {
+                    reject(error);
+                })
+            }
+        )
+    })
+}
+
+export async function sendTextOrderMessage(invoiceId: number, message: string): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise((resolve, reject) => {
+            const query = `
+            mutation variables($invoiceId: ID!, $message: String){
+                inputChat(chatInput:{
+                    invoiceIndex: $invoiceId
+                    textMessage: $message,
+                    mType:1
+                }){
+                    success
+                    message
+                }
+            }`
+            const variables = {invoiceId, message}
+            graphqlRequestHandler("inputChat", query, variables, headers)
+                .then((response: IGenericResponseDTO) => {
+                    resolve(response);
+                })
+                .catch(error => {
+                    reject(error);
+                })
+            }
+        )
+    })
+}
+
+export async function sendReplacementOrderMessage(orderReplacement: IOrderReplacement): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        const variables = {
+            invoiceId: orderReplacement.invoiceId,
+            orderId: orderReplacement.orderId,
+            replacementProduct: orderReplacement.replacementProductStockCode,
+            quantity: orderReplacement.quantity,
+            price: orderReplacement.price,
+        }
+        return new Promise((resolve, reject) => {
+            const query = `
+                mutation variables($invoiceId: ID!, $orderId: ID!, $replacementProduct: String!, $quantity: Float!, $price: Float!){
+                    inputChat(chatInput:{
+                        mType:3,
+                        invoiceIndex: $invoiceId
+                        replacementInfo:{
+                            orderId: $orderId
+                            replacementProduct: $replacementProduct,
+                            quantity: $quantity,
+                            price: $price
+                        }
+                    }){
+                        success
+                        message
+                    }
+                }
+            `
+            graphqlRequestHandler("inputChat", query, variables, headers)
+                .then((response: IGenericResponseDTO) => {
+                    resolve(response);
+                })
+                .catch(error => {
+                    reject(error);
+                })
+            }
+        )
+    })
+}
+
+export async function getInputProducts(): Promise<IFarmInputProduct[]> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise(
+            (resolve, reject) => {
+                const query = `
+                query {
+                    farmInputProductsActive{
+                        id
+                        name
+                        category
+                        stockCode
+                        price
+                        image
+                    } 
+                }`
+                const variables = {}
+                graphqlRequestHandler("farmInputProductsActive", query, variables, headers)
+                    .then((products: IFarmInputProduct[])  => {
+                        resolve(products)
+                    })
+                    .catch(error => {
+                        reject(error)
+                    })
+            }
+        )
+    })
+}
+
+export async function updateInputOrderStatus(invoiceId: number, orderStatusId: number): Promise<IGenericResponseDTO> {
+    return lshGETAUTH().then(data => {
+        const headers = {
+            Authorization: data
+        }
+        return new Promise(
+            (resolve, reject) => {
+                const variables = {invoiceId, orderStatusId}
+                const query = `
+                mutation variables($invoiceId: ID!, $orderStatusId: Int!){
+                    farmInputInvoiceSaveOrderStatus(id: $invoiceId, orderStatusId: $orderStatusId){
+                        id
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                    }
+                }`
+                graphqlRequestHandler("farmInputInvoiceSaveOrderStatus", query, variables, headers)
+                    .then((inputInvoice: IFarmInputInvoice)  => {
+                        resolve({success: true})
                     })
                     .catch(error => {
                         reject(error)

@@ -1,48 +1,46 @@
 import React from "react";
-import {Box, Card, CardContent, IconButton, TextField, Typography} from "@material-ui/core";
+import {Box, IconButton, TextField} from "@material-ui/core";
 import SendIcon from '@material-ui/icons/Send';
-
-export type Message = {
-    text: string
-    isMe: boolean
-}
+import {IInputMessage} from "constants/interfaces";
+import {TextMessage} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/TextMessage";
+import {ProductReplacementMessage} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/ProductReplacementMessage";
 
 type OrderChatProps = {
-    messages: Message[]
-    onMessageSend: (message: Message) => any
+    messages: IInputMessage[]
+    onMessageSend: (text: string) => any
 }
 
 export default class OrderChat extends React.Component<OrderChatProps>{
 
     state: {
-        text: string
+        messageText: string
     } = {
-        text: ""
+        messageText: ""
     }
 
     sendMessage(){
-        const trimmedMessage = this.state.text.trim()
+        const trimmedMessage = this.state.messageText.trim()
         if (!trimmedMessage) return;
-        this.props.onMessageSend({isMe: true, text: trimmedMessage})
-        this.setState({text: ""})
+        this.props.onMessageSend(trimmedMessage)
+        this.setState({messageText: ""})
     }
 
     handleTextChange(event: any){
-        this.setState({text: event.target.value})
+        this.setState({messageText: event.target.value})
     }
 
     render() {
-        const { messages, onMessageSend } = this.props;
-        const { text } = this.state
+        const { messages } = this.props;
+        const { messageText } = this.state
 
         return (
             <div className="order-chat-container">
                 <div className="order-chat-comp-inner">
-                    {messages.map(message => (
-                        <Box className={message.isMe ? "sent-message-container" : "received-message-container"}>
-                            {message.isMe ? <SentMessage message={message}/> : <ReceivedMessage message={message}/>}
-                        </Box>
-                    ))}
+                    {messages.map((message, index) =>
+                        message.textData ?
+                            <TextMessage key={index} message={message}/> :
+                            <ProductReplacementMessage key={index} message={message}/>
+                    )}
                 </div>
                 <Box className="order-chat-input-container">
                     <TextField
@@ -50,7 +48,7 @@ export default class OrderChat extends React.Component<OrderChatProps>{
                         id="outlined-basic"
                         variant="outlined"
                         size="small"
-                        value={text}
+                        value={messageText}
                         onChange={(event: any) => this.handleTextChange(event)}
                     />
                     <IconButton className="send-button" size="small" onClick={() => this.sendMessage()}>
@@ -60,34 +58,6 @@ export default class OrderChat extends React.Component<OrderChatProps>{
             </div>
         )
     }
-}
-
-function ReceivedMessage(props: {
-    message: Message,
-}) {
-    return (
-        <Card className="received-message" >
-            <CardContent>
-                <Typography className="message-text" gutterBottom>
-                    {props.message.text}
-                </Typography>
-            </CardContent>
-        </Card>
-    );
-}
-
-export function SentMessage(props: {
-    message: Message,
-}) {
-    return (
-        <Card className="sent-message" >
-            <CardContent>
-                <Typography className="message-text" gutterBottom>
-                    {props.message.text}
-                </Typography>
-            </CardContent>
-        </Card>
-    );
 }
 
 

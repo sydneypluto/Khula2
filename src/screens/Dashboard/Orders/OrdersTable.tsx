@@ -10,14 +10,37 @@ import TableBody from "@material-ui/core/TableBody";
 import React from "react";
 import {IFarmInputInvoice} from "constants/interfaces";
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
-import LaunchIcon from '@material-ui/icons/Launch';
-import {Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Select} from "@material-ui/core";
+import {
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Select, TableFooter, TablePagination
+} from "@material-ui/core";
+import {updateInputOrderStatus} from "constants/Api";
+import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
 
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
     onInvoiceChat: (invoice: IFarmInputInvoice) => any
 }) {
+
+    const [page, setPage] = React.useState(0);
+    const [rowsPerPage, setRowsPerPage] = React.useState(10);
+
+    const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
+
+    const handleChangePage = (event: any, newPage: number) => {
+        setPage(newPage);
+    };
+
+    const handleChangeRowsPerPage = (event: any) => {
+        setRowsPerPage(parseInt(event.target.value, 10));
+        setPage(0);
+    };
 
     function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
@@ -42,7 +65,10 @@ export function OrdersTable(props: {
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {props.invoices.map((invoice) => (
+                    {(rowsPerPage > 0
+                            ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                            : props.invoices
+                    ).map((invoice) => (
                         <TableRow className="order-row" key={invoice.id} >
                             <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
                                 {invoice.invoiceNumber}
@@ -76,6 +102,24 @@ export function OrdersTable(props: {
                         </TableRow>
                     ))}
                 </TableBody>
+                <TableFooter>
+                    <TableRow>
+                        <TablePagination
+                            rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
+                            colSpan={7}
+                            count={props.invoices.length}
+                            rowsPerPage={rowsPerPage}
+                            page={page}
+                            SelectProps={{
+                                inputProps: { 'aria-label': 'rows per page' },
+                                native: true,
+                            }}
+                            onChangePage={handleChangePage}
+                            onChangeRowsPerPage={handleChangeRowsPerPage}
+                            ActionsComponent={TablePaginationActions}
+                        />
+                    </TableRow>
+                </TableFooter>
             </Table>
         </TableContainer>
     );
@@ -84,22 +128,32 @@ export function OrdersTable(props: {
 function OrderStatusSelect(props: {invoice: IFarmInputInvoice}) {
 
     const orderStatuses = props.invoice.orderStatus
-    const allOrderStatuses = orderStatuses.map(item => item.description);
-    const firstStatus = orderStatuses.find(item => item.index === 0)?.description;
-    const currStatus = orderStatuses.find(item => item.status === "IN_PROGRESS")?.description;
+    const firstStatus = orderStatuses.find(item => item.index === 0) || props.invoice.orderStatus[0];
+    const currStatus = orderStatuses.find(item => item.status === "IN_PROGRESS") || props.invoice.orderStatus[0];
     const [orderStatus, setOrderStatus] = React.useState(currStatus ? currStatus : firstStatus);
     const [tempOrderStatus, setTempOrderStatus] = React.useState(orderStatus);
     const [open, setOpen] = React.useState(false);
 
     const handleChange = (event: { target: { value: any; }; }) => {
-        setTempOrderStatus(event.target.value || orderStatus);
+        const selectedStatusIndex = parseInt(event.target.value);
+        const selectedStatus = orderStatuses.find(status => status.index === selectedStatusIndex);
+        setTempOrderStatus(selectedStatus || orderStatus);
         setOpen(true)
     };
 
-    const handleAccept = () => {
-        //todo confirm status update on BE
-        setOrderStatus(tempOrderStatus);
-        setOpen(false);
+    const handleAccept = async () => {
+        // noinspection UnnecessaryLocalVariableJS
+        const currStatus = orderStatus;
+        try {
+            await updateInputOrderStatus(props.invoice.id, tempOrderStatus.index);
+            setOrderStatus(tempOrderStatus);
+            setOpen(false);
+        } catch (error) {
+            alert("Error updating order status");
+            console.error("Error updating order status: ", error);
+            setOrderStatus(currStatus);
+            setOpen(false);
+        }
     };
 
     const handleCancel = () => {
@@ -110,10 +164,12 @@ function OrderStatusSelect(props: {invoice: IFarmInputInvoice}) {
         <div>
             <Select
                 native
-                value={orderStatus}
+                value={orderStatus.index}
                 onChange={handleChange}
             >
-                {allOrderStatuses.map(status => <option key={status} value={status}>{status}</option>)}
+                {orderStatuses.map(status =>
+                    <option key={status.index} value={status.index}>{status.description}</option>
+                )}
             </Select>
             <Dialog className="order-confirmation-dialog" disableEscapeKeyDown open={open} onClose={handleCancel}>
                 <DialogTitle className="heading">{props.invoice.invoiceNumber} - Update order status</DialogTitle>
