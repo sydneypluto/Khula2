@@ -37,6 +37,13 @@
 
     .orders-table{
 
+      .orders-table-col-heading{
+        width: 100%;
+        justify-content: flex-start;
+        text-transform: none;
+        margin-left: -4px;
+      }
+
       .order-row{
         font-weight: 300;
       }
@@ -52,6 +59,7 @@
 
       .MuiInput-root {
         padding: 0 !important;
+        width: 100%;
       }
 
       .MuiInputBase-input{

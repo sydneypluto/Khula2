@@ -11,6 +11,9 @@ import React from "react";
 import {IFarmInputInvoice} from "constants/interfaces";
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
+import ImportExportIcon from '@material-ui/icons/ImportExport';
+import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import {
     Button,
     Dialog,
@@ -26,26 +29,55 @@ import {
 import {updateInputOrderStatus} from "constants/Api";
 import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
 
+interface Row extends IFarmInputInvoice{
+    farmerFullName: string
+    numInputs: number
+    formattedDate: string
+    currOrderStatusDescription: string
+}
+
+const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
+
+    function compare( a: any, b: any ) {
+        if ( a[fieldName] < b[fieldName] ) return -1;
+        if ( a[fieldName] > b[fieldName] ) return 1;
+        return 0;
+    }
+
+    let sorted = rowsToSort.sort( compare );
+    if (!isAsc) sorted = sorted.reverse();
+    return sorted;
+}
+
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
     onInvoiceChat: (invoice: IFarmInputInvoice) => any
 }) {
 
+    const defaultRows: Row[] = props.invoices.map(invoice => ({
+        ...invoice,
+        farmerFullName: invoice.farmer.name + " " + invoice.farmer.surname,
+        numInputs: invoice.orders.length || 0,
+        formattedDate: invoiceDate(invoice),
+        currOrderStatusDescription: invoice.currOrderStatus.description,
+    }));
+
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
-    const [rows, setRows] = React.useState(props.invoices);
-
-    const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
+    const [rows, setRows] = React.useState(defaultRows);
+    const [sortField, setSortField] = React.useState('id');
+    const [sortIsAscending, setSortIsAscending] = React.useState(false);
 
     const handleSearchUpdate = (searchTerm: string) => {
         if (searchTerm) searchTerm = searchTerm.toLowerCase();
-        const rows = !searchTerm ? props.invoices : props.invoices.filter(invoice =>
-            invoice.invoiceNumber.toLowerCase().includes(searchTerm)
-            || (invoice.farmer.name + " " + invoice.farmer.surname).toLowerCase().includes(searchTerm)
-            || (invoiceDate(invoice)).toLowerCase().includes(searchTerm)
-            || (invoice.currOrderStatus.description).toLowerCase().includes(searchTerm)
-        );
+        const rows = !searchTerm ? sortRows(defaultRows, sortField, sortIsAscending) :
+            defaultRows.filter(row =>
+                row.invoiceNumber.toLowerCase().includes(searchTerm)
+                || row.farmerFullName.toLowerCase().includes(searchTerm)
+                || row.formattedDate.toLowerCase().includes(searchTerm)
+                || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
+            );
         setRows(rows);
     };
 
@@ -58,6 +90,16 @@ export function OrdersTable(props: {
         setPage(0);
     };
 
+    const handleSortUpdate = (newSortField: string) => {
+        const newSortIsAscending = newSortField === sortField ? !sortIsAscending : false;
+
+        setSortField(newSortField);
+        setSortIsAscending(newSortIsAscending);
+
+        const sortedRows = sortRows(rows, newSortField, newSortIsAscending);
+        setRows(sortedRows)
+    }
+
     function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
     }
@@ -68,6 +110,27 @@ export function OrdersTable(props: {
 
     function invoiceDate(invoice: IFarmInputInvoice){
         return formatDate(new Date(parseInt(invoice.insertedDate)))
+    }
+
+    function getSortIcon(field: string) {
+        if (sortField !== field) return <ImportExportIcon/>
+        else if (sortIsAscending) return <ArrowUpwardIcon/>
+        else return <ArrowDownwardIcon/>
+    }
+
+    function SortableTableCell(props: {title: string, sortField: string, rightAligned?: boolean}){
+        return (
+        <TableCell onClick={() => handleSortUpdate(props.sortField)}>
+            <Button
+                size="small"
+                className="orders-table-col-heading"
+                endIcon={getSortIcon(props.sortField)}
+                style={{ ...props.rightAligned && {justifyContent: 'flex-end', marginLeft: 0 }}}
+            >
+                {props.title}
+            </Button>
+        </TableCell>
+        )
     }
 
     return (
@@ -84,12 +147,12 @@ export function OrdersTable(props: {
                 <Table className="orders-table" aria-label="orders table" size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell>Order</TableCell>
-                            <TableCell>Date</TableCell>
-                            <TableCell>Farmer</TableCell>
-                            <TableCell>Order Status</TableCell>
-                            <TableCell align="right">Inputs</TableCell>
-                            <TableCell align="right">Total&nbsp;(R)</TableCell>
+                            <SortableTableCell title='Order' sortField='id'/>
+                            <SortableTableCell title='Date' sortField='formattedDate'/>
+                            <SortableTableCell title='Farmer' sortField='farmerFullName'/>
+                            <SortableTableCell title='Order Status' sortField='currOrderStatusDescription'/>
+                            <SortableTableCell title='Inputs' sortField='numInputs' rightAligned/>
+                            <SortableTableCell title='Total&nbsp;(R)' sortField='total' rightAligned/>
                             <TableCell align="right"/>{/* icons*/}
                         </TableRow>
                     </TableHead>
