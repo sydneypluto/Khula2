@@ -79,6 +79,7 @@ export function OrdersTable(props: {
                 || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
             );
         setRows(rows);
+        setPage(0);
     };
 
     const handleChangePage = (event: any, newPage: number) => {
