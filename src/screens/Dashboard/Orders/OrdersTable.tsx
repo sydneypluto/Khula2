@@ -1,5 +1,5 @@
 import moment from "moment";
-import {_NumberWithSpaces} from "constants/index";
+import {_GetDefaultProfileImage, _NumberWithSpaces} from "constants/index";
 import TableContainer from "@material-ui/core/TableContainer";
 import Paper from "@material-ui/core/Paper";
 import Table from "@material-ui/core/Table";
@@ -171,7 +171,7 @@ export function OrdersTable(props: {
                                 </TableCell>
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     <div className="farmer-col">
-                                        <img src={invoice.farmer.image} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
+                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
                                         {invoice.farmer.name + " " + invoice.farmer.surname}
                                     </div>
                                 </TableCell>
