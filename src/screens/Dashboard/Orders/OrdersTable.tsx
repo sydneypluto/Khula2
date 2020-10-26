@@ -1,5 +1,5 @@
 import moment from "moment";
-import {_NumberWithSpaces} from "constants/index";
+import {_GetDefaultProfileImage, _NumberWithSpaces} from "constants/index";
 import TableContainer from "@material-ui/core/TableContainer";
 import Paper from "@material-ui/core/Paper";
 import Table from "@material-ui/core/Table";
@@ -10,6 +10,10 @@ import TableBody from "@material-ui/core/TableBody";
 import React from "react";
 import {IFarmInputInvoice} from "constants/interfaces";
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import SearchIcon from '@material-ui/icons/Search';
+import ImportExportIcon from '@material-ui/icons/ImportExport';
+import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import {
     Button,
     Dialog,
@@ -17,10 +21,33 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
-    Select, TableFooter, TablePagination
+    InputBase,
+    Select,
+    TableFooter,
+    TablePagination
 } from "@material-ui/core";
 import {updateInputOrderStatus} from "constants/Api";
 import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
+
+interface Row extends IFarmInputInvoice{
+    farmerFullName: string
+    numInputs: number
+    formattedDate: string
+    currOrderStatusDescription: string
+}
+
+const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
+
+    function compare( a: any, b: any ) {
+        if ( a[fieldName] < b[fieldName] ) return -1;
+        if ( a[fieldName] > b[fieldName] ) return 1;
+        return 0;
+    }
+
+    let sorted = rowsToSort.sort( compare );
+    if (!isAsc) sorted = sorted.reverse();
+    return sorted;
+}
 
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
@@ -28,10 +55,32 @@ export function OrdersTable(props: {
     onInvoiceChat: (invoice: IFarmInputInvoice) => any
 }) {
 
+    const defaultRows: Row[] = props.invoices.map(invoice => ({
+        ...invoice,
+        farmerFullName: invoice.farmer.name + " " + invoice.farmer.surname,
+        numInputs: invoice.orders.length || 0,
+        formattedDate: invoiceDate(invoice),
+        currOrderStatusDescription: invoice.currOrderStatus.description,
+    }));
+
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
+    const [rows, setRows] = React.useState(defaultRows);
+    const [sortField, setSortField] = React.useState('id');
+    const [sortIsAscending, setSortIsAscending] = React.useState(false);
 
-    const emptyRows = rowsPerPage - Math.min(rowsPerPage, props.invoices.length - page * rowsPerPage);
+    const handleSearchUpdate = (searchTerm: string) => {
+        if (searchTerm) searchTerm = searchTerm.toLowerCase();
+        const rows = !searchTerm ? sortRows(defaultRows, sortField, sortIsAscending) :
+            defaultRows.filter(row =>
+                row.invoiceNumber.toLowerCase().includes(searchTerm)
+                || row.farmerFullName.toLowerCase().includes(searchTerm)
+                || row.formattedDate.toLowerCase().includes(searchTerm)
+                || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
+            );
+        setRows(rows);
+        setPage(0);
+    };
 
     const handleChangePage = (event: any, newPage: number) => {
         setPage(newPage);
@@ -42,6 +91,16 @@ export function OrdersTable(props: {
         setPage(0);
     };
 
+    const handleSortUpdate = (newSortField: string) => {
+        const newSortIsAscending = newSortField === sortField ? !sortIsAscending : false;
+
+        setSortField(newSortField);
+        setSortIsAscending(newSortIsAscending);
+
+        const sortedRows = sortRows(rows, newSortField, newSortIsAscending);
+        setRows(sortedRows)
+    }
+
     function formatDate(date: Date): string {
         return moment(date).format("YYYY-MM-DD");
     }
@@ -50,78 +109,113 @@ export function OrdersTable(props: {
         return _NumberWithSpaces(amount);
     }
 
+    function invoiceDate(invoice: IFarmInputInvoice){
+        return formatDate(new Date(parseInt(invoice.insertedDate)))
+    }
+
+    function getSortIcon(field: string) {
+        if (sortField !== field) return <ImportExportIcon/>
+        else if (sortIsAscending) return <ArrowUpwardIcon/>
+        else return <ArrowDownwardIcon/>
+    }
+
+    function SortableTableCell(props: {title: string, sortField: string, rightAligned?: boolean}){
+        return (
+        <TableCell onClick={() => handleSortUpdate(props.sortField)}>
+            <Button
+                size="small"
+                className="orders-table-col-heading"
+                endIcon={getSortIcon(props.sortField)}
+                style={{ ...props.rightAligned && {justifyContent: 'flex-end', marginLeft: 0 }}}
+            >
+                {props.title}
+            </Button>
+        </TableCell>
+        )
+    }
+
     return (
-        <TableContainer component={Paper}>
-            <Table className="orders-table" aria-label="orders table" size="small">
-                <TableHead>
-                    <TableRow>
-                        <TableCell>Order</TableCell>
-                        <TableCell>Date</TableCell>
-                        <TableCell>Farmer</TableCell>
-                        <TableCell>Order Status</TableCell>
-                        <TableCell align="right">Inputs</TableCell>
-                        <TableCell align="right">Total&nbsp;(R)</TableCell>
-                        <TableCell align="right"/>{/* icons*/}
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {(rowsPerPage > 0
-                            ? props.invoices.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                            : props.invoices
-                    ).map((invoice) => (
-                        <TableRow className="order-row" key={invoice.id} >
-                            <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {invoice.invoiceNumber}
-                            </TableCell>
-                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                {formatDate(new Date(parseInt(invoice.insertedDate)))}
-                            </TableCell>
-                            <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                                <div className="farmer-col">
-                                    <img src={invoice.farmer.image} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
-                                    {invoice.farmer.name + " " + invoice.farmer.surname}
-                                </div>
-                            </TableCell>
-                            <TableCell>
-                                <OrderStatusSelect key={invoice.id} invoice={invoice}/>
-                            </TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {invoice.orders.length}
-                            </TableCell>
-                            <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
-                                {formatAmount(invoice.total)}
-                            </TableCell>
-                            <TableCell align="right" >
-                                {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
-                                {/*    <LaunchIcon fontSize="inherit"/>*/}
-                                {/*</IconButton>*/}
-                                <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
-                                    <ChatBubbleOutlineIcon fontSize="inherit"/>
-                                </IconButton>
-                            </TableCell>
+        <div>
+            <Paper component="form" className="orders-table-search-container">
+                <InputBase
+                    className="orders-table-search-input"
+                    placeholder="Search orders"
+                    onChange={(event) => handleSearchUpdate(event.target.value)}
+                />
+                <SearchIcon className="orders-table-search-icon "/>
+            </Paper>
+            <TableContainer component={Paper}>
+                <Table className="orders-table" aria-label="orders table" size="small">
+                    <TableHead>
+                        <TableRow>
+                            <SortableTableCell title='Order' sortField='id'/>
+                            <SortableTableCell title='Date' sortField='formattedDate'/>
+                            <SortableTableCell title='Farmer' sortField='farmerFullName'/>
+                            <SortableTableCell title='Order Status' sortField='currOrderStatusDescription'/>
+                            <SortableTableCell title='Inputs' sortField='numInputs' rightAligned/>
+                            <SortableTableCell title='Total&nbsp;(R)' sortField='total' rightAligned/>
+                            <TableCell align="right"/>{/* icons*/}
                         </TableRow>
-                    ))}
-                </TableBody>
-                <TableFooter>
-                    <TableRow>
-                        <TablePagination
-                            rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
-                            colSpan={7}
-                            count={props.invoices.length}
-                            rowsPerPage={rowsPerPage}
-                            page={page}
-                            SelectProps={{
-                                inputProps: { 'aria-label': 'rows per page' },
-                                native: true,
-                            }}
-                            onChangePage={handleChangePage}
-                            onChangeRowsPerPage={handleChangeRowsPerPage}
-                            ActionsComponent={TablePaginationActions}
-                        />
-                    </TableRow>
-                </TableFooter>
-            </Table>
-        </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                        {(rowsPerPage > 0
+                                ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
+                                : rows
+                        ).map((invoice) => (
+                            <TableRow className="order-row" key={invoice.id} >
+                                <TableCell component="th" scope="row" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.invoiceNumber}
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoiceDate(invoice)}
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    <div className="farmer-col">
+                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
+                                        {invoice.farmer.name + " " + invoice.farmer.surname}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <OrderStatusSelect key={invoice.id} invoice={invoice}/>
+                                </TableCell>
+                                <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.orders.length}
+                                </TableCell>
+                                <TableCell align="right" onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {formatAmount(invoice.total)}
+                                </TableCell>
+                                <TableCell align="right" >
+                                    {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
+                                    {/*    <LaunchIcon fontSize="inherit"/>*/}
+                                    {/*</IconButton>*/}
+                                    <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
+                                        <ChatBubbleOutlineIcon fontSize="inherit"/>
+                                    </IconButton>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                    <TableFooter>
+                        <TableRow>
+                            <TablePagination
+                                rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
+                                colSpan={7}
+                                count={rows.length}
+                                rowsPerPage={rowsPerPage}
+                                page={page}
+                                SelectProps={{
+                                    inputProps: { 'aria-label': 'rows per page' },
+                                    native: true,
+                                }}
+                                onChangePage={handleChangePage}
+                                onChangeRowsPerPage={handleChangeRowsPerPage}
+                                ActionsComponent={TablePaginationActions}
+                            />
+                        </TableRow>
+                    </TableFooter>
+                </Table>
+            </TableContainer>
+        </div>
     );
 }
 

@@ -75,6 +75,7 @@
         right: 0;
         color: $white;
         border-left: solid 1px $khula-green;
+        z-index: 1;
         &.bck-btn{
             width:50% !important;
         }
@@ -96,6 +97,9 @@
         text-align: center;
         width: 60%;
         margin: 0 auto;
+    }
+    .form{
+        margin-bottom: 100px;
     }
 }
 .teams-section{

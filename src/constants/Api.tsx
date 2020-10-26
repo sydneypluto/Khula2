@@ -326,6 +326,9 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                 const variables = {}
                 graphqlRequestHandler("farmInputInvoicesAtDepot", query, variables, headers)
                     .then((invoices: IFarmInputInvoice[])  => {
+                        invoices.forEach(invoice => {
+                            invoice.currOrderStatus = invoice.orderStatus.find(item => item.status === "IN_PROGRESS") || invoice.orderStatus[0];
+                        })
                         resolve(invoices)
                     })
                     .catch(error => {

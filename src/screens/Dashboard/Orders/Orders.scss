@@ -10,7 +10,39 @@
 
   .orders-section{
 
+    .MuiInput-underline:before{
+      border-width: 0 !important;
+    }
+
+    .orders-table-search-container{
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      margin-bottom: 1rem;
+      width: 500px;
+      padding: 0.25rem;
+
+      .orders-table-search-input{
+        color: $charcoal;
+        font-weight: 300;
+        font-size: 0.875rem;
+        flex: 1;
+      }
+
+      .orders-table-search-icon{
+        margin: 0 0.25rem;
+      }
+
+    }
+
     .orders-table{
+
+      .orders-table-col-heading{
+        width: 100%;
+        justify-content: flex-start;
+        text-transform: none;
+        margin-left: -4px;
+      }
 
       .order-row{
         font-weight: 300;
@@ -27,6 +59,7 @@
 
       .MuiInput-root {
         padding: 0 !important;
+        width: 100%;
       }
 
       .MuiInputBase-input{
@@ -75,10 +108,11 @@
   }
 }
 
-.order-chat-container{
+.order-detail-container{
   height: 100%;
   display: flex;
   flex-direction: column;
+  margin-bottom: 100px;
 
   .header{
     font-size: 1.5rem;
