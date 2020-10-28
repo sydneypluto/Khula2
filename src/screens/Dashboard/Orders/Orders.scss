@@ -146,7 +146,7 @@
     justify-content: space-evenly;
   }
 
-  .order-summary-container, .order-products-container{
+  .farm-information-container, .order-products-container{
     width: 100%;
 
     .heading{
@@ -163,16 +163,11 @@
     }
   }
 
-  .order-summary-container{
+  .farm-information-container{
     font-size: .875rem;
 
-    .order-summary-inner-container{
-      display: flex;
-      flex-direction: column;
+    .farm-information-card{
       width: 100%;
-      padding-left: 0.5rem;
-      padding-right: 0.5rem;
-      color: $khula-charcoal;
     }
 
   }

@@ -6,9 +6,8 @@ import {
     ISupplierUserProfile
 } from "constants/interfaces";
 import {connect} from "react-redux";
-import {Divider} from '@material-ui/core';
 import OrderChat from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderChat";
-import {OrderSummary} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderSummary";
+import {FarmInformation} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/FarmInformation";
 import {OrderProductInfo} from "screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderProductInfo";
 import {getInputProducts, getOrderMessages, sendReplacementOrderMessage, sendTextOrderMessage} from "constants/Api";
 import {Loader} from "components/index";
@@ -104,9 +103,7 @@ class OrderDetail extends React.Component<OrderDetailProps> {
                     <div className="order-detail-header-container">
                         <div className="header">Order</div>
                         <div className="sub-header">{invoice.invoiceNumber}</div>
-                        <Divider variant="middle" />
-                        <OrderSummary invoice={invoice}/>
-                        <Divider variant="middle" />
+                        <FarmInformation invoice={invoice}/>
                         <OrderProductInfo invoice={invoice} allInputProducts={allInputProducts} onOrderUpdate={updatedOrders => this.handleOrderUpdates(updatedOrders)}/>
                     </div>
                     {isLoadingMessages ? <div className="p-8"><Loader/></div> :
