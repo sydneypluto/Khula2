@@ -101,12 +101,14 @@ class OrderDetail extends React.Component<OrderDetailProps> {
         return (
             isLoading ? <div className="p-8"><Loader/></div> :
                 <div className="order-detail-container roboto">
-                    <div className="header">Order</div>
-                    <div className="sub-header">{invoice.invoiceNumber}</div>
-                    <Divider variant="middle" />
-                    <OrderSummary invoice={invoice}/>
-                    <Divider variant="middle" />
-                    <OrderProductInfo invoice={invoice} allInputProducts={allInputProducts} onOrderUpdate={updatedOrders => this.handleOrderUpdates(updatedOrders)}/>
+                    <div className="order-detail-header-container">
+                        <div className="header">Order</div>
+                        <div className="sub-header">{invoice.invoiceNumber}</div>
+                        <Divider variant="middle" />
+                        <OrderSummary invoice={invoice}/>
+                        <Divider variant="middle" />
+                        <OrderProductInfo invoice={invoice} allInputProducts={allInputProducts} onOrderUpdate={updatedOrders => this.handleOrderUpdates(updatedOrders)}/>
+                    </div>
                     {isLoadingMessages ? <div className="p-8"><Loader/></div> :
                         <OrderChat messages={messages} onMessageSend={(message) => this.handleMessageSend(message)}/>
                     }

@@ -114,6 +114,14 @@
   flex-direction: column;
   margin-bottom: 100px;
 
+  .order-detail-header-container{
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    background-color: $white;
+    z-index: 1;
+  }
+
   .header{
     font-size: 1.5rem;
     margin: 1.5rem 0 0 1.5rem;
@@ -241,11 +249,10 @@
 .order-chat-container{
   width: 100%;
   flex: 1;
-  overflow: auto;
 
   .order-chat-comp-inner{
     padding: 1.5rem;
-    margin-bottom: 7rem;
+    margin-bottom: 3rem;
 
     .received-message-container{
       width: 100%;
