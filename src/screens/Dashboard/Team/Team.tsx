@@ -26,7 +26,7 @@ export class Team extends React.Component<TeamProps>{
             panelType: SIDE_PANEL_VIEW.ADD_TEAM_MEMBER,
             data: {}
         }
-        raTOGGLE_SIDEPANEL(true, type, true)
+        raTOGGLE_SIDEPANEL(true, type, false)
     }
 
     componentDidMount(){
