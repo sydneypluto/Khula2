@@ -109,18 +109,10 @@
 }
 
 .order-detail-container{
-  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  margin-bottom: 100px;
-
-  .order-detail-header-container{
-    position: -webkit-sticky;
-    position: sticky;
-    top: 0;
-    background-color: $white;
-    z-index: 1;
-  }
+  overflow: scroll;
 
   .header{
     font-size: 1.5rem;
@@ -146,7 +138,7 @@
     justify-content: space-evenly;
   }
 
-  .farm-information-container, .order-products-container{
+  .farm-information-container, .order-products-container, .order-chat-container{
     width: 100%;
 
     .heading{
@@ -251,10 +243,27 @@
 .order-chat-container{
   width: 100%;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+
+  .order-chat-heading-container{
+    width: 100%;
+    height: 3rem;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+  }
 
   .order-chat-comp-inner{
     padding: 1.5rem;
-    margin-bottom: 3rem;
+    margin-top: 3rem;
+    margin-bottom: 4rem;
+    overflow: scroll;
+    flex: 1;
+    background-color: $bg-color;
 
     .received-message-container{
       width: 100%;

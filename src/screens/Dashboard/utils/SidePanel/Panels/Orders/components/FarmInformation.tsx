@@ -15,7 +15,7 @@ export function FarmInformation(props: { invoice: IFarmInputInvoice }) {
 
     return (
         <div className="farm-information-container">
-            <Accordion>
+            <Accordion elevation={0}>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon/>}
                     aria-controls="panel1a-content"
