@@ -196,8 +196,8 @@ export function OrdersTable(props: {
                             <SortableTableCell title='Order' sortField='id'/>
                             <SortableTableCell title='Date' sortField='formattedDate'/>
                             <SortableTableCell title='Farmer' sortField='farmerFullName'/>
-                            <SortableTableCell title='Payment Status' sortField='paymentStatus'/>
-                            <SortableTableCell title='Order Status' sortField='currOrderStatusDescription'/>
+                            <SortableTableCell title='Payment&nbsp;Status' sortField='paymentStatus'/>
+                            <SortableTableCell title='Order&nbsp;Status' sortField='currOrderStatusDescription'/>
                             <SortableTableCell title='Inputs' sortField='numInputs' rightAligned/>
                             <SortableTableCell title='Total&nbsp;(R)' sortField='total' rightAligned/>
                             <TableCell align="right"/>{/* icons*/}
