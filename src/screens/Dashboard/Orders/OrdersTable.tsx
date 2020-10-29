@@ -50,6 +50,23 @@ const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
     return sorted;
 }
 
+const searchRows = (allRows: Row[], searchTerm: string) => {
+    if(!searchTerm) return allRows;
+    searchTerm = searchTerm.toLowerCase();
+    return allRows.filter(row =>
+        row.invoiceNumber.toLowerCase().includes(searchTerm)
+        || row.farmerFullName.toLowerCase().includes(searchTerm)
+        || row.formattedDate.toLowerCase().includes(searchTerm)
+        || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
+    )
+}
+
+const filterRows = (allRows: Row[], filterField?: string, filterValue?: any) => {
+    if(!filterField) return allRows;
+    // @ts-ignore
+    return allRows.filter(row => row[filterField] === filterValue)
+}
+
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
@@ -67,21 +84,21 @@ export function OrdersTable(props: {
 
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
-    const [rows, setRows] = React.useState(defaultRows);
+    const [searchTerm, setSearchTerm] = React.useState('');
     const [sortField, setSortField] = React.useState('id');
     const [sortIsAscending, setSortIsAscending] = React.useState(false);
+    const [filterField, setFilterField] = React.useState('');
+    const [filterValue, setFilterValue] = React.useState({});
+
+    const rows = [defaultRows]
+        .map(rows => sortRows(rows, sortField, sortIsAscending))
+        .map(rows => filterRows(rows, filterField, filterValue))
+        .map(rows => searchRows(rows, searchTerm))
+        [0]
 
     const handleSearchUpdate = (searchTerm: string) => {
-        if (searchTerm) searchTerm = searchTerm.toLowerCase();
-        const rows = !searchTerm ? sortRows(defaultRows, sortField, sortIsAscending) :
-            defaultRows.filter(row =>
-                row.invoiceNumber.toLowerCase().includes(searchTerm)
-                || row.farmerFullName.toLowerCase().includes(searchTerm)
-                || row.formattedDate.toLowerCase().includes(searchTerm)
-                || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
-            );
-        setRows(rows);
-        setPage(0);
+        setSearchTerm(searchTerm)
+        setPage(0)
     };
 
     const handleChangePage = (event: any, newPage: number) => {
@@ -98,9 +115,19 @@ export function OrdersTable(props: {
 
         setSortField(newSortField);
         setSortIsAscending(newSortIsAscending);
+        setPage(0)
+    }
 
-        const sortedRows = sortRows(rows, newSortField, newSortIsAscending);
-        setRows(sortedRows)
+    const handleFilterToggle = (fieldName: string, fieldValue: any) => {
+
+        if (filterField === fieldName && filterValue === fieldValue){
+            setFilterField('');
+            setFilterValue('');
+        }else {
+            setFilterField(fieldName);
+            setFilterValue(fieldValue);
+        }
+        setPage(0)
     }
 
     function formatDate(date: Date): string {
@@ -138,14 +165,30 @@ export function OrdersTable(props: {
 
     return (
         <div>
-            <Paper component="form" className="orders-table-search-container">
-                <InputBase
-                    className="orders-table-search-input"
-                    placeholder="Search orders"
-                    onChange={(event) => handleSearchUpdate(event.target.value)}
-                />
-                <SearchIcon className="orders-table-search-icon "/>
-            </Paper>
+            <div className="orders-table-header-container">
+                <Paper component="form" className="orders-table-search-container">
+                    <InputBase
+                        className="orders-table-search-input"
+                        placeholder="Search orders"
+                        onChange={(event) => handleSearchUpdate(event.target.value)}
+                    />
+                    <SearchIcon className="orders-table-search-icon "/>
+                </Paper>
+                <div className="row">
+                    <Button variant="contained" size="small"
+                            style={{marginRight: "0.5rem"}}
+                            className={filterField === 'isPaid' && filterValue === true ? "selected-filter" : "unselected-filter"}
+                            onClick={() => handleFilterToggle('isPaid', true)}>
+                        Paid
+                    </Button>
+                    <Button variant="contained" size="small"
+                            style={{marginRight: "0.5rem"}}
+                            className={filterField === 'isPaid' && filterValue === false ? "selected-filter" : "unselected-filter"}
+                            onClick={() => handleFilterToggle('isPaid', false)}>
+                        Unpaid
+                    </Button>
+                </div>
+            </div>
             <TableContainer component={Paper}>
                 <Table className="orders-table" aria-label="orders table" size="small">
                     <TableHead>
@@ -191,9 +234,6 @@ export function OrdersTable(props: {
                                     {formatAmount(invoice.total)}
                                 </TableCell>
                                 <TableCell align="right" >
-                                    {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
-                                    {/*    <LaunchIcon fontSize="inherit"/>*/}
-                                    {/*</IconButton>*/}
                                     <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
                                         <ChatBubbleOutlineIcon fontSize="inherit"/>
                                     </IconButton>

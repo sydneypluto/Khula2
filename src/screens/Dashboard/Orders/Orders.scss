@@ -16,23 +16,39 @@ $table-font-weight: 200;
       border-width: 0 !important;
     }
 
-    .orders-table-search-container{
+    .orders-table-header-container{
       display: flex;
       flex-direction: row;
-      align-items: center;
+      justify-content: space-between;
       margin-bottom: 1rem;
-      width: 500px;
-      padding: 0.25rem;
 
-      .orders-table-search-input{
-        color: $charcoal;
-        font-weight: 300;
-        font-size: 0.875rem;
-        flex: 1;
+      .unselected-filter{
+        background-color: $white;
       }
 
-      .orders-table-search-icon{
-        margin: 0 0.25rem;
+      .selected-filter{
+        background-color: $khula-green;
+        color: $white;
+      }
+
+      .orders-table-search-container{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 500px;
+        padding: 0.25rem;
+
+        .orders-table-search-input{
+          color: $charcoal;
+          font-weight: 300;
+          font-size: 0.875rem;
+          flex: 1;
+        }
+
+        .orders-table-search-icon{
+          margin: 0 0.25rem;
+        }
+
       }
 
     }
