@@ -124,6 +124,12 @@
     }
     .form{
         margin-bottom: 100px;
+        width: 80%;
+        margin: 0 2rem;
+
+        .text-input{
+            width: 100%;
+        }
     }
 }
 .teams-section{
