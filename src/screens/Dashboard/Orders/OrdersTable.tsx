@@ -34,6 +34,7 @@ interface Row extends IFarmInputInvoice{
     numInputs: number
     formattedDate: string
     currOrderStatusDescription: string
+    paymentStatus: string
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -61,6 +62,7 @@ export function OrdersTable(props: {
         numInputs: invoice.orders.length || 0,
         formattedDate: invoiceDate(invoice),
         currOrderStatusDescription: invoice.currOrderStatus.description,
+        paymentStatus: invoice.isPaid ? "Paid" : "Unpaid",
     }));
 
     const [page, setPage] = React.useState(0);
@@ -151,6 +153,7 @@ export function OrdersTable(props: {
                             <SortableTableCell title='Order' sortField='id'/>
                             <SortableTableCell title='Date' sortField='formattedDate'/>
                             <SortableTableCell title='Farmer' sortField='farmerFullName'/>
+                            <SortableTableCell title='Payment Status' sortField='paymentStatus'/>
                             <SortableTableCell title='Order Status' sortField='currOrderStatusDescription'/>
                             <SortableTableCell title='Inputs' sortField='numInputs' rightAligned/>
                             <SortableTableCell title='Total&nbsp;(R)' sortField='total' rightAligned/>
@@ -171,9 +174,12 @@ export function OrdersTable(props: {
                                 </TableCell>
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     <div className="farmer-col">
-                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
-                                        {invoice.farmer.name + " " + invoice.farmer.surname}
+                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmerFullName} />
+                                        {invoice.farmerFullName}
                                     </div>
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.paymentStatus}
                                 </TableCell>
                                 <TableCell>
                                     <OrderStatusSelect key={invoice.id} invoice={invoice}/>
@@ -199,7 +205,7 @@ export function OrdersTable(props: {
                         <TableRow>
                             <TablePagination
                                 rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
-                                colSpan={7}
+                                colSpan={8}
                                 count={rows.length}
                                 rowsPerPage={rowsPerPage}
                                 page={page}
