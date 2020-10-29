@@ -330,6 +330,17 @@ export interface IFarmer {
     email: string
     phone: string
     image: string
+    farm?: IFarm
+}
+
+export interface IFarm {
+    id: number
+    name: string
+    sizeHectares: string
+    type: string
+    turnover: string
+    numberOfEmployees: string
+    province: string
 }
 
 export interface IFarmInputOrder {

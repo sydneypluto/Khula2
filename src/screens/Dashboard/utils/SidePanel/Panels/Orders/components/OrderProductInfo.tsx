@@ -40,7 +40,7 @@ export function OrderProductInfo(props: {
 
     return (
         <div className="order-products-container">
-            <Accordion>
+            <Accordion elevation={0}>
                 <AccordionSummary
                     expandIcon={<ExpandMoreIcon/>}
                     aria-controls="panel1a-content"

@@ -34,6 +34,7 @@ interface Row extends IFarmInputInvoice{
     numInputs: number
     formattedDate: string
     currOrderStatusDescription: string
+    paymentStatus: string
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -49,6 +50,23 @@ const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
     return sorted;
 }
 
+const searchRows = (allRows: Row[], searchTerm: string) => {
+    if(!searchTerm) return allRows;
+    searchTerm = searchTerm.toLowerCase();
+    return allRows.filter(row =>
+        row.invoiceNumber.toLowerCase().includes(searchTerm)
+        || row.farmerFullName.toLowerCase().includes(searchTerm)
+        || row.formattedDate.toLowerCase().includes(searchTerm)
+        || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
+    )
+}
+
+const filterRows = (allRows: Row[], filterField?: string, filterValue?: any) => {
+    if(!filterField) return allRows;
+    // @ts-ignore
+    return allRows.filter(row => row[filterField] === filterValue)
+}
+
 export function OrdersTable(props: {
     invoices: IFarmInputInvoice[],
     onInvoiceSelect: (invoice: IFarmInputInvoice) => any
@@ -61,25 +79,26 @@ export function OrdersTable(props: {
         numInputs: invoice.orders.length || 0,
         formattedDate: invoiceDate(invoice),
         currOrderStatusDescription: invoice.currOrderStatus.description,
+        paymentStatus: invoice.isPaid ? "Paid" : "Unpaid",
     }));
 
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(10);
-    const [rows, setRows] = React.useState(defaultRows);
+    const [searchTerm, setSearchTerm] = React.useState('');
     const [sortField, setSortField] = React.useState('id');
     const [sortIsAscending, setSortIsAscending] = React.useState(false);
+    const [filterField, setFilterField] = React.useState('');
+    const [filterValue, setFilterValue] = React.useState({});
+
+    const rows = [defaultRows]
+        .map(rows => sortRows(rows, sortField, sortIsAscending))
+        .map(rows => filterRows(rows, filterField, filterValue))
+        .map(rows => searchRows(rows, searchTerm))
+        [0]
 
     const handleSearchUpdate = (searchTerm: string) => {
-        if (searchTerm) searchTerm = searchTerm.toLowerCase();
-        const rows = !searchTerm ? sortRows(defaultRows, sortField, sortIsAscending) :
-            defaultRows.filter(row =>
-                row.invoiceNumber.toLowerCase().includes(searchTerm)
-                || row.farmerFullName.toLowerCase().includes(searchTerm)
-                || row.formattedDate.toLowerCase().includes(searchTerm)
-                || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
-            );
-        setRows(rows);
-        setPage(0);
+        setSearchTerm(searchTerm)
+        setPage(0)
     };
 
     const handleChangePage = (event: any, newPage: number) => {
@@ -96,9 +115,19 @@ export function OrdersTable(props: {
 
         setSortField(newSortField);
         setSortIsAscending(newSortIsAscending);
+        setPage(0)
+    }
 
-        const sortedRows = sortRows(rows, newSortField, newSortIsAscending);
-        setRows(sortedRows)
+    const handleFilterToggle = (fieldName: string, fieldValue: any) => {
+
+        if (filterField === fieldName && filterValue === fieldValue){
+            setFilterField('');
+            setFilterValue('');
+        }else {
+            setFilterField(fieldName);
+            setFilterValue(fieldValue);
+        }
+        setPage(0)
     }
 
     function formatDate(date: Date): string {
@@ -136,14 +165,30 @@ export function OrdersTable(props: {
 
     return (
         <div>
-            <Paper component="form" className="orders-table-search-container">
-                <InputBase
-                    className="orders-table-search-input"
-                    placeholder="Search orders"
-                    onChange={(event) => handleSearchUpdate(event.target.value)}
-                />
-                <SearchIcon className="orders-table-search-icon "/>
-            </Paper>
+            <div className="orders-table-header-container">
+                <Paper component="form" className="orders-table-search-container">
+                    <InputBase
+                        className="orders-table-search-input"
+                        placeholder="Search orders"
+                        onChange={(event) => handleSearchUpdate(event.target.value)}
+                    />
+                    <SearchIcon className="orders-table-search-icon "/>
+                </Paper>
+                <div className="row">
+                    <Button variant="contained" size="small"
+                            style={{marginRight: "0.5rem"}}
+                            className={filterField === 'isPaid' && filterValue === true ? "selected-filter" : "unselected-filter"}
+                            onClick={() => handleFilterToggle('isPaid', true)}>
+                        Paid
+                    </Button>
+                    <Button variant="contained" size="small"
+                            style={{marginRight: "0.5rem"}}
+                            className={filterField === 'isPaid' && filterValue === false ? "selected-filter" : "unselected-filter"}
+                            onClick={() => handleFilterToggle('isPaid', false)}>
+                        Unpaid
+                    </Button>
+                </div>
+            </div>
             <TableContainer component={Paper}>
                 <Table className="orders-table" aria-label="orders table" size="small">
                     <TableHead>
@@ -151,7 +196,8 @@ export function OrdersTable(props: {
                             <SortableTableCell title='Order' sortField='id'/>
                             <SortableTableCell title='Date' sortField='formattedDate'/>
                             <SortableTableCell title='Farmer' sortField='farmerFullName'/>
-                            <SortableTableCell title='Order Status' sortField='currOrderStatusDescription'/>
+                            <SortableTableCell title='Payment&nbsp;Status' sortField='paymentStatus'/>
+                            <SortableTableCell title='Order&nbsp;Status' sortField='currOrderStatusDescription'/>
                             <SortableTableCell title='Inputs' sortField='numInputs' rightAligned/>
                             <SortableTableCell title='Total&nbsp;(R)' sortField='total' rightAligned/>
                             <TableCell align="right"/>{/* icons*/}
@@ -171,9 +217,12 @@ export function OrdersTable(props: {
                                 </TableCell>
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     <div className="farmer-col">
-                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmer.name + " " + invoice.farmer.surname} />
-                                        {invoice.farmer.name + " " + invoice.farmer.surname}
+                                        <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmerFullName} />
+                                        {invoice.farmerFullName}
                                     </div>
+                                </TableCell>
+                                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                    {invoice.paymentStatus}
                                 </TableCell>
                                 <TableCell>
                                     <OrderStatusSelect key={invoice.id} invoice={invoice}/>
@@ -185,9 +234,6 @@ export function OrdersTable(props: {
                                     {formatAmount(invoice.total)}
                                 </TableCell>
                                 <TableCell align="right" >
-                                    {/*<IconButton aria-label="open" size="small" onClick={() => props.onInvoiceSelect(invoice)}>*/}
-                                    {/*    <LaunchIcon fontSize="inherit"/>*/}
-                                    {/*</IconButton>*/}
                                     <IconButton aria-label="open" size="small" onClick={() => props.onInvoiceChat(invoice)}>
                                         <ChatBubbleOutlineIcon fontSize="inherit"/>
                                     </IconButton>
@@ -199,7 +245,7 @@ export function OrdersTable(props: {
                         <TableRow>
                             <TablePagination
                                 rowsPerPageOptions={[5, 10, 20, { label: 'All', value: -1 }]}
-                                colSpan={7}
+                                colSpan={8}
                                 count={rows.length}
                                 rowsPerPage={rowsPerPage}
                                 page={page}

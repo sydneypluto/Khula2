@@ -1,6 +1,7 @@
 @import "./Panels/Panels.scss";
 $container-height:calc(100vh - #{$header-height});
-$panel-width:420px;
+$panel-width:520px;
+$bg-opacity:0.2;
 
 .sidepanel-container{
     color: $grey;
@@ -19,8 +20,8 @@ $panel-width:420px;
     }
     .sidepanel-opacity{
         flex: 1;
-        background-color: $white;
-        opacity: 0.6;
+        background-color: $black;
+        opacity: $bg-opacity;
         width: 100vw;
 
         &.open{
@@ -52,6 +53,7 @@ $panel-width:420px;
         position: absolute;
         right: 1.5rem;
         top: 1.5rem;
+        z-index: 2;
     }
 
     .side-panel-view{
@@ -73,7 +75,7 @@ $panel-width:420px;
 
     100% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 }
 
@@ -90,7 +92,7 @@ $panel-width:420px;
 
     100% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 }
 
@@ -107,7 +109,7 @@ $panel-width:420px;
 
     100% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 }
 
@@ -124,7 +126,7 @@ $panel-width:420px;
 
     100% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 }
 
@@ -132,7 +134,7 @@ $panel-width:420px;
 @-webkit-keyframes fadeOutToNone {
     0% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 
     1% {
@@ -149,7 +151,7 @@ $panel-width:420px;
 @-moz-keyframes fadeOutToNone {
     0% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 
     1% {
@@ -166,7 +168,7 @@ $panel-width:420px;
 @-o-keyframes fadeOutToNone {
     0% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 
     1% {
@@ -183,7 +185,7 @@ $panel-width:420px;
 @keyframes fadeOutToNone {
     0% {
         display: block;
-        opacity: 0.6;
+        opacity: $bg-opacity;
     }
 
     1% {

@@ -4,6 +4,7 @@ import { connect } from 'react-redux';
 import { ISupplierUserProfile, ICartItem } from 'constants/interfaces';
 import { raTOGGLE_SIDEPANEL } from 'appredux/actions';
 import { SIDE_PANEL_VIEW } from 'constants/index';
+import {Paper} from "@material-ui/core";
 
 type HeaderProps = {
   user: ISupplierUserProfile
@@ -26,7 +27,7 @@ class Header extends React.Component<HeaderProps> {
     const { user, cart } = this.props
     const { profilePicture } = this.state
     return (
-      <div className="header-container">
+      <Paper className="header-container">
         <div className="header-contents">
           <div className="header-left">
             <div className="logo">
@@ -49,7 +50,7 @@ class Header extends React.Component<HeaderProps> {
             </div>
           </div>
         </div>
-      </div>
+      </Paper>
     )
   }
 }

@@ -4,6 +4,7 @@
     .teams-title{
         font-size:1.4rem;
         color: $khula-charcoal;
+        margin-bottom: 2rem;
     }
     .teams-section{
         background-color: $white;
@@ -12,16 +13,39 @@
         border-radius: 8px;
     }
     .teams-btn{
-        background-color: $grey;
-        width: 150px;
-        height: 40px;
-        border-radius: 5px;
-        color: $white;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 12px;
-        margin-top: 2rem;
+        background-color: $white;
+        color: $charcoal;
+        margin-bottom: 1rem;
+    }
+
+    .team-table{
+
+        .team-row:hover{
+            background-color: $hover-background;
+        }
+
+        .index-col{
+            max-width: 1rem;
+        }
+
+        .profile-col{
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+
+            .img-holder{
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 1rem 0rem;
+                margin-right: 1rem;
+                .img{
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                }
+            }
+        }
     }
 }
 .add-member-container{
@@ -100,6 +124,12 @@
     }
     .form{
         margin-bottom: 100px;
+        width: 80%;
+        margin: 0 2rem;
+
+        .text-input{
+            width: 100%;
+        }
     }
 }
 .teams-section{

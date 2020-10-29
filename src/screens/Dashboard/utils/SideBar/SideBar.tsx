@@ -3,6 +3,7 @@ import SideBarItem from './utils/SideBarItem';
 import { raSET_USER } from "appredux/actions";
 import { lshREMOVEAUTH } from 'constants/LocalStorageService';
 import NavigationService from "constants/NavigationService";
+import {Paper} from "@material-ui/core";
 type SidebarProps={
     open?:boolean
     toggle?:(prop?:boolean)=>any
@@ -26,7 +27,7 @@ export default class Sidebar extends React.Component<SidebarProps> {
     render() {
         const { open } = this.props
         return (
-            <div className={`navmenu-container open`} >
+            <Paper className={`navmenu-container open`} >
                 <div className="top-btns">
                     <SideBarItem to="/" title="Overview"/>
                     <SideBarItem to="/orders" title="Orders"/>
@@ -47,7 +48,7 @@ export default class Sidebar extends React.Component<SidebarProps> {
                         </div>
                     </div>
                 </div>
-            </div>
+            </Paper>
         );
     }
 }

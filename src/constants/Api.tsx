@@ -315,6 +315,15 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                             email
                             phone
                             image
+                            farm{
+                                id
+                                name
+                                sizeHectares
+                                type
+                                turnover
+                                numberOfEmployees
+                                province
+                            }
                         }
                         orderStatus{
                             index

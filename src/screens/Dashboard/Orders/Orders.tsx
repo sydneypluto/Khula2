@@ -35,7 +35,7 @@ export default class Orders extends React.Component<IRouteScreenProps>{
             panelType: SIDE_PANEL_VIEW.ORDER_DETAIL,
             data: invoice
         }
-        raTOGGLE_SIDEPANEL(true, type, true);
+        raTOGGLE_SIDEPANEL(true, type, false);
     }
 
     render() {

@@ -1,6 +1,8 @@
+$table-font-weight: 300;
+$table-font-colour: $secondary-grey;
+
 .orders-container {
   margin:2rem;
-  color: $khula-charcoal;
 
   .orders-title{
     font-size:1.4rem;
@@ -14,23 +16,39 @@
       border-width: 0 !important;
     }
 
-    .orders-table-search-container{
+    .orders-table-header-container{
       display: flex;
       flex-direction: row;
-      align-items: center;
+      justify-content: space-between;
       margin-bottom: 1rem;
-      width: 500px;
-      padding: 0.25rem;
 
-      .orders-table-search-input{
-        color: $charcoal;
-        font-weight: 300;
-        font-size: 0.875rem;
-        flex: 1;
+      .unselected-filter{
+        background-color: $white;
       }
 
-      .orders-table-search-icon{
-        margin: 0 0.25rem;
+      .selected-filter{
+        background-color: $khula-green;
+        color: $white;
+      }
+
+      .orders-table-search-container{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 500px;
+        padding: 0.25rem;
+
+        .orders-table-search-input{
+          color: $charcoal;
+          font-weight: 300;
+          font-size: 0.875rem;
+          flex: 1;
+        }
+
+        .orders-table-search-icon{
+          margin: 0 0.25rem;
+        }
+
       }
 
     }
@@ -45,7 +63,7 @@
       }
 
       .order-row{
-        font-weight: 300;
+        font-weight: $table-font-weight;
       }
 
       .MuiTableCell-head{
@@ -53,8 +71,8 @@
       }
 
       .MuiTableCell-body{
-        color: $khula-charcoal;
-        font-weight: 300;
+        color: $table-font-colour;
+        font-weight: $table-font-weight;
       }
 
       .MuiInput-root {
@@ -63,8 +81,9 @@
       }
 
       .MuiInputBase-input{
-        font-weight: 300;
+        font-weight: $table-font-weight;
         font-size: 0.875rem;
+        color: $table-font-colour;
       }
 
       .MuiInput-underline:before {
@@ -112,7 +131,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  margin-bottom: 100px;
+  overflow: scroll;
 
   .header{
     font-size: 1.5rem;
@@ -138,7 +157,7 @@
     justify-content: space-evenly;
   }
 
-  .order-summary-container, .order-products-container{
+  .farm-information-container, .order-products-container, .order-chat-container{
     width: 100%;
 
     .heading{
@@ -155,16 +174,11 @@
     }
   }
 
-  .order-summary-container{
+  .farm-information-container{
     font-size: .875rem;
 
-    .order-summary-inner-container{
-      display: flex;
-      flex-direction: column;
+    .farm-information-card{
       width: 100%;
-      padding-left: 0.5rem;
-      padding-right: 0.5rem;
-      color: $khula-charcoal;
     }
 
   }
@@ -176,13 +190,20 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    padding: 0.5rem;
+    padding-bottom: 2rem;
 
     .button-row{
-      padding-bottom: 1rem;
       display: flex;
       flex-direction: row;
-      justify-content: flex-end;
+      justify-content: flex-start;
       width: 100%;
+
+      button{
+        font-size: 0.75rem;
+      }
 
       .primary-button{
         color: $khula-green;
@@ -241,11 +262,27 @@
 .order-chat-container{
   width: 100%;
   flex: 1;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+
+  .order-chat-heading-container{
+    width: 100%;
+    height: 3rem;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+  }
 
   .order-chat-comp-inner{
     padding: 1.5rem;
-    margin-bottom: 7rem;
+    margin-top: 3rem;
+    margin-bottom: 4rem;
+    overflow: scroll;
+    flex: 1;
+    background-color: $bg-color;
 
     .received-message-container{
       width: 100%;
