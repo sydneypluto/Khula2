@@ -15,7 +15,7 @@ export default class TeamMemberItem extends React.Component<TeamMemberItemProps>
             panelType: SIDE_PANEL_VIEW.EDIT_TEAM_MEMBER,
             data: teamMember
         }
-        raTOGGLE_SIDEPANEL(true, type, true)
+        raTOGGLE_SIDEPANEL(true, type, false)
     }
 
     remove(teamMember: ISupplierUserProfile) {
@@ -23,7 +23,7 @@ export default class TeamMemberItem extends React.Component<TeamMemberItemProps>
             panelType: SIDE_PANEL_VIEW.REMOVE_TEAM_MEMBER,
             data: teamMember
         }
-        raTOGGLE_SIDEPANEL(true, type, true)
+        raTOGGLE_SIDEPANEL(true, type, false)
     }
 
     render() {

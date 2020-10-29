@@ -1,8 +1,8 @@
-$table-font-weight: 200;
+$table-font-weight: 300;
+$table-font-colour: $secondary-grey;
 
 .orders-container {
   margin:2rem;
-  color: $khula-charcoal;
 
   .orders-title{
     font-size:1.4rem;
@@ -71,7 +71,7 @@ $table-font-weight: 200;
       }
 
       .MuiTableCell-body{
-        color: $khula-charcoal;
+        color: $table-font-colour;
         font-weight: $table-font-weight;
       }
 
@@ -83,6 +83,7 @@ $table-font-weight: 200;
       .MuiInputBase-input{
         font-weight: $table-font-weight;
         font-size: 0.875rem;
+        color: $table-font-colour;
       }
 
       .MuiInput-underline:before {

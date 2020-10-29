@@ -33,10 +33,10 @@ export default class Overview extends React.Component<IRouteScreenProps>{
                 <div className="overview-body-container page-container">
                     <div className="overview-title">Welcome to your KHULA Dashboard</div>
                     <div className="summary-stats row">
-                        <div className="k-col-6 mx-2">
+                        <div className="k-col-6" style={{marginRight: "1rem"}}>
                             <OrderStatsCard/>
                         </div>
-                        <div className="k-col-6 mx-2">
+                        <div className="k-col-6">
                             <OrderCountCard/>
                         </div>
                     </div>
