@@ -330,6 +330,9 @@ export async function getDepotOrders(): Promise<IFarmInputInvoice[]> {
                             status
                             description
                         }
+                        depot{
+                            name
+                        }
                     } 
                 }`
                 const variables = {}

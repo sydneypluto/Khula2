@@ -30,6 +30,7 @@ import {updateInputOrderStatus} from "constants/Api";
 import TablePaginationActions from "@material-ui/core/TablePagination/TablePaginationActions";
 
 interface Row extends IFarmInputInvoice{
+    depotName: string
     farmerFullName: string
     numInputs: number
     formattedDate: string
@@ -55,6 +56,7 @@ const searchRows = (allRows: Row[], searchTerm: string) => {
     searchTerm = searchTerm.toLowerCase();
     return allRows.filter(row =>
         row.invoiceNumber.toLowerCase().includes(searchTerm)
+        || row.depotName.toLowerCase().includes(searchTerm)
         || row.farmerFullName.toLowerCase().includes(searchTerm)
         || row.formattedDate.toLowerCase().includes(searchTerm)
         || row.currOrderStatusDescription.toLowerCase().includes(searchTerm)
@@ -75,6 +77,7 @@ export function OrdersTable(props: {
 
     const defaultRows: Row[] = props.invoices.map(invoice => ({
         ...invoice,
+        depotName: invoice.depot?.name || "",
         farmerFullName: invoice.farmer.name + " " + invoice.farmer.surname,
         numInputs: invoice.orders.length || 0,
         formattedDate: invoiceDate(invoice),
@@ -95,6 +98,12 @@ export function OrdersTable(props: {
         .map(rows => filterRows(rows, filterField, filterValue))
         .map(rows => searchRows(rows, searchTerm))
         [0]
+
+    const uniqueDepots = props.invoices
+        .map(invoice => invoice.depot?.name)
+        .filter(i => !!i);
+    const numDepots = new Set(uniqueDepots).size;
+    const showDepotColumn = numDepots > 1;
 
     const handleSearchUpdate = (searchTerm: string) => {
         setSearchTerm(searchTerm)
@@ -195,6 +204,9 @@ export function OrdersTable(props: {
                         <TableRow>
                             <SortableTableCell title='Order' sortField='id'/>
                             <SortableTableCell title='Date' sortField='formattedDate'/>
+                            {showDepotColumn &&
+                                <SortableTableCell title='Depot' sortField='depotName'/>
+                            }
                             <SortableTableCell title='Farmer' sortField='farmerFullName'/>
                             <SortableTableCell title='Payment&nbsp;Status' sortField='paymentStatus'/>
                             <SortableTableCell title='Order&nbsp;Status' sortField='currOrderStatusDescription'/>
@@ -215,6 +227,11 @@ export function OrdersTable(props: {
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     {invoiceDate(invoice)}
                                 </TableCell>
+                                {showDepotColumn && (
+                                    <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                                        {invoice.depotName}
+                                    </TableCell>
+                                )}
                                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                                     <div className="farmer-col">
                                         <img src={invoice.farmer.image || _GetDefaultProfileImage()} alt={invoice.farmerFullName} />
