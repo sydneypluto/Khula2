@@ -309,6 +309,7 @@ export interface IFarmInputInvoice {
     outstanding: number
     farmer: IFarmer
     orders: IFarmInputOrder[]
+    depot: IDepot
     orderStatus: [{
         index: number
         status: OrderStep
