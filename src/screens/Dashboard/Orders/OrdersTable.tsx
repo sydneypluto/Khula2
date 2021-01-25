@@ -83,16 +83,6 @@ export const OrdersTable = (props: {
   onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
   onInvoiceChat: (invoice: IFarmInputInvoice) => any;
 }) => {
-  const defaultRows: IRow[] = props.invoices.map((invoice) => ({
-    ...invoice,
-    depotName: invoice.depot?.name || '',
-    farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
-    numInputs: invoice.orders.length || 0,
-    formattedDate: invoiceDate(invoice),
-    currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
-  }));
-
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -100,17 +90,6 @@ export const OrdersTable = (props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
-
-  const rows = [defaultRows]
-    .map((rows) => sortRows(rows, sortField, sortIsAscending))
-    .map((rows) => filterRows(rows, filterField, filterValue))
-    .map((rows) => searchRows(rows, searchTerm))[0];
-
-  const uniqueDepots = props.invoices
-    .map((invoice) => invoice.depot?.name)
-    .filter((i) => !!i);
-  const numDepots = new Set(uniqueDepots).size;
-  const showDepotColumn = numDepots > 1;
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -187,6 +166,27 @@ export const OrdersTable = (props: {
       </TableCell>
     );
   };
+
+  const defaultRows: IRow[] = props.invoices.map((invoice) => ({
+    ...invoice,
+    depotName: invoice.depot?.name || '',
+    farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
+    numInputs: invoice.orders.length || 0,
+    formattedDate: invoiceDate(invoice),
+    currOrderStatusDescription: invoice.currOrderStatus.description,
+    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+  }));
+
+  const rows = [defaultRows]
+    .map((rows) => sortRows(rows, sortField, sortIsAscending))
+    .map((rows) => filterRows(rows, filterField, filterValue))
+    .map((rows) => searchRows(rows, searchTerm))[0];
+
+  const uniqueDepots = props.invoices
+    .map((invoice) => invoice.depot?.name)
+    .filter((i) => !!i);
+  const numDepots = new Set(uniqueDepots).size;
+  const showDepotColumn = numDepots > 1;
 
   return (
     <div>
