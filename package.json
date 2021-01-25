@@ -43,7 +43,25 @@
     "watch-css": "npm run build-css && node-sass-chokidar src/assets/styles/ -o src/assets/styles/ --watch",
     "start-react": "react-scripts start",
     "build-react": "react-scripts build",
-    "lint": "eslint ./src --fix"
+    "format": "prettier --check src/**/*.{js,ts,tsx}",
+    "format:fix": "prettier --write src/**/*.{js,ts,tsx}",
+    "format:fix:staged": "prettier --write",
+    "lint": "eslint src/**/*.{js,ts,tsx}",
+    "lint:fix": "eslint src/**/*.{js,ts,tsx} --fix",
+    "lint:fix:staged": "eslint --fix",
+    "lint:ci": "eslint src/**/*.{js,ts,tsx} --quiet",
+    "lint:fix:ci": "eslint src/**/*.{js,ts,tsx} --quiet --fix"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
+    }
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "yarn lint:fix:staged",
+      "yarn format:fix:staged"
+    ]
   },
   "eslintConfig": {
     "extends": "react-app"
@@ -61,16 +79,26 @@
     ]
   },
   "devDependencies": {
+    "@babel/helper-builder-react-jsx": "^7.10.4",
+    "@babel/helper-builder-react-jsx-experimental": "^7.12.11",
+    "@babel/helper-regex": "^7.10.5",
     "@types/react-router-dom": "^5.1.3",
-    "@typescript-eslint/eslint-plugin": "^2.19.0",
-    "@typescript-eslint/parser": "^2.19.0",
-    "eslint": "^6.8.0",
+    "@typescript-eslint/eslint-plugin": "^4.13.0",
+    "@typescript-eslint/parser": "^4.13.0",
+    "eslint": "^6.6.0",
+    "eslint-config-google": "^0.14.0",
+    "eslint-config-prettier": "^7.1.0",
     "eslint-config-standard": "^14.1.0",
     "eslint-import-resolver-typescript": "^2.0.0",
     "eslint-plugin-import": "^2.20.1",
     "eslint-plugin-node": "^11.0.0",
+    "eslint-plugin-prettier": "^3.3.1",
     "eslint-plugin-promise": "^4.2.1",
     "eslint-plugin-react": "^7.18.3",
-    "eslint-plugin-standard": "^4.0.1"
+    "eslint-plugin-standard": "^4.0.1",
+    "eslint-plugin-unused-imports": "^1.0.1",
+    "husky": "^4.3.7",
+    "lint-staged": "^10.5.3",
+    "prettier": "^2.2.1"
   }
 }
