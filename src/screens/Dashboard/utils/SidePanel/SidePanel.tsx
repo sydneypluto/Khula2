@@ -16,10 +16,13 @@ type SidePanelProps = {
 
 const SidePanel = (props: SidePanelProps) => {
   const [opacityVisible, setOpacityVisible] = useState(false);
-  const {sidepanel} = props;
+  const [sidepanel, setSidepanel] = useState<ISidePanel | undefined>(
+    props.sidepanel,
+  );
 
   const closePanel = () => raTOGGLESIDEPANEL(false, null);
   useEffect(() => {
+    setSidepanel(props.sidepanel);
     if (
       props.sidepanel &&
       props.sidepanel.open &&

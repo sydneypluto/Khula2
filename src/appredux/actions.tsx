@@ -20,20 +20,20 @@ export function raSETUSER(payload?: ISupplierUserProfile | any) {
 /**
  * Redux - toggle side panel action
  * @param {boolean} open
- * @param {IPanelTypeInformation} type
+ * @param {IPanelTypeInformation} panelInfo
  * @param {boolean} withoutOverlay
  * @return {any}
  */
 export function raTOGGLESIDEPANEL(
   open: boolean,
-  type?: IPanelTypeInformation | null,
+  panelInfo?: IPanelTypeInformation | null,
   withoutOverlay?: boolean,
 ) {
   return STORE.dispatch({
     type: SET_PANEL_OPEN,
     payload: {
       open,
-      type,
+      panelInfo,
       withoutOverlay,
     },
   });
