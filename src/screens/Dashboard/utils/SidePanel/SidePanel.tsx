@@ -46,7 +46,7 @@ const SidePanel = (props: SidePanelProps) => {
           sidepanel && sidepanel.open ? ' open' : ''
         }`}
       >
-        <div className="close-ic" onClick={(e) => closePanel(e)}>
+        <div className="close-ic" onClick={() => closePanel()}>
           <span className="icon icon-cross pointer" />
         </div>
         <div className="side-panel-view">
