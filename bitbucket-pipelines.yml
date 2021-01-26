@@ -1,0 +1,39 @@
+image: node:12.4.0
+
+pipelines:
+
+  default:
+    - step:
+        name: unit-test
+        script:
+          - npm install
+          - echo "Unit tests should run here..."
+
+  branches:
+
+    develop:
+      - step:
+          name: unit-test
+          script:
+            - npm install
+            - echo "Unit tests should run here..."
+      - step:
+          name: deploy:staging
+          deployment: staging
+          script:
+            - npm install
+            - npm run deploy:staging
+
+    master:
+      - step:
+          name: unit-test
+          script:
+            - npm install
+            - echo "Unit tests should run here..."
+      - step:
+          name: deploy:prod
+          deployment: production
+          trigger: 'manual'
+          script:
+            - npm install
+            - npm run deploy:prod

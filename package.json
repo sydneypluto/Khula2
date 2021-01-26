@@ -9,8 +9,6 @@
     "@testing-library/jest-dom": "^4.2.4",
     "@testing-library/react": "^9.4.0",
     "@testing-library/user-event": "^7.2.1",
-    "@types/react-lottie": "^1.2.3",
-    "@types/react-redux": "^7.1.7",
     "aws-sdk": "^2.679.0",
     "caesar-encrypt": "0.0.2",
     "dotenv": "^8.2.0",
@@ -31,12 +29,19 @@
     "react-redux": "^7.2.0",
     "react-router-dom": "^5.1.2",
     "react-scripts": "^3.4.1",
-    "redux": "^4.0.5",
-    "typescript": "^3.7.5"
+    "redux": "^4.0.5"
   },
   "scripts": {
     "start": "npm-run-all -p watch-css start-react",
+    "start:dev": "REACT_APP_ENV=development npm run start",
+    "start:staging": "REACT_APP_ENV=staging npm run start",
+    "start:prod": "REACT_APP_ENV=production npm run start",
     "build": "npm-run-all -p build-css build-react",
+    "build:dev": "REACT_APP_ENV=development npm run build",
+    "build:staging": "REACT_APP_ENV=staging npm run build",
+    "build:prod": "REACT_APP_ENV=production npm run build",
+    "deploy:staging": "npm run build:staging; firebase deploy --only hosting:khula-supplier-staging",
+    "deploy:prod": "npm run build:prod; firebase deploy --only hosting:khula-supplier",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "build-css": "node-sass-chokidar src/assets/styles/ -o src/assets/styles/",
@@ -82,6 +87,8 @@
     "@babel/helper-builder-react-jsx": "^7.10.4",
     "@babel/helper-builder-react-jsx-experimental": "^7.12.11",
     "@babel/helper-regex": "^7.10.5",
+    "@types/react-lottie": "^1.2.3",
+    "@types/react-redux": "^7.1.7",
     "@types/react-router-dom": "^5.1.3",
     "@typescript-eslint/eslint-plugin": "^4.13.0",
     "@typescript-eslint/parser": "^4.13.0",
@@ -97,8 +104,10 @@
     "eslint-plugin-react": "^7.18.3",
     "eslint-plugin-standard": "^4.0.1",
     "eslint-plugin-unused-imports": "^1.0.1",
+    "firebase-tools": "^9.2.2",
     "husky": "^4.3.7",
     "lint-staged": "^10.5.3",
-    "prettier": "^2.2.1"
+    "prettier": "^2.2.1",
+    "typescript": "^3.7.5"
   }
 }

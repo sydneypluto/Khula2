@@ -1,7 +1,11 @@
 {
     "development": {
-        "imageApiRoot": "http://www.motoglo.co.za/ProducePic/",
-        "graphApi": "http://graph.motoglo.co.za/graphql"
+        "imageApiRoot": "https://www.motoglo.co.za/ProducePic/",
+        "graphApi": "http://localhost:5000/graphql"
+    },
+    "staging": {
+        "imageApiRoot": "https://www.motoglo.co.za/ProducePic/",
+        "graphApi": "https://graph.motoglo.co.za/graphql"
     },
     "production": {
         "imageApiRoot": "https://www.khula.co.za/ProducePic/",
