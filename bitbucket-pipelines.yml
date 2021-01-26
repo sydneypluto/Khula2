@@ -5,6 +5,8 @@ pipelines:
   default:
     - step:
         name: unit-test
+        caches:
+          - node
         script:
           - npm install
           - echo "Unit tests should run here..."
@@ -14,12 +16,16 @@ pipelines:
     develop:
       - step:
           name: unit-test
+          caches:
+            - node
           script:
             - npm install
             - echo "Unit tests should run here..."
       - step:
           name: deploy:staging
           deployment: staging
+          caches:
+            - node
           script:
             - npm install
             - npm run deploy:staging
@@ -27,6 +33,8 @@ pipelines:
     master:
       - step:
           name: unit-test
+          caches:
+            - node
           script:
             - npm install
             - echo "Unit tests should run here..."
@@ -34,6 +42,8 @@ pipelines:
           name: deploy:prod
           deployment: production
           trigger: 'manual'
+          caches:
+            - node
           script:
             - npm install
             - npm run deploy:prod
