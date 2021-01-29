@@ -310,7 +310,7 @@ export interface IFarmInputInvoice {
   farmer: IFarmer;
   orders: IFarmInputOrder[];
   depot: IDepot;
-  deliveryType: 'DELIVERY' | 'COLLECTION';
+  deliveryType: 'Delivery' | 'Collection';
   orderStatus: [
     {
       index: number;

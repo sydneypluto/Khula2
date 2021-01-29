@@ -205,11 +205,11 @@ export const OrdersTable = (props: {
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
-              filterField === 'deliveryType' && filterValue === 'COLLECTION'
+              filterField === 'deliveryType' && filterValue === 'Collection'
                 ? 'selected-filter'
                 : 'unselected-filter'
             }
-            onClick={() => handleFilterToggle('deliveryType', 'COLLECTION')}
+            onClick={() => handleFilterToggle('deliveryType', 'Collection')}
           >
             Collection
           </Button>
@@ -218,11 +218,11 @@ export const OrdersTable = (props: {
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
-              filterField === 'deliveryType' && filterValue === 'DELIVERY'
+              filterField === 'deliveryType' && filterValue === 'Delivery'
                 ? 'selected-filter'
                 : 'unselected-filter'
             }
-            onClick={() => handleFilterToggle('deliveryType', 'DELIVERY')}
+            onClick={() => handleFilterToggle('deliveryType', 'Delivery')}
           >
             Delivery
           </Button>
