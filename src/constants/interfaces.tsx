@@ -85,6 +85,7 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
+  canViewOrdersAcrossAllDepots: boolean;
 }
 export interface IDepot {
   id: number;
@@ -309,6 +310,7 @@ export interface IFarmInputInvoice {
   farmer: IFarmer;
   orders: IFarmInputOrder[];
   depot: IDepot;
+  deliveryType: 'DELIVERY' | 'COLLECTION';
   orderStatus: [
     {
       index: number;

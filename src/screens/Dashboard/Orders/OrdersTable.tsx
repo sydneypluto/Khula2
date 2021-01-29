@@ -205,6 +205,32 @@ export const OrdersTable = (props: {
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
+              filterField === 'deliveryType' && filterValue === 'COLLECTION'
+                ? 'selected-filter'
+                : 'unselected-filter'
+            }
+            onClick={() => handleFilterToggle('deliveryType', 'COLLECTION')}
+          >
+            Collection
+          </Button>
+          <Button
+            variant="contained"
+            size="small"
+            style={{marginRight: '0.5rem'}}
+            className={
+              filterField === 'deliveryType' && filterValue === 'DELIVERY'
+                ? 'selected-filter'
+                : 'unselected-filter'
+            }
+            onClick={() => handleFilterToggle('deliveryType', 'DELIVERY')}
+          >
+            Delivery
+          </Button>
+          <Button
+            variant="contained"
+            size="small"
+            style={{marginRight: '0.5rem'}}
+            className={
               filterField === 'isPaid' && filterValue === true
                 ? 'selected-filter'
                 : 'unselected-filter'
@@ -243,14 +269,18 @@ export const OrdersTable = (props: {
                 sortField="paymentStatus"
               />
               <SortableTableCell
+                title="Delivery&nbsp;Type"
+                sortField="deliveryType"
+              />
+              <SortableTableCell
                 title="Order&nbsp;Status"
                 sortField="currOrderStatusDescription"
               />
-              <SortableTableCell
-                title="Inputs"
-                sortField="numInputs"
-                rightAligned
-              />
+              {/* <SortableTableCell*/}
+              {/*  title="Inputs"*/}
+              {/*  sortField="numInputs"*/}
+              {/*  rightAligned*/}
+              {/* />*/}
               <SortableTableCell
                 title="Total&nbsp;(R)"
                 sortField="total"
@@ -293,15 +323,18 @@ export const OrdersTable = (props: {
                 <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
                   {invoice.paymentStatus}
                 </TableCell>
+                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                  {invoice.deliveryType}
+                </TableCell>
                 <TableCell>
                   <OrderStatusSelect key={invoice.id} invoice={invoice} />
                 </TableCell>
-                <TableCell
-                  align="right"
-                  onClick={() => props.onInvoiceSelect(invoice)}
-                >
-                  {invoice.orders.length}
-                </TableCell>
+                {/* <TableCell*/}
+                {/*  align="right"*/}
+                {/*  onClick={() => props.onInvoiceSelect(invoice)}*/}
+                {/* >*/}
+                {/*  {invoice.orders.length}*/}
+                {/* </TableCell>*/}
                 <TableCell
                   align="right"
                   onClick={() => props.onInvoiceSelect(invoice)}
@@ -324,7 +357,7 @@ export const OrdersTable = (props: {
             <TableRow>
               <TablePagination
                 rowsPerPageOptions={[5, 10, 20, {label: 'All', value: -1}]}
-                colSpan={8}
+                colSpan={9}
                 count={rows.length}
                 rowsPerPage={rowsPerPage}
                 page={page}

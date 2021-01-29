@@ -126,6 +126,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         address
                         latlong
                         isActive
+                        canViewOrdersAcrossAllDepots
                         depot {
                             id
                             nulandisId
@@ -355,6 +356,7 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
                         address
                         total
                         outstanding
+                        deliveryType
                         orders{
                             id
                             quantity
