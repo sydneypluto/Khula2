@@ -276,11 +276,11 @@ export const OrdersTable = (props: {
                 title="Order&nbsp;Status"
                 sortField="currOrderStatusDescription"
               />
-              <SortableTableCell
-                title="Inputs"
-                sortField="numInputs"
-                rightAligned
-              />
+              {/* <SortableTableCell*/}
+              {/*  title="Inputs"*/}
+              {/*  sortField="numInputs"*/}
+              {/*  rightAligned*/}
+              {/* />*/}
               <SortableTableCell
                 title="Total&nbsp;(R)"
                 sortField="total"
@@ -329,12 +329,12 @@ export const OrdersTable = (props: {
                 <TableCell>
                   <OrderStatusSelect key={invoice.id} invoice={invoice} />
                 </TableCell>
-                <TableCell
-                  align="right"
-                  onClick={() => props.onInvoiceSelect(invoice)}
-                >
-                  {invoice.orders.length}
-                </TableCell>
+                {/* <TableCell*/}
+                {/*  align="right"*/}
+                {/*  onClick={() => props.onInvoiceSelect(invoice)}*/}
+                {/* >*/}
+                {/*  {invoice.orders.length}*/}
+                {/* </TableCell>*/}
                 <TableCell
                   align="right"
                   onClick={() => props.onInvoiceSelect(invoice)}
@@ -357,7 +357,7 @@ export const OrdersTable = (props: {
             <TableRow>
               <TablePagination
                 rowsPerPageOptions={[5, 10, 20, {label: 'All', value: -1}]}
-                colSpan={showDepotColumn ? 10 : 9}
+                colSpan={9}
                 count={rows.length}
                 rowsPerPage={rowsPerPage}
                 page={page}
