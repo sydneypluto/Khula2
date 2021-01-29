@@ -355,6 +355,7 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
                         address
                         total
                         outstanding
+                        deliveryType
                         orders{
                             id
                             quantity
