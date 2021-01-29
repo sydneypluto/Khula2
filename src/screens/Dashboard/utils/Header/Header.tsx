@@ -28,7 +28,10 @@ class Header extends React.Component<HeaderProps> {
             <div className="links-ic"></div>
             <div className="profile-container">
               <span className="profile-name">
-                {user.name} {user.surname}
+                {user.name} {user.surname} |{' '}
+                {user.canViewOrdersAcrossAllDepots
+                  ? 'Nulandis'
+                  : user.depot?.name}
               </span>
               <UserProfileImg src={user.pictureUrl} size={30} />
             </div>

@@ -85,6 +85,7 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
+  canViewOrdersAcrossAllDepots: boolean;
 }
 export interface IDepot {
   id: number;
