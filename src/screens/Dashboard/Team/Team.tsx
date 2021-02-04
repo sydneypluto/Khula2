@@ -6,7 +6,7 @@ import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import Loader from 'components/Loader/Loader';
 import AddIcon from '@material-ui/icons/Add';
-import {Button} from '@material-ui/core';
+import {Button, IconButton, Tooltip} from '@material-ui/core';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
 import TableRow from '@material-ui/core/TableRow';
@@ -115,23 +115,31 @@ export class Team extends React.Component<TeamProps> {
                     <TableCell>{teamMember.email}</TableCell>
                     <TableCell>{teamMember.phone}</TableCell>
                     <TableCell align="right">
-                      <Button
-                        startIcon={<EditIcon />}
-                        onClick={() => this.editTeamMember(teamMember)}
-                        size="small"
+                      <Tooltip
+                        title="Edit team member"
+                        aria-label="edit team member"
                       >
-                        Edit
-                      </Button>
-                    </TableCell>
-                    <TableCell align="right">
-                      <Button
-                        startIcon={<DeleteOutlineIcon />}
-                        onClick={() => this.removeTeamMember(teamMember)}
-                        size="small"
-                        style={{color: 'red'}}
+                        <IconButton
+                          aria-label="edit team member"
+                          size="small"
+                          onClick={() => this.editTeamMember(teamMember)}
+                        >
+                          <EditIcon fontSize="inherit" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip
+                        title="Remove team member"
+                        aria-label="remove team member"
                       >
-                        Remove
-                      </Button>
+                        <IconButton
+                          aria-label="remove team member"
+                          size="small"
+                          onClick={() => this.removeTeamMember(teamMember)}
+                          style={{color: 'red', marginLeft: 20}}
+                        >
+                          <DeleteOutlineIcon fontSize="inherit" />
+                        </IconButton>
+                      </Tooltip>
                     </TableCell>
                   </TableRow>
                 ))}

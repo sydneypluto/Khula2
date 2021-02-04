@@ -25,6 +25,7 @@ import {
   Select,
   TableFooter,
   TablePagination,
+  Tooltip,
 } from '@material-ui/core';
 import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
@@ -342,13 +343,15 @@ export const OrdersTable = (props: {
                   {formatAmount(invoice.total)}
                 </TableCell>
                 <TableCell align="right">
-                  <IconButton
-                    aria-label="open"
-                    size="small"
-                    onClick={() => props.onInvoiceChat(invoice)}
-                  >
-                    <ChatBubbleOutlineIcon fontSize="inherit" />
-                  </IconButton>
+                  <Tooltip title="Chat to farmer" aria-label="chat">
+                    <IconButton
+                      aria-label="chat"
+                      size="small"
+                      onClick={() => props.onInvoiceChat(invoice)}
+                    >
+                      <ChatBubbleOutlineIcon fontSize="inherit" />
+                    </IconButton>
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))}
