@@ -1,3 +1,6 @@
+$table-font-weight: 300;
+$table-font-colour: $secondary-grey;
+
 .teams-container{
     margin:2rem;
 
@@ -20,6 +23,34 @@
 
     .team-table{
 
+        .team-row{
+            font-weight: $table-font-weight;
+        }
+
+        .MuiTableCell-head{
+            color: $khula-charcoal;
+        }
+
+        .MuiTableCell-body{
+            color: $table-font-colour;
+            font-weight: $table-font-weight;
+        }
+
+        .MuiInput-root {
+            padding: 0 !important;
+            width: 100%;
+        }
+
+        .MuiInputBase-input{
+            font-weight: $table-font-weight;
+            font-size: 0.875rem;
+            color: $table-font-colour;
+        }
+
+        .MuiInput-underline:before {
+            border: none !important;
+        }
+
         .team-row:hover{
             background-color: $hover-background;
         }
@@ -28,20 +59,18 @@
             max-width: 1rem;
         }
 
-        .profile-col{
-            display: flex;
-            flex-direction: row;
-            align-items: center;
+        .hidden{
+            visibility: hidden;
+        }
 
+        .profile-col{
             .img-holder{
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                margin: 1rem 0rem;
-                margin-right: 1rem;
                 .img{
-                    width: 50px;
-                    height: 50px;
+                    width: 25px;
+                    height: 25px;
                     border-radius: 50%;
                 }
             }

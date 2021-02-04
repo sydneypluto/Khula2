@@ -15,6 +15,7 @@ import TableBody from '@material-ui/core/TableBody';
 import TableContainer from '@material-ui/core/TableContainer';
 import EditIcon from '@material-ui/icons/Edit';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+import TableHead from '@material-ui/core/TableHead';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -27,9 +28,11 @@ export class Team extends React.Component<TeamProps> {
   state: {
     isLoading: boolean;
     team: ISupplierUserProfile[];
+    hoverIndex: number;
   } = {
     isLoading: true,
     team: [],
+    hoverIndex: -1,
   };
 
   addMember() {
@@ -71,7 +74,7 @@ export class Team extends React.Component<TeamProps> {
   }
 
   render() {
-    const {team, isLoading} = this.state;
+    const {team, isLoading, hoverIndex} = this.state;
 
     return (
       <div className="teams-container page-container roboto">
@@ -93,14 +96,27 @@ export class Team extends React.Component<TeamProps> {
           </div>
         ) : (
           <TableContainer component={Paper}>
-            <Table className="team-table" aria-label="team table" size="small">
+            <Table className="team-table" aria-label="team table">
+              <TableHead>
+                <TableCell>{/* image */}</TableCell>
+                <TableCell>First Name</TableCell>
+                <TableCell>Surname</TableCell>
+                <TableCell>Email</TableCell>
+                <TableCell>Cell</TableCell>
+                <TableCell>{/* buttons */}</TableCell>
+              </TableHead>
               <TableBody>
                 {team.map((teamMember, index) => (
-                  <TableRow className="team-row" key={teamMember.id}>
-                    <TableCell className="index-col" align="right">
-                      {index}
-                    </TableCell>
-                    <TableCell className="profile-col">
+                  <TableRow
+                    className="team-row"
+                    key={teamMember.id}
+                    onMouseEnter={() => this.setState({hoverIndex: index})}
+                    onMouseLeave={() => this.setState({hoverIndex: -1})}
+                  >
+                    <TableCell
+                      className="profile-col"
+                      onClick={() => this.editTeamMember(teamMember)}
+                    >
                       <div className="img-holder">
                         <img
                           className="img"
@@ -108,12 +124,19 @@ export class Team extends React.Component<TeamProps> {
                           alt={teamMember.name}
                         />
                       </div>
-                      <div className="member-name">
-                        {teamMember.name} {teamMember.surname}
-                      </div>
                     </TableCell>
-                    <TableCell>{teamMember.email}</TableCell>
-                    <TableCell>{teamMember.phone}</TableCell>
+                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
+                      {teamMember.name}
+                    </TableCell>
+                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
+                      {teamMember.surname}
+                    </TableCell>
+                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
+                      {teamMember.email}
+                    </TableCell>
+                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
+                      {teamMember.phone}
+                    </TableCell>
                     <TableCell align="right">
                       <Tooltip
                         title="Edit team member"
@@ -123,6 +146,7 @@ export class Team extends React.Component<TeamProps> {
                           aria-label="edit team member"
                           size="small"
                           onClick={() => this.editTeamMember(teamMember)}
+                          className={hoverIndex !== index ? 'hidden' : ''}
                         >
                           <EditIcon fontSize="inherit" />
                         </IconButton>
@@ -136,6 +160,7 @@ export class Team extends React.Component<TeamProps> {
                           size="small"
                           onClick={() => this.removeTeamMember(teamMember)}
                           style={{color: 'red', marginLeft: 20}}
+                          className={hoverIndex !== index ? 'hidden' : ''}
                         >
                           <DeleteOutlineIcon fontSize="inherit" />
                         </IconButton>
