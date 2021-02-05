@@ -4,6 +4,10 @@ $table-font-colour: $secondary-grey;
 .orders-container {
   margin:2rem;
 
+  .hidden{
+    visibility: hidden;
+  }
+
   .orders-title{
     font-size:1.4rem;
     margin-bottom: 2rem;
