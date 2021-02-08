@@ -46,7 +46,10 @@
             "error",
             {
                 "leadingUnderscore": "allow",
-                "prefix":["I","lsh","ra","api","T","E"],
+                "prefix":{
+                        "values":["I","lsh","ra","api","T","E","/(is)?[A-Z][a-zA-Z0-9]*/"],
+                        "required": false
+                },
                 "selector": [
                     "enum",
                     "interface",
@@ -73,7 +76,7 @@
             }
         ],
         "require-jsdoc": [
-            "error", 
+            "error",
             {
                 "require": {
                     "FunctionDeclaration": true,

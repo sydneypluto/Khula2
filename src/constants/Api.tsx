@@ -1,9 +1,9 @@
 import {GraphQLClient} from 'graphql-request';
 import {GRAPH_API} from 'constants/index';
 import {
+  lshGETAUTH,
   lshREMOVEAUTH,
   lshSAVEAUTH,
-  lshGETAUTH,
 } from 'constants/LocalStorageService';
 import NavigationService from './NavigationService';
 import {
@@ -142,6 +142,15 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             address5
                             latitude
                             longitude
+                        }
+                        statistics{
+                          orders
+                          todayOrders
+                          yesterdayOrders
+                          lastMonthOrders
+                          ordersToFulfil
+                          paidOrders
+                          unpaidOrders
                         }
                     }
                 }`;

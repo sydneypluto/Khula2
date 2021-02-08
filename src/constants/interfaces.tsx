@@ -1,4 +1,5 @@
 import {ESidePanelView} from 'constants/index';
+
 export interface IRouteScreenProps {
   history?: any;
   location?: any;
@@ -86,7 +87,19 @@ export interface ISupplierUserProfile {
   isActive: boolean;
   depot?: IDepot;
   canViewOrdersAcrossAllDepots: boolean;
+  statistics: ISupplierUserProfileStats;
 }
+
+export interface ISupplierUserProfileStats {
+  orders: number;
+  todayOrders: number;
+  yesterdayOrders: number;
+  lastMonthOrders: number;
+  ordersToFulfil: number;
+  paidOrders: number;
+  unpaidOrders: number;
+}
+
 export interface IDepot {
   id: number;
   nulandisId: number;
