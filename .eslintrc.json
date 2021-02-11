@@ -73,7 +73,7 @@
             }
         ],
         "require-jsdoc": [
-            "error", 
+            "error",
             {
                 "require": {
                     "FunctionDeclaration": true,
