@@ -46,10 +46,7 @@
             "error",
             {
                 "leadingUnderscore": "allow",
-                "prefix":{
-                        "values":["I","lsh","ra","api","T","E","/(is)?[A-Z][a-zA-Z0-9]*/"],
-                        "required": false
-                },
+                "prefix":["I","lsh","ra","api","T","E"],
                 "selector": [
                     "enum",
                     "interface",
