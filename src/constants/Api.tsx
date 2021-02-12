@@ -28,7 +28,9 @@ export const graphqlRequestHandler = (
     const client =
       headers === null
         ? new GraphQLClient(GRAPH_API)
-        : new GraphQLClient(GRAPH_API, {headers});
+        : new GraphQLClient(GRAPH_API, {
+            headers: {...headers, ...{platform: 'WEB_SUPPLIER'}},
+          });
     client
       .request(query, variables)
       .then((data: any) => {
