@@ -29,7 +29,7 @@ export function OrderCountCard(statistics: ISupplierUserProfileStats) {
               </ListItemSecondaryAction>
             </ListItem>
           </Link>
-          <Link to="/orders" className="list-item">
+          <Link to="/orders?paid=1" className="list-item">
             <ListItem button>
               <ListItemText primary={statistics.paidOrders + ' paid orders'} />
               <ListItemSecondaryAction>
@@ -39,7 +39,7 @@ export function OrderCountCard(statistics: ISupplierUserProfileStats) {
               </ListItemSecondaryAction>
             </ListItem>
           </Link>
-          <Link to="/orders" className="list-item">
+          <Link to="/orders?paid=0" className="list-item">
             <ListItem button>
               <ListItemText
                 primary={statistics.unpaidOrders + ' unpaid orders'}
