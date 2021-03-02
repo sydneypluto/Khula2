@@ -6,6 +6,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Loader from 'components/Loader/Loader';
 import {IGenericResponse, ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
+import {Button} from '@material-ui/core';
 
 type EditTeamMemberProp = {
   user: ISupplierUserProfile;
@@ -118,23 +119,9 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
       <div className="add-member-container roboto">
         {!shouldShowSuccess && (
           <div>
-            <div className="header">
-              <span className="icon-ios-people" />
-              Edit Team Member
-            </div>
-            <div className="row member-info-holder">
-              <div className="img-holder">
-                <img
-                  className="img"
-                  src={teamMember.pictureUrl}
-                  alt={teamMember.name}
-                />
-              </div>
-              <div className="member-info">
-                <div className="member-name">
-                  {teamMember.name} {teamMember.surname}
-                </div>
-              </div>
+            <div className="header">Edit Team Member</div>
+            <div className="sub-header">
+              {teamMember.name} {teamMember.surname}
             </div>
             <div className="form">
               <form noValidate autoComplete="off">
@@ -179,21 +166,20 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                 </div>
               </form>
               <div className="btns row">
-                <div
-                  className="bck-btn next-btn white-btn pointer"
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
                   onClick={() => this.cancel()}
                 >
                   Cancel
-                </div>
-                <div
-                  className="bck-btn next-btn pointer"
+                </Button>
+                <Button
+                  className={'primary-btn'}
+                  variant="contained"
                   onClick={() => this.validate()}
-                  style={{
-                    backgroundColor: this.fieldsCompleted() ? '' : '#c7c7c7',
-                  }}
                 >
                   {isLoading ? <Loader secondary /> : 'Update'}
-                </div>
+                </Button>
               </div>
             </div>
           </div>

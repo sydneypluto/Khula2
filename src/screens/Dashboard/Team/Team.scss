@@ -114,8 +114,8 @@ $table-font-colour: $secondary-grey;
         align-items: center;
     }
     .sub-header{
-        font-weight: 100;
-        margin: 0.5rem 0 0 1.5rem;
+        font-weight: 300;
+        margin: 0.5rem 3rem 0 1.5rem;
     }
     .next-btn{
         width: 100%;
@@ -151,15 +151,6 @@ $table-font-colour: $secondary-grey;
         text-align: center;
         width: 60%;
         margin: 0 auto;
-    }
-    .form{
-        margin-bottom: 100px;
-        width: 80%;
-        margin: 0 2rem;
-
-        .text-input{
-            width: 100%;
-        }
     }
 }
 .teams-section{
