@@ -15,6 +15,12 @@ $bg-opacity:0.2;
     -ms-transition: all 0.3s ease-in-out;
     -o-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
+
+    .form .MuiOutlinedInput-input{
+        font-size: 16px;
+        font-weight: 300;
+    }
+
     &.open{
         right: 0;   
     }

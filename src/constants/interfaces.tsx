@@ -128,6 +128,7 @@ export interface ISupplierUserInput {
   latlong?: string;
   isActive?: boolean;
   depotId?: number;
+  canViewOrdersAcrossAllDepots: boolean;
 }
 export interface ICompanyProfile {
   id: number;

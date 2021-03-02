@@ -43,7 +43,7 @@
         }],
         "new-cap": 0,
         "@typescript-eslint/naming-convention": [
-            "error",
+            "warn",
             {
                 "leadingUnderscore": "allow",
                 "selector": [
