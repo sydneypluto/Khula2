@@ -1,9 +1,9 @@
 import {connect} from 'react-redux';
-import {ISupplierUserProfile} from 'constants/interfaces';
+import {ISidePanel, ISupplierUserProfile} from 'constants/interfaces';
 import {useEffect} from 'react';
 
-function Intercom(props: {user: ISupplierUserProfile}) {
-  const {user} = props;
+function Intercom(props: {user: ISupplierUserProfile; sidepanel?: ISidePanel}) {
+  const {user, sidepanel} = props;
 
   useEffect(() => {
     const script = document.createElement('script');
@@ -39,12 +39,28 @@ function Intercom(props: {user: ISupplierUserProfile}) {
     };
   }, [user]);
 
+  useEffect(() => {
+    const intercom = document
+      .getElementsByClassName('intercom-lightweight-app')
+      .item(0);
+    if (!intercom) return;
+
+    if (sidepanel?.open) {
+      // @ts-ignore
+      intercom.style.display = 'none';
+    } else {
+      // @ts-ignore
+      intercom.style.display = 'inherit';
+    }
+  }, [sidepanel]);
+
   return null;
 }
 
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    sidepanel: state.sidepanel,
   };
 };
 

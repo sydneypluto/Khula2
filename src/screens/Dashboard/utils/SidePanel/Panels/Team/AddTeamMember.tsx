@@ -10,6 +10,7 @@ import {
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
+import {Button} from '@material-ui/core';
 
 type AddTeamMemberProps = {
   user: ISupplierUserProfile;
@@ -214,21 +215,20 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                 />
               </form>
               <div className="btns row">
-                <div
-                  className="bck-btn next-btn white-btn pointer"
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
                   onClick={() => this.cancel()}
                 >
                   Cancel
-                </div>
-                <div
-                  className="bck-btn next-btn pointer"
+                </Button>
+                <Button
+                  className={'primary-btn'}
+                  variant="contained"
                   onClick={() => this.validate()}
-                  style={{
-                    backgroundColor: this.fieldsCompleted() ? '' : '#c7c7c7',
-                  }}
                 >
                   {isLoading ? <Loader secondary /> : 'Add to team'}
-                </div>
+                </Button>
               </div>
             </div>
           </div>
