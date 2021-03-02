@@ -62,6 +62,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
         isActive: true,
         latlong: '',
         depotId: user.depot ? parseInt(String(user.depot.id)) : undefined,
+        canViewOrdersAcrossAllDepots: user.canViewOrdersAcrossAllDepots,
       };
       apiADDTEAMMEMBER(teamMember)
         .then((data: IGenericResponse) => {
