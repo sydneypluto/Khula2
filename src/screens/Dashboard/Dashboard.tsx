@@ -11,6 +11,7 @@ import Farmers from './Farmers/Farmers';
 import Analytics from './Analytics/Analytics';
 import Vouchers from './Vouchers/Vouchers';
 import {Team} from 'screens/Dashboard/Team/Team';
+import Intercom from 'screens/Dashboard/utils/Intercom';
 
 type DashboardProps = {
   history?: any;
@@ -28,6 +29,7 @@ class Dashboard extends React.Component<DashboardProps> {
   render() {
     return (
       <div className="dashboard-container roboto">
+        <Intercom />
         <div className="header-section">
           <Header />
         </div>
