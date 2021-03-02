@@ -7,7 +7,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React from 'react';
+import React, {useEffect} from 'react';
 import {IFarmInputInvoice} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
@@ -29,8 +29,9 @@ import {
 } from '@material-ui/core';
 import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
+import {useLocation} from 'react-router-dom';
 
-interface IRow extends IFarmInputInvoice {
+interface Row extends IFarmInputInvoice {
   depotName: string;
   farmerFullName: string;
   numInputs: number;
@@ -39,7 +40,7 @@ interface IRow extends IFarmInputInvoice {
   paymentStatus: string;
 }
 
-const sortRows = (rowsToSort: IRow[], fieldName: string, isAsc: boolean) => {
+const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
   const compare = (a: any, b: any) => {
     if (a[fieldName] < b[fieldName]) return -1;
     if (a[fieldName] > b[fieldName]) return 1;
@@ -51,7 +52,7 @@ const sortRows = (rowsToSort: IRow[], fieldName: string, isAsc: boolean) => {
   return sorted;
 };
 
-const searchRows = (allRows: IRow[], searchTerm: string) => {
+const searchRows = (allRows: Row[], searchTerm: string) => {
   if (!searchTerm) return allRows;
   searchTerm = searchTerm.toLowerCase();
   return allRows.filter(
@@ -65,7 +66,7 @@ const searchRows = (allRows: IRow[], searchTerm: string) => {
 };
 
 const filterRows = (
-  allRows: IRow[],
+  allRows: Row[],
   filterField?: string,
   filterValue?: any,
 ) => {
@@ -73,6 +74,10 @@ const filterRows = (
   // @ts-ignore
   return allRows.filter((row) => row[filterField] === filterValue);
 };
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
 
 /**
  * Component displaying orders
@@ -84,6 +89,7 @@ export const OrdersTable = (props: {
   onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
   onInvoiceChat: (invoice: IFarmInputInvoice) => any;
 }) => {
+  const query = useQuery();
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -92,6 +98,11 @@ export const OrdersTable = (props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
+
+  useEffect(() => {
+    if (query.get('paid') === '1') handleFilterToggle('isPaid', true);
+    if (query.get('paid') === '0') handleFilterToggle('isPaid', false);
+  }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -169,7 +180,7 @@ export const OrdersTable = (props: {
     );
   };
 
-  const defaultRows: IRow[] = props.invoices.map((invoice) => ({
+  const defaultRows: Row[] = props.invoices.map((invoice) => ({
     ...invoice,
     depotName: invoice.depot?.name || '',
     farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
