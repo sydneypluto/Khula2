@@ -59,7 +59,7 @@ $btn-height:60px;
             }
         }
         &.active{
-            color:$light-green;
+            color:$khula-green;
             .line-container{
                 background: white;
             }
@@ -71,7 +71,7 @@ $btn-height:60px;
                 color:$light-green;
             }
             .active-triangle {
-                border-left-color: $light-green;
+                border-left-color: $khula-green;
             }
         }
         .line-container{
@@ -94,7 +94,7 @@ $btn-height:60px;
         &.logout-btn{
             height:40px;
             color: $white;
-            background-color: #000;
+            background-color: $grey;
             justify-content: center;
             border-left: 0;
             .btn-icon-container{

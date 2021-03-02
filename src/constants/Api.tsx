@@ -1,124 +1,706 @@
-import { GraphQLClient } from 'graphql-request'
-import { GRAPH_API, _IsLink } from 'constants/index'
-import { lshREMOVEAUTH, lshSAVEAUTH, lshGETAUTH } from 'constants/LocalStorageService';
+import {GraphQLClient} from 'graphql-request';
+import {GRAPH_API} from 'constants/index';
+import {
+  lshGETAUTH,
+  lshREMOVEAUTH,
+  lshSAVEAUTH,
+} from 'constants/LocalStorageService';
 import NavigationService from './NavigationService';
-import { IAuthResponseDTO, IGenericResponseDTO, IClientUserProfile } from "constants/interfaces";
-import { raSET_USER } from '../appredux/actions';
+import {
+  IAuthResponse,
+  IFarmInputInvoice,
+  IFarmInputProduct,
+  IGenericResponse,
+  IInputMessage,
+  IOrderReplacement,
+  ISupplierUserInput,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import {raSETUSER} from 'appredux/actions';
 
-function graphqlRequestHandler(name: any, query: any, variables: any, headers = {}): Promise<any> {
-    return new Promise(
-        (resolve, reject) => {
-            let client = headers === null ? new GraphQLClient(GRAPH_API) : new GraphQLClient(GRAPH_API, { headers })
-            client.request(query, variables)
-                .then((data: any) => {
-                    resolve(name ? data[name] : data)
-                })
-                .catch((error: any) => {
-                    let shouldReject = true
-                    if (error.response) {
-                        error.response.errors.forEach((item: any) => {
-                            if (item.message.toLocaleLowerCase().includes("not authenticate")) {
-                                shouldReject = true;
-                                lshREMOVEAUTH()
-                                NavigationService.navigate('/token-expired');
-                            }
-                        })
-
-                    }
-                    if (shouldReject) {
-                        reject(error.response ? error.response.errors ? error.response.errors.map((i: any) => i.message) : error.response : error)
-                    }
-                })
+export const graphqlRequestHandler = (
+  name: any,
+  query: any,
+  variables: any,
+  headers = {},
+): Promise<any> => {
+  return new Promise((resolve, reject) => {
+    const client =  new GraphQLClient(GRAPH_API, {
+      headers: {...headers, ...{platform: 'WEB_SUPPLIER'}},
+    });
+    client
+      .request(query, variables)
+      .then((data: any) => {
+        resolve(name ? data[name] : data);
+      })
+      .catch((error: any) => {
+        let shouldReject = true;
+        if (error.response) {
+          error.response.errors.forEach((item: any) => {
+            if (item.message.toLocaleLowerCase().includes('not authenticate')) {
+              shouldReject = true;
+              lshREMOVEAUTH();
+              NavigationService.navigate('/token-expired');
+            }
+          });
         }
-    )
-}
+        if (shouldReject) {
+          reject(
+            error.response
+              ? error.response.errors
+                ? error.response.errors.map((i: any) => i.message)
+                : error.response
+              : error,
+          );
+        }
+      });
+  });
+};
 
-export async function apiDASHBOARDLOGIN(username: string, password: string, registrationId: string = ""): Promise<IGenericResponseDTO> {
-    return new Promise(
-        (resolve, reject) => {
-            const query = `
-                    query variables($username:String!,$password:String!, $registrationId: String!){
-                        dashboardLogin(username:$username,password:$password, registrationId:$registrationId){
+/**
+ * Api to log in a user to platform
+ * @param {string} email
+ * @param {string} password
+ * @return {Promise}
+ */
+export async function apiLOGIN(
+  email: string,
+  password: string,
+): Promise<IGenericResponse> {
+  return new Promise((resolve, reject) => {
+    const query = `
+                    query variables($email:String!,$password:String!){
+                        farmInputSupplierLogin(email:$email,password:$password){
                             token
                             success
                             message
                             state
                             verified
                         }
-                    }`
-            const variables = {
-                username,
-                password,
-                registrationId
+                    }`;
+    const variables = {email, password};
+    graphqlRequestHandler('farmInputSupplierLogin', query, variables)
+      .then((auth: IAuthResponse) => {
+        if (auth.success) {
+          lshSAVEAUTH(auth).then((d) => {
+            if (d.success) {
+              apiSAVEMYPROFILE().then((d) => {
+                resolve(d);
+              });
+            } else {
+              const error = new Error(d.message);
+              reject(error);
             }
-            resolve({ success: true })
-            /*
-            graphqlRequestHandler("dashboardLogin", query, variables)
-                .then(data => {
-                    const auth = data as IAuthResponseDTO
-                    if (auth.success) {
-                        lshSAVEAUTH(auth).then((d) => {
-                            if (d.success) {
-                                apiGETMYDASHBOARDPROFILE().then(d => {
-                                    resolve(d)
-                                })
-                            } else {
-                                reject({ message: d.message })
-                            }
-                        })
-                    } else {
-                        reject({ message: auth.message })
-                    }
-                })
-                .catch(error => {
-                    reject(error)
-                })*/
+          });
+        } else {
+          const error = new Error(auth.message);
+          reject(error);
         }
-    )
+      })
+      .catch((error) => {
+        reject(error);
+      });
+  });
+}
 
-};
-
-export async function apiGETMYDASHBOARDPROFILE(): Promise<IGenericResponseDTO> {
-    return lshGETAUTH().then(data => {
-        const headers = {
-            Authorization: data
-        }
-        return new Promise(
-            (resolve, reject) => {
-                const query = `
+/**
+ * Api to save user's profile in redux
+ * @return {Promise}
+ */
+export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
                 query {
-                    getMyDashboardProfile{
+                    farmInputSupplier{
+                        id
                         name
+                        surname
                         email
                         phone
-                        location
-                        picture
+                        pictureUrl
+                        address
                         latlong
-                        verified
-                        company{
+                        isActive
+                        canViewOrdersAcrossAllDepots
+                        depot {
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                        statistics{
+                          orders
+                          todayOrders
+                          yesterdayOrders
+                          lastMonthOrders
+                          ordersToFulfil
+                          paidOrders
+                          unpaidOrders
+                        }
+                    }
+                }`;
+      const variables = {};
+      graphqlRequestHandler('farmInputSupplier', query, variables, headers)
+        .then((user: ISupplierUserProfile) => {
+          if (user) {
+            raSETUSER(user);
+            resolve({success: true});
+          } else {
+            const error = new Error('no user data');
+            reject(error);
+          }
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get user's team and save in redux
+ * @return {Promise}
+ */
+export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                query {
+                    farmInputSuppliersMyTeam{
+                        id
+                        name
+                        surname
+                        email
+                        phone
+                        pictureUrl
+                        address
+                        latlong
+                        isActive
+                        depot{
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                    } 
+                }`;
+      const variables = {};
+      graphqlRequestHandler(
+        'farmInputSuppliersMyTeam',
+        query,
+        variables,
+        headers,
+      )
+        .then((teamMembers: ISupplierUserProfile[]) => {
+          resolve(teamMembers);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to add new team member
+ * @param {ISupplierUserInput} teamMember
+ * @return {Promise}
+ */
+export async function apiADDTEAMMEMBER(
+  teamMember: ISupplierUserInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                    mutation variables($input: FarmInputSupplierInput!){
+                        farmInputSupplierSignUp(input: $input){
+                            message
+                            success
+                            state
+                            verified
+                        }
+                    }
+                `;
+      const variables = {input: teamMember};
+      graphqlRequestHandler(
+        'farmInputSupplierSignUp',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to update a team member
+ * @param {ISupplierUserProfile} user
+ * @param {ISupplierUserInput} teamMember
+ * @return {Promise}
+ */
+export async function apiUPDATETEAMMEMBER(
+  user: ISupplierUserProfile,
+  teamMember: any,
+): Promise<IGenericResponse> {
+  console.log('updateTeamMember teamMember', teamMember);
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                    mutation variables($input: FarmInputSupplierInput!){
+                        farmInputSupplierSave(input: $input){
+                            id
+                        }
+                    }
+                `;
+      const variables = {input: teamMember};
+      graphqlRequestHandler('farmInputSupplierSave', query, variables, headers)
+        .then(() => {
+          resolve({success: true});
+        })
+        .catch((error) => {
+          console.error(error);
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to delete team member
+ * @param {ISupplierUserProfile} user
+ * @param {string} teamMemberId
+ * @return {Promise}
+ */
+export async function apiDELETETEAMMEMBER(
+  user: ISupplierUserProfile,
+  teamMemberId: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                    mutation variables($id: ID!){
+                        farmInputSupplierDelete(id: $id)
+                    }
+                `;
+      const variables = {id: parseInt(teamMemberId)};
+      graphqlRequestHandler(
+        'farmInputSupplierDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => {
+          resolve({success: true});
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get depot orders
+ * @return {Promise}
+ */
+export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                query {
+                    farmInputInvoicesAtDepot{
+                        id
+                        invoiceNumber
+                        insertedDate
+                        updatedDate
+                        isPaid
+                        latitude
+                        longitude
+                        address
+                        total
+                        outstanding
+                        deliveryType
+                        orders{
+                            id
+                            quantity
+                            price
+                            isDelivered
+                            dueDate
+                            product{
+                                id
+                                name
+                                category
+                                stockCode
+                                size
+                                price
+                                measurement
+                                grade
+                                activeIngredient
+                                tradeName
+                                image
+                            }
+                        }
+                        farmer{
                             id
                             name
+                            surname
+                            email
+                            phone
+                            image
+                            farm{
+                                id
+                                name
+                                sizeHectares
+                                type
+                                turnover
+                                numberOfEmployees
+                                province
+                            }
+                        }
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                        depot{
+                            name
+                        }
+                    } 
+                }`;
+      const variables = {};
+      graphqlRequestHandler(
+        'farmInputInvoicesAtDepot',
+        query,
+        variables,
+        headers,
+      )
+        .then((invoices: IFarmInputInvoice[]) => {
+          invoices.forEach((invoice) => {
+            invoice.currOrderStatus =
+              invoice.orderStatus.find(
+                (item) => item.status === 'IN_PROGRESS',
+              ) || invoice.orderStatus[0];
+          });
+          resolve(invoices);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get messages for specific order
+ * @param {number} invoiceId
+ * @return {Promise}
+ */
+export async function apiGETORDERMESSAGES(
+  invoiceId: number,
+): Promise<IInputMessage[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+            query variables($invoiceId: ID!){
+                getInputMessages(lastId: 0, invoiceIndex: $invoiceId){
+                    id
+                    invoiceIndex
+                    mType
+                    sent
+                    messageRead
+                    sender
+                    textMessageData{
+                        id
+                        textMessage
+                    }
+                    replacementData{
+                        id
+                        orderId
+                        previousQuantity
+                        previousPrice
+                        quantity
+                        price
+                        response
+                        editable
+                        previousProduct{
+                            id
+                            name
+                            stockCode
+                            category
+                            image
+                        }
+                        replacementProduct{
+                            id
+                            name
+                            stockCode
+                            category
                             image
                         }
                     }
-                }`
-                const variables = {}
-                resolve({ success: true })
-                /*
-                graphqlRequestHandler("getMyDashboardProfile", query, variables, headers)
-                    .then(data => {
-                        const user = data as IClientUserProfile
-                        if (user) {
-                            raSET_USER(user)
-                            resolve({ success: true })
-                        } else {
-                            reject({ message: "no user data" })
+                } 
+            }`;
+      const variables = {invoiceId};
+      graphqlRequestHandler('getInputMessages', query, variables, headers)
+        .then((messages: any[]) => {
+          const mappedMessages: IInputMessage[] = messages.map((message) => ({
+            id: message.id,
+            invoiceId: message.invoiceIndex,
+            // todo message type comes back as string. should be number
+            messageType:
+              message.mType === '1'
+                ? 'TEXT'
+                : message.mType === '2'
+                ? 'IMAGE'
+                : 'PRODUCT',
+            date: new Date(parseInt(message.sent)),
+            isRead: message.messageRead,
+            senderType: message.sender === 1 ? 'FARMER' : 'SUPPLIER',
+            textData: !message.textMessageData
+              ? undefined
+              : {
+                  id: message.textMessageData.id,
+                  message: message.textMessageData.textMessage,
+                },
+            productData: !message.replacementData
+              ? undefined
+              : {
+                  ...message.replacementData,
+                  response:
+                    message.replacementData.response === 0
+                      ? 'PENDING'
+                      : message.replacementData.response === 1
+                      ? 'ACCEPTED'
+                      : 'REIMBURSEMENT',
+                  previousProduct: message.replacementData.previousProduct,
+                  replacementProduct:
+                    message.replacementData.replacementProduct,
+                },
+          }));
+          resolve(mappedMessages);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to send order message
+ * @param {number} invoiceId
+ * @param {string} message
+ * @return {Promise}
+ */
+export async function apiSENDTEXTORDERMESSAGE(
+  invoiceId: number,
+  message: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+            mutation variables($invoiceId: ID!, $message: String){
+                inputChat(chatInput:{
+                    invoiceIndex: $invoiceId
+                    textMessage: $message,
+                    mType:1
+                }){
+                    success
+                    message
+                }
+            }`;
+      const variables = {invoiceId, message};
+      graphqlRequestHandler('inputChat', query, variables, headers)
+        .then((response: IGenericResponse) => {
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to send replacement order message
+ * @param {IOrderReplacement} orderReplacement
+ * @return {Promise}
+ */
+export async function apiSENDREPLACEMENTORDERMESSAGE(
+  orderReplacement: IOrderReplacement,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      invoiceId: orderReplacement.invoiceId,
+      orderId: orderReplacement.orderId,
+      replacementProduct: orderReplacement.replacementProductStockCode,
+      quantity: orderReplacement.quantity,
+      price: orderReplacement.price,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                mutation variables(
+                  $invoiceId: ID!, 
+                  $orderId: ID!, 
+                  $replacementProduct: String!, 
+                  $quantity: Float!, 
+                  $price: Float!){
+                    inputChat(chatInput:{
+                        mType:3,
+                        invoiceIndex: $invoiceId
+                        replacementInfo:{
+                            orderId: $orderId
+                            replacementProduct: $replacementProduct,
+                            quantity: $quantity,
+                            price: $price
                         }
-                    })
-                    .catch(error => {
-                        reject(error)
-                    })*/
-            }
-        )
-    })
-};
+                    }){
+                        success
+                        message
+                    }
+                }
+            `;
+      graphqlRequestHandler('inputChat', query, variables, headers)
+        .then((response: IGenericResponse) => {
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get all input products
+ * @return {Promise}
+ */
+export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+                query {
+                    farmInputProductsActive{
+                        id
+                        name
+                        category
+                        stockCode
+                        price
+                        image
+                    } 
+                }`;
+      const variables = {};
+      graphqlRequestHandler(
+        'farmInputProductsActive',
+        query,
+        variables,
+        headers,
+      )
+        .then((products: IFarmInputProduct[]) => {
+          resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to update order status
+ * @param {number} invoiceId
+ * @param {number} orderStatusId
+ * @return {Promise}
+ */
+export async function apiUPDATEINPUTORDERSTATUS(
+  invoiceId: number,
+  orderStatusId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {invoiceId, orderStatusId};
+      const query = `
+                mutation variables($invoiceId: ID!, $orderStatusId: Int!){
+                    farmInputInvoiceSaveOrderStatus(id: $invoiceId, orderStatusId: $orderStatusId){
+                        id
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                    }
+                }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSaveOrderStatus',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => {
+          resolve({success: true});
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}

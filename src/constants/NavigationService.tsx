@@ -1,18 +1,35 @@
-let _navigator: any;
+/**
+ * Class to handle the navigation services
+ */
+export default class NavigationService {
+  private static _navigator: any;
 
-function setTopLevelNavigator(navigatorRef: any) {
-    _navigator = navigatorRef;
-}
+  /**
+   * Set up project navigation reference
+   * @param {any} navigatorRef
+   */
+  static setTopLevelNavigator(navigatorRef: any) {
+    this._navigator = navigatorRef;
+  }
 
-function navigate(routeName: string, params?: any) {
-    if (_navigator) {
-        _navigator.push(routeName);
+  /**
+   * Use navigation reference to navigate to specific route
+   * @param {string} routeName
+   */
+  static navigate(routeName: string) {
+    if (this._navigator) {
+      this._navigator.push(routeName);
     }
+  }
+
+  /**
+   * Use navigation reference to return to previous route
+   * @param {string} routeName
+   * @param {any} params
+   */
+  static goBack() {
+    if (this._navigator) {
+      this._navigator.goBack();
+    }
+  }
 }
-
-// add other navigation functions that you need and export them
-
-export default {
-    navigate,
-    setTopLevelNavigator,
-};
