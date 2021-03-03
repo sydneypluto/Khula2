@@ -30,6 +30,13 @@ $bg-opacity:0.2;
             }
         }
 
+        .MuiAutocomplete-inputRoot {
+            padding: 1rem !important;
+            margin-top: 0.5rem;
+            background-color: $bg-color;
+            font-size: 12px;
+        }
+
         .btns{
             margin-top: 2rem;
             justify-content: flex-end;
