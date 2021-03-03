@@ -1,5 +1,5 @@
 import {GraphQLClient} from 'graphql-request';
-import {GRAPH_API} from 'constants/index';
+import {_ToTitleCase, GRAPH_API} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -8,6 +8,7 @@ import {
 import NavigationService from './NavigationService';
 import {
   IAuthResponse,
+  IDepot,
   IFarmInputInvoice,
   IFarmInputProduct,
   IGenericResponse,
@@ -25,7 +26,7 @@ export const graphqlRequestHandler = (
   headers = {},
 ): Promise<any> => {
   return new Promise((resolve, reject) => {
-    const client =  new GraphQLClient(GRAPH_API, {
+    const client = new GraphQLClient(GRAPH_API, {
       headers: {...headers, ...{platform: 'WEB_SUPPLIER'}},
     });
     client
@@ -697,6 +698,46 @@ export async function apiUPDATEINPUTORDERSTATUS(
       )
         .then(() => {
           resolve({success: true});
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {};
+      const query = `
+        {
+          depots{
+            id 
+            name
+            isActive
+            latitude
+            longitude
+            address1
+            address2
+            address3
+            address4
+            address5
+          }
+        }
+      `;
+      graphqlRequestHandler('depots', query, variables, headers)
+        .then((depots: IDepot[]) => {
+          depots = depots
+            .filter((depot) => depot.isActive)
+            .sort((a, b) => a.name.localeCompare(b.name));
+          depots.forEach((depot) => {
+            depot.name = _ToTitleCase(depot.name);
+          });
+          resolve(depots);
         })
         .catch((error) => {
           reject(error);
