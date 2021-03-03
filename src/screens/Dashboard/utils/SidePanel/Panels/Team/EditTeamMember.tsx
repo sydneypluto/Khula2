@@ -1,12 +1,18 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
-import {apiUPDATETEAMMEMBER} from 'constants/Api';
+import {apiGETACTIVEDEPOTS, apiUPDATETEAMMEMBER} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Loader from 'components/Loader/Loader';
-import {IGenericResponse, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IDepot,
+  IGenericResponse,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {connect} from 'react-redux';
-import {Button} from '@material-ui/core';
+import {Button, Checkbox, FormControlLabel} from '@material-ui/core';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import {_ToTitleCase} from 'constants/index';
 
 type EditTeamMemberProp = {
   user: ISupplierUserProfile;
@@ -18,6 +24,8 @@ type EditTeamMemberProp = {
  */
 class EditTeamMember extends React.Component<EditTeamMemberProp> {
   state = {
+    isLoadingDepots: false,
+    allDepots: [],
     name: '',
     surname: '',
     email: '',
@@ -27,10 +35,33 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
     shouldShowSuccess: false,
     isLoading: false,
     isActive: true,
+    canViewOrdersAcrossAllDepots: false,
+    depot: undefined,
   };
 
   componentDidMount() {
-    this.setState({...this.props.teamMember});
+    const {user, teamMember} = this.props;
+    this.setState({...this.props.teamMember}, () => {
+      if (user.canViewOrdersAcrossAllDepots) {
+        this.setState({isLoadingDepots: true}, () => {
+          apiGETACTIVEDEPOTS()
+            .then((allDepots) => {
+              this.setState({
+                isLoadingDepots: false,
+                allDepots,
+                depot: teamMember.depot,
+                canViewOrdersAcrossAllDepots:
+                  teamMember.canViewOrdersAcrossAllDepots,
+              });
+            })
+            .catch((error) => {
+              alert('Error loading order details');
+              console.error(error);
+              this.setState({isLoadingDepots: false, allDepots: []});
+            });
+        });
+      }
+    });
   }
 
   handleText(e: any) {
@@ -40,6 +71,23 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
       [input.name]: input.value,
       [`${input.name}Error`]: null,
     });
+  }
+
+  depotLatLong(depot: IDepot) {
+    return depot.latitude + ',' + depot.longitude;
+  }
+
+  depotAddress(depot: IDepot) {
+    return [
+      depot.address1,
+      depot.address2,
+      depot.address3,
+      depot.address4,
+      depot.address5,
+    ]
+      .filter((line) => !!line)
+      .map((line) => _ToTitleCase(line))
+      .join(', ');
   }
 
   cancel() {
@@ -56,6 +104,17 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
         ...(surname.length > 0 && {surname}),
         ...(email.length > 0 && {email}),
         ...(phone.length > 0 && {phone}),
+        address: this.state.depot
+          ? this.depotAddress(this.state.depot || user.depot!)
+          : undefined,
+        latlong: this.state.depot
+          ? this.depotLatLong(this.state.depot || user.depot!)
+          : undefined,
+        depotId: this.state.canViewOrdersAcrossAllDepots
+          ? 1
+          : // @ts-ignore
+            parseInt(this.state.depot?.id),
+        canViewOrdersAcrossAllDepots: this.state.canViewOrdersAcrossAllDepots,
       };
 
       apiUPDATETEAMMEMBER(user, update)
@@ -105,15 +164,27 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
   render() {
     const {teamMember} = this.props;
     const {
+      isLoadingDepots,
+      allDepots,
       name,
       surname,
       email,
       emailError,
       phone,
       phoneError,
+      canViewOrdersAcrossAllDepots,
+      depot,
       shouldShowSuccess,
       isLoading,
     } = this.state;
+    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+
+    if (isLoadingDepots)
+      return (
+        <div className="add-member-container p-8">
+          <Loader />
+        </div>
+      );
 
     return (
       <div className="add-member-container roboto">
@@ -164,6 +235,48 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                     onChange={(e) => this.handleText(e)}
                   />
                 </div>
+                {isAdmin && (
+                  <>
+                    <br />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={canViewOrdersAcrossAllDepots}
+                          onChange={(event) =>
+                            this.setState({
+                              canViewOrdersAcrossAllDepots:
+                                event.target.checked,
+                            })
+                          }
+                          color="primary"
+                        />
+                      }
+                      label="Can manage orders across all depots"
+                    />
+                    {!canViewOrdersAcrossAllDepots && (
+                      <>
+                        <br />
+                        <Autocomplete
+                          id="depots"
+                          disableClearable
+                          options={allDepots}
+                          getOptionLabel={(depot: IDepot) => depot.name}
+                          size="small"
+                          value={depot}
+                          onChange={(event, depot) => this.setState({depot})}
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              size="small"
+                              variant="outlined"
+                              label="Depot"
+                            />
+                          )}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
               </form>
               <div className="btns row">
                 <Button
