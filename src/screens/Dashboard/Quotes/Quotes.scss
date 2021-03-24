@@ -1,0 +1,397 @@
+$table-font-weight: 300;
+$table-font-colour: $secondary-grey;
+
+.quotes-container {
+  margin:2rem;
+  margin-bottom: 100px;
+
+  .hidden{
+    visibility: hidden;
+  }
+
+  .quotes-title{
+    font-size:1.4rem;
+    margin-bottom: 2rem;
+    color: $khula-charcoal;
+  }
+
+  .quotes-section{
+
+    .MuiInput-underline:before{
+      border-width: 0 !important;
+    }
+
+    .quotes-table-header-container{
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+
+      .unselected-filter{
+        background-color: $white;
+      }
+
+      .selected-filter{
+        background-color: $khula-green;
+        color: $white;
+      }
+
+      .quotes-table-search-container{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 500px;
+        padding: 0.25rem;
+
+        .quotes-table-search-input{
+          color: $charcoal;
+          font-weight: 300;
+          font-size: 0.875rem;
+          flex: 1;
+        }
+
+        .quotes-table-search-icon{
+          margin: 0 0.25rem;
+        }
+
+      }
+
+    }
+
+    .quotes-table{
+
+      .quotes-table-col-heading{
+        width: 100%;
+        justify-content: flex-start;
+        text-transform: none;
+        margin-left: -4px;
+      }
+
+      .quote-row{
+        font-weight: $table-font-weight;
+      }
+
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
+
+      .MuiTableCell-body{
+        color: $table-font-colour;
+        font-weight: $table-font-weight;
+      }
+
+      .MuiInput-root {
+        padding: 0 !important;
+        width: 100%;
+      }
+
+      .MuiInputBase-input{
+        font-weight: $table-font-weight;
+        font-size: 0.875rem;
+        color: $table-font-colour;
+      }
+
+      .MuiInput-underline:before {
+        border: none !important;
+      }
+
+      .quote-row:hover{
+        background-color: $hover-background;
+      }
+
+      .farmer-col{
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+
+        img{
+          height: 25px;
+          width: 25px;
+          border-radius: 25px;
+          margin-right: 0.5rem;
+        }
+      }
+    }
+  }
+}
+
+.quote-confirmation-dialog{
+
+  .heading h2{
+    font-size:1.2rem;
+    color: $khula-charcoal;
+    font-weight: 300;
+  }
+
+  .body{
+    color: $khula-charcoal;
+  }
+
+  .accept-button{
+    color: $khula-green;
+  }
+}
+
+.quote-detail-container{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+
+  .header{
+    font-size: 1.5rem;
+    margin: 1.5rem 0 0 1.5rem;
+    display: flex;
+    align-items: center;
+    color: $khula-charcoal;
+    .icon-ios-people{
+      margin: 0 0.5rem;
+    }
+  }
+
+  .sub-header{
+    font-weight: 100;
+    margin: 0.5rem 0 0 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .mid-section{
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+
+  .farm-information-container, .quote-products-container, .quote-chat-container{
+    width: 100%;
+
+    .heading{
+      font-size: .875rem;
+      color: $khula-charcoal;
+    }
+
+    .MuiAccordionSummary-root{
+      padding: 0 1.5rem;
+    }
+
+    .MuiAccordionDetails-root{
+      padding-top: 0;
+    }
+  }
+
+  .farm-information-container{
+    font-size: .875rem;
+
+    .farm-information-card{
+      width: 100%;
+    }
+
+  }
+}
+
+.quote-products-container{
+
+  .quote-products-table-container{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    padding: 0.5rem;
+    padding-bottom: 2rem;
+
+    .button-row{
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      width: 100%;
+
+      button{
+        font-size: 0.75rem;
+      }
+
+      .primary-button{
+        color: $khula-green;
+      }
+    }
+
+    .quote-products-table{
+      width: 100%;
+
+      .MuiTableCell-root{
+        font-size: 0.75rem;
+      }
+
+      .MuiTableCell-sizeSmall{
+        padding: 0.5rem;
+      }
+
+      .quote-product-name{
+        width: 40%;
+      }
+
+      .quote-product-qty{
+        width: 20%;
+      }
+
+      .MuiTableCell-head{
+        color: $khula-charcoal;
+      }
+
+      .MuiTableCell-body{
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .MuiInput-root {
+        padding: 0 !important;
+      }
+
+      .MuiInputBase-input{
+        font-weight: 300;
+        font-size: 0.75rem;
+        padding: 0.4rem;
+      }
+
+      .MuiInput-underline:before {
+        border: none !important;
+      }
+
+      .total{
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.quote-chat-container{
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: scroll;
+
+  .quote-chat-heading-container{
+    width: 100%;
+    height: 3rem;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+  }
+
+  .quote-chat-comp-inner{
+    padding: 1.5rem;
+    margin-top: 3rem;
+    margin-bottom: 4rem;
+    overflow: scroll;
+    flex: 1;
+    background-color: $bg-color;
+
+    .received-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      margin-bottom: 1rem;
+    }
+
+    .sent-message-container{
+      width: 100%;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .MuiCardContent-root{
+      padding: 0.5rem;
+    }
+
+    .sent-message{
+      background-color: #F2FFFA;
+    }
+
+    .message-text{
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+      font-weight: 300;
+    }
+
+    .product-replace-message{
+
+      .text{
+        font-size: 0.75rem;
+        color: $khula-charcoal;
+        font-weight: 300;
+      }
+
+      .text-highlight{
+        font-size: 0.75rem;
+        color: $khula-green;
+        font-weight: 500;
+      }
+
+      .product-replace-container{
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        margin-bottom: 0.5rem;
+
+        .product-replace-info{
+          flex: 1;
+
+          .image {
+            height: 100px;
+          }
+        }
+      }
+
+      .response-container{
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+      }
+    }
+  }
+
+  .quote-chat-input-container{
+    width: 100%;
+    background-color: $bg-color;
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    flex-direction: row;
+    padding: 1rem;
+
+    .text-input{
+      flex: 1;
+      font-size: 0.875rem;
+    }
+
+    .text-input .MuiOutlinedInput-root{
+      border-radius: 50px;
+      border-width: 0;
+      background-color: $white;
+      margin-right: 1rem;
+    }
+
+    .MuiInputBase-input{
+      font-weight: 300;
+      font-size: 0.75rem;
+      color: $khula-charcoal;
+    }
+
+    .send-button{
+      margin-right: 2rem;
+    }
+  }
+}
+
+.MuiAutocomplete-option{
+  font-weight: 300;
+  font-size: 0.75rem;
+  color: $khula-charcoal;
+}
