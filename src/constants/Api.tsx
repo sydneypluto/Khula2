@@ -11,6 +11,7 @@ import {
   IDepot,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputQuote,
   IGenericResponse,
   IInputMessage,
   IOrderReplacement,
@@ -428,6 +429,96 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
               ) || invoice.orderStatus[0];
           });
           resolve(invoices);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    // todo change to get quotes query
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+              farmInputInvoicesAtDepot{
+                  id
+                  invoiceNumber
+                  insertedDate
+                  updatedDate
+                  isPaid
+                  latitude
+                  longitude
+                  address
+                  total
+                  outstanding
+                  deliveryType
+                  orders{
+                      id
+                      quantity
+                      price
+                      isDelivered
+                      dueDate
+                      product{
+                          id
+                          name
+                          category
+                          stockCode
+                          size
+                          price
+                          measurement
+                          grade
+                          activeIngredient
+                          tradeName
+                          image
+                      }
+                  }
+                  farmer{
+                      id
+                      name
+                      surname
+                      email
+                      phone
+                      image
+                      farm{
+                          id
+                          name
+                          sizeHectares
+                          type
+                          turnover
+                          numberOfEmployees
+                          province
+                      }
+                  }
+                  orderStatus{
+                      index
+                      status
+                      description
+                  }
+                  depot{
+                      name
+                  }
+              } 
+          }`;
+      const variables = {};
+      graphqlRequestHandler(
+        'farmInputInvoicesAtDepot',
+        query,
+        variables,
+        headers,
+      )
+        .then((quotes: IFarmInputQuote[]) => {
+          quotes.forEach((quote: any) => {
+            quote.quoteNumber = quote.invoiceNumber;
+            quote.products = quote.orders;
+            quote.deliveryType = 'Collection';
+          });
+          resolve(quotes);
         })
         .catch((error) => {
           reject(error);

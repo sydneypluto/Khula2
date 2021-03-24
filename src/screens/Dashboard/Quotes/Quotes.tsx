@@ -1,8 +1,12 @@
 import React from 'react';
-import {IFarmInputInvoice, IRouteScreenProps} from 'constants/interfaces';
+import {
+  IFarmInputInvoice,
+  IFarmInputQuote,
+  IRouteScreenProps,
+} from 'constants/interfaces';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import {apiGETDEPOTORDERS} from 'constants/Api';
+import {apiGETDEPOTQUOTES} from 'constants/Api';
 import Loader from 'components/Loader/Loader';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 
@@ -12,22 +16,22 @@ import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 export default class Quotes extends React.Component<IRouteScreenProps> {
   state: {
     isLoading: boolean;
-    invoices: IFarmInputInvoice[];
+    quotes: IFarmInputQuote[];
   } = {
     isLoading: true,
-    invoices: [],
+    quotes: [],
   };
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS()
-        .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({invoices, isLoading: false});
+      apiGETDEPOTQUOTES()
+        .then((quotes: IFarmInputQuote[]) => {
+          this.setState({quotes, isLoading: false});
         })
         .catch((err) => {
           alert('Error loading depot quotes');
           console.error(err);
-          this.setState({invoices: [], isLoading: false});
+          this.setState({quotes: [], isLoading: false});
         });
     });
   }
@@ -41,20 +45,20 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
   }
 
   render() {
-    const {isLoading, invoices} = this.state;
+    const {isLoading, quotes} = this.state;
     return (
       <div className="quotes-container page-container roboto">
         <div className="quotes-title">Quotes</div>
         {isLoading ? (
           <Loader />
-        ) : invoices.length === 0 ? (
+        ) : quotes.length === 0 ? (
           <div className="quotes-section">No quotes</div>
         ) : (
           <div className="quotes-section">
             <QuotesTable
-              invoices={invoices}
-              onInvoiceSelect={(invoice) => this.openOrderDetail(invoice)}
-              onInvoiceChat={(invoice) => this.openOrderDetail(invoice)}
+              quotes={quotes}
+              onQuoteSelect={(quote) => null}
+              onQuoteChat={(quote) => null}
             />
           </div>
         )}

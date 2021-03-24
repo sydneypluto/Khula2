@@ -7,8 +7,8 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React, {useEffect} from 'react';
-import {IFarmInputInvoice} from 'constants/interfaces';
+import React from 'react';
+import {IFarmInputQuote} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
@@ -16,28 +16,19 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import {
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   InputBase,
-  Select,
   TableFooter,
   TablePagination,
   Tooltip,
 } from '@material-ui/core';
-import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
-import {useLocation} from 'react-router-dom';
 
-interface Row extends IFarmInputInvoice {
+interface Row extends IFarmInputQuote {
   depotName: string;
   farmerFullName: string;
   numInputs: number;
   formattedDate: string;
-  currOrderStatusDescription: string;
-  paymentStatus: string;
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -57,11 +48,10 @@ const searchRows = (allRows: Row[], searchTerm: string) => {
   searchTerm = searchTerm.toLowerCase();
   return allRows.filter(
     (row) =>
-      row.invoiceNumber.toLowerCase().includes(searchTerm) ||
+      row.quoteNumber.toLowerCase().includes(searchTerm) ||
       row.depotName.toLowerCase().includes(searchTerm) ||
       row.farmerFullName.toLowerCase().includes(searchTerm) ||
-      row.formattedDate.toLowerCase().includes(searchTerm) ||
-      row.currOrderStatusDescription.toLowerCase().includes(searchTerm),
+      row.formattedDate.toLowerCase().includes(searchTerm),
   );
 };
 
@@ -75,21 +65,16 @@ const filterRows = (
   return allRows.filter((row) => row[filterField] === filterValue);
 };
 
-function useQuery() {
-  return new URLSearchParams(useLocation().search);
-}
-
 /**
  * Component displaying orders
  * @param {any} props
  * @return {any}
  */
 export const QuotesTable = (props: {
-  invoices: IFarmInputInvoice[];
-  onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
-  onInvoiceChat: (invoice: IFarmInputInvoice) => any;
+  quotes: IFarmInputQuote[];
+  onQuoteSelect: (quote: IFarmInputQuote) => any;
+  onQuoteChat: (quote: IFarmInputQuote) => any;
 }) => {
-  const query = useQuery();
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -98,11 +83,6 @@ export const QuotesTable = (props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
-
-  useEffect(() => {
-    if (query.get('paid') === '1') handleFilterToggle('isPaid', true);
-    if (query.get('paid') === '0') handleFilterToggle('isPaid', false);
-  }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -146,8 +126,8 @@ export const QuotesTable = (props: {
     return _NumberWithSpaces(amount);
   };
 
-  const invoiceDate = (invoice: IFarmInputInvoice) => {
-    return formatDate(new Date(parseInt(invoice.insertedDate)));
+  const quoteDate = (quote: IFarmInputQuote) => {
+    return formatDate(new Date(parseInt(quote.insertedDate)));
   };
 
   const getSortIcon = (field: string) => {
@@ -180,14 +160,12 @@ export const QuotesTable = (props: {
     );
   };
 
-  const defaultRows: Row[] = props.invoices.map((invoice) => ({
-    ...invoice,
-    depotName: invoice.depot?.name || '',
-    farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
-    numInputs: invoice.orders.length || 0,
-    formattedDate: invoiceDate(invoice),
-    currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+  const defaultRows: Row[] = props.quotes.map((quote) => ({
+    ...quote,
+    depotName: quote.depot?.name || '',
+    farmerFullName: quote.farmer.name + ' ' + quote.farmer.surname,
+    numInputs: quote.products.length || 0,
+    formattedDate: quoteDate(quote),
   }));
 
   const rows = [defaultRows]
@@ -195,7 +173,7 @@ export const QuotesTable = (props: {
     .map((rows) => filterRows(rows, filterField, filterValue))
     .map((rows) => searchRows(rows, searchTerm))[0];
 
-  const uniqueDepots = props.invoices
+  const uniqueDepots = props.quotes
     .map((invoice) => invoice.depot?.name)
     .filter((i) => !!i);
   const numDepots = new Set(uniqueDepots).size;
@@ -239,61 +217,27 @@ export const QuotesTable = (props: {
           >
             Delivery
           </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'isPaid' && filterValue === true
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('isPaid', true)}
-          >
-            Paid
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'isPaid' && filterValue === false
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('isPaid', false)}
-          >
-            Unpaid
-          </Button>
         </div>
       </div>
       <TableContainer component={Paper}>
         <Table className="quotes-table" aria-label="quotes table" size="small">
           <TableHead>
             <TableRow>
-              <SortableTableCell title="Order" sortField="id" />
+              <SortableTableCell title="Quote" sortField="id" />
               <SortableTableCell title="Date" sortField="formattedDate" />
               {showDepotColumn && (
                 <SortableTableCell title="Depot" sortField="depotName" />
               )}
               <SortableTableCell title="Farmer" sortField="farmerFullName" />
               <SortableTableCell
-                title="Payment&nbsp;Status"
-                sortField="paymentStatus"
-              />
-              <SortableTableCell
                 title="Delivery&nbsp;Type"
                 sortField="deliveryType"
               />
               <SortableTableCell
-                title="Order&nbsp;Status"
-                sortField="currOrderStatusDescription"
+                title="Inputs"
+                sortField="numInputs"
+                rightAligned
               />
-              {/* <SortableTableCell*/}
-              {/*  title="Inputs"*/}
-              {/*  sortField="numInputs"*/}
-              {/*  rightAligned*/}
-              {/* />*/}
               <SortableTableCell
                 title="Total&nbsp;(R)"
                 sortField="total"
@@ -307,9 +251,9 @@ export const QuotesTable = (props: {
             {(rowsPerPage > 0
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
-            ).map((invoice, index) => (
+            ).map((quote, index) => (
               <TableRow
-                key={invoice.id}
+                key={quote.id}
                 className="quote-row"
                 onMouseEnter={() => setHoverIndex(index)}
                 onMouseLeave={() => setHoverIndex(-1)}
@@ -317,54 +261,48 @@ export const QuotesTable = (props: {
                 <TableCell
                   component="th"
                   scope="row"
-                  onClick={() => props.onInvoiceSelect(invoice)}
+                  onClick={() => props.onQuoteSelect(quote)}
                 >
-                  {invoice.invoiceNumber}
+                  {quote.quoteNumber}
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoiceDate(invoice)}
+                <TableCell onClick={() => props.onQuoteSelect(quote)}>
+                  {quoteDate(quote)}
                 </TableCell>
                 {showDepotColumn && (
-                  <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                    {invoice.depotName}
+                  <TableCell onClick={() => props.onQuoteSelect(quote)}>
+                    {quote.depotName}
                   </TableCell>
                 )}
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
+                <TableCell onClick={() => props.onQuoteSelect(quote)}>
                   <div className="farmer-col">
                     <img
-                      src={invoice.farmer.image || _GetDefaultProfileImage()}
-                      alt={invoice.farmerFullName}
+                      src={quote.farmer.image || _GetDefaultProfileImage()}
+                      alt={quote.farmerFullName}
                     />
-                    {invoice.farmerFullName}
+                    {quote.farmerFullName}
                   </div>
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoice.paymentStatus}
+                <TableCell onClick={() => props.onQuoteSelect(quote)}>
+                  {quote.deliveryType}
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoice.deliveryType}
-                </TableCell>
-                <TableCell>
-                  <OrderStatusSelect key={invoice.id} invoice={invoice} />
-                </TableCell>
-                {/* <TableCell*/}
-                {/*  align="right"*/}
-                {/*  onClick={() => props.onInvoiceSelect(invoice)}*/}
-                {/* >*/}
-                {/*  {invoice.quotes.length}*/}
-                {/* </TableCell>*/}
                 <TableCell
                   align="right"
-                  onClick={() => props.onInvoiceSelect(invoice)}
+                  onClick={() => props.onQuoteSelect(quote)}
                 >
-                  {formatAmount(invoice.total)}
+                  {quote.products.length}
+                </TableCell>
+                <TableCell
+                  align="right"
+                  onClick={() => props.onQuoteSelect(quote)}
+                >
+                  {formatAmount(quote.total)}
                 </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Chat to farmer" aria-label="chat">
                     <IconButton
                       aria-label="chat"
                       size="small"
-                      onClick={() => props.onInvoiceChat(invoice)}
+                      onClick={() => props.onQuoteChat(quote)}
                       className={hoverIndex !== index ? 'hidden' : ''}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
@@ -394,87 +332,6 @@ export const QuotesTable = (props: {
           </TableFooter>
         </Table>
       </TableContainer>
-    </div>
-  );
-};
-
-/**
- * Component selector for quote statuses
- * @param {any} props
- * @return {any}
- */
-const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
-  const orderStatuses = props.invoice.orderStatus;
-  const firstStatus =
-    orderStatuses.find((item) => item.index === 0) ||
-    props.invoice.orderStatus[0];
-  const currStatus =
-    orderStatuses.find((item) => item.status === 'IN_PROGRESS') ||
-    props.invoice.orderStatus[0];
-  const [orderStatus, setOrderStatus] = React.useState(
-    currStatus ? currStatus : firstStatus,
-  );
-  const [tempOrderStatus, setTempOrderStatus] = React.useState(orderStatus);
-  const [open, setOpen] = React.useState(false);
-
-  const handleChange = (event: {target: {value: any}}) => {
-    const selectedStatusIndex = parseInt(event.target.value);
-    const selectedStatus = orderStatuses.find(
-      (status) => status.index === selectedStatusIndex,
-    );
-    setTempOrderStatus(selectedStatus || orderStatus);
-    setOpen(true);
-  };
-
-  const handleAccept = async () => {
-    // noinspection UnnecessaryLocalVariableJS
-    const currStatus = orderStatus;
-    try {
-      await apiUPDATEINPUTORDERSTATUS(props.invoice.id, tempOrderStatus.index);
-      setOrderStatus(tempOrderStatus);
-      setOpen(false);
-    } catch (error) {
-      alert('Error updating order status');
-      console.error('Error updating order status: ', error);
-      setOrderStatus(currStatus);
-      setOpen(false);
-    }
-  };
-
-  const handleCancel = () => {
-    setOpen(false);
-  };
-
-  return (
-    <div>
-      <Select native value={orderStatus.index} onChange={handleChange}>
-        {orderStatuses.map((status) => (
-          <option key={status.index} value={status.index}>
-            {status.description}
-          </option>
-        ))}
-      </Select>
-      <Dialog
-        className="order-confirmation-dialog"
-        disableEscapeKeyDown
-        open={open}
-        onClose={handleCancel}
-      >
-        <DialogTitle className="heading">
-          {props.invoice.invoiceNumber} - Update order status
-        </DialogTitle>
-        <DialogContent className="body">
-          Are you sure you want to update the order status?
-        </DialogContent>
-        <DialogActions>
-          <Button className="cancel-button" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button className="accept-button" onClick={handleAccept}>
-            Update
-          </Button>
-        </DialogActions>
-      </Dialog>
     </div>
   );
 };

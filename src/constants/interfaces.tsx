@@ -341,6 +341,38 @@ export interface IFarmInputInvoice {
 
 export type OrderStep = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 
+export interface IFarmInputQuote {
+  id: number;
+  quoteNumber: string;
+  insertedDate: string;
+  updatedDate: string;
+  latitude: string;
+  longitude: string;
+  address: string;
+  total: number;
+  farmer: IFarmer;
+  products: IQuotationProduct[];
+  depot: IDepot;
+  deliveryType: 'Delivery' | 'Collection';
+}
+
+export interface IQuotationProduct {
+  id: number;
+  name: string;
+  retailPrice: number;
+  price: number;
+  originalQuantity: number;
+  quantity: number;
+  category: string;
+  stockCode: string;
+  size: number;
+  measurement: string;
+  isActive: boolean;
+  activeIngredient: string;
+  tradeName: string;
+  image: string;
+}
+
 export interface IFarmer {
   id: number;
   name: string;
