@@ -37,6 +37,8 @@ const SidePanel = (props: SidePanelProps) => {
 
   const isOpen = sidepanel && sidepanel.open;
   const sidePanelData = sidepanel?.panelInfo?.data;
+  const isWide =
+    sidepanel?.panelInfo?.panelType === ESidePanelView.ORDER_DETAIL;
 
   function panelContent() {
     switch (sidepanel?.panelInfo?.panelType) {
@@ -58,12 +60,14 @@ const SidePanel = (props: SidePanelProps) => {
   }
 
   return (
-    <div className={`sidepanel-container ${isOpen && 'open'}`}>
+    <div className={`sidepanel-container ${isOpen && 'open'} `}>
       <div
         onClick={() => raTOGGLESIDEPANEL(false)}
         className={`sidepanel-opacity ${opacityVisible ? 'open' : 'closed'}`}
       />
-      <div className={`sidepanel-content ${isOpen && 'open'}`}>
+      <div
+        className={`sidepanel-content ${isOpen && 'open'} ${isWide && 'wide'}`}
+      >
         <div className="close-ic" onClick={() => closePanel()}>
           <span className="icon icon-cross pointer" />
         </div>
