@@ -21,6 +21,7 @@ const SidePanel = (props: SidePanelProps) => {
   );
 
   const closePanel = () => raTOGGLESIDEPANEL(false, null);
+
   useEffect(() => {
     setSidepanel(props.sidepanel);
     if (
@@ -34,43 +35,39 @@ const SidePanel = (props: SidePanelProps) => {
     }
   }, [props.sidepanel]);
 
+  const isOpen = sidepanel && sidepanel.open;
+  const sidePanelData = sidepanel?.panelInfo?.data;
+
+  function panelContent() {
+    switch (sidepanel?.panelInfo?.panelType) {
+      case ESidePanelView.CART:
+        return <Cart />;
+      case ESidePanelView.INVOICE:
+        return <Invoice data={sidePanelData} />;
+      case ESidePanelView.ADD_TEAM_MEMBER:
+        return <AddTeamMember />;
+      case ESidePanelView.EDIT_TEAM_MEMBER:
+        return <EditTeamMember teamMember={sidePanelData} />;
+      case ESidePanelView.REMOVE_TEAM_MEMBER:
+        return <RemoveTeamMember teamMember={sidePanelData} />;
+      case ESidePanelView.ORDER_DETAIL:
+        return <OrderDetail invoice={sidePanelData} />;
+      default:
+        return null;
+    }
+  }
+
   return (
-    <div
-      className={`sidepanel-container${
-        sidepanel && sidepanel.open ? ' open' : ''
-      }`}
-    >
+    <div className={`sidepanel-container ${isOpen && 'open'}`}>
       <div
         onClick={() => raTOGGLESIDEPANEL(false)}
-        className={`sidepanel-opacity${opacityVisible ? ' open' : ' closed'}`}
+        className={`sidepanel-opacity ${opacityVisible ? 'open' : 'closed'}`}
       />
-      <div
-        className={`sidepanel-content${
-          sidepanel && sidepanel.open ? ' open' : ''
-        }`}
-      >
+      <div className={`sidepanel-content ${isOpen && 'open'}`}>
         <div className="close-ic" onClick={() => closePanel()}>
           <span className="icon icon-cross pointer" />
         </div>
-        <div className="side-panel-view">
-          {sidepanel?.panelInfo?.panelType === ESidePanelView.CART && <Cart />}
-          {sidepanel?.panelInfo?.panelType === ESidePanelView.INVOICE && (
-            <Invoice data={sidepanel?.panelInfo?.data} />
-          )}
-          {sidepanel?.panelInfo?.panelType ===
-            ESidePanelView.ADD_TEAM_MEMBER && <AddTeamMember />}
-          {sidepanel?.panelInfo?.panelType ===
-            ESidePanelView.EDIT_TEAM_MEMBER && (
-            <EditTeamMember teamMember={sidepanel?.panelInfo.data} />
-          )}
-          {sidepanel?.panelInfo?.panelType ===
-            ESidePanelView.REMOVE_TEAM_MEMBER && (
-            <RemoveTeamMember teamMember={sidepanel?.panelInfo.data} />
-          )}
-          {sidepanel?.panelInfo?.panelType === ESidePanelView.ORDER_DETAIL && (
-            <OrderDetail invoice={sidepanel?.panelInfo.data} />
-          )}
-        </div>
+        <div className="side-panel-view">{panelContent()}</div>
       </div>
     </div>
   );
