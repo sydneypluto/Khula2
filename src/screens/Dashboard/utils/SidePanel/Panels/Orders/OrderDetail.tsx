@@ -17,6 +17,7 @@ import {
   apiSENDTEXTORDERMESSAGE,
 } from 'constants/Api';
 import {Loader} from 'components/index';
+import {Paper} from '@material-ui/core';
 
 type OrderDetailProps = {
   user: ISupplierUserProfile;
@@ -120,27 +121,31 @@ class OrderDetail extends React.Component<OrderDetailProps> {
         <Loader />
       </div>
     ) : (
-      <div className="order-detail-container roboto">
-        <div className="header">Order</div>
-        <div className="sub-header">{invoice.invoiceNumber}</div>
-        <FarmInformation invoice={invoice} />
-        <OrderProductInfo
-          invoice={invoice}
-          allInputProducts={allInputProducts}
-          onOrderUpdate={(updatedOrders) =>
-            this.handleOrderUpdates(updatedOrders)
-          }
-        />
-        {isLoadingMessages ? (
-          <div className="p-8">
-            <Loader />
-          </div>
-        ) : (
-          <OrderChat
-            messages={messages}
-            onMessageSend={(message) => this.handleMessageSend(message)}
+      <div className="order-detail-container roboto row">
+        <Paper className="order-detail-column" style={{zIndex: 1}}>
+          <div className="header">Order</div>
+          <div className="sub-header">{invoice.invoiceNumber}</div>
+          <OrderProductInfo
+            invoice={invoice}
+            allInputProducts={allInputProducts}
+            onOrderUpdate={(updatedOrders) =>
+              this.handleOrderUpdates(updatedOrders)
+            }
           />
-        )}
+        </Paper>
+        <div className="order-detail-column">
+          <FarmInformation invoice={invoice} />
+          {isLoadingMessages ? (
+            <div className="p-8">
+              <Loader />
+            </div>
+          ) : (
+            <OrderChat
+              messages={messages}
+              onMessageSend={(message) => this.handleMessageSend(message)}
+            />
+          )}
+        </div>
       </div>
     );
   }

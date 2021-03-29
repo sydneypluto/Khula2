@@ -3,14 +3,9 @@ import {
   IFarmInputOrder,
   IFarmInputProduct,
 } from 'constants/interfaces';
-import Accordion from '@material-ui/core/Accordion';
-import AccordionSummary from '@material-ui/core/AccordionSummary';
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import Typography from '@material-ui/core/Typography';
-import AccordionDetails from '@material-ui/core/AccordionDetails';
 import React, {useState} from 'react';
 import Autocomplete from '@material-ui/lab/Autocomplete';
-import {Box, Button, TextField} from '@material-ui/core';
+import {Box, Button, TextField, Typography} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import CloseIcon from '@material-ui/icons/Close';
 import SaveIcon from '@material-ui/icons/Save';
@@ -43,22 +38,14 @@ export function OrderProductInfo(props: {
 
   return (
     <div className="order-products-container">
-      <Accordion elevation={0}>
-        <AccordionSummary
-          expandIcon={<ExpandMoreIcon />}
-          aria-controls="panel1a-content"
-          id="panel1a-header"
-        >
-          <Typography className="heading">Product Information</Typography>
-        </AccordionSummary>
-        <AccordionDetails>
-          <OrderProductsTable
-            invoice={props.invoice}
-            allInputProducts={props.allInputProducts}
-            onSubmit={(orders) => handleOrderSubmit(orders)}
-          />
-        </AccordionDetails>
-      </Accordion>
+      <div className="order-products-header-container">
+        <Typography className="heading">Line Items</Typography>
+      </div>
+      <OrderProductsTable
+        invoice={props.invoice}
+        allInputProducts={props.allInputProducts}
+        onSubmit={(orders) => handleOrderSubmit(orders)}
+      />
     </div>
   );
 }
