@@ -5,10 +5,10 @@ import {
 } from 'constants/interfaces';
 import React, {useState} from 'react';
 import Autocomplete from '@material-ui/lab/Autocomplete';
-import {Box, Button, TextField, Typography} from '@material-ui/core';
+import {IconButton, TextField, Tooltip, Typography} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import CloseIcon from '@material-ui/icons/Close';
-import SaveIcon from '@material-ui/icons/Save';
+import CheckIcon from '@material-ui/icons/Check';
 import TableContainer from '@material-ui/core/TableContainer';
 import Table from '@material-ui/core/Table';
 import TableHead from '@material-ui/core/TableHead';
@@ -22,20 +22,6 @@ export function OrderProductInfo(props: {
   allInputProducts: IFarmInputProduct[];
   onOrderUpdate: (updatedOrders: IFarmInputOrder[]) => any;
 }) {
-  function handleOrderSubmit(orders: IFarmInputOrder[]) {
-    const prevOrders: {[id: number]: IFarmInputOrder} = {};
-    props.invoice.orders.forEach((order) => (prevOrders[order.id] = order));
-    const currOrders: {[id: number]: IFarmInputOrder} = {};
-    orders.forEach((order) => (currOrders[order.id] = order));
-
-    const updatedOrders: IFarmInputOrder[] = orders.filter(
-      (order) =>
-        prevOrders[order.id].quantity !== currOrders[order.id].quantity ||
-        prevOrders[order.id].product.id !== currOrders[order.id].product.id,
-    );
-    if (updatedOrders) props.onOrderUpdate(updatedOrders);
-  }
-
   return (
     <div className="order-products-container">
       <div className="order-products-header-container">
@@ -44,7 +30,7 @@ export function OrderProductInfo(props: {
       <OrderProductsTable
         invoice={props.invoice}
         allInputProducts={props.allInputProducts}
-        onSubmit={(orders) => handleOrderSubmit(orders)}
+        onEdit={(order) => props.onOrderUpdate([order])}
       />
     </div>
   );
@@ -53,83 +39,76 @@ export function OrderProductInfo(props: {
 function OrderProductsTable(props: {
   invoice: IFarmInputInvoice;
   allInputProducts: IFarmInputProduct[];
-  onSubmit: (orders: IFarmInputOrder[]) => any;
+  onEdit: (order: IFarmInputOrder) => any;
 }) {
-  const [isEditing, setIsEditing] = useState(false);
   const [orders, setOrders] = useState(
     props.invoice.orders.map((order) => ({...order})),
   );
+  const [hoverIndex, setHoverIndex] = React.useState(-1);
+  const [editIndex, setEditIndex] = useState(-1);
+  const [newProduct, setNewProduct] = useState<IFarmInputProduct | undefined>();
+  const [newQty, setNewQty] = useState<number | undefined>();
+  const [newPrice, setNewPrice] = useState<number | undefined>();
 
-  function total() {
+  function getTotal() {
     const sumReducer = (sum: number, order: IFarmInputOrder) =>
       sum + order.price * order.quantity;
-    return orders.reduce(sumReducer, 0);
+    let total = orders.reduce(sumReducer, 0);
+    if (editIndex > -1 && newPrice && newQty) {
+      const oldOrder = orders[editIndex];
+      total -= oldOrder.price * oldOrder.quantity;
+      total += newPrice * newQty;
+    }
+    return total;
+  }
+  const total = getTotal();
+
+  function toggleOrderEdit(orderIndex: number) {
+    setEditIndex(orderIndex);
+    setNewProduct(orders[orderIndex].product);
+    setNewPrice(orders[orderIndex].price);
+    setNewQty(orders[orderIndex].quantity);
   }
 
-  function cloneOrders() {
+  function cancelOrderEdit() {
+    setEditIndex(-1);
+    setNewProduct(undefined);
+    setNewPrice(undefined);
+    setNewQty(undefined);
+  }
+
+  function updateQty(orderIndex: number, qty: number) {
+    setNewQty(qty);
+  }
+
+  // function updatePrice(orderIndex: number, price: number) {
+  //   setNewPrice(price);
+  // }
+
+  function updateProduct(orderIndex: number, product: IFarmInputProduct) {
+    setNewProduct(product);
+    setNewQty(1);
+    setNewPrice(product.price);
+  }
+
+  function submit() {
+    const updatedOrders = cloneOrders();
+    updatedOrders[editIndex].product = newProduct!;
+    updatedOrders[editIndex].price = newPrice!;
+    updatedOrders[editIndex].quantity = newQty!;
+    props.onEdit(updatedOrders[editIndex]);
+    setOrders(updatedOrders);
+    cancelOrderEdit();
+  }
+
+  function cloneOrders(): IFarmInputOrder[] {
     const ordersClone = orders.map((order) => ({...order}));
     ordersClone.forEach((order) => (order.product = {...order.product}));
     return ordersClone;
   }
 
-  function updateQty(orderIndex: number, qty: number) {
-    const updatedOrders = cloneOrders();
-    updatedOrders[orderIndex].quantity = qty;
-    setOrders(updatedOrders);
-  }
-
-  function updateProduct(orderIndex: number, product: IFarmInputProduct) {
-    const updatedOrders = cloneOrders();
-    updatedOrders[orderIndex].product = product;
-    updatedOrders[orderIndex].price = product.price;
-    setOrders(updatedOrders);
-  }
-
-  function cancel() {
-    setOrders(props.invoice.orders);
-    setIsEditing(false);
-  }
-
-  function submit() {
-    props.onSubmit(orders);
-    setIsEditing(false);
-  }
-
   return (
     <div className="order-products-table-container">
-      <Box className="button-row">
-        {!isEditing ? (
-          <Button
-            className="primary-button"
-            size="small"
-            color="primary"
-            startIcon={<EditIcon />}
-            onClick={() => setIsEditing(true)}
-          >
-            Edit
-          </Button>
-        ) : (
-          <div>
-            <Button
-              style={{marginRight: '0.5rem'}}
-              size="small"
-              color="secondary"
-              startIcon={<CloseIcon />}
-              onClick={() => cancel()}
-            >
-              Cancel
-            </Button>
-            <Button
-              className="primary-button"
-              size="small"
-              startIcon={<SaveIcon />}
-              onClick={() => submit()}
-            >
-              Save
-            </Button>
-          </div>
-        )}
-      </Box>
       <TableContainer className="order-products-table">
         <Table
           className="order-products-table"
@@ -142,13 +121,20 @@ function OrderProductsTable(props: {
               <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
               <TableCell align="right">Qty</TableCell>
               <TableCell align="right">Total&nbsp;(R)</TableCell>
+              {/* icons*/}
+              <TableCell align="right" />
             </TableRow>
           </TableHead>
           <TableBody>
             {orders.map((order: IFarmInputOrder, index: number) => (
-              <TableRow className="order-product-row" key={order.id}>
+              <TableRow
+                className="order-product-row"
+                key={order.id}
+                onMouseEnter={() => setHoverIndex(index)}
+                onMouseLeave={() => setHoverIndex(-1)}
+              >
                 <TableCell className="order-product-name">
-                  {isEditing ? (
+                  {editIndex === index ? (
                     <Autocomplete
                       id="inputs"
                       disableClearable
@@ -156,9 +142,11 @@ function OrderProductsTable(props: {
                       getOptionLabel={(product: IFarmInputProduct) =>
                         product.name
                       }
+                      getOptionSelected={(option) =>
+                        option.id === newProduct?.id
+                      }
                       size="small"
-                      // style={{ width: 300 }}
-                      value={order.product}
+                      value={newProduct}
                       onChange={(event, value) => updateProduct(index, value)}
                       renderInput={(params) => (
                         <TextField
@@ -173,13 +161,14 @@ function OrderProductsTable(props: {
                   )}
                 </TableCell>
                 <TableCell align="right">
-                  {_NumberWithSpaces(order.price)}
+                  {_NumberWithSpaces(newPrice || order.price)}
                 </TableCell>
                 <TableCell className="order-product-qty" align="right">
-                  {isEditing ? (
+                  {editIndex === index ? (
                     <TextField
                       size="small"
-                      defaultValue={order.quantity}
+                      defaultValue={newQty}
+                      value={newQty}
                       type="number"
                       InputProps={{inputProps: {min: 0}}}
                       variant="outlined"
@@ -192,7 +181,47 @@ function OrderProductsTable(props: {
                   )}
                 </TableCell>
                 <TableCell align="right">
-                  {_NumberWithSpaces(order.price * order.quantity)}
+                  {_NumberWithSpaces(
+                    editIndex > -1
+                      ? newPrice! * newQty!
+                      : order.price * order.quantity,
+                  )}
+                </TableCell>
+                <TableCell align="right">
+                  {editIndex !== index && (
+                    <Tooltip title="Edit" aria-label="edit">
+                      <IconButton
+                        aria-label="edit"
+                        size="small"
+                        onClick={() => toggleOrderEdit(index)}
+                        className={hoverIndex !== index ? 'hidden' : ''}
+                      >
+                        <EditIcon fontSize="inherit" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  {editIndex === index && (
+                    <>
+                      <Tooltip title="Save" aria-label="save">
+                        <IconButton
+                          aria-label="save"
+                          size="small"
+                          onClick={submit}
+                        >
+                          <CheckIcon fontSize="inherit" />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Cancel" aria-label="cancel">
+                        <IconButton
+                          aria-label="cancel"
+                          size="small"
+                          onClick={cancelOrderEdit}
+                        >
+                          <CloseIcon fontSize="inherit" />
+                        </IconButton>
+                      </Tooltip>
+                    </>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
@@ -200,7 +229,7 @@ function OrderProductsTable(props: {
               <TableCell />
               <TableCell />
               <TableCell colSpan={2} className="total" align="right">
-                {_NumberWithSpaces(total())}
+                {_NumberWithSpaces(total)}
               </TableCell>
             </TableRow>
           </TableBody>

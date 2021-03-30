@@ -95,9 +95,9 @@ $table-font-colour: $secondary-grey;
         border: none !important;
       }
 
-      .order-row:hover{
-        background-color: $hover-background;
-      }
+    .order-row:hover{
+      background-color: $hover-background;
+    }
 
       .farmer-col{
         display: flex;
@@ -205,6 +205,10 @@ $table-font-colour: $secondary-grey;
 
 .order-products-container{
 
+  .hidden{
+    visibility: hidden;
+  }
+
   .order-products-table-container{
     display: flex;
     flex-direction: column;
@@ -229,6 +233,10 @@ $table-font-colour: $secondary-grey;
 
     .order-products-table{
       width: 100%;
+
+      .order-product-row:hover{
+        background-color: $hover-background;
+      }
 
       .MuiTableCell-root{
         font-size: 0.75rem;

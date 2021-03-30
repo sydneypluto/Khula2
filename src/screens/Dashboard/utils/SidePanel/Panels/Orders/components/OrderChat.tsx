@@ -18,6 +18,8 @@ export default class OrderChat extends React.Component<OrderChatProps> {
     messageText: '',
   };
 
+  private messagesEnd?: any;
+
   sendMessage() {
     const trimmedMessage = this.state.messageText.trim();
     if (!trimmedMessage) return;
@@ -27,6 +29,18 @@ export default class OrderChat extends React.Component<OrderChatProps> {
 
   handleTextChange(event: any) {
     this.setState({messageText: event.target.value});
+  }
+
+  scrollToBottom() {
+    this.messagesEnd?.scrollIntoView({behavior: 'smooth'});
+  }
+
+  componentDidMount() {
+    this.scrollToBottom();
+  }
+
+  componentDidUpdate() {
+    this.scrollToBottom();
   }
 
   render() {
@@ -43,6 +57,10 @@ export default class OrderChat extends React.Component<OrderChatProps> {
               <ProductReplacementMessage key={index} message={message} />
             ),
           )}
+          <div
+            style={{float: 'left', clear: 'both'}}
+            ref={(element) => (this.messagesEnd = element)}
+          />
         </div>
         <Box className="order-chat-input-container">
           <TextField

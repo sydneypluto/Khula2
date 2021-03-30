@@ -29,17 +29,15 @@ type OrderDetailProps = {
  */
 class OrderDetail extends React.Component<OrderDetailProps> {
   state: {
-    isEditingProducts: boolean;
     isLoading: boolean;
     messages: IInputMessage[];
     allInputProducts: IFarmInputProduct[];
-    isLoadingMessages: boolean;
+    isRefreshingMessages: boolean;
   } = {
-    isEditingProducts: false,
     isLoading: true,
     messages: [],
     allInputProducts: [],
-    isLoadingMessages: false,
+    isRefreshingMessages: false,
   };
 
   componentDidMount() {
@@ -60,15 +58,15 @@ class OrderDetail extends React.Component<OrderDetailProps> {
   }
 
   refreshMessages() {
-    this.setState({isLoadingMessages: true}, () => {
+    this.setState({isRefreshingMessages: true}, () => {
       apiGETORDERMESSAGES(this.props.invoice.id)
         .then((messages) => {
-          this.setState({isLoadingMessages: false, messages});
+          this.setState({isRefreshingMessages: false, messages});
         })
         .catch((error) => {
           alert('Error refreshing order details');
           console.error(error);
-          this.setState({isLoadingMessages: false, messages: []});
+          this.setState({isRefreshingMessages: false, messages: []});
         });
     });
   }
@@ -101,20 +99,14 @@ class OrderDetail extends React.Component<OrderDetailProps> {
         else throw new Error(response.message);
       })
       .catch((error) => {
-        alert('Error loading messages for invoice');
+        alert('Error sending invoice message');
         console.error(error);
-        this.setState({isLoadingMessages: false, messages: []});
       });
   }
 
   render() {
     const invoice = this.props.invoice;
-    const {
-      isLoading,
-      messages,
-      allInputProducts,
-      isLoadingMessages,
-    } = this.state;
+    const {isLoading, messages, allInputProducts} = this.state;
 
     return isLoading ? (
       <div className="p-8">
@@ -135,16 +127,10 @@ class OrderDetail extends React.Component<OrderDetailProps> {
         </Paper>
         <div className="order-detail-column">
           <FarmInformation invoice={invoice} />
-          {isLoadingMessages ? (
-            <div className="p-8">
-              <Loader />
-            </div>
-          ) : (
-            <OrderChat
-              messages={messages}
-              onMessageSend={(message) => this.handleMessageSend(message)}
-            />
-          )}
+          <OrderChat
+            messages={messages}
+            onMessageSend={(message) => this.handleMessageSend(message)}
+          />
         </div>
       </div>
     );
