@@ -1,7 +1,8 @@
 @import "./Panels/Panels.scss";
-$container-height:calc(100vh - #{$header-height});
-$panel-width:520px;
-$bg-opacity:0.2;
+$container-height: calc(100vh - #{$header-height});
+$panel-width: 520px;
+$panel-width-wide: 1200px;
+$bg-opacity: 0.2;
 
 .sidepanel-container{
     color: $grey;
@@ -91,6 +92,10 @@ $bg-opacity:0.2;
         position: absolute;
         right: 0;
         height: $container-height;
+
+        &.wide{
+            width: $panel-width-wide;
+        }
     }
 
     .close-ic{

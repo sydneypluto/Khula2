@@ -341,6 +341,39 @@ export interface IFarmInputInvoice {
 
 export type OrderStep = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
 
+export interface IFarmInputQuote {
+  id: number;
+  quoteNumber: string;
+  insertedDate: string;
+  updateDate: string;
+  latitude: string;
+  longitude: string;
+  address: string;
+  total: number;
+  farmer: IFarmer;
+  lineItems: IFarmInputQuoteLineItem[];
+  depot: IDepot;
+  isForDelivery: boolean;
+  deliveryType: 'Delivery' | 'Collection';
+  state: QuotationStatus;
+}
+
+export type QuotationStatus =
+  | 'REJECTED'
+  | 'PENDING'
+  | 'IN_REVIEW'
+  | 'PENDING_FARMER_REVIEW'
+  | 'ACCEPTED';
+
+export interface IFarmInputQuoteLineItem {
+  id: number;
+  retailPrice: number;
+  price: number;
+  originalQuantity: number;
+  quantity: number;
+  product: IFarmInputProduct;
+}
+
 export interface IFarmer {
   id: number;
   name: string;

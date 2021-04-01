@@ -11,6 +11,8 @@ import {
   IDepot,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputQuote,
+  IFarmInputQuoteLineItem,
   IGenericResponse,
   IInputMessage,
   IOrderReplacement,
@@ -436,6 +438,214 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
   });
 }
 
+export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+              farmInputQuotations{
+                  id
+                  quoteNumber
+                  insertedOn
+                  updateDate
+                  latitude
+                  longitude
+                  address
+                  total
+                  isForDelivery
+                  lineItems{
+                      id
+                      retailPrice
+                      price
+                      originalQuantity
+                      quantity
+                      product{
+                          id
+                          name
+                          category
+                          stockCode
+                          size
+                          price
+                          measurement
+                          grade
+                          activeIngredient
+                          tradeName
+                          image
+                      }
+                  }
+                  farmer{
+                      id
+                      name
+                      surname
+                      email
+                      phone
+                      image
+                      farm{
+                          id
+                          name
+                          sizeHectares
+                          type
+                          turnover
+                          numberOfEmployees
+                          province
+                      }
+                  }
+                  depot{
+                      name
+                  }
+              } 
+          }`;
+      const variables = {};
+      graphqlRequestHandler('farmInputQuotations', query, variables, headers)
+        .then((quotes: IFarmInputQuote[]) => {
+          quotes.forEach((quote: any) => {
+            quote.deliveryType = quote.isForDelivery
+              ? 'Delivery'
+              : 'Collection';
+          });
+          resolve(quotes);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUPDATEQUOTELINEITEM(
+  lineItemId: number,
+  price: number,
+  quantity: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      productLineId: lineItemId,
+      quotedPrice: price,
+      quotedQuantity: quantity,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $productLineId: ID!, 
+            $quotedPrice: Float, 
+            $quotedQuantity: Float
+          ){
+              updateFarmInputQuoteLineItem (
+                productLineId: $productLineId, 
+                quotedPrice: $quotedPrice, 
+                quotedQuantity: $quotedQuantity
+              ){
+                  success
+                  message
+              } 
+          }`;
+      graphqlRequestHandler(
+        'updateFarmInputQuoteLineItem',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (!response.success) throw new Error(response.message);
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiDELETEQUOTELINEITEM(
+  lineItemId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      productLineId: lineItemId,
+      delete: true,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $productLineId: ID!, 
+            $delete: Boolean,
+          ){
+              updateFarmInputQuoteLineItem (
+                productLineId: $productLineId, 
+                delete: $delete, 
+              ){
+                  success
+                  message
+              } 
+          }`;
+      graphqlRequestHandler(
+        'updateFarmInputQuoteLineItem',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (!response.success) throw new Error(response.message);
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiADDQUOTELINEITEM(
+  quoteId: number,
+  lineItem: IFarmInputQuoteLineItem,
+): Promise<IFarmInputQuote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      quoteId,
+      lineItem: {
+        stockCode: lineItem.product.stockCode,
+        price: lineItem.price,
+        quantity: lineItem.quantity,
+      },
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $quoteId: ID!, 
+            $lineItem: FarmInputQuoteLineItemInput!, 
+          ){
+              supplierAddFarmQuoteProductLine (
+                quoteId: $quoteId, 
+                lineItem: $lineItem, 
+              ){
+                  id
+                  quoteNumber
+              } 
+          }`;
+      graphqlRequestHandler(
+        'supplierAddFarmQuoteProductLine',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 /**
  * Api to get messages for specific order
  * @param {number} invoiceId
@@ -489,6 +699,106 @@ export async function apiGETORDERMESSAGES(
                 } 
             }`;
       const variables = {invoiceId};
+      graphqlRequestHandler('getInputMessages', query, variables, headers)
+        .then((messages: any[]) => {
+          const mappedMessages: IInputMessage[] = messages.map((message) => ({
+            id: message.id,
+            invoiceId: message.invoiceIndex,
+            // todo message type comes back as string. should be number
+            messageType:
+              message.mType === '1'
+                ? 'TEXT'
+                : message.mType === '2'
+                ? 'IMAGE'
+                : 'PRODUCT',
+            date: new Date(parseInt(message.sent)),
+            isRead: message.messageRead,
+            senderType: message.sender === 1 ? 'FARMER' : 'SUPPLIER',
+            textData: !message.textMessageData
+              ? undefined
+              : {
+                  id: message.textMessageData.id,
+                  message: message.textMessageData.textMessage,
+                },
+            productData: !message.replacementData
+              ? undefined
+              : {
+                  ...message.replacementData,
+                  response:
+                    message.replacementData.response === 0
+                      ? 'PENDING'
+                      : message.replacementData.response === 1
+                      ? 'ACCEPTED'
+                      : 'REIMBURSEMENT',
+                  previousProduct: message.replacementData.previousProduct,
+                  replacementProduct:
+                    message.replacementData.replacementProduct,
+                },
+          }));
+          resolve(mappedMessages);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get messages for specific invoice
+ * @param {number} quoteId
+ * @return {Promise}
+ */
+export async function apiGETQUOTEMESSAGES(
+  quoteId: number,
+): Promise<IInputMessage[]> {
+  return [];
+  // todo update to get quote messages instead of invoice
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+            query variables($invoiceId: ID!){
+                getInputMessages(lastId: 0, invoiceIndex: $invoiceId){
+                    id
+                    invoiceIndex
+                    mType
+                    sent
+                    messageRead
+                    sender
+                    textMessageData{
+                        id
+                        textMessage
+                    }
+                    replacementData{
+                        id
+                        orderId
+                        previousQuantity
+                        previousPrice
+                        quantity
+                        price
+                        response
+                        editable
+                        previousProduct{
+                            id
+                            name
+                            stockCode
+                            category
+                            image
+                        }
+                        replacementProduct{
+                            id
+                            name
+                            stockCode
+                            category
+                            image
+                        }
+                    }
+                } 
+            }`;
+      const variables = {invoiceId: quoteId};
       graphqlRequestHandler('getInputMessages', query, variables, headers)
         .then((messages: any[]) => {
           const mappedMessages: IInputMessage[] = messages.map((message) => ({
