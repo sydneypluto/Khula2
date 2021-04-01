@@ -67,6 +67,10 @@ $table-font-colour: $secondary-grey;
         margin-left: -4px;
       }
 
+      .MuiButton-textSizeSmall{
+        padding: 0;
+      }
+
       .quote-row{
         font-weight: $table-font-weight;
       }
@@ -394,4 +398,21 @@ $table-font-colour: $secondary-grey;
   font-weight: 300;
   font-size: 0.75rem;
   color: $khula-charcoal;
+}
+
+.quote-line-item-remove-confirmation-dialog{
+
+  .heading h2{
+    font-size:1.2rem;
+    color: $khula-charcoal;
+    font-weight: 300;
+  }
+
+  .body{
+    color: $khula-charcoal;
+  }
+
+  .accept-button{
+    color: $error-txt-red;
+  }
 }

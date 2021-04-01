@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  IFarmInputInvoice,
-  IFarmInputQuote,
-  IRouteScreenProps,
-} from 'constants/interfaces';
+import {IFarmInputQuote, IRouteScreenProps} from 'constants/interfaces';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
@@ -36,10 +32,10 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     });
   }
 
-  openOrderDetail(invoice: IFarmInputInvoice) {
+  openQuoteDetail(quote: IFarmInputQuote) {
     const type = {
-      panelType: ESidePanelView.ORDER_DETAIL,
-      data: invoice,
+      panelType: ESidePanelView.QUOTE_DETAIL,
+      data: quote,
     };
     raTOGGLESIDEPANEL(true, type, false);
   }
@@ -57,8 +53,8 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
           <div className="quotes-section">
             <QuotesTable
               quotes={quotes}
-              onQuoteSelect={(quote) => null}
-              onQuoteChat={(quote) => null}
+              onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
+              onQuoteChat={(quote) => this.openQuoteDetail(quote)}
             />
           </div>
         )}

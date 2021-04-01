@@ -126,7 +126,7 @@ class OrderDetail extends React.Component<OrderDetailProps> {
           />
         </Paper>
         <div className="order-detail-column">
-          <FarmInformation invoice={invoice} />
+          <FarmInformation document={invoice} />
           <OrderChat
             messages={messages}
             onMessageSend={(message) => this.handleMessageSend(message)}

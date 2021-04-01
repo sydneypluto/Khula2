@@ -9,6 +9,7 @@ import AddTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddTeam
 import EditTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember';
 import RemoveTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember';
 import OrderDetail from 'screens/Dashboard/utils/SidePanel/Panels/Orders/OrderDetail';
+import QuoteDetail from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/QuoteDetail';
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
@@ -37,11 +38,13 @@ const SidePanel = (props: SidePanelProps) => {
 
   const isOpen = sidepanel && sidepanel.open;
   const sidePanelData = sidepanel?.panelInfo?.data;
+  const panelType = sidepanel?.panelInfo?.panelType;
   const isWide =
-    sidepanel?.panelInfo?.panelType === ESidePanelView.ORDER_DETAIL;
+    panelType === ESidePanelView.ORDER_DETAIL ||
+    panelType === ESidePanelView.QUOTE_DETAIL;
 
   function panelContent() {
-    switch (sidepanel?.panelInfo?.panelType) {
+    switch (panelType) {
       case ESidePanelView.CART:
         return <Cart />;
       case ESidePanelView.INVOICE:
@@ -54,6 +57,8 @@ const SidePanel = (props: SidePanelProps) => {
         return <RemoveTeamMember teamMember={sidePanelData} />;
       case ESidePanelView.ORDER_DETAIL:
         return <OrderDetail invoice={sidePanelData} />;
+      case ESidePanelView.QUOTE_DETAIL:
+        return <QuoteDetail quote={sidePanelData} />;
       default:
         return null;
     }

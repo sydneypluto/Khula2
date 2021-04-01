@@ -62,6 +62,7 @@ function OrderProductsTable(props: {
     return total;
   }
   const total = getTotal();
+  const isEditing = editIndex > -1;
 
   function toggleOrderEdit(orderIndex: number) {
     setEditIndex(orderIndex);
@@ -182,7 +183,7 @@ function OrderProductsTable(props: {
                 </TableCell>
                 <TableCell align="right">
                   {_NumberWithSpaces(
-                    editIndex > -1
+                    isEditing
                       ? newPrice! * newQty!
                       : order.price * order.quantity,
                   )}

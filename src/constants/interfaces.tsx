@@ -345,32 +345,33 @@ export interface IFarmInputQuote {
   id: number;
   quoteNumber: string;
   insertedDate: string;
-  updatedDate: string;
+  updateDate: string;
   latitude: string;
   longitude: string;
   address: string;
   total: number;
   farmer: IFarmer;
-  products: IQuotationProduct[];
+  lineItems: IFarmInputQuoteLineItem[];
   depot: IDepot;
+  isForDelivery: boolean;
   deliveryType: 'Delivery' | 'Collection';
+  state: QuotationStatus;
 }
 
-export interface IQuotationProduct {
+export type QuotationStatus =
+  | 'REJECTED'
+  | 'PENDING'
+  | 'IN_REVIEW'
+  | 'PENDING_FARMER_REVIEW'
+  | 'ACCEPTED';
+
+export interface IFarmInputQuoteLineItem {
   id: number;
-  name: string;
   retailPrice: number;
   price: number;
   originalQuantity: number;
   quantity: number;
-  category: string;
-  stockCode: string;
-  size: number;
-  measurement: string;
-  isActive: boolean;
-  activeIngredient: string;
-  tradeName: string;
-  image: string;
+  product: IFarmInputProduct;
 }
 
 export interface IFarmer {

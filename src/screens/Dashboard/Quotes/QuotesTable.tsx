@@ -127,7 +127,7 @@ export const QuotesTable = (props: {
   };
 
   const quoteDate = (quote: IFarmInputQuote) => {
-    return formatDate(new Date(parseInt(quote.insertedDate)));
+    return formatDate(new Date(parseInt(quote.updateDate)));
   };
 
   const getSortIcon = (field: string) => {
@@ -142,17 +142,14 @@ export const QuotesTable = (props: {
     rightAligned?: boolean;
   }) => {
     return (
-      <TableCell onClick={() => handleSortUpdate(props.sortField)}>
+      <TableCell
+        onClick={() => handleSortUpdate(props.sortField)}
+        align={props.rightAligned ? 'right' : 'left'}
+      >
         <Button
           size="small"
           className="orders-table-col-heading"
           endIcon={getSortIcon(props.sortField)}
-          style={{
-            ...(props.rightAligned && {
-              justifyContent: 'flex-end',
-              marginLeft: 0,
-            }),
-          }}
         >
           {props.title}
         </Button>
@@ -164,7 +161,7 @@ export const QuotesTable = (props: {
     ...quote,
     depotName: quote.depot?.name || '',
     farmerFullName: quote.farmer.name + ' ' + quote.farmer.surname,
-    numInputs: quote.products.length || 0,
+    numInputs: quote.lineItems.length || 0,
     formattedDate: quoteDate(quote),
   }));
 
@@ -289,7 +286,7 @@ export const QuotesTable = (props: {
                   align="right"
                   onClick={() => props.onQuoteSelect(quote)}
                 >
-                  {quote.products.length}
+                  {quote.lineItems.length}
                 </TableCell>
                 <TableCell
                   align="right"

@@ -1,10 +1,12 @@
-import {IFarmInputInvoice} from 'constants/interfaces';
+import {IFarmInputInvoice, IFarmInputQuote} from 'constants/interfaces';
 import Typography from '@material-ui/core/Typography';
 import {Avatar, Card, CardContent, CardHeader} from '@material-ui/core';
 import React from 'react';
 
-export function FarmInformation(props: {invoice: IFarmInputInvoice}) {
-  const invoice = props.invoice;
+export function FarmInformation(props: {
+  document: IFarmInputInvoice | IFarmInputQuote;
+}) {
+  const invoice = props.document;
   const farmer = invoice.farmer;
   const farmerFullName = farmer.name + ' ' + farmer.surname;
 

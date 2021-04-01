@@ -1,0 +1,386 @@
+import {
+  IFarmInputProduct,
+  IFarmInputQuote,
+  IFarmInputQuoteLineItem,
+} from 'constants/interfaces';
+import React, {useState} from 'react';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@material-ui/core';
+import EditIcon from '@material-ui/icons/Edit';
+import CloseIcon from '@material-ui/icons/Close';
+import CheckIcon from '@material-ui/icons/Check';
+import TableContainer from '@material-ui/core/TableContainer';
+import Table from '@material-ui/core/Table';
+import TableHead from '@material-ui/core/TableHead';
+import TableRow from '@material-ui/core/TableRow';
+import TableCell from '@material-ui/core/TableCell';
+import TableBody from '@material-ui/core/TableBody';
+import {_NumberWithSpaces} from 'constants/index';
+import AddIcon from '@material-ui/icons/Add';
+import DeleteIcon from '@material-ui/icons/Delete';
+
+export function QuoteProductInfo(props: {
+  quote: IFarmInputQuote;
+  allInputProducts: IFarmInputProduct[];
+  onLineItemUpdate: (lineItem: IFarmInputQuoteLineItem) => any;
+  onLineItemAdd: (lineItem: IFarmInputQuoteLineItem) => any;
+  onLineItemRemove: (lineItemId: number) => any;
+}) {
+  return (
+    <div className="order-products-container">
+      <div className="order-products-header-container">
+        <Typography className="heading">Line Items</Typography>
+      </div>
+      <QuoteProductsTable
+        quote={props.quote}
+        allInputProducts={props.allInputProducts}
+        onEdit={(lineItem) => props.onLineItemUpdate(lineItem)}
+        onAdd={(lineItem) => props.onLineItemAdd(lineItem)}
+        onRemove={(lineItemId) => props.onLineItemRemove(lineItemId)}
+      />
+    </div>
+  );
+}
+
+function QuoteProductsTable(props: {
+  quote: IFarmInputQuote;
+  allInputProducts: IFarmInputProduct[];
+  onEdit: (lineItem: IFarmInputQuoteLineItem) => any;
+  onAdd: (lineItem: IFarmInputQuoteLineItem) => any;
+  onRemove: (lineItemId: number) => any;
+}) {
+  const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
+    props.quote.lineItems.map((lineItem) => ({...lineItem})),
+  );
+  const [hoverIndex, setHoverIndex] = React.useState(-1);
+  const [editIndex, setEditIndex] = useState(-1);
+  const [newProduct, setNewProduct] = useState<IFarmInputProduct | undefined>();
+  const [newQty, setNewQty] = useState<number | undefined>();
+  const [newPrice, setNewPrice] = useState<number | undefined>();
+  const [
+    removeConfirmationIsOpen,
+    setRemoveConfirmationIsOpen,
+  ] = useState<boolean>(false);
+  const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
+  const isEditing = editIndex > -1;
+  const isAdding = editIndex === lineItems.length;
+  const currLineItems = cloneLineItems();
+  if (isAdding) {
+    const addingLineItem: IFarmInputQuoteLineItem = {
+      id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
+      retailPrice: newProduct!.price,
+      price: newPrice!,
+      originalQuantity: newQty!,
+      quantity: newQty!,
+      product: newProduct!,
+    };
+    currLineItems.push(addingLineItem);
+  }
+
+  function getTotal() {
+    const sumReducer = (sum: number, lineItem: IFarmInputQuoteLineItem) =>
+      sum + lineItem.price * lineItem.quantity;
+    let total = lineItems.reduce(sumReducer, 0);
+    const isUpdating = editIndex < lineItems.length;
+    if (editIndex > -1 && isUpdating) {
+      const oldOrder = lineItems[editIndex];
+      total -= oldOrder.price * oldOrder.quantity;
+    }
+    if (newPrice && newQty) {
+      total += newPrice * newQty;
+    }
+    return total;
+  }
+  const total = getTotal();
+
+  function toggleOrderEdit(orderIndex: number) {
+    setEditIndex(orderIndex);
+    setNewProduct(lineItems[orderIndex].product);
+    setNewPrice(lineItems[orderIndex].price);
+    setNewQty(lineItems[orderIndex].quantity);
+  }
+
+  function addLineItem() {
+    const defaultProduct = props.allInputProducts[0];
+    setEditIndex(lineItems.length);
+    setNewProduct(defaultProduct);
+    setNewPrice(defaultProduct.price);
+    setNewQty(1);
+  }
+
+  function cancelOrderEdit() {
+    setEditIndex(-1);
+    setNewProduct(undefined);
+    setNewPrice(undefined);
+    setNewQty(undefined);
+  }
+
+  function updateQty(orderIndex: number, qty: number) {
+    setNewQty(qty);
+  }
+
+  function updatePrice(lineItemIndex: number, price: string) {
+    const roundedPrice = Number(Number(price).toFixed(2));
+    roundedPrice
+      ? setNewPrice(roundedPrice)
+      : setNewPrice(lineItems[lineItemIndex].price);
+  }
+
+  function updateProduct(lineItemIndex: number, product: IFarmInputProduct) {
+    setNewProduct(product);
+    setNewQty(1);
+    setNewPrice(product.price);
+  }
+
+  function submit() {
+    const updatedLineItems = cloneLineItems();
+    const isUpdate = editIndex < lineItems.length;
+    if (isUpdate) {
+      updatedLineItems[editIndex].product = newProduct!;
+      updatedLineItems[editIndex].price = newPrice!;
+      updatedLineItems[editIndex].quantity = newQty!;
+      props.onEdit(updatedLineItems[editIndex]);
+      setLineItems(updatedLineItems);
+      cancelOrderEdit();
+    } else {
+      const newLineItem: IFarmInputQuoteLineItem = {
+        id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
+        retailPrice: newProduct!.price,
+        price: newPrice!,
+        originalQuantity: newQty!,
+        quantity: newQty!,
+        product: newProduct!,
+      };
+      updatedLineItems.push(newLineItem);
+      props.onAdd(newLineItem);
+      setLineItems(updatedLineItems);
+      cancelOrderEdit();
+    }
+  }
+
+  function onConfirmRemove(lineItemIndex: number) {
+    setRemoveConfirmationIsOpen(true);
+    setConfirmRemoveIndex(lineItemIndex);
+  }
+
+  function handleCancelRemove() {
+    setRemoveConfirmationIsOpen(false);
+    setConfirmRemoveIndex(-1);
+  }
+
+  function onRemove() {
+    const updatedLineItems = cloneLineItems();
+    const lineItemIndex = updatedLineItems[confirmRemoveIndex].id;
+    delete updatedLineItems[confirmRemoveIndex];
+    setLineItems(updatedLineItems);
+    props.onRemove(lineItemIndex);
+    handleCancelRemove();
+  }
+
+  function cloneLineItems(): IFarmInputQuoteLineItem[] {
+    const lineItemsClone = lineItems.map((lineItem) => ({...lineItem}));
+    lineItemsClone.forEach((order) => (order.product = {...order.product}));
+    return lineItemsClone;
+  }
+
+  return (
+    <div className="order-products-table-container">
+      <TableContainer className="order-products-table">
+        <Table
+          className="order-products-table"
+          aria-label="order products table"
+          size="small"
+        >
+          <TableHead>
+            <TableRow>
+              <TableCell>Product</TableCell>
+              <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
+              <TableCell align="right">Qty</TableCell>
+              <TableCell align="right">Total&nbsp;(R)</TableCell>
+              {/* icons*/}
+              <TableCell align="right" />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {currLineItems.map(
+              (lineItem: IFarmInputQuoteLineItem, index: number) => (
+                <TableRow
+                  className="order-product-row"
+                  key={lineItem.id}
+                  onMouseEnter={() => setHoverIndex(index)}
+                  onMouseLeave={() => setHoverIndex(-1)}
+                >
+                  <TableCell className="order-product-name">
+                    {editIndex === index && isAdding ? (
+                      <Autocomplete
+                        id="inputs"
+                        disableClearable
+                        options={props.allInputProducts}
+                        getOptionLabel={(product: IFarmInputProduct) =>
+                          product.name
+                        }
+                        getOptionSelected={(option) =>
+                          option.id === newProduct?.id
+                        }
+                        size="small"
+                        value={newProduct}
+                        onChange={(event, value) => updateProduct(index, value)}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                      />
+                    ) : (
+                      lineItem.product.name
+                    )}
+                  </TableCell>
+                  <TableCell align="right">
+                    {editIndex === index ? (
+                      <TextField
+                        size="small"
+                        defaultValue={newPrice}
+                        value={newPrice}
+                        type="text"
+                        InputProps={{inputProps: {min: 1}}}
+                        variant="outlined"
+                        onChange={(event) =>
+                          updatePrice(index, event.target.value)
+                        }
+                      />
+                    ) : (
+                      lineItem.price
+                    )}
+                  </TableCell>
+                  <TableCell className="order-product-qty" align="right">
+                    {editIndex === index ? (
+                      <TextField
+                        size="small"
+                        defaultValue={newQty}
+                        value={newQty}
+                        type="number"
+                        InputProps={{inputProps: {min: 1}}}
+                        variant="outlined"
+                        onChange={(event) =>
+                          updateQty(index, parseInt(event.target.value))
+                        }
+                      />
+                    ) : (
+                      lineItem.quantity
+                    )}
+                  </TableCell>
+                  <TableCell align="right">
+                    {_NumberWithSpaces(
+                      editIndex === index
+                        ? newPrice! * newQty!
+                        : lineItem.price * lineItem.quantity,
+                    )}
+                  </TableCell>
+                  <TableCell align="right">
+                    {editIndex !== index && !isEditing && (
+                      <>
+                        <Tooltip title="Edit" aria-label="edit">
+                          <IconButton
+                            aria-label="edit"
+                            size="small"
+                            onClick={() => toggleOrderEdit(index)}
+                            className={hoverIndex !== index ? 'hidden' : ''}
+                          >
+                            <EditIcon fontSize="inherit" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Remove" aria-label="remove">
+                          <IconButton
+                            aria-label="remove"
+                            size="small"
+                            onClick={() => onConfirmRemove(index)}
+                            className={hoverIndex !== index ? 'hidden' : ''}
+                          >
+                            <DeleteIcon fontSize="inherit" />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                    {editIndex === index && (
+                      <>
+                        <Tooltip title="Save" aria-label="save">
+                          <IconButton
+                            aria-label="save"
+                            size="small"
+                            onClick={submit}
+                          >
+                            <CheckIcon fontSize="inherit" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Cancel" aria-label="cancel">
+                          <IconButton
+                            aria-label="cancel"
+                            size="small"
+                            onClick={cancelOrderEdit}
+                          >
+                            <CloseIcon fontSize="inherit" />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ),
+            )}
+            <TableRow>
+              <TableCell />
+              <TableCell />
+              <TableCell colSpan={2} className="total" align="right">
+                {_NumberWithSpaces(total)}
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {!isEditing && (
+        <Button
+          size="small"
+          color="primary"
+          startIcon={<AddIcon />}
+          onClick={() => addLineItem()}
+        >
+          Add line item
+        </Button>
+      )}
+      <Dialog
+        className="quote-line-item-remove-confirmation-dialog"
+        disableEscapeKeyDown
+        open={removeConfirmationIsOpen}
+        onClose={() => handleCancelRemove()}
+      >
+        <DialogTitle className="heading">Remove Line Item</DialogTitle>
+        <DialogContent className="body">
+          Are you sure you want to remove the line item from the quote?
+        </DialogContent>
+        <DialogActions>
+          <Button
+            className="cancel-button"
+            onClick={() => handleCancelRemove()}
+          >
+            Cancel
+          </Button>
+          <Button className="accept-button" onClick={() => onRemove()}>
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+}
