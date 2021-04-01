@@ -204,21 +204,6 @@ $table-font-colour: $secondary-grey;
     padding: 0.5rem;
     padding-bottom: 2rem;
 
-    .button-row{
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-start;
-      width: 100%;
-
-      button{
-        font-size: 0.75rem;
-      }
-
-      .primary-button{
-        color: $khula-green;
-      }
-    }
-
     .quote-products-table{
       width: 100%;
 
