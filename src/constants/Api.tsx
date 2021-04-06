@@ -16,6 +16,7 @@ import {
   IGenericResponse,
   IInputMessage,
   IOrderReplacement,
+  IQuoteMessage,
   ISupplierUserInput,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -774,106 +775,6 @@ export async function apiGETORDERMESSAGES(
 }
 
 /**
- * Api to get messages for specific invoice
- * @param {number} quoteId
- * @return {Promise}
- */
-export async function apiGETQUOTEMESSAGES(
-  quoteId: number,
-): Promise<IInputMessage[]> {
-  return [];
-  // todo update to get quote messages instead of invoice
-  return lshGETAUTH().then((data) => {
-    const headers = {
-      Authorization: data,
-    };
-    return new Promise((resolve, reject) => {
-      const query = `
-            query variables($invoiceId: ID!){
-                getInputMessages(lastId: 0, invoiceIndex: $invoiceId){
-                    id
-                    invoiceIndex
-                    mType
-                    sent
-                    messageRead
-                    sender
-                    textMessageData{
-                        id
-                        textMessage
-                    }
-                    replacementData{
-                        id
-                        orderId
-                        previousQuantity
-                        previousPrice
-                        quantity
-                        price
-                        response
-                        editable
-                        previousProduct{
-                            id
-                            name
-                            stockCode
-                            category
-                            image
-                        }
-                        replacementProduct{
-                            id
-                            name
-                            stockCode
-                            category
-                            image
-                        }
-                    }
-                } 
-            }`;
-      const variables = {invoiceId: quoteId};
-      graphqlRequestHandler('getInputMessages', query, variables, headers)
-        .then((messages: any[]) => {
-          const mappedMessages: IInputMessage[] = messages.map((message) => ({
-            id: message.id,
-            invoiceId: message.invoiceIndex,
-            // todo message type comes back as string. should be number
-            messageType:
-              message.mType === '1'
-                ? 'TEXT'
-                : message.mType === '2'
-                ? 'IMAGE'
-                : 'PRODUCT',
-            date: new Date(parseInt(message.sent)),
-            isRead: message.messageRead,
-            senderType: message.sender === 1 ? 'FARMER' : 'SUPPLIER',
-            textData: !message.textMessageData
-              ? undefined
-              : {
-                  id: message.textMessageData.id,
-                  message: message.textMessageData.textMessage,
-                },
-            productData: !message.replacementData
-              ? undefined
-              : {
-                  ...message.replacementData,
-                  response:
-                    message.replacementData.response === 0
-                      ? 'PENDING'
-                      : message.replacementData.response === 1
-                      ? 'ACCEPTED'
-                      : 'REIMBURSEMENT',
-                  previousProduct: message.replacementData.previousProduct,
-                  replacementProduct:
-                    message.replacementData.replacementProduct,
-                },
-          }));
-          resolve(mappedMessages);
-        })
-        .catch((error) => {
-          reject(error);
-        });
-    });
-  });
-}
-
-/**
  * Api to send order message
  * @param {number} invoiceId
  * @param {string} message
@@ -1083,4 +984,76 @@ export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
         });
     });
   });
+}
+
+export async function apiSENDQUOTETEXTMESSAGE(
+  quoteId: number,
+  message: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quotationIndex: quoteId, textMessage: message, mType: 1};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($quotationIndex: ID!, $textMessage: String!, $mType: ID!){
+            sendQuoteMessage(quotationIndex: $quotationIndex, textMessage: $textMessage, mType: $mType){
+                id
+            } 
+        }`;
+      graphqlRequestHandler('sendQuoteMessage', query, variables, headers)
+        .then((response: IQuoteMessage) => resolve(true))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGETQUOTEMESSAGES(
+  quoteId: number,
+): Promise<IQuoteMessage[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quotationIndex: quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query variables($quotationIndex: ID!){
+            getQuoteMessages(quotationIndex: $quotationIndex){
+                id
+                quotationIndex
+                mType
+                sent
+                sender
+                textMessage
+            } 
+        }`;
+      graphqlRequestHandler('getQuoteMessages', query, variables, headers)
+        .then((messages: any[]) => {
+          const mappedMessages = messages.map((message) =>
+            mapQuoteMessage(message),
+          );
+          resolve(mappedMessages);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+function mapQuoteMessage(response: any): IQuoteMessage {
+  const quoteMessage: IQuoteMessage = {
+    id: response.id,
+    quoteId: response.quotationId,
+    messageType:
+      response.mType === 1
+        ? 'TEXT'
+        : response.mType === 2
+        ? 'IMAGE'
+        : 'PRODUCT',
+    message: response.textMessage,
+    senderType: response.sender === 0 ? 'FARMER' : 'SUPPLIER',
+    date: new Date(response.sent),
+  };
+  return quoteMessage;
 }

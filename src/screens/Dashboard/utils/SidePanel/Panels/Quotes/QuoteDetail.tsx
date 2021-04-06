@@ -3,24 +3,24 @@ import {
   IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
-  IInputMessage,
+  IQuoteMessage,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
-import OrderChat from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderChat';
 import {FarmInformation} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/FarmInformation';
 import {
   apiADDQUOTELINEITEM,
   apiDELETEQUOTELINEITEM,
   apiGETINPUTPRODUCTS,
   apiGETQUOTEMESSAGES,
-  apiSENDTEXTORDERMESSAGE,
+  apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
 } from 'constants/Api';
 import {Loader} from 'components/index';
 import {Paper} from '@material-ui/core';
 import {QuoteProductInfo} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteProductInfo';
+import {QuoteChat} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteChat';
 
 type QuoteDetailProps = {
   user: ISupplierUserProfile;
@@ -30,7 +30,7 @@ type QuoteDetailProps = {
 class QuoteDetail extends React.Component<QuoteDetailProps> {
   state: {
     isLoading: boolean;
-    messages: IInputMessage[];
+    messages: IQuoteMessage[];
     allInputProducts: IFarmInputProduct[]; // todo store all input products in redux store to use across components
     isRefreshingMessages: boolean;
     lineItemsToUpdate: IFarmInputQuoteLineItem[];
@@ -147,11 +147,9 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
   }
 
   handleMessageSend(text: string) {
-    // todo update to quote message send
-    apiSENDTEXTORDERMESSAGE(this.props.quote.id, text)
+    apiSENDQUOTETEXTMESSAGE(this.props.quote.id, text)
       .then((response) => {
-        if (response.success) this.refreshMessages();
-        else throw new Error(response.message);
+        if (response) this.refreshMessages();
       })
       .catch((error) => {
         alert('Error sending quote message');
@@ -200,7 +198,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
         </Paper>
         <div className="order-detail-column">
           <FarmInformation document={quote} />
-          <OrderChat
+          <QuoteChat
             messages={messages}
             onMessageSend={(message) => this.handleMessageSend(message)}
           />
