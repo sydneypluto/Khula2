@@ -78,6 +78,7 @@ function QuoteProductsTable(props: {
     setRemoveConfirmationIsOpen,
   ] = useState<boolean>(false);
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
+  const lineItemInputIds = lineItems.map((item) => item.product.id);
   const isEditing = editIndex > -1;
   const isAdding = editIndex === lineItems.length;
   const currLineItems = cloneLineItems();
@@ -117,7 +118,9 @@ function QuoteProductsTable(props: {
   }
 
   function addLineItem() {
-    const defaultProduct = props.allInputProducts[0];
+    const defaultProduct = props.allInputProducts.filter(
+      (input) => !lineItemInputIds.includes(input.id),
+    )[0];
     setEditIndex(lineItems.length);
     setNewProduct(defaultProduct);
     setNewPrice(defaultProduct.price);
@@ -253,7 +256,9 @@ function QuoteProductsTable(props: {
                       <Autocomplete
                         id="inputs"
                         disableClearable
-                        options={props.allInputProducts}
+                        options={props.allInputProducts.filter(
+                          (input) => !lineItemInputIds.includes(input.id),
+                        )}
                         getOptionLabel={(product: IFarmInputProduct) =>
                           product.name
                         }
