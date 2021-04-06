@@ -204,6 +204,7 @@ function QuoteProductsTable(props: {
           <TableHead>
             <TableRow>
               <TableCell>Product</TableCell>
+              <TableCell align="right">Retail&nbsp;Price&nbsp;(R)</TableCell>
               <TableCell align="right">Unit&nbsp;Price&nbsp;(R)</TableCell>
               <TableCell align="right">Qty</TableCell>
               <TableCell align="right">Total&nbsp;(R)</TableCell>
@@ -247,6 +248,7 @@ function QuoteProductsTable(props: {
                       lineItem.product.name
                     )}
                   </TableCell>
+                  <TableCell align="right">{lineItem.product.price}</TableCell>
                   <TableCell align="right">
                     {editIndex === index ? (
                       <TextField
@@ -340,6 +342,7 @@ function QuoteProductsTable(props: {
               ),
             )}
             <TableRow>
+              <TableCell />
               <TableCell />
               <TableCell />
               <TableCell colSpan={2} className="total" align="right">
