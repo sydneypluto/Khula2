@@ -3,23 +3,24 @@ import {
   IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
-  IInputMessage,
+  IQuoteMessage,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
-import OrderChat from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/OrderChat';
 import {FarmInformation} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/FarmInformation';
 import {
   apiADDQUOTELINEITEM,
   apiDELETEQUOTELINEITEM,
   apiGETINPUTPRODUCTS,
   apiGETQUOTEMESSAGES,
-  apiSENDTEXTORDERMESSAGE,
+  apiSENDQUOTETEXTMESSAGE,
+  apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
 } from 'constants/Api';
 import {Loader} from 'components/index';
 import {Paper} from '@material-ui/core';
 import {QuoteProductInfo} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteProductInfo';
+import {QuoteChat} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteChat';
 
 type QuoteDetailProps = {
   user: ISupplierUserProfile;
@@ -29,14 +30,20 @@ type QuoteDetailProps = {
 class QuoteDetail extends React.Component<QuoteDetailProps> {
   state: {
     isLoading: boolean;
-    messages: IInputMessage[];
+    messages: IQuoteMessage[];
     allInputProducts: IFarmInputProduct[]; // todo store all input products in redux store to use across components
     isRefreshingMessages: boolean;
+    lineItemsToUpdate: IFarmInputQuoteLineItem[];
+    lineItemsToAdd: IFarmInputQuoteLineItem[];
+    lineItemsToRemove: number[];
   } = {
     isLoading: true,
     messages: [],
     allInputProducts: [],
     isRefreshingMessages: false,
+    lineItemsToUpdate: [],
+    lineItemsToAdd: [],
+    lineItemsToRemove: [],
   };
 
   componentDidMount() {
@@ -70,39 +77,79 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
     });
   }
 
-  handleProductUpdate(updatedLineItem: IFarmInputQuoteLineItem) {
-    apiUPDATEQUOTELINEITEM(
-      updatedLineItem.id,
-      updatedLineItem.price,
-      updatedLineItem.quantity,
-    ).catch((error) => {
-      alert('Error updating quote line item');
-      console.error(error);
-    });
+  handleQuoteSubmit() {
+    const quoteId = this.props.quote.id;
+    const {lineItemsToAdd, lineItemsToUpdate, lineItemsToRemove} = this.state;
+    const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
+      this.handleAddLineItem(lineItemToAdd),
+    );
+    const updatePromises = lineItemsToUpdate.map((lineItemToUpdate) =>
+      this.handleUpdateLineItem(lineItemToUpdate),
+    );
+    const removePromises = lineItemsToRemove.map((lineItemToRemove) =>
+      this.handleRemoveLineItem(lineItemToRemove),
+    );
+    const allPromises: Promise<any>[] = [
+      ...addPromises,
+      ...updatePromises,
+      ...removePromises,
+    ];
+    return Promise.all(allPromises)
+      .catch(() =>
+        alert('Error updating quote details. Please try again later'),
+      )
+      .then(() => apiSUBMITQUOTE(quoteId))
+      .catch((failedToSubmitQuote) => {
+        console.error('Failed to submit quote: ', failedToSubmitQuote);
+        alert('Error submitting quote. Please try again later');
+      });
   }
 
-  handleProductAdd(updatedLineItem: IFarmInputQuoteLineItem) {
-    apiADDQUOTELINEITEM(this.props.quote.id, updatedLineItem).catch((error) => {
-      alert('Error adding quote line item');
-      console.error(error);
-    });
+  handleAddLineItem(lineItemToAdd: IFarmInputQuoteLineItem): Promise<boolean> {
+    return apiADDQUOTELINEITEM(this.props.quote.id, lineItemToAdd)
+      .then(() => true)
+      .catch((failedToAddLineItem) => {
+        console.error(
+          'Failed to add line item',
+          {lineItemToAdd},
+          failedToAddLineItem,
+        );
+        throw failedToAddLineItem;
+      });
   }
 
-  handleProductDelete(quoteLineId: number) {
-    apiDELETEQUOTELINEITEM(quoteLineId)
-      .then((response) => console.log('handleProductDelete response', response))
-      .catch((error) => {
-        alert('Error deleting quote line item');
-        console.error(error);
+  handleUpdateLineItem(
+    lineItemToUpdate: IFarmInputQuoteLineItem,
+  ): Promise<boolean> {
+    return apiUPDATEQUOTELINEITEM(lineItemToUpdate)
+      .then(() => true)
+      .catch((failedToUpdateLineItem) => {
+        console.error(
+          'Failed to update line item',
+          {lineItemToUpdate},
+          failedToUpdateLineItem,
+        );
+        throw failedToUpdateLineItem;
+      });
+  }
+
+  handleRemoveLineItem(lineItemToRemove: number): Promise<boolean> {
+    return apiDELETEQUOTELINEITEM(lineItemToRemove)
+      .then(() => true)
+      .catch((failedToRemoveLineItem) => {
+        console.error(
+          'Failed to remove line item: ',
+          lineItemToRemove,
+          failedToRemoveLineItem,
+        );
+        throw failedToRemoveLineItem;
       });
   }
 
   handleMessageSend(text: string) {
-    // todo update to quote message send
-    apiSENDTEXTORDERMESSAGE(this.props.quote.id, text)
+    apiSENDQUOTETEXTMESSAGE(this.props.quote.id, text)
       .then((response) => {
-        if (response.success) this.refreshMessages();
-        else throw new Error(response.message);
+        if (response) this.refreshMessages();
       })
       .catch((error) => {
         alert('Error sending quote message');
@@ -112,7 +159,14 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
 
   render() {
     const quote = this.props.quote;
-    const {isLoading, messages, allInputProducts} = this.state;
+    const {
+      isLoading,
+      messages,
+      allInputProducts,
+      lineItemsToAdd,
+      lineItemsToRemove,
+      lineItemsToUpdate,
+    } = this.state;
 
     return isLoading ? (
       <div className="p-8">
@@ -126,18 +180,25 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
           <QuoteProductInfo
             quote={quote}
             allInputProducts={allInputProducts}
-            onLineItemUpdate={(updatedLineItem) =>
-              this.handleProductUpdate(updatedLineItem)
-            }
-            onLineItemAdd={(newLineItem) => this.handleProductAdd(newLineItem)}
-            onLineItemRemove={(lineItemId) =>
-              this.handleProductDelete(lineItemId)
-            }
+            onLineItemAdd={(newLineItem) => {
+              this.setState({lineItemsToAdd: [...lineItemsToAdd, newLineItem]});
+            }}
+            onLineItemUpdate={(updatedLineItem) => {
+              this.setState({
+                lineItemsToUpdate: [...lineItemsToUpdate, updatedLineItem],
+              });
+            }}
+            onLineItemRemove={(lineItemId) => {
+              this.setState({
+                lineItemsToRemove: [...lineItemsToRemove, lineItemId],
+              });
+            }}
+            onSubmitQuote={() => this.handleQuoteSubmit()}
           />
         </Paper>
         <div className="order-detail-column">
           <FarmInformation document={quote} />
-          <OrderChat
+          <QuoteChat
             messages={messages}
             onMessageSend={(message) => this.handleMessageSend(message)}
           />

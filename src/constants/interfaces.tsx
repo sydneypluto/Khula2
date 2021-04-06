@@ -449,3 +449,12 @@ export interface IOrderReplacement {
   quantity: number;
   price: number;
 }
+
+export interface IQuoteMessage {
+  id: string;
+  quoteId: string;
+  messageType: 'TEXT' | 'IMAGE' | 'PRODUCT';
+  date: Date;
+  message: string;
+  senderType: 'FARMER' | 'SUPPLIER';
+}
