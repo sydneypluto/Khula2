@@ -6,7 +6,9 @@ import {
 import React, {useState} from 'react';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {
+  Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -25,7 +27,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import {_NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces, _ToTitleCase} from 'constants/index';
 import AddIcon from '@material-ui/icons/Add';
 import DeleteIcon from '@material-ui/icons/Delete';
 
@@ -35,6 +37,7 @@ export function QuoteProductInfo(props: {
   onLineItemUpdate: (lineItem: IFarmInputQuoteLineItem) => any;
   onLineItemAdd: (lineItem: IFarmInputQuoteLineItem) => any;
   onLineItemRemove: (lineItemId: number) => any;
+  onSubmitQuote: () => any;
 }) {
   return (
     <div className="order-products-container">
@@ -47,6 +50,7 @@ export function QuoteProductInfo(props: {
         onEdit={(lineItem) => props.onLineItemUpdate(lineItem)}
         onAdd={(lineItem) => props.onLineItemAdd(lineItem)}
         onRemove={(lineItemId) => props.onLineItemRemove(lineItemId)}
+        onSubmit={() => props.onSubmitQuote()}
       />
     </div>
   );
@@ -58,10 +62,12 @@ function QuoteProductsTable(props: {
   onEdit: (lineItem: IFarmInputQuoteLineItem) => any;
   onAdd: (lineItem: IFarmInputQuoteLineItem) => any;
   onRemove: (lineItemId: number) => any;
+  onSubmit: () => any;
 }) {
   const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
     props.quote.lineItems.map((lineItem) => ({...lineItem})),
   );
+  const [canSubmitQuote, setCanSubmitQuote] = React.useState(false);
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [editIndex, setEditIndex] = useState(-1);
   const [newProduct, setNewProduct] = useState<IFarmInputProduct | undefined>();
@@ -142,7 +148,7 @@ function QuoteProductsTable(props: {
     setNewPrice(product.price);
   }
 
-  function submit() {
+  function submitLine() {
     const updatedLineItems = cloneLineItems();
     const isUpdate = editIndex < lineItems.length;
     if (isUpdate) {
@@ -150,8 +156,6 @@ function QuoteProductsTable(props: {
       updatedLineItems[editIndex].price = newPrice!;
       updatedLineItems[editIndex].quantity = newQty!;
       props.onEdit(updatedLineItems[editIndex]);
-      setLineItems(updatedLineItems);
-      cancelOrderEdit();
     } else {
       const newLineItem: IFarmInputQuoteLineItem = {
         id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
@@ -163,9 +167,16 @@ function QuoteProductsTable(props: {
       };
       updatedLineItems.push(newLineItem);
       props.onAdd(newLineItem);
-      setLineItems(updatedLineItems);
-      cancelOrderEdit();
     }
+
+    setLineItems(updatedLineItems);
+    setCanSubmitQuote(true);
+    cancelOrderEdit();
+  }
+
+  function submitQuote() {
+    props.onSubmit();
+    setCanSubmitQuote(false);
   }
 
   function onConfirmRemove(lineItemIndex: number) {
@@ -193,8 +204,24 @@ function QuoteProductsTable(props: {
     return lineItemsClone;
   }
 
+  function state() {
+    return _ToTitleCase(props.quote.state.replaceAll('_', ' '));
+  }
+
   return (
     <div className="order-products-table-container">
+      <Box className="header-row">
+        <Chip label={state()} variant="outlined" />
+        {canSubmitQuote && (
+          <Button
+            className="primary-button"
+            size="small"
+            onClick={() => submitQuote()}
+          >
+            Submit Quote
+          </Button>
+        )}
+      </Box>
       <TableContainer className="order-products-table">
         <Table
           className="order-products-table"
@@ -321,7 +348,7 @@ function QuoteProductsTable(props: {
                           <IconButton
                             aria-label="save"
                             size="small"
-                            onClick={submit}
+                            onClick={submitLine}
                           >
                             <CheckIcon fontSize="inherit" />
                           </IconButton>
@@ -355,7 +382,7 @@ function QuoteProductsTable(props: {
       {!isEditing && (
         <Button
           size="small"
-          color="primary"
+          className="primary-button"
           startIcon={<AddIcon />}
           onClick={() => addLineItem()}
         >

@@ -456,6 +456,7 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
                   address
                   total
                   isForDelivery
+                  state
                   lineItems{
                       id
                       retailPrice
@@ -516,18 +517,16 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
 }
 
 export async function apiUPDATEQUOTELINEITEM(
-  lineItemId: number,
-  price: number,
-  quantity: number,
+  lineItem: IFarmInputQuoteLineItem,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     const variables = {
-      productLineId: lineItemId,
-      quotedPrice: price,
-      quotedQuantity: quantity,
+      productLineId: lineItem.id,
+      quotedPrice: lineItem.price,
+      quotedQuantity: lineItem.quantity,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -636,6 +635,36 @@ export async function apiADDQUOTELINEITEM(
           }`;
       graphqlRequestHandler(
         'supplierAddFarmQuoteProductLine',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSUBMITQUOTE(
+  quoteId: number,
+): Promise<IFarmInputQuote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($quoteId: ID!){
+            supplierConfirmFarmQuoteChanges (
+              quoteId: $quoteId, 
+            ){
+              id
+              quoteNumber
+            } 
+          }`;
+      graphqlRequestHandler(
+        'supplierConfirmFarmQuoteChanges',
         query,
         variables,
         headers,
