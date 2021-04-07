@@ -504,6 +504,7 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
       graphqlRequestHandler('farmInputQuotations', query, variables, headers)
         .then((quotes: IFarmInputQuote[]) => {
           quotes.forEach((quote: any) => {
+            quote.id = parseInt(quote.id);
             quote.deliveryType = quote.isForDelivery
               ? 'Delivery'
               : 'Collection';
