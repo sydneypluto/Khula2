@@ -285,7 +285,6 @@ function QuoteProductsTable(props: {
                     {editIndex === index ? (
                       <TextField
                         size="small"
-                        defaultValue={newPrice}
                         value={newPrice}
                         type="text"
                         InputProps={{inputProps: {min: 1}}}
@@ -302,7 +301,6 @@ function QuoteProductsTable(props: {
                     {editIndex === index ? (
                       <TextField
                         size="small"
-                        defaultValue={newQty}
                         value={newQty}
                         type="number"
                         InputProps={{inputProps: {min: 1}}}
