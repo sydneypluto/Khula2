@@ -117,6 +117,13 @@ function QuoteProductsTable(props: {
     setNewQty(lineItems[orderIndex].quantity);
   }
 
+  function cancelOrderEdit() {
+    setEditIndex(-1);
+    setNewProduct(undefined);
+    setNewPrice(undefined);
+    setNewQty(undefined);
+  }
+
   function addLineItem() {
     const defaultProduct = props.allInputProducts.filter(
       (input) => !lineItemInputIds.includes(input.id),
@@ -125,13 +132,6 @@ function QuoteProductsTable(props: {
     setNewProduct(defaultProduct);
     setNewPrice(defaultProduct.price);
     setNewQty(1);
-  }
-
-  function cancelOrderEdit() {
-    setEditIndex(-1);
-    setNewProduct(undefined);
-    setNewPrice(undefined);
-    setNewQty(undefined);
   }
 
   function updateQty(orderIndex: number, qty: number) {
@@ -193,11 +193,13 @@ function QuoteProductsTable(props: {
   }
 
   function onRemove() {
-    const updatedLineItems = cloneLineItems();
-    const lineItemIndex = updatedLineItems[confirmRemoveIndex].id;
-    delete updatedLineItems[confirmRemoveIndex];
+    const lineItemId = lineItems[confirmRemoveIndex].id;
+    const updatedLineItems = cloneLineItems().filter(
+      (item, index) => index !== confirmRemoveIndex,
+    );
     setLineItems(updatedLineItems);
-    props.onRemove(lineItemIndex);
+    setCanSubmitQuote(true);
+    props.onRemove(lineItemId);
     handleCancelRemove();
   }
 
