@@ -356,6 +356,7 @@ export interface IFarmInputQuote {
   isForDelivery: boolean;
   deliveryType: 'Delivery' | 'Collection';
   state: QuotationStatus;
+  formattedState: FormattedQuotationStatus;
 }
 
 export type QuotationStatus =
@@ -364,6 +365,13 @@ export type QuotationStatus =
   | 'IN_REVIEW'
   | 'PENDING_FARMER_REVIEW'
   | 'ACCEPTED';
+
+export type FormattedQuotationStatus =
+  | 'Rejected'
+  | 'Pending'
+  | 'In Review'
+  | 'Pending Farmer Review'
+  | 'Accepted';
 
 export interface IFarmInputQuoteLineItem {
   id: number;

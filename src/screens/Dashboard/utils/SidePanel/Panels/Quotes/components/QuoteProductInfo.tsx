@@ -27,7 +27,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import {_NumberWithSpaces, _ToTitleCase} from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import AddIcon from '@material-ui/icons/Add';
 import DeleteIcon from '@material-ui/icons/Delete';
 
@@ -211,14 +211,10 @@ function QuoteProductsTable(props: {
     return lineItemsClone;
   }
 
-  function state() {
-    return _ToTitleCase(props.quote.state.replaceAll('_', ' '));
-  }
-
   return (
     <div className="order-products-table-container">
       <Box className="header-row">
-        <Chip label={state()} variant="outlined" />
+        <Chip label={props.quote.formattedState} variant="outlined" />
         {canSubmitQuote && canEdit && (
           <Button
             className="primary-button"
