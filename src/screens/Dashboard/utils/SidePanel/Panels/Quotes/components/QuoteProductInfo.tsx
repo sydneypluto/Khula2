@@ -82,6 +82,8 @@ function QuoteProductsTable(props: {
   const isEditing = editIndex > -1;
   const isAdding = editIndex === lineItems.length;
   const currLineItems = cloneLineItems();
+  const canEdit = props.quote.state !== 'ACCEPTED';
+
   if (isAdding) {
     const addingLineItem: IFarmInputQuoteLineItem = {
       id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
@@ -217,7 +219,7 @@ function QuoteProductsTable(props: {
     <div className="order-products-table-container">
       <Box className="header-row">
         <Chip label={state()} variant="outlined" />
-        {canSubmitQuote && (
+        {canSubmitQuote && canEdit && (
           <Button
             className="primary-button"
             size="small"
@@ -323,7 +325,7 @@ function QuoteProductsTable(props: {
                     )}
                   </TableCell>
                   <TableCell align="right">
-                    {editIndex !== index && !isEditing && (
+                    {canEdit && editIndex !== index && !isEditing && (
                       <>
                         <Tooltip title="Edit" aria-label="edit">
                           <IconButton
@@ -384,7 +386,7 @@ function QuoteProductsTable(props: {
           </TableBody>
         </Table>
       </TableContainer>
-      {!isEditing && (
+      {canEdit && !isEditing && (
         <Button
           size="small"
           className="primary-button"
