@@ -27,7 +27,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import {_NumberWithSpaces, _ToTitleCase} from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import AddIcon from '@material-ui/icons/Add';
 import DeleteIcon from '@material-ui/icons/Delete';
 
@@ -82,6 +82,8 @@ function QuoteProductsTable(props: {
   const isEditing = editIndex > -1;
   const isAdding = editIndex === lineItems.length;
   const currLineItems = cloneLineItems();
+  const canEdit = props.quote.state !== 'ACCEPTED';
+
   if (isAdding) {
     const addingLineItem: IFarmInputQuoteLineItem = {
       id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
@@ -117,6 +119,13 @@ function QuoteProductsTable(props: {
     setNewQty(lineItems[orderIndex].quantity);
   }
 
+  function cancelOrderEdit() {
+    setEditIndex(-1);
+    setNewProduct(undefined);
+    setNewPrice(undefined);
+    setNewQty(undefined);
+  }
+
   function addLineItem() {
     const defaultProduct = props.allInputProducts.filter(
       (input) => !lineItemInputIds.includes(input.id),
@@ -125,13 +134,6 @@ function QuoteProductsTable(props: {
     setNewProduct(defaultProduct);
     setNewPrice(defaultProduct.price);
     setNewQty(1);
-  }
-
-  function cancelOrderEdit() {
-    setEditIndex(-1);
-    setNewProduct(undefined);
-    setNewPrice(undefined);
-    setNewQty(undefined);
   }
 
   function updateQty(orderIndex: number, qty: number) {
@@ -193,11 +195,13 @@ function QuoteProductsTable(props: {
   }
 
   function onRemove() {
-    const updatedLineItems = cloneLineItems();
-    const lineItemIndex = updatedLineItems[confirmRemoveIndex].id;
-    delete updatedLineItems[confirmRemoveIndex];
+    const lineItemId = lineItems[confirmRemoveIndex].id;
+    const updatedLineItems = cloneLineItems().filter(
+      (item, index) => index !== confirmRemoveIndex,
+    );
     setLineItems(updatedLineItems);
-    props.onRemove(lineItemIndex);
+    setCanSubmitQuote(true);
+    props.onRemove(lineItemId);
     handleCancelRemove();
   }
 
@@ -207,15 +211,11 @@ function QuoteProductsTable(props: {
     return lineItemsClone;
   }
 
-  function state() {
-    return _ToTitleCase(props.quote.state.replaceAll('_', ' '));
-  }
-
   return (
     <div className="order-products-table-container">
       <Box className="header-row">
-        <Chip label={state()} variant="outlined" />
-        {canSubmitQuote && (
+        <Chip label={props.quote.formattedState} variant="outlined" />
+        {canSubmitQuote && canEdit && (
           <Button
             className="primary-button"
             size="small"
@@ -285,7 +285,6 @@ function QuoteProductsTable(props: {
                     {editIndex === index ? (
                       <TextField
                         size="small"
-                        defaultValue={newPrice}
                         value={newPrice}
                         type="text"
                         InputProps={{inputProps: {min: 1}}}
@@ -302,7 +301,6 @@ function QuoteProductsTable(props: {
                     {editIndex === index ? (
                       <TextField
                         size="small"
-                        defaultValue={newQty}
                         value={newQty}
                         type="number"
                         InputProps={{inputProps: {min: 1}}}
@@ -323,7 +321,7 @@ function QuoteProductsTable(props: {
                     )}
                   </TableCell>
                   <TableCell align="right">
-                    {editIndex !== index && !isEditing && (
+                    {canEdit && editIndex !== index && !isEditing && (
                       <>
                         <Tooltip title="Edit" aria-label="edit">
                           <IconButton
@@ -384,7 +382,7 @@ function QuoteProductsTable(props: {
           </TableBody>
         </Table>
       </TableContainer>
-      {!isEditing && (
+      {canEdit && !isEditing && (
         <Button
           size="small"
           className="primary-button"

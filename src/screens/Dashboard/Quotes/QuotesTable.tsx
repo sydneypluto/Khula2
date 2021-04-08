@@ -51,7 +51,8 @@ const searchRows = (allRows: Row[], searchTerm: string) => {
       row.quoteNumber.toLowerCase().includes(searchTerm) ||
       row.depotName.toLowerCase().includes(searchTerm) ||
       row.farmerFullName.toLowerCase().includes(searchTerm) ||
-      row.formattedDate.toLowerCase().includes(searchTerm),
+      row.formattedDate.toLowerCase().includes(searchTerm) ||
+      row.formattedState.toLowerCase().includes(searchTerm),
   );
 };
 
@@ -176,6 +177,24 @@ export const QuotesTable = (props: {
   const numDepots = new Set(uniqueDepots).size;
   const showDepotColumn = numDepots > 1;
 
+  function FilterButton(props: {filterField: string; filterValue: string}) {
+    return (
+      <Button
+        variant="contained"
+        size="small"
+        style={{marginRight: '0.5rem'}}
+        className={
+          filterField === props.filterField && filterValue === props.filterValue
+            ? 'selected-filter'
+            : 'unselected-filter'
+        }
+        onClick={() => handleFilterToggle(props.filterField, props.filterValue)}
+      >
+        {props.filterValue}
+      </Button>
+    );
+  }
+
   return (
     <div>
       <div className="quotes-table-header-container">
@@ -188,32 +207,26 @@ export const QuotesTable = (props: {
           <SearchIcon className="quotes-table-search-icon " />
         </Paper>
         <div className="row">
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'deliveryType' && filterValue === 'Collection'
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('deliveryType', 'Collection')}
-          >
-            Collection
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'deliveryType' && filterValue === 'Delivery'
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('deliveryType', 'Delivery')}
-          >
-            Delivery
-          </Button>
+          <FilterButton
+            filterField={'formattedState'}
+            filterValue={'Rejected'}
+          />
+          <FilterButton
+            filterField={'formattedState'}
+            filterValue={'Pending'}
+          />
+          <FilterButton
+            filterField={'formattedState'}
+            filterValue={'In Review'}
+          />
+          <FilterButton
+            filterField={'formattedState'}
+            filterValue={'Pending Farmer Review'}
+          />
+          <FilterButton
+            filterField={'formattedState'}
+            filterValue={'Accepted'}
+          />
         </div>
       </div>
       <TableContainer component={Paper}>
@@ -226,6 +239,7 @@ export const QuotesTable = (props: {
                 <SortableTableCell title="Depot" sortField="depotName" />
               )}
               <SortableTableCell title="Farmer" sortField="farmerFullName" />
+              <SortableTableCell title="Status" sortField="formattedState" />
               <SortableTableCell
                 title="Delivery&nbsp;Type"
                 sortField="deliveryType"
@@ -278,6 +292,9 @@ export const QuotesTable = (props: {
                     />
                     {quote.farmerFullName}
                   </div>
+                </TableCell>
+                <TableCell onClick={() => props.onQuoteSelect(quote)}>
+                  {quote.formattedState}
                 </TableCell>
                 <TableCell onClick={() => props.onQuoteSelect(quote)}>
                   {quote.deliveryType}

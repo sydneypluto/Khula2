@@ -505,6 +505,9 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
         .then((quotes: IFarmInputQuote[]) => {
           quotes.forEach((quote: any) => {
             quote.id = parseInt(quote.id);
+            quote.formattedState = _ToTitleCase(
+              quote.state.replaceAll('_', ' '),
+            );
             quote.deliveryType = quote.isForDelivery
               ? 'Delivery'
               : 'Collection';

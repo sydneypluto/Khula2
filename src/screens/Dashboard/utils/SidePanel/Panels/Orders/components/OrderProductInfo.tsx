@@ -168,7 +168,6 @@ function OrderProductsTable(props: {
                   {editIndex === index ? (
                     <TextField
                       size="small"
-                      defaultValue={newQty}
                       value={newQty}
                       type="number"
                       InputProps={{inputProps: {min: 0}}}
