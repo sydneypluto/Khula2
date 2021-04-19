@@ -1,6 +1,6 @@
 {
     "development": {
-        "imageApiRoot": "https://www.motoglo.co.za/ProducePic/",
+        "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
         "graphApi": "http://localhost:5000/graphql",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
@@ -13,8 +13,8 @@
         }
     },
     "staging": {
-        "imageApiRoot": "https://www.motoglo.co.za/ProducePic/",
-        "graphApi": "https://graph.motoglo.co.za/graphql",
+        "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
+        "graphApi": "https://graph.khuladev.co.za/graphql",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
