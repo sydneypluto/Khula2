@@ -11,6 +11,7 @@ import {FarmInformation} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/c
 import {
   apiADDQUOTELINEITEM,
   apiDELETEQUOTELINEITEM,
+  apiGETDEPOTQUOTE,
   apiGETINPUTPRODUCTS,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
@@ -29,6 +30,7 @@ type QuoteDetailProps = {
 
 class QuoteDetail extends React.Component<QuoteDetailProps> {
   state: {
+    quote?: IFarmInputQuote;
     isLoading: boolean;
     messages: IQuoteMessage[];
     allInputProducts: IFarmInputProduct[]; // todo store all input products in redux store to use across components
@@ -37,6 +39,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
     lineItemsToAdd: IFarmInputQuoteLineItem[];
     lineItemsToRemove: number[];
   } = {
+    quote: undefined,
     isLoading: true,
     messages: [],
     allInputProducts: [],
@@ -48,10 +51,13 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      Promise.all([
-        apiGETQUOTEMESSAGES(this.props.quote.id),
-        apiGETINPUTPRODUCTS(),
-      ])
+      this.refreshQuote()
+        .then(() =>
+          Promise.all([
+            apiGETQUOTEMESSAGES(this.props.quote.id),
+            apiGETINPUTPRODUCTS(),
+          ]),
+        )
         .then(([messages, allInputProducts]) => {
           this.setState({isLoading: false, messages, allInputProducts});
         })
@@ -61,6 +67,15 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
           this.setState({isLoading: false, messages: [], allInputProducts: []});
         });
     });
+  }
+
+  refreshQuote(): Promise<void> {
+    return apiGETDEPOTQUOTE(this.props.quote.id)
+      .then((quote) => this.setState({quote}))
+      .catch((failedToFetchQuote) => {
+        console.error('Failed to fetch quote: ', failedToFetchQuote);
+        alert('Error fetching quote. Please try again later');
+      });
   }
 
   refreshMessages() {
@@ -95,12 +110,18 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
       ...removePromises,
     ];
     return Promise.all(allPromises)
-      .catch(() =>
-        alert('Error updating quote details. Please try again later'),
-      )
+      .catch((failedToUpdateQuote) => {
+        console.error(failedToUpdateQuote);
+        throw failedToUpdateQuote;
+      })
       .then(() => apiSUBMITQUOTE(quoteId))
       .catch((failedToSubmitQuote) => {
         console.error('Failed to submit quote: ', failedToSubmitQuote);
+        throw failedToSubmitQuote;
+      })
+      .then(() => this.refreshQuote())
+      .catch((err) => {
+        console.error('handleQuoteSubmit err: ', err);
         alert('Error submitting quote. Please try again later');
       });
   }
@@ -158,7 +179,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
   }
 
   render() {
-    const quote = this.props.quote;
+    const quote = this.state.quote;
     const {
       isLoading,
       messages,
@@ -168,7 +189,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
       lineItemsToUpdate,
     } = this.state;
 
-    return isLoading ? (
+    return isLoading || !quote ? (
       <div className="p-8">
         <Loader />
       </div>
