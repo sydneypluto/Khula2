@@ -11,9 +11,12 @@ import {
   IDepot,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputQuote,
+  IFarmInputQuoteLineItem,
   IGenericResponse,
   IInputMessage,
   IOrderReplacement,
+  IQuoteMessage,
   ISupplierUserInput,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -436,6 +439,247 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
   });
 }
 
+export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+              farmInputQuotations{
+                  id
+                  quoteNumber
+                  insertedOn
+                  updateDate
+                  latitude
+                  longitude
+                  address
+                  total
+                  isForDelivery
+                  state
+                  lineItems{
+                      id
+                      retailPrice
+                      price
+                      originalQuantity
+                      quantity
+                      product{
+                          id
+                          name
+                          category
+                          stockCode
+                          size
+                          price
+                          measurement
+                          grade
+                          activeIngredient
+                          tradeName
+                          image
+                      }
+                  }
+                  farmer{
+                      id
+                      name
+                      surname
+                      email
+                      phone
+                      image
+                      farm{
+                          id
+                          name
+                          sizeHectares
+                          type
+                          turnover
+                          numberOfEmployees
+                          province
+                      }
+                  }
+                  depot{
+                      name
+                  }
+              } 
+          }`;
+      const variables = {};
+      graphqlRequestHandler('farmInputQuotations', query, variables, headers)
+        .then((quotes: IFarmInputQuote[]) => {
+          quotes.forEach((quote: any) => {
+            quote.id = parseInt(quote.id);
+            quote.formattedState = _ToTitleCase(
+              quote.state.replaceAll('_', ' '),
+            );
+            quote.deliveryType = quote.isForDelivery
+              ? 'Delivery'
+              : 'Collection';
+          });
+          resolve(quotes);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUPDATEQUOTELINEITEM(
+  lineItem: IFarmInputQuoteLineItem,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      productLineId: lineItem.id,
+      quotedPrice: lineItem.price,
+      quotedQuantity: lineItem.quantity,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $productLineId: ID!, 
+            $quotedPrice: Float, 
+            $quotedQuantity: Float
+          ){
+              updateFarmInputQuoteLineItem (
+                productLineId: $productLineId, 
+                quotedPrice: $quotedPrice, 
+                quotedQuantity: $quotedQuantity
+              ){
+                  success
+                  message
+              } 
+          }`;
+      graphqlRequestHandler(
+        'updateFarmInputQuoteLineItem',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (!response.success) throw new Error(response.message);
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiDELETEQUOTELINEITEM(
+  lineItemId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      productLineId: lineItemId,
+      delete: true,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $productLineId: ID!, 
+            $delete: Boolean,
+          ){
+              updateFarmInputQuoteLineItem (
+                productLineId: $productLineId, 
+                delete: $delete, 
+              ){
+                  success
+                  message
+              } 
+          }`;
+      graphqlRequestHandler(
+        'updateFarmInputQuoteLineItem',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (!response.success) throw new Error(response.message);
+          resolve(response);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiADDQUOTELINEITEM(
+  quoteId: number,
+  lineItem: IFarmInputQuoteLineItem,
+): Promise<IFarmInputQuote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      quoteId,
+      lineItem: {
+        stockCode: lineItem.product.stockCode,
+        price: lineItem.price,
+        quantity: lineItem.quantity,
+      },
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $quoteId: ID!, 
+            $lineItem: FarmInputQuoteLineItemInput!, 
+          ){
+              supplierAddFarmQuoteProductLine (
+                quoteId: $quoteId, 
+                lineItem: $lineItem, 
+              ){
+                  id
+                  quoteNumber
+              } 
+          }`;
+      graphqlRequestHandler(
+        'supplierAddFarmQuoteProductLine',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSUBMITQUOTE(
+  quoteId: number,
+): Promise<IFarmInputQuote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($quoteId: ID!){
+            supplierConfirmFarmQuoteChanges (
+              quoteId: $quoteId, 
+            ){
+              id
+              quoteNumber
+            } 
+          }`;
+      graphqlRequestHandler(
+        'supplierConfirmFarmQuoteChanges',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 /**
  * Api to get messages for specific order
  * @param {number} invoiceId
@@ -744,4 +988,76 @@ export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
         });
     });
   });
+}
+
+export async function apiSENDQUOTETEXTMESSAGE(
+  quoteId: number,
+  message: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quotationIndex: quoteId, textMessage: message, mType: 1};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($quotationIndex: ID!, $textMessage: String!, $mType: ID!){
+            sendQuoteMessage(quotationIndex: $quotationIndex, textMessage: $textMessage, mType: $mType){
+                id
+            } 
+        }`;
+      graphqlRequestHandler('sendQuoteMessage', query, variables, headers)
+        .then((response: IQuoteMessage) => resolve(true))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGETQUOTEMESSAGES(
+  quoteId: number,
+): Promise<IQuoteMessage[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quotationIndex: quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query variables($quotationIndex: ID!){
+            getQuoteMessages(quotationIndex: $quotationIndex){
+                id
+                quotationIndex
+                mType
+                sent
+                sender
+                textMessage
+            } 
+        }`;
+      graphqlRequestHandler('getQuoteMessages', query, variables, headers)
+        .then((messages: any[]) => {
+          const mappedMessages = messages.map((message) =>
+            mapQuoteMessage(message),
+          );
+          resolve(mappedMessages);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+function mapQuoteMessage(response: any): IQuoteMessage {
+  const quoteMessage: IQuoteMessage = {
+    id: response.id,
+    quoteId: response.quotationId,
+    messageType:
+      response.mType === 1
+        ? 'TEXT'
+        : response.mType === 2
+        ? 'IMAGE'
+        : 'PRODUCT',
+    message: response.textMessage,
+    senderType: response.sender === 0 ? 'FARMER' : 'SUPPLIER',
+    date: new Date(response.sent),
+  };
+  return quoteMessage;
 }

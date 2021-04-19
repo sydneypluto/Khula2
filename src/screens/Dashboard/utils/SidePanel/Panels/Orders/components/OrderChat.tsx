@@ -1,10 +1,10 @@
 import React from 'react';
-import {Box, IconButton, Paper, TextField} from '@material-ui/core';
+import {Box, IconButton, TextField} from '@material-ui/core';
 import SendIcon from '@material-ui/icons/Send';
 import {IInputMessage} from 'constants/interfaces';
 import {TextMessage} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/TextMessage';
+// eslint-disable-next-line max-len
 import {ProductReplacementMessage} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/components/ProductReplacementMessage';
-import Typography from '@material-ui/core/Typography';
 
 type OrderChatProps = {
   messages: IInputMessage[];
@@ -18,6 +18,8 @@ export default class OrderChat extends React.Component<OrderChatProps> {
     messageText: '',
   };
 
+  private messagesEnd?: any;
+
   sendMessage() {
     const trimmedMessage = this.state.messageText.trim();
     if (!trimmedMessage) return;
@@ -29,15 +31,24 @@ export default class OrderChat extends React.Component<OrderChatProps> {
     this.setState({messageText: event.target.value});
   }
 
+  scrollToBottom() {
+    this.messagesEnd?.scrollIntoView({behavior: 'smooth'});
+  }
+
+  componentDidMount() {
+    this.scrollToBottom();
+  }
+
+  componentDidUpdate() {
+    this.scrollToBottom();
+  }
+
   render() {
     const {messages} = this.props;
     const {messageText} = this.state;
 
     return (
       <div className="order-chat-container">
-        <Paper className="order-chat-heading-container">
-          <Typography className="heading">Farmer Chat</Typography>
-        </Paper>
         <div className="order-chat-comp-inner">
           {messages.map((message, index) =>
             message.textData ? (
@@ -46,6 +57,10 @@ export default class OrderChat extends React.Component<OrderChatProps> {
               <ProductReplacementMessage key={index} message={message} />
             ),
           )}
+          <div
+            style={{float: 'left', clear: 'both'}}
+            ref={(element) => (this.messagesEnd = element)}
+          />
         </div>
         <Box className="order-chat-input-container">
           <TextField
