@@ -1,11 +1,12 @@
 import React from 'react';
-import {IRouteScreenProps} from 'constants/interfaces';
+import {ISupplierUserProfile} from 'constants/interfaces';
 import {Button} from '@material-ui/core';
 import AddIcon from '@material-ui/icons/Add';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import {Link} from 'react-router-dom';
 import {OrderStatsCard} from 'screens/Dashboard/Overview/OrderStatsCard';
 import {OrderCountCard} from 'screens/Dashboard/Overview/OrderCountCard';
+import {connect} from 'react-redux';
 
 const bannerImage = require('assets/images/overview-banner.png');
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -13,8 +14,13 @@ const aeciLogo = require('assets/images/aeci_logo.png');
 /**
  * Component screen for overview
  */
-export default class Overview extends React.Component<IRouteScreenProps> {
+type UserDetails = {
+  user: ISupplierUserProfile;
+};
+
+class Overview extends React.Component<UserDetails> {
   render() {
+    const {user} = this.props;
     return (
       <div className="overview-container roboto">
         {/* todo make responsive*/}
@@ -51,10 +57,10 @@ export default class Overview extends React.Component<IRouteScreenProps> {
           <div className="overview-title">Welcome to your KHULA Dashboard</div>
           <div className="summary-stats row">
             <div className="k-col-6" style={{marginRight: '1rem'}}>
-              <OrderStatsCard />
+              <OrderStatsCard {...user.statistics} />
             </div>
             <div className="k-col-6">
-              <OrderCountCard />
+              <OrderCountCard {...user.statistics} />
             </div>
           </div>
           <div className="overview-subtitle">Quick Links</div>
@@ -75,3 +81,11 @@ export default class Overview extends React.Component<IRouteScreenProps> {
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+
+export default connect(mapStateToProps)(Overview);

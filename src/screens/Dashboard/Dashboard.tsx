@@ -11,6 +11,8 @@ import Farmers from './Farmers/Farmers';
 import Analytics from './Analytics/Analytics';
 import Vouchers from './Vouchers/Vouchers';
 import {Team} from 'screens/Dashboard/Team/Team';
+import Intercom from 'screens/Dashboard/utils/Intercom';
+import Quotes from 'screens/Dashboard/Quotes/Quotes';
 
 type DashboardProps = {
   history?: any;
@@ -28,6 +30,7 @@ class Dashboard extends React.Component<DashboardProps> {
   render() {
     return (
       <div className="dashboard-container roboto">
+        <Intercom />
         <div className="header-section">
           <Header />
         </div>
@@ -40,6 +43,7 @@ class Dashboard extends React.Component<DashboardProps> {
               <Route path="/" exact component={Overview} />
               <Route path="/my-accounts" exact component={Accounts} />
               <Route path="/orders" exact component={Orders} />
+              <Route path="/quotes" exact component={Quotes} />
               <Route path="/products" exact component={Products} />
               <Route path="/your-farmers" exact component={Farmers} />
               <Route path="/analytics" exact component={Analytics} />

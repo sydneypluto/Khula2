@@ -1,4 +1,5 @@
 import {ESidePanelView} from 'constants/index';
+
 export interface IRouteScreenProps {
   history?: any;
   location?: any;
@@ -85,7 +86,20 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
+  canViewOrdersAcrossAllDepots: boolean;
+  statistics: ISupplierUserProfileStats;
 }
+
+export interface ISupplierUserProfileStats {
+  orders: number;
+  todayOrders: number;
+  yesterdayOrders: number;
+  lastMonthOrders: number;
+  ordersToFulfil: number;
+  paidOrders: number;
+  unpaidOrders: number;
+}
+
 export interface IDepot {
   id: number;
   nulandisId: number;
@@ -114,6 +128,7 @@ export interface ISupplierUserInput {
   latlong?: string;
   isActive?: boolean;
   depotId?: number;
+  canViewOrdersAcrossAllDepots: boolean;
 }
 export interface ICompanyProfile {
   id: number;
@@ -309,6 +324,7 @@ export interface IFarmInputInvoice {
   farmer: IFarmer;
   orders: IFarmInputOrder[];
   depot: IDepot;
+  deliveryType: 'Delivery' | 'Collection';
   orderStatus: [
     {
       index: number;
@@ -324,6 +340,47 @@ export interface IFarmInputInvoice {
 }
 
 export type OrderStep = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+
+export interface IFarmInputQuote {
+  id: number;
+  quoteNumber: string;
+  insertedDate: string;
+  updateDate: string;
+  latitude: string;
+  longitude: string;
+  address: string;
+  total: number;
+  farmer: IFarmer;
+  lineItems: IFarmInputQuoteLineItem[];
+  depot: IDepot;
+  isForDelivery: boolean;
+  deliveryType: 'Delivery' | 'Collection';
+  state: QuotationStatus;
+  formattedState: FormattedQuotationStatus;
+}
+
+export type QuotationStatus =
+  | 'REJECTED'
+  | 'PENDING'
+  | 'IN_REVIEW'
+  | 'PENDING_FARMER_REVIEW'
+  | 'ACCEPTED';
+
+export type FormattedQuotationStatus =
+  | 'Rejected'
+  | 'Pending'
+  | 'In Review'
+  | 'Pending Farmer Review'
+  | 'Accepted';
+
+export interface IFarmInputQuoteLineItem {
+  id: number;
+  retailPrice: number;
+  price: number;
+  originalQuantity: number;
+  quantity: number;
+  product: IFarmInputProduct;
+}
 
 export interface IFarmer {
   id: number;
@@ -399,4 +456,13 @@ export interface IOrderReplacement {
   replacementProductStockCode: string;
   quantity: number;
   price: number;
+}
+
+export interface IQuoteMessage {
+  id: string;
+  quoteId: string;
+  messageType: 'TEXT' | 'IMAGE' | 'PRODUCT';
+  date: Date;
+  message: string;
+  senderType: 'FARMER' | 'SUPPLIER';
 }

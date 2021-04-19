@@ -5,6 +5,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Loader from 'components/Loader/Loader';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
+import {Button} from '@material-ui/core';
 
 type RemoveMemberProp = {
   user: ISupplierUserProfile;
@@ -52,15 +53,12 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
       <div className="add-member-container roboto">
         {!shouldShowSuccess && (
           <div>
-            <div className="header">
-              <span className="icon-ios-people" />
-              Remove Team Member
-            </div>
-            <div className="sub-header" style={{margin: '2rem'}}>
+            <div className="header">Remove Team Member</div>
+            <div className="sub-header">
               Are you sure you want to remove the following profile on your team
               members?
             </div>
-            <div className="row member-info-holder">
+            <div className="row member-info-holder" style={{marginTop: '2rem'}}>
               <div className="img-holder">
                 <img
                   className="img"
@@ -76,18 +74,20 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
             </div>
             <div className="form">
               <div className="btns row">
-                <div
-                  className="bck-btn next-btn white-btn pointer"
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
                   onClick={() => this.cancel()}
                 >
                   Cancel
-                </div>
-                <div
-                  className="bck-btn next-btn pointer"
+                </Button>
+                <Button
+                  className={'primary-btn'}
+                  variant="contained"
                   onClick={() => this.submit()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Yes, remove'}
-                </div>
+                  {isLoading ? <Loader secondary /> : 'Remove'}
+                </Button>
               </div>
             </div>
           </div>

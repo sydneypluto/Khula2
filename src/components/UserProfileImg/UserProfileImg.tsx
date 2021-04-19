@@ -1,4 +1,3 @@
-import NavigationService from 'constants/NavigationService';
 import React, {useState, useEffect, CSSProperties} from 'react';
 
 type UserProfileImgProps = {
@@ -16,9 +15,8 @@ const UserProfileImg = (props: UserProfileImgProps) => {
   const onError = () => setSrc('https://khula.co.za/images/user.png');
   return (
     <div
-      className="f-10 pointer"
+      className="f-10"
       style={{width: size, height: size, display: 'contents'}}
-      onClick={() => NavigationService.navigate('/profile')}
     >
       <img
         alt="user-profile"

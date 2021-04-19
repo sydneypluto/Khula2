@@ -1,15 +1,19 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
-import {apiADDTEAMMEMBER} from 'constants/Api';
+import {apiADDTEAMMEMBER, apiGETACTIVEDEPOTS} from 'constants/Api';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Loader from 'components/Loader/Loader';
 import {
+  IDepot,
   IGenericResponse,
   ISupplierUserInput,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
+import {Button, FormControlLabel, Checkbox} from '@material-ui/core';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import {_ToTitleCase} from 'constants/index';
 
 type AddTeamMemberProps = {
   user: ISupplierUserProfile;
@@ -20,6 +24,8 @@ type AddTeamMemberProps = {
  */
 class AddTeamMember extends React.Component<AddTeamMemberProps> {
   state = {
+    isLoadingDepots: false,
+    allDepots: [],
     name: '',
     surname: '',
     email: '',
@@ -30,11 +36,35 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     passwordError: '',
     confirmPassword: '',
     confirmPasswordError: '',
+    canViewOrdersAcrossAllDepots: false,
+    depot: undefined,
     shouldShowSuccess: false,
     isLoading: false,
   };
 
-  componentDidMount() {}
+  componentDidMount() {
+    const {user} = this.props;
+    this.setState({depot: user.depot}, () => {
+      if (user.canViewOrdersAcrossAllDepots) {
+        this.setState({isLoadingDepots: true}, () => {
+          apiGETACTIVEDEPOTS()
+            .then((allDepots) => {
+              const user = this.props.user;
+              this.setState({
+                isLoadingDepots: false,
+                allDepots,
+                depot: user.depot,
+              });
+            })
+            .catch((error) => {
+              alert('Error loading order details');
+              console.error(error);
+              this.setState({isLoadingDepots: false, allDepots: []});
+            });
+        });
+      }
+    });
+  }
 
   handleText(e: any) {
     const input = e.target;
@@ -48,6 +78,23 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     raTOGGLESIDEPANEL(false, null);
   }
 
+  depotLatLong(depot: IDepot) {
+    return depot.latitude + ',' + depot.longitude;
+  }
+
+  depotAddress(depot: IDepot) {
+    return [
+      depot.address1,
+      depot.address2,
+      depot.address3,
+      depot.address4,
+      depot.address5,
+    ]
+      .filter((line) => !!line)
+      .map((line) => _ToTitleCase(line))
+      .join(', ');
+  }
+
   submit() {
     const {user} = this.props;
     this.setState({isLoading: true}, () => {
@@ -58,10 +105,18 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
         email: this.state.email,
         phone: this.state.phone,
         password: this.state.password,
-        address: '',
+        address: this.state.depot
+          ? this.depotAddress(this.state.depot || user.depot!)
+          : undefined,
         isActive: true,
-        latlong: '',
-        depotId: user.depot ? parseInt(String(user.depot.id)) : undefined,
+        latlong: this.state.depot
+          ? this.depotLatLong(this.state.depot || user.depot!)
+          : undefined,
+        depotId: this.state.canViewOrdersAcrossAllDepots
+          ? 1
+          : // @ts-ignore
+            parseInt(this.state.depot?.id),
+        canViewOrdersAcrossAllDepots: this.state.canViewOrdersAcrossAllDepots,
       };
       apiADDTEAMMEMBER(teamMember)
         .then((data: IGenericResponse) => {
@@ -128,6 +183,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
 
   render() {
     const {
+      allDepots,
       name,
       surname,
       email,
@@ -139,8 +195,19 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
       confirmPassword,
       confirmPasswordError,
       shouldShowSuccess,
+      canViewOrdersAcrossAllDepots,
+      depot,
       isLoading,
+      isLoadingDepots,
     } = this.state;
+    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+
+    if (isLoadingDepots)
+      return (
+        <div className="add-member-container p-8">
+          <Loader />
+        </div>
+      );
 
     return (
       <div className="add-member-container roboto">
@@ -211,23 +278,63 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                   value={confirmPassword}
                   onChange={(e) => this.handleText(e)}
                 />
+                {isAdmin && (
+                  <>
+                    <br />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={canViewOrdersAcrossAllDepots}
+                          onChange={(event) =>
+                            this.setState({
+                              canViewOrdersAcrossAllDepots:
+                                event.target.checked,
+                            })
+                          }
+                          color="primary"
+                        />
+                      }
+                      label="Can manage orders across all depots"
+                    />
+                    {!canViewOrdersAcrossAllDepots && (
+                      <>
+                        <br />
+                        <Autocomplete
+                          id="depots"
+                          disableClearable
+                          options={allDepots}
+                          getOptionLabel={(depot: IDepot) => depot.name}
+                          size="small"
+                          value={depot}
+                          onChange={(event, depot) => this.setState({depot})}
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              size="small"
+                              variant="outlined"
+                            />
+                          )}
+                        />
+                      </>
+                    )}
+                  </>
+                )}
               </form>
               <div className="btns row">
-                <div
-                  className="bck-btn next-btn white-btn pointer"
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
                   onClick={() => this.cancel()}
                 >
                   Cancel
-                </div>
-                <div
-                  className="bck-btn next-btn pointer"
+                </Button>
+                <Button
+                  className={'primary-btn'}
+                  variant="contained"
                   onClick={() => this.validate()}
-                  style={{
-                    backgroundColor: this.fieldsCompleted() ? '' : '#c7c7c7',
-                  }}
                 >
                   {isLoading ? <Loader secondary /> : 'Add to team'}
-                </div>
+                </Button>
               </div>
             </div>
           </div>

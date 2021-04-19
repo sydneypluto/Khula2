@@ -8,6 +8,7 @@ const environment: any = process.env.REACT_APP_ENV
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;
 export const GRAPH_API = config[environment].graphApi;
 export const GOOGLE_API_KEY = 'AIzaSyAqjBK8fP6gSGZS9oocUYv-bDM-b88cOoo';
+export const FIREBASE_CONFIG = config[environment].firebaseConfig;
 
 export const _GetImagePath = (name: string) =>
   name ? `${IMAGE_API_ROOT}${name.replace(/ /g, '').toLowerCase()}.png` : '';
@@ -48,4 +49,5 @@ export enum ESidePanelView {
   EDIT_TEAM_MEMBER = 'edit_team_member',
   REMOVE_TEAM_MEMBER = 'remove_team_member',
   ORDER_DETAIL = 'order_chat',
+  QUOTE_DETAIL = 'quote_chat',
 }

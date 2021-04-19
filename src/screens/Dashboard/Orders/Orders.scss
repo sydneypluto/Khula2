@@ -3,6 +3,11 @@ $table-font-colour: $secondary-grey;
 
 .orders-container {
   margin:2rem;
+  margin-bottom: 100px;
+
+  .hidden{
+    visibility: hidden;
+  }
 
   .orders-title{
     font-size:1.4rem;
@@ -90,9 +95,9 @@ $table-font-colour: $secondary-grey;
         border: none !important;
       }
 
-      .order-row:hover{
-        background-color: $hover-background;
-      }
+    .order-row:hover{
+      background-color: $hover-background;
+    }
 
       .farmer-col{
         display: flex;
@@ -157,8 +162,15 @@ $table-font-colour: $secondary-grey;
     justify-content: space-evenly;
   }
 
+  .order-detail-column{
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+
   .farm-information-container, .order-products-container, .order-chat-container{
-    width: 100%;
 
     .heading{
       font-size: .875rem;
@@ -174,11 +186,18 @@ $table-font-colour: $secondary-grey;
     }
   }
 
+  .order-products-header-container{
+    padding: 1rem;
+  }
+
   .farm-information-container{
     font-size: .875rem;
+    position: -webkit-sticky; /* Safari */
+    position: sticky;
+    top: 0;
 
     .farm-information-card{
-      width: 100%;
+
     }
 
   }
@@ -186,32 +205,39 @@ $table-font-colour: $secondary-grey;
 
 .order-products-container{
 
+  .hidden{
+    visibility: hidden;
+  }
+
   .order-products-table-container{
     display: flex;
     flex-direction: column;
-    width: 100%;
-    border: 1px solid rgba(0, 0, 0, 0.12);
     border-radius: 4px;
     padding: 0.5rem;
     padding-bottom: 2rem;
 
-    .button-row{
+    .header-row{
       display: flex;
       flex-direction: row;
-      justify-content: flex-start;
-      width: 100%;
+      justify-content: space-between;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
 
       button{
         font-size: 0.75rem;
       }
+    }
 
-      .primary-button{
-        color: $khula-green;
-      }
+    .primary-button{
+      color: $khula-green;
     }
 
     .order-products-table{
       width: 100%;
+
+      .order-product-row:hover{
+        background-color: $hover-background;
+      }
 
       .MuiTableCell-root{
         font-size: 0.75rem;
@@ -265,6 +291,7 @@ $table-font-colour: $secondary-grey;
   display: flex;
   flex-direction: column;
   overflow: scroll;
+  overflow-x: hidden;
 
   .order-chat-heading-container{
     width: 100%;
@@ -278,8 +305,7 @@ $table-font-colour: $secondary-grey;
 
   .order-chat-comp-inner{
     padding: 1.5rem;
-    margin-top: 3rem;
-    margin-bottom: 4rem;
+    padding-bottom: 4rem;
     overflow: scroll;
     flex: 1;
     background-color: $bg-color;
@@ -355,8 +381,8 @@ $table-font-colour: $secondary-grey;
   .order-chat-input-container{
     width: 100%;
     background-color: $bg-color;
-    position: absolute;
-    bottom: 0;
+    //position: absolute;
+    //bottom: 0;
     display: flex;
     flex-direction: row;
     padding: 1rem;

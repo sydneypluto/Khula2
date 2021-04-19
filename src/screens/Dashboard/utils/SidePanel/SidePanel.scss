@@ -1,7 +1,8 @@
 @import "./Panels/Panels.scss";
-$container-height:calc(100vh - #{$header-height});
-$panel-width:520px;
-$bg-opacity:0.2;
+$container-height: calc(100vh - #{$header-height});
+$panel-width: 520px;
+$panel-width-wide: 1200px;
+$bg-opacity: 0.2;
 
 .sidepanel-container{
     color: $grey;
@@ -15,6 +16,50 @@ $bg-opacity:0.2;
     -ms-transition: all 0.3s ease-in-out;
     -o-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
+
+    .form{
+        margin: 1.5rem;
+        margin-bottom: 100px;
+        width: 90%;
+
+        .text-input{
+            width: 100%;
+            margin-top: 0.5rem;
+
+            .MuiOutlinedInput-root{
+                background-color: $bg-color;
+            }
+        }
+
+        .MuiAutocomplete-inputRoot {
+            padding: 1rem !important;
+            margin-top: 0.5rem;
+            background-color: $bg-color;
+            font-size: 12px;
+        }
+
+        .btns{
+            margin-top: 2rem;
+            justify-content: flex-end;
+
+            .secondary-btn{
+                background-color: $white;
+                color: $charcoal;
+                margin-right: 1rem;
+            }
+
+            .primary-btn{
+                background-color: $khula-green;
+                color: $white;
+            }
+        }
+    }
+
+    .form .MuiOutlinedInput-input{
+        font-size: 16px;
+        font-weight: 300;
+    }
+
     &.open{
         right: 0;   
     }
@@ -47,6 +92,10 @@ $bg-opacity:0.2;
         position: absolute;
         right: 0;
         height: $container-height;
+
+        &.wide{
+            width: $panel-width-wide;
+        }
     }
 
     .close-ic{

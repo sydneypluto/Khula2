@@ -34,6 +34,7 @@ export default class Sidebar extends React.Component<SidebarProps> {
         <div className="top-btns">
           <SideBarItem to="/" title="Overview" />
           <SideBarItem to="/orders" title="Orders" />
+          <SideBarItem to="/quotes" title="Quotes" />
           <SideBarItem to="/my-team" title="My Team" />
           {/* <SideBarItem to="/my-accounts" title="My Accounts"/>*/}
           {/* <SideBarItem to="/products" title="Products"/>*/}
