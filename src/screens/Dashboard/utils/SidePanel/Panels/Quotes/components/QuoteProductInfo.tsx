@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -38,6 +39,7 @@ export function QuoteProductInfo(props: {
   onLineItemAdd: (lineItem: IFarmInputQuoteLineItem) => any;
   onLineItemRemove: (lineItemId: number) => any;
   onSubmitQuote: () => any;
+  isSubmittingQuote: boolean;
 }) {
   return (
     <div className="order-products-container">
@@ -51,6 +53,7 @@ export function QuoteProductInfo(props: {
         onAdd={(lineItem) => props.onLineItemAdd(lineItem)}
         onRemove={(lineItemId) => props.onLineItemRemove(lineItemId)}
         onSubmit={() => props.onSubmitQuote()}
+        isSubmittingQuote={props.isSubmittingQuote}
       />
     </div>
   );
@@ -63,11 +66,11 @@ function QuoteProductsTable(props: {
   onAdd: (lineItem: IFarmInputQuoteLineItem) => any;
   onRemove: (lineItemId: number) => any;
   onSubmit: () => any;
+  isSubmittingQuote: boolean;
 }) {
   const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
     props.quote.lineItems.map((lineItem) => ({...lineItem})),
   );
-  const [canSubmitQuote, setCanSubmitQuote] = React.useState(false);
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [editIndex, setEditIndex] = useState(-1);
   const [newProduct, setNewProduct] = useState<IFarmInputProduct | undefined>();
@@ -82,7 +85,8 @@ function QuoteProductsTable(props: {
   const isEditing = editIndex > -1;
   const isAdding = editIndex === lineItems.length;
   const currLineItems = cloneLineItems();
-  const canEdit = props.quote.state !== 'ACCEPTED';
+  const canEdit =
+    props.quote.state !== 'REJECTED' && props.quote.state !== 'ACCEPTED';
 
   if (isAdding) {
     const addingLineItem: IFarmInputQuoteLineItem = {
@@ -175,13 +179,11 @@ function QuoteProductsTable(props: {
     }
 
     setLineItems(updatedLineItems);
-    setCanSubmitQuote(true);
     cancelOrderEdit();
   }
 
   function submitQuote() {
     props.onSubmit();
-    setCanSubmitQuote(false);
   }
 
   function onConfirmRemove(lineItemIndex: number) {
@@ -200,7 +202,6 @@ function QuoteProductsTable(props: {
       (item, index) => index !== confirmRemoveIndex,
     );
     setLineItems(updatedLineItems);
-    setCanSubmitQuote(true);
     props.onRemove(lineItemId);
     handleCancelRemove();
   }
@@ -215,7 +216,7 @@ function QuoteProductsTable(props: {
     <div className="order-products-table-container">
       <Box className="header-row">
         <Chip label={props.quote.formattedState} variant="outlined" />
-        {canSubmitQuote && canEdit && (
+        {canEdit && !props.isSubmittingQuote && (
           <Button
             className="primary-button"
             size="small"
@@ -224,6 +225,7 @@ function QuoteProductsTable(props: {
             Submit Quote
           </Button>
         )}
+        {props.isSubmittingQuote && <CircularProgress size={20} />}
       </Box>
       <TableContainer className="order-products-table">
         <Table
