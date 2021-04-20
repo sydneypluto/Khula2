@@ -177,12 +177,16 @@ export const QuotesTable = (props: {
   const numDepots = new Set(uniqueDepots).size;
   const showDepotColumn = numDepots > 1;
 
-  function FilterButton(props: {filterField: string; filterValue: string}) {
+  function FilterButton(props: {
+    filterField: string;
+    filterValue: string;
+    isLastButton?: boolean;
+  }) {
     return (
       <Button
         variant="contained"
         size="small"
-        style={{marginRight: '0.5rem'}}
+        style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
         className={
           filterField === props.filterField && filterValue === props.filterValue
             ? 'selected-filter'
@@ -226,6 +230,7 @@ export const QuotesTable = (props: {
           <FilterButton
             filterField={'formattedState'}
             filterValue={'Accepted'}
+            isLastButton={true}
           />
         </div>
       </div>
