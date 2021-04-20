@@ -13,9 +13,12 @@ import Vouchers from './Vouchers/Vouchers';
 import {Team} from 'screens/Dashboard/Team/Team';
 import Intercom from 'screens/Dashboard/utils/Intercom';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
+import {ISupplierUserProfile} from 'constants/interfaces';
+import {connect} from 'react-redux';
 
 type DashboardProps = {
   history?: any;
+  user: ISupplierUserProfile;
 };
 
 /**
@@ -43,7 +46,9 @@ class Dashboard extends React.Component<DashboardProps> {
               <Route path="/" exact component={Overview} />
               <Route path="/my-accounts" exact component={Accounts} />
               <Route path="/orders" exact component={Orders} />
-              <Route path="/quotes" exact component={Quotes} />
+              {this.props.user.canViewOrdersAcrossAllDepots && (
+                <Route path="/quotes" exact component={Quotes} />
+              )}
               <Route path="/products" exact component={Products} />
               <Route path="/your-farmers" exact component={Farmers} />
               <Route path="/analytics" exact component={Analytics} />
@@ -60,4 +65,10 @@ class Dashboard extends React.Component<DashboardProps> {
   }
 }
 
-export default Dashboard;
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+
+export default connect(mapStateToProps)(Dashboard);
