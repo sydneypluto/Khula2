@@ -14,8 +14,10 @@ import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
+import RefreshIcon from '@material-ui/icons/Refresh';
 import {
   Button,
+  CircularProgress,
   IconButton,
   InputBase,
   TableFooter,
@@ -75,6 +77,8 @@ export const QuotesTable = (props: {
   quotes: IFarmInputQuote[];
   onQuoteSelect: (quote: IFarmInputQuote) => any;
   onQuoteChat: (quote: IFarmInputQuote) => any;
+  onRefresh: () => any;
+  isRefreshing: boolean;
 }) => {
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
@@ -202,6 +206,18 @@ export const QuotesTable = (props: {
   return (
     <div>
       <div className="quotes-table-header-container">
+        <Button
+          variant="contained"
+          size="small"
+          className="unselected-filter"
+          onClick={() => props.onRefresh()}
+        >
+          {props.isRefreshing ? (
+            <CircularProgress size={20} />
+          ) : (
+            <RefreshIcon />
+          )}
+        </Button>
         <Paper component="form" className="quotes-table-search-container">
           <InputBase
             className="quotes-table-search-input"
