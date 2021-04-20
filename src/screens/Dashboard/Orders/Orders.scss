@@ -42,6 +42,9 @@ $table-font-colour: $secondary-grey;
         align-items: center;
         width: 500px;
         padding: 0.25rem;
+        flex: 1;
+        margin-left: 0.5rem;
+        margin-right: 0.5rem;
 
         .orders-table-search-input{
           color: $charcoal;

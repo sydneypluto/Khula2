@@ -503,22 +503,98 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
       const variables = {};
       graphqlRequestHandler('farmInputQuotations', query, variables, headers)
         .then((quotes: IFarmInputQuote[]) => {
-          quotes.forEach((quote: any) => {
-            quote.id = parseInt(quote.id);
-            quote.formattedState = _ToTitleCase(
-              quote.state.replaceAll('_', ' '),
-            );
-            quote.deliveryType = quote.isForDelivery
-              ? 'Delivery'
-              : 'Collection';
-          });
-          resolve(quotes);
+          const mappedQuotes = quotes.map(mapQuoteResponse);
+          resolve(mappedQuotes);
         })
         .catch((error) => {
           reject(error);
         });
     });
   });
+}
+
+export async function apiGETDEPOTQUOTE(
+  quoteId: number,
+): Promise<IFarmInputQuote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variable($quoteId: ID!){
+              farmInputQuotation(quotationId: $quoteId){
+                  id
+                  quoteNumber
+                  insertedOn
+                  updateDate
+                  latitude
+                  longitude
+                  address
+                  total
+                  isForDelivery
+                  state
+                  lineItems{
+                      id
+                      retailPrice
+                      price
+                      originalQuantity
+                      quantity
+                      product{
+                          id
+                          name
+                          category
+                          stockCode
+                          size
+                          price
+                          measurement
+                          grade
+                          activeIngredient
+                          tradeName
+                          image
+                      }
+                  }
+                  farmer{
+                      id
+                      name
+                      surname
+                      email
+                      phone
+                      image
+                      farm{
+                          id
+                          name
+                          sizeHectares
+                          type
+                          turnover
+                          numberOfEmployees
+                          province
+                      }
+                  }
+                  depot{
+                      name
+                  }
+              } 
+          }`;
+      graphqlRequestHandler('farmInputQuotation', query, variables, headers)
+        .then((quote: IFarmInputQuote) => {
+          resolve(mapQuoteResponse(quote));
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+function mapQuoteResponse(quote: any): IFarmInputQuote {
+  return {
+    ...quote,
+    id: parseInt(quote.id),
+    formattedState: _ToTitleCase(quote.state.replaceAll('_', ' ')),
+    deliveryType: quote.isForDelivery ? 'Delivery' : 'Collection',
+  };
 }
 
 export async function apiUPDATEQUOTELINEITEM(

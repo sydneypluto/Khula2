@@ -4,7 +4,11 @@ import {raSETUSER} from 'appredux/actions';
 import {lshREMOVEAUTH} from 'constants/LocalStorageService';
 import NavigationService from 'constants/NavigationService';
 import {Paper} from '@material-ui/core';
+import {ISupplierUserProfile} from 'constants/interfaces';
+import {connect} from 'react-redux';
+
 type SidebarProps = {
+  user: ISupplierUserProfile;
   open?: boolean;
   toggle?: (prop?: boolean) => any;
 };
@@ -12,7 +16,7 @@ type SidebarProps = {
 /**
  * Sidebar component for navigation
  */
-export default class Sidebar extends React.Component<SidebarProps> {
+class Sidebar extends React.Component<SidebarProps> {
   state: {
     sidebarOpen: boolean;
   } = {
@@ -34,7 +38,9 @@ export default class Sidebar extends React.Component<SidebarProps> {
         <div className="top-btns">
           <SideBarItem to="/" title="Overview" />
           <SideBarItem to="/orders" title="Orders" />
-          <SideBarItem to="/quotes" title="Quotes" />
+          {this.props.user.canViewOrdersAcrossAllDepots && (
+            <SideBarItem to="/quotes" title="Quotes" />
+          )}
           <SideBarItem to="/my-team" title="My Team" />
           {/* <SideBarItem to="/my-accounts" title="My Accounts"/>*/}
           {/* <SideBarItem to="/products" title="Products"/>*/}
@@ -56,3 +62,10 @@ export default class Sidebar extends React.Component<SidebarProps> {
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Sidebar);

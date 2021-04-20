@@ -16,6 +16,7 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import {
   Button,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -30,6 +31,7 @@ import {
 import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
 import {useLocation} from 'react-router-dom';
+import RefreshIcon from '@material-ui/icons/Refresh';
 
 interface Row extends IFarmInputInvoice {
   depotName: string;
@@ -88,6 +90,8 @@ export const OrdersTable = (props: {
   invoices: IFarmInputInvoice[];
   onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
   onInvoiceChat: (invoice: IFarmInputInvoice) => any;
+  onRefresh: () => any;
+  isRefreshing: boolean;
 }) => {
   const query = useQuery();
   const [hoverIndex, setHoverIndex] = React.useState(-1);
@@ -204,6 +208,18 @@ export const OrdersTable = (props: {
   return (
     <div>
       <div className="orders-table-header-container">
+        <Button
+          variant="contained"
+          size="small"
+          className="unselected-filter"
+          onClick={() => props.onRefresh()}
+        >
+          {props.isRefreshing ? (
+            <CircularProgress size={20} />
+          ) : (
+            <RefreshIcon />
+          )}
+        </Button>
         <Paper component="form" className="orders-table-search-container">
           <InputBase
             className="orders-table-search-input"
