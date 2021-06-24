@@ -34,13 +34,13 @@
             align-items: center;
 
             .logo {
-                margin-left: 2rem;
+                margin-left: 1rem;
                 display: flex;
                 align-items: center;
                 height: $header-height;
 
                 img {
-                    height: 80%;
+                    height: 50%;
                     object-fit: contain;
                 }
             }

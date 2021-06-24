@@ -11,6 +11,7 @@ import {FarmInformation} from 'screens/Dashboard/utils/SidePanel/Panels/Orders/c
 import {
   apiADDQUOTELINEITEM,
   apiDELETEQUOTELINEITEM,
+  apiGETDEPOTQUOTE,
   apiGETINPUTPRODUCTS,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
@@ -18,7 +19,7 @@ import {
   apiUPDATEQUOTELINEITEM,
 } from 'constants/Api';
 import {Loader} from 'components/index';
-import {Paper} from '@material-ui/core';
+import {Paper, Snackbar} from '@material-ui/core';
 import {QuoteProductInfo} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteProductInfo';
 import {QuoteChat} from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/components/QuoteChat';
 
@@ -29,6 +30,7 @@ type QuoteDetailProps = {
 
 class QuoteDetail extends React.Component<QuoteDetailProps> {
   state: {
+    quote?: IFarmInputQuote;
     isLoading: boolean;
     messages: IQuoteMessage[];
     allInputProducts: IFarmInputProduct[]; // todo store all input products in redux store to use across components
@@ -36,7 +38,10 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
     lineItemsToUpdate: IFarmInputQuoteLineItem[];
     lineItemsToAdd: IFarmInputQuoteLineItem[];
     lineItemsToRemove: number[];
+    isSubmittingQuote: boolean;
+    showSubmittedQuoteSnackbar: boolean;
   } = {
+    quote: undefined,
     isLoading: true,
     messages: [],
     allInputProducts: [],
@@ -44,14 +49,19 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
     lineItemsToUpdate: [],
     lineItemsToAdd: [],
     lineItemsToRemove: [],
+    isSubmittingQuote: false,
+    showSubmittedQuoteSnackbar: false,
   };
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      Promise.all([
-        apiGETQUOTEMESSAGES(this.props.quote.id),
-        apiGETINPUTPRODUCTS(),
-      ])
+      this.refreshQuote()
+        .then(() =>
+          Promise.all([
+            apiGETQUOTEMESSAGES(this.props.quote.id),
+            apiGETINPUTPRODUCTS(),
+          ]),
+        )
         .then(([messages, allInputProducts]) => {
           this.setState({isLoading: false, messages, allInputProducts});
         })
@@ -61,6 +71,15 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
           this.setState({isLoading: false, messages: [], allInputProducts: []});
         });
     });
+  }
+
+  refreshQuote(): Promise<void> {
+    return apiGETDEPOTQUOTE(this.props.quote.id)
+      .then((quote) => this.setState({quote}))
+      .catch((failedToFetchQuote) => {
+        console.error('Failed to fetch quote: ', failedToFetchQuote);
+        alert('Error fetching quote. Please try again later');
+      });
   }
 
   refreshMessages() {
@@ -94,15 +113,26 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
       ...updatePromises,
       ...removePromises,
     ];
+    this.setState({isSubmittingQuote: true});
     return Promise.all(allPromises)
-      .catch(() =>
-        alert('Error updating quote details. Please try again later'),
-      )
+      .catch((failedToUpdateQuote) => {
+        console.error(failedToUpdateQuote);
+        throw failedToUpdateQuote;
+      })
       .then(() => apiSUBMITQUOTE(quoteId))
       .catch((failedToSubmitQuote) => {
         console.error('Failed to submit quote: ', failedToSubmitQuote);
+        throw failedToSubmitQuote;
+      })
+      .then(() => this.setState({showSubmittedQuoteSnackbar: true}))
+      .then(() => this.refreshQuote())
+      .catch((err) => {
+        console.error('handleQuoteSubmit err: ', err);
         alert('Error submitting quote. Please try again later');
-      });
+      })
+      .then(() =>
+        setTimeout(() => this.setState({isSubmittingQuote: false}), 500),
+      );
   }
 
   handleAddLineItem(lineItemToAdd: IFarmInputQuoteLineItem): Promise<boolean> {
@@ -158,7 +188,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
   }
 
   render() {
-    const quote = this.props.quote;
+    const quote = this.state.quote;
     const {
       isLoading,
       messages,
@@ -166,9 +196,11 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
       lineItemsToAdd,
       lineItemsToRemove,
       lineItemsToUpdate,
+      isSubmittingQuote,
+      showSubmittedQuoteSnackbar,
     } = this.state;
 
-    return isLoading ? (
+    return isLoading || !quote ? (
       <div className="p-8">
         <Loader />
       </div>
@@ -194,6 +226,7 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
               });
             }}
             onSubmitQuote={() => this.handleQuoteSubmit()}
+            isSubmittingQuote={isSubmittingQuote}
           />
         </Paper>
         <div className="order-detail-column">
@@ -203,6 +236,13 @@ class QuoteDetail extends React.Component<QuoteDetailProps> {
             onMessageSend={(message) => this.handleMessageSend(message)}
           />
         </div>
+        <Snackbar
+          anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+          open={showSubmittedQuoteSnackbar}
+          onClose={() => this.setState({showSubmittedQuoteSnackbar: false})}
+          autoHideDuration={3000}
+          message="Quote submitted"
+        />
       </div>
     );
   }

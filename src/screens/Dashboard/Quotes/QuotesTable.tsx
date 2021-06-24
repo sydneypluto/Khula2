@@ -14,8 +14,10 @@ import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
+import RefreshIcon from '@material-ui/icons/Refresh';
 import {
   Button,
+  CircularProgress,
   IconButton,
   InputBase,
   TableFooter,
@@ -75,6 +77,8 @@ export const QuotesTable = (props: {
   quotes: IFarmInputQuote[];
   onQuoteSelect: (quote: IFarmInputQuote) => any;
   onQuoteChat: (quote: IFarmInputQuote) => any;
+  onRefresh: () => any;
+  isRefreshing: boolean;
 }) => {
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
@@ -177,12 +181,16 @@ export const QuotesTable = (props: {
   const numDepots = new Set(uniqueDepots).size;
   const showDepotColumn = numDepots > 1;
 
-  function FilterButton(props: {filterField: string; filterValue: string}) {
+  function FilterButton(props: {
+    filterField: string;
+    filterValue: string;
+    isLastButton?: boolean;
+  }) {
     return (
       <Button
         variant="contained"
         size="small"
-        style={{marginRight: '0.5rem'}}
+        style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
         className={
           filterField === props.filterField && filterValue === props.filterValue
             ? 'selected-filter'
@@ -198,6 +206,18 @@ export const QuotesTable = (props: {
   return (
     <div>
       <div className="quotes-table-header-container">
+        <Button
+          variant="contained"
+          size="small"
+          className="unselected-filter"
+          onClick={() => props.onRefresh()}
+        >
+          {props.isRefreshing ? (
+            <CircularProgress size={20} />
+          ) : (
+            <RefreshIcon />
+          )}
+        </Button>
         <Paper component="form" className="quotes-table-search-container">
           <InputBase
             className="quotes-table-search-input"
@@ -226,6 +246,7 @@ export const QuotesTable = (props: {
           <FilterButton
             filterField={'formattedState'}
             filterValue={'Accepted'}
+            isLastButton={true}
           />
         </div>
       </div>

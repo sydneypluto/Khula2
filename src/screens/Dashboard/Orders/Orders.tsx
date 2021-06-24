@@ -5,17 +5,19 @@ import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import Loader from 'components/Loader/Loader';
+import {Snackbar} from '@material-ui/core';
 
-/**
- * Component displaying orders screen
- */
 export default class Orders extends React.Component<IRouteScreenProps> {
   state: {
     isLoading: boolean;
     invoices: IFarmInputInvoice[];
+    isRefreshing: boolean;
+    showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
     invoices: [],
+    isRefreshing: false,
+    showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
@@ -32,6 +34,24 @@ export default class Orders extends React.Component<IRouteScreenProps> {
     });
   }
 
+  refreshOrders() {
+    this.setState({isRefreshing: true}, () => {
+      apiGETDEPOTORDERS()
+        .then((invoices: IFarmInputInvoice[]) => {
+          this.setState({
+            invoices,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
+        })
+        .catch((err) => {
+          alert('Error refreshing depot orders');
+          console.error(err);
+          this.setState({invoices: [], isRefreshing: false});
+        });
+    });
+  }
+
   openOrderDetail(invoice: IFarmInputInvoice) {
     const type = {
       panelType: ESidePanelView.ORDER_DETAIL,
@@ -41,7 +61,12 @@ export default class Orders extends React.Component<IRouteScreenProps> {
   }
 
   render() {
-    const {isLoading, invoices} = this.state;
+    const {
+      isLoading,
+      invoices,
+      isRefreshing,
+      showRefreshedSnackbar,
+    } = this.state;
     return (
       <div className="orders-container page-container roboto">
         <div className="orders-title">Orders</div>
@@ -55,6 +80,15 @@ export default class Orders extends React.Component<IRouteScreenProps> {
               invoices={invoices}
               onInvoiceSelect={(invoice) => this.openOrderDetail(invoice)}
               onInvoiceChat={(invoice) => this.openOrderDetail(invoice)}
+              onRefresh={() => this.refreshOrders()}
+              isRefreshing={isRefreshing}
+            />
+            <Snackbar
+              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+              open={showRefreshedSnackbar}
+              onClose={() => this.setState({showRefreshedSnackbar: false})}
+              autoHideDuration={3000}
+              message="Orders refreshed"
             />
           </div>
         )}

@@ -5,6 +5,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import Loader from 'components/Loader/Loader';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
+import {Snackbar} from '@material-ui/core';
 
 /**
  * Component displaying quotes screen
@@ -13,9 +14,13 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
   state: {
     isLoading: boolean;
     quotes: IFarmInputQuote[];
+    isRefreshing: boolean;
+    showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
     quotes: [],
+    isRefreshing: false,
+    showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
@@ -32,6 +37,24 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     });
   }
 
+  refreshQuotes() {
+    this.setState({isRefreshing: true}, () => {
+      apiGETDEPOTQUOTES()
+        .then((quotes: IFarmInputQuote[]) => {
+          this.setState({
+            quotes,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
+        })
+        .catch((err) => {
+          alert('Error refreshing depot quotes');
+          console.error(err);
+          this.setState({quotes: [], isRefreshing: false});
+        });
+    });
+  }
+
   openQuoteDetail(quote: IFarmInputQuote) {
     const type = {
       panelType: ESidePanelView.QUOTE_DETAIL,
@@ -41,7 +64,7 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
   }
 
   render() {
-    const {isLoading, quotes} = this.state;
+    const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
     return (
       <div className="quotes-container page-container roboto">
         <div className="quotes-title">Quotes</div>
@@ -55,6 +78,15 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
               quotes={quotes}
               onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
               onQuoteChat={(quote) => this.openQuoteDetail(quote)}
+              onRefresh={() => this.refreshQuotes()}
+              isRefreshing={isRefreshing}
+            />
+            <Snackbar
+              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+              open={showRefreshedSnackbar}
+              onClose={() => this.setState({showRefreshedSnackbar: false})}
+              autoHideDuration={3000}
+              message="Quotes refreshed"
             />
           </div>
         )}
