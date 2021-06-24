@@ -39,8 +39,8 @@ class Overview extends React.Component<UserDetails> {
                 platform for you.
               </div>
               <div className="overview-banner-subtitle">
-                You can contact us at any time on supplier@khula.co.za or +27 79
-                190 8903
+                You can contact us at any time on supplier@khula.co.za or +27 72
+                875 5331
               </div>
             </div>
             <div className="overview-banner-partnership-container">
