@@ -445,15 +445,18 @@ export async function apiGETDEPOTORDERS(
   });
 }
 
-export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
+export async function apiGETDEPOTQUOTES(
+  limit?: number,
+): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
+    const variables = {limit};
     return new Promise((resolve, reject) => {
       const query = `
-          query {
-              farmInputQuotations{
+          query variables($limit: Int){
+              farmInputQuotations(limit: $limit){
                   id
                   quoteNumber
                   insertedOn
@@ -506,7 +509,6 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
                   }
               } 
           }`;
-      const variables = {};
       graphqlRequestHandler('farmInputQuotations', query, variables, headers)
         .then((quotes: IFarmInputQuote[]) => {
           const mappedQuotes = quotes.map(mapQuoteResponse);
