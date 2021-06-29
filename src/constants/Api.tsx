@@ -1,5 +1,5 @@
 import {GraphQLClient} from 'graphql-request';
-import {_ToTitleCase, GRAPH_API} from 'constants/index';
+import {_IsLink, _ToTitleCase, GRAPH_API} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -429,6 +429,9 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
               invoice.orderStatus.find(
                 (item) => item.status === 'IN_PROGRESS',
               ) || invoice.orderStatus[0];
+            if (!_IsLink(invoice.farmer?.image)) {
+              invoice.farmer.image = '';
+            }
           });
           resolve(invoices);
         })
@@ -589,6 +592,9 @@ export async function apiGETDEPOTQUOTE(
 }
 
 function mapQuoteResponse(quote: any): IFarmInputQuote {
+  if (!_IsLink(quote.farmer?.image)) {
+    quote.farmer.image = '';
+  }
   return {
     ...quote,
     id: parseInt(quote.id),
