@@ -25,9 +25,10 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTQUOTES()
+      apiGETDEPOTQUOTES(10)
         .then((quotes: IFarmInputQuote[]) => {
           this.setState({quotes, isLoading: false});
+          this.refreshQuotes();
         })
         .catch((err) => {
           alert('Error loading depot quotes');

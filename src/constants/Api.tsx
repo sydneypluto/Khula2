@@ -1,5 +1,5 @@
 import {GraphQLClient} from 'graphql-request';
-import {_ToTitleCase, GRAPH_API} from 'constants/index';
+import {_IsLink, _ToTitleCase, GRAPH_API} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -347,17 +347,21 @@ export async function apiDELETETEAMMEMBER(
 
 /**
  * Api to get depot orders
+ * @param {number} limit
  * @return {Promise}
  */
-export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
+export async function apiGETDEPOTORDERS(
+  limit?: number,
+): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
+    const variables = {limit};
     return new Promise((resolve, reject) => {
       const query = `
-                query {
-                    farmInputInvoicesAtDepot{
+                query variables($limit: Int){
+                    farmInputInvoicesAtDepot(limit: $limit){
                         id
                         invoiceNumber
                         insertedDate
@@ -416,7 +420,6 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
                         }
                     } 
                 }`;
-      const variables = {};
       graphqlRequestHandler(
         'farmInputInvoicesAtDepot',
         query,
@@ -429,6 +432,9 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
               invoice.orderStatus.find(
                 (item) => item.status === 'IN_PROGRESS',
               ) || invoice.orderStatus[0];
+            if (!_IsLink(invoice.farmer?.image)) {
+              invoice.farmer.image = '';
+            }
           });
           resolve(invoices);
         })
@@ -439,15 +445,18 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
   });
 }
 
-export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
+export async function apiGETDEPOTQUOTES(
+  limit?: number,
+): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
+    const variables = {limit};
     return new Promise((resolve, reject) => {
       const query = `
-          query {
-              farmInputQuotations{
+          query variables($limit: Int){
+              farmInputQuotations(limit: $limit){
                   id
                   quoteNumber
                   insertedOn
@@ -500,7 +509,6 @@ export async function apiGETDEPOTQUOTES(): Promise<IFarmInputQuote[]> {
                   }
               } 
           }`;
-      const variables = {};
       graphqlRequestHandler('farmInputQuotations', query, variables, headers)
         .then((quotes: IFarmInputQuote[]) => {
           const mappedQuotes = quotes.map(mapQuoteResponse);
@@ -589,6 +597,9 @@ export async function apiGETDEPOTQUOTE(
 }
 
 function mapQuoteResponse(quote: any): IFarmInputQuote {
+  if (!_IsLink(quote.farmer?.image)) {
+    quote.farmer.image = '';
+  }
   return {
     ...quote,
     id: parseInt(quote.id),
