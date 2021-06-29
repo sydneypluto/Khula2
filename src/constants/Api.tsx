@@ -347,17 +347,21 @@ export async function apiDELETETEAMMEMBER(
 
 /**
  * Api to get depot orders
+ * @param {number} limit
  * @return {Promise}
  */
-export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
+export async function apiGETDEPOTORDERS(
+  limit?: number,
+): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
+    const variables = {limit};
     return new Promise((resolve, reject) => {
       const query = `
-                query {
-                    farmInputInvoicesAtDepot{
+                query variables($limit: Int){
+                    farmInputInvoicesAtDepot(limit: $limit){
                         id
                         invoiceNumber
                         insertedDate
@@ -416,7 +420,6 @@ export async function apiGETDEPOTORDERS(): Promise<IFarmInputInvoice[]> {
                         }
                     } 
                 }`;
-      const variables = {};
       graphqlRequestHandler(
         'farmInputInvoicesAtDepot',
         query,

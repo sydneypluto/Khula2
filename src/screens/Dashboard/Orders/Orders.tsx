@@ -22,9 +22,10 @@ export default class Orders extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS()
+      apiGETDEPOTORDERS(10)
         .then((invoices: IFarmInputInvoice[]) => {
           this.setState({invoices, isLoading: false});
+          this.refreshOrders();
         })
         .catch((err) => {
           alert('Error loading depot orders');
