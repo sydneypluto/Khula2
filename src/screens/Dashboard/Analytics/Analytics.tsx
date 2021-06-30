@@ -25,14 +25,14 @@ enum DateRange {
   TODAY,
   THIS_WEEK,
   THIS_MONTH,
+  THIS_YEAR,
   LAST_7_DAYS,
   LAST_30_DAYS,
+  ALL_TIME,
 }
 
 export default function Analytics(props: IRouteScreenProps) {
-  const [dateRangeId, setDateRangeId] = useState<DateRange>(
-    DateRange.THIS_WEEK,
-  );
+  const [dateRangeId, setDateRangeId] = useState<DateRange>(DateRange.ALL_TIME);
   const [startDate, setStartDate] = useState<Moment | null>();
   const [endDate, setEndDate] = useState<Moment | null>();
   const [stats, setStats] = useState<IDepotStatistics>();
@@ -65,6 +65,11 @@ export default function Analytics(props: IRouteScreenProps) {
         setEndDate(moment().endOf('month'));
         break;
       }
+      case DateRange.THIS_YEAR: {
+        setStartDate(moment().startOf('year'));
+        setEndDate(moment().endOf('year'));
+        break;
+      }
       case DateRange.LAST_7_DAYS: {
         setStartDate(moment().subtract(7, 'days').startOf('day'));
         setEndDate(moment().endOf('day'));
@@ -72,6 +77,11 @@ export default function Analytics(props: IRouteScreenProps) {
       }
       case DateRange.LAST_30_DAYS: {
         setStartDate(moment().subtract(30, 'days').startOf('day'));
+        setEndDate(moment().endOf('day'));
+        break;
+      }
+      case DateRange.ALL_TIME: {
+        setStartDate(moment('2017-01-01T00:00:00'));
         setEndDate(moment().endOf('day'));
         break;
       }
@@ -101,8 +111,10 @@ export default function Analytics(props: IRouteScreenProps) {
             <MenuItem value={DateRange.TODAY}>Today</MenuItem>
             <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
             <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
+            <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
             <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
             <MenuItem value={DateRange.LAST_30_DAYS}>Last 30 Days</MenuItem>
+            <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
           </Select>
           <KeyboardDatePicker
             disableToolbar
