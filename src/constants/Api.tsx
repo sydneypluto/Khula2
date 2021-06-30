@@ -9,6 +9,7 @@ import NavigationService from './NavigationService';
 import {
   IAuthResponse,
   IDepot,
+  IDepotStatistics,
   IFarmInputInvoice,
   IFarmInputProduct,
   IFarmInputQuote,
@@ -1147,4 +1148,56 @@ function mapQuoteMessage(response: any): IQuoteMessage {
     date: new Date(response.sent),
   };
   return quoteMessage;
+}
+
+export async function apiGetDepotStatistics(
+  startDate?: Date,
+  endDate?: Date,
+  depotId?: number,
+): Promise<IDepotStatistics> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      startDate: startDate?.toString(),
+      endDate: endDate?.toString(),
+      depotId: depotId,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($startDate: String, $endDate: String, $depotId: ID){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotId: $depotId){
+              startDate
+              endDate
+              depot{
+                id
+                name
+              }
+              
+              invoicesTotal
+              invoicesCount
+              
+              paidInvoicesTotal
+              unpaidInvoicesTotal
+              paidInvoicesCount
+              unpaidInvoicesCount
+              
+              completedInvoicesTotal
+              incompleteInvoicesTotal
+              completedInvoicesCount
+              incompleteInvoicesCount
+            }
+          }`;
+      graphqlRequestHandler('depotStatistics', query, variables, headers)
+        .then((stats: IDepotStatistics) => {
+          stats.startDate = new Date(stats.startDate);
+          stats.endDate = new Date(stats.endDate);
+          resolve(stats);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
 }

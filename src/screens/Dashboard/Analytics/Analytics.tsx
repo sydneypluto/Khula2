@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {IRouteScreenProps} from 'constants/interfaces';
+import {IDepotStatistics, IRouteScreenProps} from 'constants/interfaces';
 import {
   Box,
   Grid,
@@ -7,6 +7,7 @@ import {
   MenuItem,
   Paper,
   Select,
+  Typography,
 } from '@material-ui/core';
 import {
   MuiPickersUtilsProvider,
@@ -14,6 +15,9 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
+import Loader from 'components/Loader/Loader';
+import {_NumberWithSpaces} from 'constants/index';
+import {apiGetDepotStatistics} from 'constants/Api';
 
 enum DateRange {
   NONE,
@@ -26,27 +30,23 @@ enum DateRange {
 }
 
 export default function Analytics(props: IRouteScreenProps) {
-  const useStyles = makeStyles((theme) => ({
-    formControl: {
-      margin: theme.spacing(1),
-      minWidth: 120,
-    },
-    selectEmpty: {
-      marginTop: theme.spacing(2),
-    },
-    paper: {
-      padding: theme.spacing(2),
-      textAlign: 'center',
-      color: theme.palette.text.secondary,
-    },
-  }));
-  const classes = useStyles();
-
   const [dateRangeId, setDateRangeId] = useState<DateRange>(
     DateRange.THIS_WEEK,
   );
   const [startDate, setStartDate] = useState<Moment | null>();
   const [endDate, setEndDate] = useState<Moment | null>();
+  const [stats, setStats] = useState<IDepotStatistics>();
+
+  useEffect(() => {
+    apiGetDepotStatistics(startDate?.toDate(), endDate?.toDate())
+      .then(setStats)
+      .catch((err) => {
+        console.error('Failed to fetch depot statistics', err);
+        alert(
+          'Failed to fetch analytics at the moment. Please try again later',
+        );
+      });
+  }, [startDate?.toDate().toString(), endDate?.toDate().toString()]);
 
   useEffect(() => {
     switch (dateRangeId) {
@@ -122,29 +122,76 @@ export default function Analytics(props: IRouteScreenProps) {
           />
         </Box>
       </MuiPickersUtilsProvider>
-      <Grid container spacing={3}>
-        <Grid item xs={12}>
-          <Paper className={classes.paper}>xs=12</Paper>
+      {!stats ? (
+        <Loader />
+      ) : (
+        <Grid container spacing={3}>
+          <StatCard
+            heading={'Order Total'}
+            value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
+            wide
+          />
+          <StatCard
+            heading={'Orders'}
+            value={stats.invoicesCount.toString()}
+            wide
+          />
+          <StatCard
+            heading={'Paid Orders Total'}
+            value={'R ' + _NumberWithSpaces(stats.paidInvoicesTotal)}
+          />
+          <StatCard
+            heading={'Paid Orders'}
+            value={stats.paidInvoicesCount.toString()}
+          />
+          <StatCard
+            heading={'Completed Orders Total'}
+            value={'R ' + _NumberWithSpaces(stats.completedInvoicesTotal)}
+          />
+          <StatCard
+            heading={'Complete Orders'}
+            value={stats.completedInvoicesCount.toString()}
+          />
+          <StatCard
+            heading={'Unpaid Orders Total'}
+            value={'R ' + _NumberWithSpaces(stats.unpaidInvoicesTotal)}
+          />
+          <StatCard
+            heading={'Unpaid Orders'}
+            value={stats.unpaidInvoicesCount.toString()}
+          />
+          <StatCard
+            heading={'Incomplete Orders Total'}
+            value={'R ' + _NumberWithSpaces(stats.incompleteInvoicesTotal)}
+          />
+          <StatCard
+            heading={'Incomplete Orders'}
+            value={stats.incompleteInvoicesCount.toString()}
+          />
         </Grid>
-        <Grid item xs={6}>
-          <Paper className={classes.paper}>xs=6</Paper>
-        </Grid>
-        <Grid item xs={6}>
-          <Paper className={classes.paper}>xs=6</Paper>
-        </Grid>
-        <Grid item xs={3}>
-          <Paper className={classes.paper}>xs=3</Paper>
-        </Grid>
-        <Grid item xs={3}>
-          <Paper className={classes.paper}>xs=3</Paper>
-        </Grid>
-        <Grid item xs={3}>
-          <Paper className={classes.paper}>xs=3</Paper>
-        </Grid>
-        <Grid item xs={3}>
-          <Paper className={classes.paper}>xs=3</Paper>
-        </Grid>
-      </Grid>
+      )}
     </div>
+  );
+}
+
+function StatCard(props: {heading: string; value: string; wide?: boolean}) {
+  const useStyles = makeStyles((theme) => ({
+    paper: {
+      padding: theme.spacing(2),
+      color: theme.palette.text.secondary,
+    },
+  }));
+  const classes = useStyles();
+  return (
+    <Grid item xs={props.wide ? 6 : 3}>
+      <Paper className={classes.paper}>
+        <Typography variant="subtitle1" gutterBottom>
+          {props.heading}
+        </Typography>
+        <Typography variant="h5" gutterBottom>
+          {props.value}
+        </Typography>
+      </Paper>
+    </Grid>
   );
 }

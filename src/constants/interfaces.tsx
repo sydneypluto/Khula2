@@ -466,3 +466,19 @@ export interface IQuoteMessage {
   message: string;
   senderType: 'FARMER' | 'SUPPLIER';
 }
+
+export interface IDepotStatistics {
+  startDate: Date;
+  endDate: Date;
+  depot?: IDepot;
+  invoicesTotal: number;
+  invoicesCount: number;
+  paidInvoicesTotal: number;
+  paidInvoicesCount: number;
+  unpaidInvoicesTotal: number;
+  unpaidInvoicesCount: number;
+  completedInvoicesTotal: number;
+  completedInvoicesCount: number;
+  incompleteInvoicesTotal: number;
+  incompleteInvoicesCount: number;
+}
