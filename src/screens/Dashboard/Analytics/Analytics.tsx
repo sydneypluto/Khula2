@@ -101,10 +101,11 @@ export default function Analytics(props: IRouteScreenProps) {
     <div className="analytics-container page-container roboto">
       <div className="analytics-title">Analytics</div>
       <MuiPickersUtilsProvider utils={MomentUtils}>
-        <Box>
+        <Box flex={'row'} alignContent={'center'}>
           <Select
             value={dateRangeId}
             onChange={(event: any) => setDateRangeId(event.target.value)}
+            className={'date-range-select'}
           >
             <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
             <MenuItem value={DateRange.CUSTOM}>Custom Date Range</MenuItem>
@@ -120,17 +121,17 @@ export default function Analytics(props: IRouteScreenProps) {
             disableToolbar
             variant="inline"
             format="DD/MM/yyyy"
-            margin="normal"
             value={startDate}
             onChange={handleSetStartDate}
+            className={'date-picker'}
           />
           <KeyboardDatePicker
             disableToolbar
             variant="inline"
             format="DD/MM/yyyy"
-            margin="normal"
             value={endDate}
             onChange={handleSetEndDate}
+            className={'date-picker'}
           />
         </Box>
       </MuiPickersUtilsProvider>
@@ -138,6 +139,7 @@ export default function Analytics(props: IRouteScreenProps) {
         <Loader />
       ) : (
         <Box>
+          <Box pt={2} />
           <Typography variant="h6" gutterBottom>
             Orders
           </Typography>

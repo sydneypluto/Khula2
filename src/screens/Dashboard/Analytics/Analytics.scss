@@ -8,4 +8,14 @@
     color: $khula-charcoal;
   }
 
+  .date-range-select{
+    .MuiSelect-select.MuiSelect-select{
+      width: 12rem;
+    }
+    margin-right: 0.5rem;
+  }
+
+  .date-picker{
+    padding-right: 0.5rem;
+  }
 }
