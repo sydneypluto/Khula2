@@ -49,9 +49,11 @@ class Dashboard extends React.Component<DashboardProps> {
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/quotes" exact component={Quotes} />
               )}
+              {this.props.user.canViewOrdersAcrossAllDepots && (
+                <Route path="/analytics" exact component={Analytics} />
+              )}
               <Route path="/products" exact component={Products} />
               <Route path="/your-farmers" exact component={Farmers} />
-              <Route path="/analytics" exact component={Analytics} />
               <Route path="/vouchers" exact component={Vouchers} />
               <Route path="/my-team" exact component={Team} />
             </Switch>
