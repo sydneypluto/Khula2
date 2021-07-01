@@ -1177,16 +1177,25 @@ export async function apiGetDepotStatistics(
               
               invoicesTotal
               invoicesCount
-              
               paidInvoicesTotal
               unpaidInvoicesTotal
               paidInvoicesCount
               unpaidInvoicesCount
-              
               completedInvoicesTotal
               incompleteInvoicesTotal
               completedInvoicesCount
               incompleteInvoicesCount
+              
+              quotesTotal
+              quotesCount
+              pendingQuotesTotal
+              pendingQuotesCount
+              completeQuotesTotal
+              completeQuotesCount
+              expiredQuotesTotal
+              expiredQuotesCount
+              rejectedQuotesTotal
+              rejectedQuotesCount
             }
           }`;
       graphqlRequestHandler('depotStatistics', query, variables, headers)

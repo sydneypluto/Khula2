@@ -481,4 +481,14 @@ export interface IDepotStatistics {
   completedInvoicesCount: number;
   incompleteInvoicesTotal: number;
   incompleteInvoicesCount: number;
+  quotesTotal: number;
+  quotesCount: number;
+  pendingQuotesTotal: number;
+  pendingQuotesCount: number;
+  completeQuotesTotal: number;
+  completeQuotesCount: number;
+  expiredQuotesTotal: number;
+  expiredQuotesCount: number;
+  rejectedQuotesTotal: number;
+  rejectedQuotesCount: number;
 }

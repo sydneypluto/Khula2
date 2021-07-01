@@ -137,50 +137,103 @@ export default function Analytics(props: IRouteScreenProps) {
       {!stats ? (
         <Loader />
       ) : (
-        <Grid container spacing={3}>
-          <StatCard
-            heading={'Order Total'}
-            value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
-            wide
-          />
-          <StatCard
-            heading={'Orders'}
-            value={stats.invoicesCount.toString()}
-            wide
-          />
-          <StatCard
-            heading={'Paid Orders Total'}
-            value={'R ' + _NumberWithSpaces(stats.paidInvoicesTotal)}
-          />
-          <StatCard
-            heading={'Paid Orders'}
-            value={stats.paidInvoicesCount.toString()}
-          />
-          <StatCard
-            heading={'Completed Orders Total'}
-            value={'R ' + _NumberWithSpaces(stats.completedInvoicesTotal)}
-          />
-          <StatCard
-            heading={'Complete Orders'}
-            value={stats.completedInvoicesCount.toString()}
-          />
-          <StatCard
-            heading={'Unpaid Orders Total'}
-            value={'R ' + _NumberWithSpaces(stats.unpaidInvoicesTotal)}
-          />
-          <StatCard
-            heading={'Unpaid Orders'}
-            value={stats.unpaidInvoicesCount.toString()}
-          />
-          <StatCard
-            heading={'Incomplete Orders Total'}
-            value={'R ' + _NumberWithSpaces(stats.incompleteInvoicesTotal)}
-          />
-          <StatCard
-            heading={'Incomplete Orders'}
-            value={stats.incompleteInvoicesCount.toString()}
-          />
-        </Grid>
+        <Box>
+          <Typography variant="h6" gutterBottom>
+            Orders
+          </Typography>
+          <Grid container spacing={3}>
+            <StatCard
+              heading={'Order Total'}
+              value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
+              wide
+            />
+            <StatCard
+              heading={'Orders'}
+              value={stats.invoicesCount.toString()}
+              wide
+            />
+            <StatCard
+              heading={'Paid Orders Total'}
+              value={'R ' + _NumberWithSpaces(stats.paidInvoicesTotal)}
+            />
+            <StatCard
+              heading={'Paid Orders'}
+              value={stats.paidInvoicesCount.toString()}
+            />
+            <StatCard
+              heading={'Completed Orders Total'}
+              value={'R ' + _NumberWithSpaces(stats.completedInvoicesTotal)}
+            />
+            <StatCard
+              heading={'Complete Orders'}
+              value={stats.completedInvoicesCount.toString()}
+            />
+            <StatCard
+              heading={'Unpaid Orders Total'}
+              value={'R ' + _NumberWithSpaces(stats.unpaidInvoicesTotal)}
+            />
+            <StatCard
+              heading={'Unpaid Orders'}
+              value={stats.unpaidInvoicesCount.toString()}
+            />
+            <StatCard
+              heading={'Incomplete Orders Total'}
+              value={'R ' + _NumberWithSpaces(stats.incompleteInvoicesTotal)}
+            />
+            <StatCard
+              heading={'Incomplete Orders'}
+              value={stats.incompleteInvoicesCount.toString()}
+            />
+          </Grid>
+          <Box pt={2} />
+          <Typography variant="h6" gutterBottom>
+            Quotes
+          </Typography>
+          <Grid container spacing={3}>
+            <StatCard
+              heading={'Quotes Total'}
+              value={'R ' + _NumberWithSpaces(stats.quotesTotal)}
+              wide
+            />
+            <StatCard
+              heading={'Quotes'}
+              value={stats.quotesCount.toString()}
+              wide
+            />
+            <StatCard
+              heading={'Pending Quotes Total'}
+              value={'R ' + _NumberWithSpaces(stats.pendingQuotesTotal)}
+            />
+            <StatCard
+              heading={'Pending Quotes Orders'}
+              value={stats.pendingQuotesCount.toString()}
+            />
+            <StatCard
+              heading={'Complete Quotes Total'}
+              value={'R ' + _NumberWithSpaces(stats.completeQuotesTotal)}
+            />
+            <StatCard
+              heading={'Complete Quotes'}
+              value={stats.completeQuotesCount.toString()}
+            />
+            <StatCard
+              heading={'Expired Quotes Total'}
+              value={'R ' + _NumberWithSpaces(stats.expiredQuotesTotal)}
+            />
+            <StatCard
+              heading={'Expired Quotes'}
+              value={stats.expiredQuotesCount.toString()}
+            />
+            <StatCard
+              heading={'Rejected Quotes Total'}
+              value={'R ' + _NumberWithSpaces(stats.rejectedQuotesTotal)}
+            />
+            <StatCard
+              heading={'Rejected Quotes'}
+              value={stats.rejectedQuotesCount.toString()}
+            />
+          </Grid>
+        </Box>
       )}
     </div>
   );
