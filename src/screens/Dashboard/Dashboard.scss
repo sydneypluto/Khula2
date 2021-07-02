@@ -28,13 +28,13 @@
             -ms-transition: all 0.3s ease-in-out;
             -o-transition: all 0.3s ease-in-out;
             transition: all 0.3s ease-in-out;
-            margin-left:$closed-sidebar-width;
+            //margin-left:$closed-sidebar-width;
             height: calc(100vh - #{$header-height});
             overflow: auto;
             width: 100%;
             color:$khula-charcoal;
             &.open{
-                margin-left:$open-sidebar-width;
+                //margin-left:$open-sidebar-width;
             }
             .content-section-container{
                 padding-top: 40px;

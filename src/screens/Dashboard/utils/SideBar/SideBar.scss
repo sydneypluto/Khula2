@@ -1,132 +1,65 @@
-$menu-border-left:5px;
-$item-height:60px;
-$btn-height:60px;
-.navmenu-container{
-    background-color: $white;
-    width:$closed-sidebar-width;
-    height: calc(100vh - #{$header-height});
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: absolute;
-    -webkit-transition: all 0.3s ease-in-out;
-    -moz-transition: all 0.3s ease-in-out;
-    -ms-transition: all 0.3s ease-in-out;
-    -o-transition: all 0.3s ease-in-out;
-    transition: all 0.3s ease-in-out;
-    overflow: hidden;
+$menu-border-left: 5px;
+$item-height: 60px;
+$btn-height: 60px;
 
-    .top-btns{
-        padding-top: 50px;
-    }
-    &.open{
-        width: $open-sidebar-width;
-    }
-    .sub-title-container{
-        color: $khula-charcoal;
-        font-size: 12px;
-        font-weight: 100;
-        display: flex;
-        flex-direction: column;
-        margin: auto;
-        padding-left: 10px;
-        justify-content: center;
-    }
-    .btn{
-        height:$btn-height;
-        color: $khula-charcoal;
-        font-size: 23px;
+$drawer-width: 240px;
+
+.drawer {
+
+  width: $drawer-width;
+  flex-shrink: 0;
+
+  .drawer-container {
+    width: $drawer-width;
+    overflow: auto;
+  }
+
+  .website-name-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .user-card-container{
+    padding: 16px;
+    padding-top: 8px;
+
+    .user-card{
+      background-color: $bg-color;
+      border-radius: 8px;
+
+      .MuiCardContent-root:last-child {
+        padding-bottom: 16px;
+      }
+
+      .user-card-content{
         display: flex;
         flex-direction: row;
-        font-weight: 300;
-        justify-content: flex-start;
         align-items: center;
-        cursor: pointer;
-        text-decoration: none;
-        .active-triangle {
-            width: 0;
-            height: 0;
-            border-top: 15px solid transparent;
-            border-left: 20px solid transparent;
-            border-bottom: 15px solid transparent;
-        }
-        .nav-title-container{
-            flex: 1;
-            margin-right: 20px;
-            .nav-title{
-                font-size: $standard-fz;
-                text-transform: capitalize;
-            }
-        }
-        &.active{
-            color:$khula-green;
-            .line-container{
-                background: white;
-            }
-            .btn-icon-container{
-                border-bottom-left-radius: calc(#{$item-height/2});
-                border-top-left-radius: calc(#{$item-height/2});
-            }
-            .sub-title-container{
-                color:$light-green;
-            }
-            .active-triangle {
-                border-left-color: $khula-green;
-            }
-        }
-        .line-container{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: $item-height;
-        }
-        &:hover{
-        }
-        &.toggle-btn{
-            justify-content:center;
-            margin: 0;
-            border: 0;
-            background-color: #707070;
-            &:hover{
-                background-color: #4F4F4F;
-            }
-        }
-        &.logout-btn{
-            height:40px;
-            color: $white;
-            background-color: $grey;
-            justify-content: center;
-            border-left: 0;
-            .btn-icon-container{
-                margin-right: 10px;
-            }
-            .nav-title-container{
-                flex: unset;
-                margin-right: 0;
-                .nav-title{
-                    font-size: $standard-fz;
-                    text-transform: capitalize;
-                }
-            }
-        }
+      }
     }
-    .multi-btn-container{
-        -webkit-transition: all 0.3s ease-in-out;
-        -moz-transition: all 0.3s ease-in-out;
-        -ms-transition: all 0.3s ease-in-out;
-        -o-transition: all 0.3s ease-in-out;
-        transition: all 0.3s ease-in-out;
-        overflow: hidden;
-        &.closed{
-            height: 0;
-        }
-        &.open{
-            height: 0;
-            @for $i from 1 through 10 {
-              &.items-#{$i} {
-                height: calc(#{$btn-height} * #{$i});
-              }
-            }
-        }
+  }
+
+  .content {
+    flex-grow: 1;
+    padding: 3rem;
+  }
+
+  .drawer-list{
+    padding: 16px;
+  }
+
+  .drawer-list-item{
+    border-radius: 16px;
+    &.active{
+      .MuiButtonBase-root{
+        background-color: $khula-green-40;
+      }
     }
+  }
+
+  a{
+    text-decoration: none;
+    color: inherit;
+  }
+
 }
