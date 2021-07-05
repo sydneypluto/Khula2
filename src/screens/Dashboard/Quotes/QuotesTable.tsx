@@ -188,7 +188,7 @@ export const QuotesTable = (props: {
   }) {
     return (
       <Button
-        variant="contained"
+        variant="outlined"
         size="small"
         style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
         className={
@@ -207,7 +207,7 @@ export const QuotesTable = (props: {
     <div>
       <div className="quotes-table-header-container">
         <Button
-          variant="contained"
+          variant="outlined"
           size="small"
           className="unselected-filter"
           onClick={() => props.onRefresh()}
@@ -218,7 +218,11 @@ export const QuotesTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper component="form" className="quotes-table-search-container">
+        <Paper
+          component="form"
+          className="quotes-table-search-container"
+          variant="outlined"
+        >
           <InputBase
             className="quotes-table-search-input"
             placeholder="Search quotes"
@@ -250,7 +254,11 @@ export const QuotesTable = (props: {
           />
         </div>
       </div>
-      <TableContainer component={Paper}>
+      <TableContainer
+        component={(props) => (
+          <Paper {...props} variant="outlined" square={false} />
+        )}
+      >
         <Table className="quotes-table" aria-label="quotes table" size="small">
           <TableHead>
             <TableRow>

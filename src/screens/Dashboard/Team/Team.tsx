@@ -6,7 +6,7 @@ import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import Loader from 'components/Loader/Loader';
 import AddIcon from '@material-ui/icons/Add';
-import {Button, IconButton, Tooltip} from '@material-ui/core';
+import {Button, IconButton, Tooltip, Typography} from '@material-ui/core';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
 import TableRow from '@material-ui/core/TableRow';
@@ -78,13 +78,17 @@ export class Team extends React.Component<TeamProps> {
 
     return (
       <div className="teams-container page-container roboto">
-        <div className="teams-title">My Team</div>
+        {/* <div className="teams-title">My Team</div>*/}
+        <Typography variant="h5" className="page-title">
+          My Team
+        </Typography>
         <Button
-          variant="contained"
+          variant="outlined"
           startIcon={<AddIcon />}
           onClick={() => this.addMember()}
           size="small"
           className="teams-btn"
+          color={'primary'}
         >
           Add Team Member
         </Button>
@@ -95,7 +99,11 @@ export class Team extends React.Component<TeamProps> {
             <div className="p-8 my-8">No team members</div>
           </div>
         ) : (
-          <TableContainer component={Paper}>
+          <TableContainer
+            component={(props) => (
+              <Paper {...props} variant="outlined" square={false} />
+            )}
+          >
             <Table className="team-table" aria-label="team table">
               <TableHead>
                 <TableCell>{/* image */}</TableCell>

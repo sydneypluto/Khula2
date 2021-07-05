@@ -5,7 +5,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import Loader from 'components/Loader/Loader';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
-import {Snackbar} from '@material-ui/core';
+import {Snackbar, Typography} from '@material-ui/core';
 
 /**
  * Component displaying quotes screen
@@ -68,7 +68,9 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
     return (
       <div className="quotes-container page-container roboto">
-        <div className="quotes-title">Quotes</div>
+        <Typography variant="h5" className="page-title">
+          Quotes
+        </Typography>
         {isLoading ? (
           <Loader />
         ) : quotes.length === 0 ? (

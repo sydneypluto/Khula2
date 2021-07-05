@@ -5,7 +5,7 @@ import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import Loader from 'components/Loader/Loader';
-import {Snackbar} from '@material-ui/core';
+import {Snackbar, Typography} from '@material-ui/core';
 
 export default class Orders extends React.Component<IRouteScreenProps> {
   state: {
@@ -70,7 +70,9 @@ export default class Orders extends React.Component<IRouteScreenProps> {
     } = this.state;
     return (
       <div className="orders-container page-container roboto">
-        <div className="orders-title">Orders</div>
+        <Typography variant="h5" className="page-title">
+          Orders
+        </Typography>
         {isLoading ? (
           <Loader />
         ) : invoices.length === 0 ? (

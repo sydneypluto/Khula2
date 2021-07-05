@@ -11,6 +11,7 @@ import Login from 'screens/Auth/Login/Login';
 import {lshGETAUTH} from 'constants/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
+import {createMuiTheme, ThemeProvider} from '@material-ui/core';
 
 type AppProps = {
   user: any;
@@ -94,9 +95,21 @@ const mapStateToProps = (state: any) => {
   };
 };
 
+const theme = createMuiTheme({
+  palette: {
+    primary: {
+      main: '#387C3F', // Khula green
+    },
+  },
+});
+
 const MainApp = (...props: any) => {
   const history = useHistory();
-  return <App history={history} {...props[0]} />;
+  return (
+    <ThemeProvider theme={theme}>
+      <App history={history} {...props[0]} />
+    </ThemeProvider>
+  );
 };
 
 export default connect(mapStateToProps)(MainApp);

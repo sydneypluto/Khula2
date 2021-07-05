@@ -209,7 +209,7 @@ export const OrdersTable = (props: {
     <div>
       <div className="orders-table-header-container">
         <Button
-          variant="contained"
+          variant="outlined"
           size="small"
           className="unselected-filter"
           onClick={() => props.onRefresh()}
@@ -220,7 +220,11 @@ export const OrdersTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper component="form" className="orders-table-search-container">
+        <Paper
+          component="form"
+          className="orders-table-search-container"
+          variant="outlined"
+        >
           <InputBase
             className="orders-table-search-input"
             placeholder="Search orders"
@@ -230,7 +234,7 @@ export const OrdersTable = (props: {
         </Paper>
         <div className="row">
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
@@ -243,7 +247,7 @@ export const OrdersTable = (props: {
             Collection
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
@@ -256,7 +260,7 @@ export const OrdersTable = (props: {
             Delivery
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
@@ -269,7 +273,7 @@ export const OrdersTable = (props: {
             Paid
           </Button>
           <Button
-            variant="contained"
+            variant="outlined"
             size="small"
             style={{marginRight: '0.5rem'}}
             className={
@@ -283,7 +287,11 @@ export const OrdersTable = (props: {
           </Button>
         </div>
       </div>
-      <TableContainer component={Paper}>
+      <TableContainer
+        component={(props) => (
+          <Paper {...props} variant="outlined" square={false} />
+        )}
+      >
         <Table className="orders-table" aria-label="orders table" size="small">
           <TableHead>
             <TableRow>
