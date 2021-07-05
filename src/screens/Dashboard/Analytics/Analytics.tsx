@@ -99,7 +99,9 @@ export default function Analytics(props: IRouteScreenProps) {
 
   return (
     <div className="analytics-container page-container roboto">
-      <div className="analytics-title">Analytics</div>
+      <Typography variant="h5" className="page-title">
+        Analytics
+      </Typography>
       <MuiPickersUtilsProvider utils={MomentUtils}>
         <Box flex={'row'} alignContent={'center'}>
           <Select
@@ -139,10 +141,10 @@ export default function Analytics(props: IRouteScreenProps) {
         <Loader />
       ) : (
         <Box>
-          <Box pt={2} />
-          <Typography variant="h6" gutterBottom>
-            Orders
-          </Typography>
+          <Box mt={4} />
+          {/* <Typography variant="h6" gutterBottom>*/}
+          {/*  Orders*/}
+          {/* </Typography>*/}
           <Grid container spacing={3}>
             <StatCard
               heading={'Order Total'}
@@ -187,10 +189,11 @@ export default function Analytics(props: IRouteScreenProps) {
               value={stats.incompleteInvoicesCount.toString()}
             />
           </Grid>
-          <Box pt={2} />
-          <Typography variant="h6" gutterBottom>
-            Quotes
-          </Typography>
+          <Box mt={4} />
+          {/* <Typography variant="h6" gutterBottom>*/}
+          {/*  Quotes*/}
+          {/* </Typography>*/}
+          <Box mt={2} />
           <Grid container spacing={3}>
             <StatCard
               heading={'Quotes Total'}
@@ -244,18 +247,19 @@ export default function Analytics(props: IRouteScreenProps) {
 function StatCard(props: {heading: string; value: string; wide?: boolean}) {
   const useStyles = makeStyles((theme) => ({
     paper: {
-      padding: theme.spacing(2),
-      color: theme.palette.text.secondary,
+      padding: theme.spacing(3),
+      color: theme.palette.text.primary,
+      borderRadius: '16px',
     },
   }));
   const classes = useStyles();
   return (
     <Grid item xs={props.wide ? 6 : 3}>
-      <Paper className={classes.paper}>
+      <Paper className={classes.paper} variant="outlined">
         <Typography variant="subtitle1" gutterBottom>
           {props.heading}
         </Typography>
-        <Typography variant="h5" gutterBottom>
+        <Typography variant="h6" gutterBottom>
           {props.value}
         </Typography>
       </Paper>
