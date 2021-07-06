@@ -26,7 +26,11 @@ import DescriptionIcon from '@material-ui/icons/Description';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import PeopleIcon from '@material-ui/icons/People';
 import PieChartIcon from '@material-ui/icons/PieChart';
+import EmailIcon from '@material-ui/icons/Email';
+import PhoneIcon from '@material-ui/icons/Phone';
 import {NavLink} from 'react-router-dom';
+
+const aeciLogo = require('assets/images/aeci_logo.png');
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -149,6 +153,39 @@ class Sidebar extends React.Component<SidebarProps> {
               <Typography variant={'body2'}>Log Out</Typography>
             </ListItem>
           </List>
+          <Box flex={1} />
+          <Divider />
+          <Box className="support-container">
+            <Typography variant={'caption'}>Contact us: </Typography>
+            <Box mt={1} />
+            <Box display="flex" flexDirection="row">
+              <PhoneIcon fontSize="small" />
+              <Box mr={2} />
+              <Typography variant={'caption'}>+27 72 875 5331</Typography>
+            </Box>
+            <Box mt={1} />
+            <Box display="flex" flexDirection="row">
+              <EmailIcon fontSize="small" />
+              <Box mr={2} />
+              <Typography variant={'caption'}>supplier@khula.co.za</Typography>
+            </Box>
+          </Box>
+          <Divider />
+          <Box className="partnership-container">
+            <Box className="aeci-logo-container">
+              <img src={aeciLogo} alt={'AECI Plant Health'} />
+            </Box>
+            <Box>
+              <Typography variant={'body2'}>In partnership with</Typography>
+              <Typography variant={'body2'}>AECI Plant Health</Typography>
+            </Box>
+          </Box>
+          <Divider />
+          <Box className="copyright-container">
+            <Typography variant={'caption'}>
+              Copyright © {new Date().getFullYear()} Khula!
+            </Typography>
+          </Box>
         </Box>
       </Drawer>
     );

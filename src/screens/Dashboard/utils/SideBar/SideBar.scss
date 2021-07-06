@@ -12,54 +12,84 @@ $drawer-width: 240px;
   .drawer-container {
     width: $drawer-width;
     overflow: auto;
-  }
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 
-  .website-name-container {
-    padding-left: 24px;
-    padding-right: 24px;
-  }
+    .website-name-container {
+      padding-left: 24px;
+      padding-right: 24px;
+    }
 
-  .user-card-container{
-    padding: 16px;
-    padding-top: 8px;
+    .user-card-container{
+      padding: 16px;
+      padding-top: 8px;
 
-    .user-card{
-      background-color: $bg-color;
-      border-radius: 8px;
+      .user-card{
+        background-color: $bg-color;
+        border-radius: 8px;
 
-      .MuiCardContent-root:last-child {
-        padding-bottom: 16px;
-      }
+        .MuiCardContent-root:last-child {
+          padding-bottom: 16px;
+        }
 
-      .user-card-content{
-        display: flex;
-        flex-direction: row;
-        align-items: center;
+        .user-card-content{
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+        }
       }
     }
-  }
 
-  .content {
-    flex-grow: 1;
-    padding: 3rem;
-  }
+    .content {
+      flex-grow: 1;
+      padding: 3rem;
+    }
 
-  .drawer-list{
-    padding: 16px;
-  }
+    .drawer-list{
+      padding: 16px;
+    }
 
-  .drawer-list-item{
-    border-radius: 16px;
-    &.active{
-      .MuiButtonBase-root{
-        background-color: $khula-green-40;
+    .drawer-list-item{
+      border-radius: 16px;
+      &.active{
+        .MuiButtonBase-root{
+          background-color: $khula-green-40;
+        }
       }
     }
-  }
 
-  a{
-    text-decoration: none;
-    color: inherit;
+    a{
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .support-container{
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      padding-left: 24px;
+    }
+
+    .partnership-container{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+
+      .aeci-logo-container img{
+        width: 100px;
+      }
+    }
+
+    .copyright-container{
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      background-color: $khula-charcoal;
+      color: white;
+    }
+
   }
 
 }
