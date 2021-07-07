@@ -89,7 +89,6 @@ export const QuotesTable = (props: {
   isRefreshing: boolean;
 }) => {
   const query = useQuery();
-  const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -321,12 +320,7 @@ export const QuotesTable = (props: {
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
             ).map((quote, index) => (
-              <TableRow
-                key={quote.id}
-                className="quote-row"
-                onMouseEnter={() => setHoverIndex(index)}
-                onMouseLeave={() => setHoverIndex(-1)}
-              >
+              <TableRow key={quote.id} className="quote-row">
                 <TableCell
                   component="th"
                   scope="row"
@@ -375,7 +369,6 @@ export const QuotesTable = (props: {
                       aria-label="chat"
                       size="small"
                       onClick={() => props.onQuoteChat(quote)}
-                      className={hoverIndex !== index ? 'hidden' : ''}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>

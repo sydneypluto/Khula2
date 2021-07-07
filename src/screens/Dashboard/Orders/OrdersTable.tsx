@@ -97,7 +97,6 @@ export const OrdersTable = (props: {
   isRefreshing: boolean;
 }) => {
   const query = useQuery();
-  const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -331,12 +330,7 @@ export const OrdersTable = (props: {
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
             ).map((invoice, index) => (
-              <TableRow
-                key={invoice.id}
-                className="order-row"
-                onMouseEnter={() => setHoverIndex(index)}
-                onMouseLeave={() => setHoverIndex(-1)}
-              >
+              <TableRow key={invoice.id} className="order-row">
                 <TableCell
                   component="th"
                   scope="row"
@@ -388,7 +382,6 @@ export const OrdersTable = (props: {
                       aria-label="chat"
                       size="small"
                       onClick={() => props.onInvoiceChat(invoice)}
-                      className={hoverIndex !== index ? 'hidden' : ''}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>
