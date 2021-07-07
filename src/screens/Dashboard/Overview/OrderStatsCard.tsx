@@ -4,31 +4,39 @@ import CardContent from '@material-ui/core/CardContent';
 import Typography from '@material-ui/core/Typography';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import React from 'react';
-import {ISupplierUserProfileStats} from 'constants/interfaces';
 import {Link} from 'react-router-dom';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 
-export function OrderStatsCard(statistics: ISupplierUserProfileStats) {
+export function OrderStatsCard(props: {
+  today: number;
+  yesterday: number;
+  thisWeek: number;
+  lastWeek: number;
+  thisMonth: number;
+  lastMonth: number;
+}) {
+  const {lastMonth, lastWeek, thisMonth, thisWeek, today, yesterday} = props;
   return (
     <Card className="order-stats-card">
       <CardContent>
         <Box className="summary-stats-container">
           <Stat
             title={'Today'}
-            value={10}
+            value={today}
             prevPeriodTitle={'Yesterday'}
-            prevPeriodValue={20}
+            prevPeriodValue={yesterday}
           />
           <Stat
             title={'This Week'}
-            value={10}
+            value={thisWeek}
             prevPeriodTitle={'Last Week'}
-            prevPeriodValue={20}
+            prevPeriodValue={lastWeek}
           />
           <Stat
             title={'This Month'}
-            value={10}
+            value={thisMonth}
             prevPeriodTitle={'Last Month'}
-            prevPeriodValue={20}
+            prevPeriodValue={lastMonth}
           />
         </Box>
       </CardContent>
@@ -43,6 +51,8 @@ function Stat(props: {
   prevPeriodValue: number;
 }) {
   const {title, value, prevPeriodTitle, prevPeriodValue} = props;
+  const isSame = value === prevPeriodValue;
+  const isIncrease = value >= prevPeriodValue;
   return (
     <Link to={'/orders'} className="stat-container-link">
       <ListItem button className="stat-container">
@@ -57,7 +67,11 @@ function Stat(props: {
             vs {prevPeriodValue} {prevPeriodTitle}
           </Typography>
           <Box mr={1} />
-          <ArrowDownwardIcon className="icon" fontSize="small" />
+          {isSame ? null : isIncrease ? (
+            <ArrowUpwardIcon className="icon" fontSize="small" />
+          ) : (
+            <ArrowDownwardIcon className="icon" fontSize="small" />
+          )}
         </Box>
       </ListItem>
     </Link>
