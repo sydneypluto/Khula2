@@ -5,13 +5,19 @@ import dotenv from 'dotenv';
 import 'App.css';
 import 'assets/styles/index.css';
 import NavigationService from 'constants/NavigationService';
-import {Loader} from './components';
 import Dashboard from 'screens/Dashboard/Dashboard';
 import Login from 'screens/Auth/Login/Login';
 import {lshGETAUTH} from 'constants/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
-import {createMuiTheme, ThemeProvider} from '@material-ui/core';
+import {
+  Box,
+  CircularProgress,
+  createMuiTheme,
+  ThemeProvider,
+  Typography,
+} from '@material-ui/core';
+import logo from 'assets/images/khula-logo-badge-green.svg';
 
 type AppProps = {
   user: any;
@@ -45,7 +51,7 @@ class App extends React.Component<AppProps> {
                       ? history.location.pathname
                       : ''
                     : '';
-                  this.setState({loading: false});
+                  setTimeout(() => this.setState({loading: false}), 1000);
                   if (pathName.indexOf('login') > -1) {
                     NavigationService.navigate('/');
                   }
@@ -76,8 +82,10 @@ class App extends React.Component<AppProps> {
           flexDirection: 'column',
         }}
       >
-        <Loader size={80} />
-        <div style={{marginTop: '1rem'}}>Loading</div>
+        <img src={logo} style={{width: 400}} />
+        <CircularProgress size={40} thickness={4} />
+        <Box mt={1} />
+        <Typography variant="subtitle1">Loading</Typography>
       </div>
     ) : (
       <Switch>
