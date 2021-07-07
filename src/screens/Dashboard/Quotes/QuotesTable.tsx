@@ -7,7 +7,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React from 'react';
+import React, {useEffect} from 'react';
 import {IFarmInputQuote} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
@@ -27,6 +27,7 @@ import {
 } from '@material-ui/core';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
 import {Skeleton} from '@material-ui/lab';
+import {useLocation} from 'react-router-dom';
 
 interface Row extends IFarmInputQuote {
   depotName: string;
@@ -70,6 +71,10 @@ const filterRows = (
   return allRows.filter((row) => row[filterField] === filterValue);
 };
 
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
 /**
  * Component displaying orders
  * @param {any} props
@@ -83,6 +88,7 @@ export const QuotesTable = (props: {
   onRefresh: () => any;
   isRefreshing: boolean;
 }) => {
+  const query = useQuery();
   const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -91,6 +97,13 @@ export const QuotesTable = (props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
+
+  useEffect(() => {
+    if (query.get('rejected') === '1')
+      handleFilterToggle('formattedState', 'Rejected');
+    if (query.get('accepted') === '1')
+      handleFilterToggle('formattedState', 'Accepted');
+  }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
