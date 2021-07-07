@@ -476,8 +476,8 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
         open={open}
         onClose={handleCancel}
       >
-        <DialogTitle className="heading">
-          {props.invoice.invoiceNumber} - Update order status
+        <DialogTitle>
+          Update order status: {props.invoice.invoiceNumber}
         </DialogTitle>
         <DialogContent className="body">
           Are you sure you want to update the order status?
@@ -486,7 +486,11 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
           <Button className="cancel-button" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button className="accept-button" onClick={handleAccept}>
+          <Button
+            className="accept-button"
+            onClick={handleAccept}
+            color={'primary'}
+          >
             Update
           </Button>
         </DialogActions>
