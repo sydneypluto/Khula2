@@ -14,45 +14,38 @@ import {ISupplierUserProfileStats} from 'constants/interfaces';
 
 export function OrderCountCard(statistics: ISupplierUserProfileStats) {
   return (
-    <Card className="order-count-card">
+    <Card className="order-count-card" variant="outlined">
       <CardContent>
         <List dense>
-          <Link to="/orders" className="list-item">
-            <ListItem button>
-              <ListItemText
-                primary={statistics.ordersToFulfil + ' orders to fulfil'}
-              />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
-          <Link to="/orders?paid=1" className="list-item">
-            <ListItem button>
-              <ListItemText primary={statistics.paidOrders + ' paid orders'} />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
-          <Link to="/orders?paid=0" className="list-item">
-            <ListItem button>
-              <ListItemText
-                primary={statistics.unpaidOrders + ' unpaid orders'}
-              />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
+          <StatLine
+            link={'/orders'}
+            title={statistics.ordersToFulfil + ' orders to fulfil'}
+          />
+          <StatLine
+            link={'/orders?paid=1'}
+            title={statistics.paidOrders + ' paid orders'}
+          />
+          <StatLine
+            link={'/orders?paid=1'}
+            title={statistics.unpaidOrders + ' unpaid orders'}
+          />
         </List>
       </CardContent>
     </Card>
+  );
+}
+
+function StatLine(props: {link: string; title: string}) {
+  return (
+    <Link to={props.link} className="list-item">
+      <ListItem button>
+        <ListItemText primary={props.title} />
+        <ListItemSecondaryAction>
+          <IconButton edge="end">
+            <ChevronRightIcon />
+          </IconButton>
+        </ListItemSecondaryAction>
+      </ListItem>
+    </Link>
   );
 }

@@ -1,15 +1,16 @@
 import React from 'react';
 import {ISupplierUserProfile} from 'constants/interfaces';
-import {Button} from '@material-ui/core';
-import AddIcon from '@material-ui/icons/Add';
+import {Button, Typography, Box, Grid} from '@material-ui/core';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
+import DescriptionIcon from '@material-ui/icons/Description';
+import PeopleIcon from '@material-ui/icons/People';
 import {Link} from 'react-router-dom';
 import {OrderStatsCard} from 'screens/Dashboard/Overview/OrderStatsCard';
 import {OrderCountCard} from 'screens/Dashboard/Overview/OrderCountCard';
 import {connect} from 'react-redux';
 
-const bannerImage = require('assets/images/overview-banner.png');
-const aeciLogo = require('assets/images/aeci_logo.png');
+// const bannerImage = require('assets/images/overview-banner.png');
+// const aeciLogo = require('assets/images/aeci_logo.png');
 
 /**
  * Component screen for overview
@@ -23,62 +24,74 @@ class Overview extends React.Component<UserDetails> {
     const {user} = this.props;
     return (
       <div className="overview-container roboto">
-        {/* todo make responsive*/}
-        <div className="overview-banner-container">
-          <div className="overview-banner-img">
-            <img src={bannerImage} alt={'banner'} />
-          </div>
-          <div className="overview-banner-main-container row">
-            <div className="overview-banner-text-container">
-              <div className="overview-banner-title">
-                Welcome to the Khula supplier dashboard
-              </div>
-              <div className="overview-banner-subtitle">
-                We are alpha testing, which means we will be gathering as much
-                critical feedback as possible to build the best possible
-                platform for you.
-              </div>
-              <div className="overview-banner-subtitle">
-                You can contact us at any time on supplier@khula.co.za or +27 72
-                875 5331
-              </div>
-            </div>
-            <div className="overview-banner-partnership-container">
-              <div className="overview-banner-partnership-img">
-                <img src={aeciLogo} alt={'AECI Plant Health'} />
-              </div>
-              <div className="overview-banner-subtitle">
-                In partnership with AECI Plant Health
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="overview-body-container page-container">
-          <div className="overview-title">Welcome to your KHULA Dashboard</div>
-          <div className="summary-stats row">
-            <div className="k-col-6" style={{marginRight: '1rem'}}>
+        <Typography variant="subtitle1">Overview</Typography>
+        <Typography variant="h4">{getGreeting(user.name)}</Typography>
+        <Typography variant="body2" className="page-title">
+          {"Here's what's happening today"}
+        </Typography>
+        <Box className="overview-body-container ">
+          <Box mb={2}>
+            <Typography variant="subtitle1">Orders</Typography>
+          </Box>
+          <Grid container spacing={2} className="summary-stats">
+            <Grid item xs={6}>
               <OrderStatsCard {...user.statistics} />
-            </div>
-            <div className="k-col-6">
+            </Grid>
+            <Grid item xs={6}>
               <OrderCountCard {...user.statistics} />
-            </div>
-          </div>
-          <div className="overview-subtitle">Quick Links</div>
+            </Grid>
+          </Grid>
+          <Box mb={2}>
+            <Typography variant="subtitle1">Quotes</Typography>
+          </Box>
+          <Grid container spacing={2} className="summary-stats">
+            <Grid item xs={6}>
+              <OrderStatsCard {...user.statistics} />
+            </Grid>
+            <Grid item xs={6}>
+              <OrderCountCard {...user.statistics} />
+            </Grid>
+          </Grid>
+          <Box mb={2} mt={4}>
+            <Typography variant="subtitle1">Quick Links</Typography>
+          </Box>
           <div className="quick-links row">
-            <Link to="/my-team" style={{textDecoration: 'none'}}>
-              <Button variant="contained" startIcon={<AddIcon />}>
-                Add Team Member
-              </Button>
-            </Link>
-            <Link to="/orders" style={{textDecoration: 'none'}}>
-              <Button variant="contained" startIcon={<LocalShippingIcon />}>
-                Orders
-              </Button>
-            </Link>
+            <Box>
+              <Link to="/my-team">
+                <Button variant="outlined" startIcon={<PeopleIcon />}>
+                  Add Team Member
+                </Button>
+              </Link>
+            </Box>
+            <Box mx={2}>
+              <Link to="/orders">
+                <Button variant="outlined" startIcon={<LocalShippingIcon />}>
+                  View Orders
+                </Button>
+              </Link>
+            </Box>
+            <Box>
+              <Link to="/quotes">
+                <Button variant="outlined" startIcon={<DescriptionIcon />}>
+                  View Quotes
+                </Button>
+              </Link>
+            </Box>
           </div>
-        </div>
+        </Box>
       </div>
     );
+  }
+}
+
+function getGreeting(userFirstName: string) {
+  const currHour = new Date().getHours();
+  if (currHour < 12) {
+    return 'Good Morning, ' + userFirstName;
+  } else if (currHour < 18) {
+    return 'Good Afternoon, ' + userFirstName;
+  } else {
+    return 'Good Evening, ' + userFirstName;
   }
 }
 
