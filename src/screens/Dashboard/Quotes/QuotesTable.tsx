@@ -241,7 +241,7 @@ export const QuotesTable = (props: {
           onClick={() => props.onRefresh()}
         >
           {props.isRefreshing ? (
-            <CircularProgress size={20} />
+            <CircularProgress size={20} thickness={6} />
           ) : (
             <RefreshIcon />
           )}
