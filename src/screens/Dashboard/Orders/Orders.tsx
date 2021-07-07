@@ -4,7 +4,6 @@ import {OrdersTable} from 'screens/Dashboard/Orders/OrdersTable';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
 import {Snackbar, Typography} from '@material-ui/core';
 
 export default class Orders extends React.Component<IRouteScreenProps> {
@@ -73,13 +72,12 @@ export default class Orders extends React.Component<IRouteScreenProps> {
         <Typography variant="h5" className="page-title">
           Orders
         </Typography>
-        {isLoading ? (
-          <Loader />
-        ) : invoices.length === 0 ? (
+        {!isLoading && invoices.length === 0 ? (
           <div className="orders-section">No orders</div>
         ) : (
           <div className="orders-section">
             <OrdersTable
+              isLoading={isLoading}
               invoices={invoices}
               onInvoiceSelect={(invoice) => this.openOrderDetail(invoice)}
               onInvoiceChat={(invoice) => this.openOrderDetail(invoice)}

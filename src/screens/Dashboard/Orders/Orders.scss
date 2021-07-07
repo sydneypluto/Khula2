@@ -27,13 +27,18 @@ $table-font-colour: $secondary-text;
       justify-content: space-between;
       margin-bottom: 1rem;
 
+      .MuiButton-root{
+        border-color: rgba(0, 0, 0, 0.12);
+      }
+
       .unselected-filter{
         background-color: $white;
       }
 
       .selected-filter{
-        background-color: $khula-green;
+        background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
         color: $white;
+        border-color: white;
       }
 
       .orders-table-search-container{

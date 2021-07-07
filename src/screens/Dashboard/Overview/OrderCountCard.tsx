@@ -27,7 +27,7 @@ export function OrderCountCard(props: {
           />
           <StatLine link={'/orders?paid=1'} title={numPaid + ' paid orders'} />
           <StatLine
-            link={'/orders?paid=1'}
+            link={'/orders?paid=0'}
             title={numUnpaid + ' unpaid orders'}
           />
         </List>

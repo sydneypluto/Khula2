@@ -3,7 +3,6 @@ import {IFarmInputQuote, IRouteScreenProps} from 'constants/interfaces';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 import {Snackbar, Typography} from '@material-ui/core';
 
@@ -71,13 +70,12 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
         <Typography variant="h5" className="page-title">
           Quotes
         </Typography>
-        {isLoading ? (
-          <Loader />
-        ) : quotes.length === 0 ? (
+        {!isLoading && quotes.length === 0 ? (
           <div className="quotes-section">No quotes</div>
         ) : (
           <div className="quotes-section">
             <QuotesTable
+              isLoading={isLoading}
               quotes={quotes}
               onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
               onQuoteChat={(quote) => this.openQuoteDetail(quote)}

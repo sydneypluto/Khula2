@@ -16,6 +16,7 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import {
+  Box,
   Button,
   CircularProgress,
   IconButton,
@@ -25,6 +26,7 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
+import {Skeleton} from '@material-ui/lab';
 
 interface Row extends IFarmInputQuote {
   depotName: string;
@@ -74,6 +76,7 @@ const filterRows = (
  * @return {any}
  */
 export const QuotesTable = (props: {
+  isLoading: boolean;
   quotes: IFarmInputQuote[];
   onQuoteSelect: (quote: IFarmInputQuote) => any;
   onQuoteChat: (quote: IFarmInputQuote) => any;
@@ -202,10 +205,23 @@ export const QuotesTable = (props: {
       </Button>
     );
   }
+  if (props.isLoading)
+    return (
+      <Box>
+        <Skeleton
+          variant="rect"
+          height={40}
+          style={{borderRadius: 8}}
+          className="quotes-table-header-container"
+        />
+        <Box mb={1} />
+        <Skeleton variant="rect" height={600} style={{borderRadius: 8}} />
+      </Box>
+    );
 
   return (
-    <div>
-      <div className="quotes-table-header-container">
+    <Box>
+      <Box className="quotes-table-header-container">
         <Button
           variant="outlined"
           size="small"
@@ -230,7 +246,7 @@ export const QuotesTable = (props: {
           />
           <SearchIcon className="quotes-table-search-icon " />
         </Paper>
-        <div className="row">
+        <Box className="row">
           <FilterButton
             filterField={'formattedState'}
             filterValue={'Rejected'}
@@ -252,8 +268,8 @@ export const QuotesTable = (props: {
             filterValue={'Accepted'}
             isLastButton={true}
           />
-        </div>
-      </div>
+        </Box>
+      </Box>
       <TableContainer
         component={(props) => (
           <Paper {...props} variant="outlined" square={false} />
@@ -375,6 +391,6 @@ export const QuotesTable = (props: {
           </TableFooter>
         </Table>
       </TableContainer>
-    </div>
+    </Box>
   );
 };
