@@ -1,0 +1,24 @@
+.product-replacement-container-{
+
+  .product-replacement-card{
+    display: flex;
+    flex-direction: row;
+    border-radius: 16px;
+
+    .MuiCardContent-root:last-child{
+      padding-bottom: 16px;
+    }
+
+    .image{
+      width: 120px;
+      height: 120px;
+    }
+
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+}

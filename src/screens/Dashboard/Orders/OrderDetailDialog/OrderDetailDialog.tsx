@@ -1,0 +1,122 @@
+import {
+  IFarmInputInvoice,
+  IInputMessage,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import Dialog from '@material-ui/core/Dialog';
+import AppBar from '@material-ui/core/AppBar';
+import Toolbar from '@material-ui/core/Toolbar';
+import IconButton from '@material-ui/core/IconButton';
+import CloseIcon from '@material-ui/icons/Close';
+import {Grid, Paper, Typography} from '@material-ui/core';
+import React, {useEffect, useState} from 'react';
+import {TransitionProps} from '@material-ui/core/transitions';
+import Slide from '@material-ui/core/Slide';
+import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
+import {apiGETORDERMESSAGES, apiSENDTEXTORDERMESSAGE} from 'constants/Api';
+
+export function OrderDetailDialog(props: {
+  isOpen: boolean;
+  user: ISupplierUserProfile;
+  invoice?: IFarmInputInvoice;
+  onClose: () => any;
+}) {
+  const {user, invoice, isOpen, onClose} = props;
+
+  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  // eslint-disable-next-line no-unused-vars
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
+    false,
+  );
+  const [messages, setMessages] = useState<IInputMessage[]>([]);
+
+  const loadMessages = (invoiceId: number) => {
+    setIsLoadingMessages(true);
+    apiGETORDERMESSAGES(invoiceId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingMessages(false));
+  };
+
+  const refreshMessages = (invoiceId: number) => {
+    setIsRefreshingMessages(true);
+    apiGETORDERMESSAGES(invoiceId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsRefreshingMessages(false));
+  };
+
+  const handleTextMessageSend = (invoiceId: number, text: string) => {
+    apiSENDTEXTORDERMESSAGE(invoiceId, text)
+      .then((response) => {
+        if (response.success) refreshMessages(invoiceId);
+        else throw new Error(response.message);
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+      });
+  };
+
+  // load on mount
+  useEffect(() => {
+    if (invoice) loadMessages(invoice.id);
+  }, [invoice]);
+
+  if (!invoice) return null;
+
+  return (
+    <Dialog
+      fullScreen
+      open={isOpen}
+      onClose={onClose}
+      TransitionComponent={Transition}
+      className="order-detail-dialog"
+    >
+      <AppBar className="app-bar" elevation={0}>
+        <Toolbar>
+          <IconButton
+            edge="start"
+            color="inherit"
+            onClick={onClose}
+            aria-label="close"
+          >
+            <CloseIcon />
+          </IconButton>
+          <Typography variant="h6" className="title">
+            {invoice.invoiceNumber}
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Grid container className="container">
+        <Grid item xs={5} className="grid-column">
+          <Paper className="" variant="outlined" style={{height: '100%'}}>
+            xs=5
+          </Paper>
+        </Grid>
+        <Grid item xs={7} className="grid-column">
+          <OrderChat
+            isLoading={isLoadingMessages}
+            myProfilePicture={user.pictureUrl}
+            invoice={invoice}
+            messages={messages}
+            onMessageSend={(text) => handleTextMessageSend(invoice.id, text)}
+          />
+        </Grid>
+      </Grid>
+    </Dialog>
+  );
+}
+
+const Transition = React.forwardRef(function Transition(
+  props: TransitionProps & {children?: React.ReactElement},
+  ref: React.Ref<unknown>,
+) {
+  return <Slide direction="up" ref={ref} {...props} />;
+});

@@ -1,0 +1,22 @@
+.order-detail-dialog{
+
+  .app-bar{
+    position: relative;
+    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+  }
+
+  .title{
+    margin-left: 1rem;
+    flex: 1;
+  }
+
+  .container{
+    flex: 1;
+    background-color: lightblue;
+
+    .grid-column{
+      height: calc(100vh - 64px);
+    }
+  }
+
+}
