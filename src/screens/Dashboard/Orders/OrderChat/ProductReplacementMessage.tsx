@@ -38,38 +38,40 @@ export const ProductReplacementMessage = (props: {
           className={isSent ? 'sent-message' : 'received-message'}
           variant="outlined"
         >
-          <Typography variant="overline">
-            Product Replacement Request
-          </Typography>
-          <Box mb={1}>
-            <Divider />
-          </Box>
           <Box className="product-replacement-container">
-            <Typography variant="body1" gutterBottom>
-              The following item is not available:
+            <Typography variant="overline">
+              Product Replacement Request
             </Typography>
-            <ProductReplacementCard
-              product={message.productData!.previousProduct}
-              price={message.productData?.previousPrice!}
-              quantity={message.productData?.previousQuantity!}
-            />
-            <Box mt={2} />
-            <Typography variant="body1" gutterBottom>
-              Would you like to replace it with the following?
-            </Typography>
-            <ProductReplacementCard
-              product={message.productData!.replacementProduct}
-              price={message.productData?.price!}
-              quantity={message.productData?.quantity!}
-            />
-          </Box>
-          <Box mt={2}>
-            <Divider />
-          </Box>
-          <Box className="response-container">
-            <Typography variant="overline" color="primary">
-              {message.productData?.response}
-            </Typography>
+            <Box mb={1}>
+              <Divider />
+            </Box>
+            <Box>
+              <Typography variant="body1" gutterBottom>
+                The following item is not available:
+              </Typography>
+              <ProductReplacementCard
+                product={message.productData!.previousProduct}
+                price={message.productData?.previousPrice!}
+                quantity={message.productData?.previousQuantity!}
+              />
+              <Box mt={2} />
+              <Typography variant="body1" gutterBottom>
+                Would you like to replace it with the following?
+              </Typography>
+              <ProductReplacementCard
+                product={message.productData!.replacementProduct}
+                price={message.productData?.price!}
+                quantity={message.productData?.quantity!}
+              />
+            </Box>
+            <Box mt={2}>
+              <Divider />
+            </Box>
+            <Box className="response-container">
+              <Typography variant="overline">
+                {message.productData?.response}
+              </Typography>
+            </Box>
           </Box>
         </Card>
         <Box

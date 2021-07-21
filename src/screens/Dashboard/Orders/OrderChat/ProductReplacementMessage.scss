@@ -1,9 +1,14 @@
-.product-replacement-container-{
+.product-replacement-container{
+
+  .MuiDivider-root{
+    background-color: white;
+  }
 
   .product-replacement-card{
     display: flex;
     flex-direction: row;
     border-radius: 16px;
+    border-width: 0;
 
     .MuiCardContent-root:last-child{
       padding-bottom: 16px;
