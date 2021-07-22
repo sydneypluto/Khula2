@@ -23,8 +23,8 @@
     }
 
     .image{
-      width: 115px;
-      height: 115px;
+      width: 100px;
+      height: 100px;
     }
 
     .body {
@@ -36,9 +36,13 @@
     }
 
     .row{
-      padding: 1rem;
-      padding-top: 0.125rem;
-      padding-bottom: 0.125rem;
+      padding: 0.5rem;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .total{
+      font-weight: 500;
     }
 
   }

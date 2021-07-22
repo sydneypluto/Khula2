@@ -124,7 +124,7 @@ const ProductReplacementCard = (props: {
           </Typography>
         </Box>
         <Box className="row">
-          <Typography variant="body2" color="primary">
+          <Typography variant="body2" color="primary" className="total">
             R {_NumberWithSpaces(price * quantity)}
           </Typography>
         </Box>
