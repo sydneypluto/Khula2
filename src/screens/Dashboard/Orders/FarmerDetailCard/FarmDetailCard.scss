@@ -1,0 +1,25 @@
+.farmer-detail-card{
+  border-radius: 0.5rem !important;
+
+  .header{
+    .MuiTypography-root{
+      font-weight: 500;
+    }
+  }
+
+  .row {
+    padding: 1rem;
+
+    .title-container{
+      flex: 2;
+      .MuiTypography-root{
+        font-weight: 400;
+      }
+    }
+
+    .value-container{
+      flex: 3;
+    }
+
+  }
+}

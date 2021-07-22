@@ -14,6 +14,7 @@ import {TransitionProps} from '@material-ui/core/transitions';
 import Slide from '@material-ui/core/Slide';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {apiGETORDERMESSAGES, apiSENDTEXTORDERMESSAGE} from 'constants/Api';
+import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 
 export function OrderDetailDialog(props: {
   isOpen: boolean;
@@ -96,8 +97,12 @@ export function OrderDetailDialog(props: {
       </AppBar>
       <Grid container className="container">
         <Grid item xs={5} className="grid-column">
-          <Paper className="" variant="outlined" style={{height: '100%'}}>
-            xs=5
+          <Paper
+            className="order-info-container"
+            variant="outlined"
+            style={{height: '100%'}}
+          >
+            <FarmDetailCard farmer={invoice.farmer} />
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">
