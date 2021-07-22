@@ -1,0 +1,41 @@
+.order-products-table-container-2{
+  border-radius: 0.5rem !important;
+  flex: 1;
+
+  .order-products-table{
+
+    .order-product-row:hover{
+      background-color: $hover-background;
+    }
+
+    .MuiTableCell-sizeSmall {
+      padding: 1rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .order-product-name{
+      width: 30%;
+    }
+
+    //.order-product-qty{
+    //  width: 20%;
+    //}
+
+    .MuiInputBase-input{
+      font-weight: 300;
+      font-size: 0.75rem;
+      padding: 0.4rem;
+    }
+
+    .total{
+      font-weight: 500;
+    }
+
+    .footer{
+      .MuiTableCell-root{
+        border-width: 0;
+      }
+    }
+  }
+}

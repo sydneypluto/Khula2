@@ -8,13 +8,14 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Grid, Paper, Typography} from '@material-ui/core';
+import {Box, Grid, Paper, Typography} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import {TransitionProps} from '@material-ui/core/transitions';
 import Slide from '@material-ui/core/Slide';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {apiGETORDERMESSAGES, apiSENDTEXTORDERMESSAGE} from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
+import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 
 export function OrderDetailDialog(props: {
   isOpen: boolean;
@@ -97,12 +98,23 @@ export function OrderDetailDialog(props: {
       </AppBar>
       <Grid container className="container">
         <Grid item xs={5} className="grid-column">
-          <Paper
-            className="order-info-container"
-            variant="outlined"
-            style={{height: '100%'}}
-          >
-            <FarmDetailCard farmer={invoice.farmer} />
+          <Paper className="order-info-container" variant="outlined">
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Farm Details</Typography>
+              </Box>
+              <FarmDetailCard farmer={invoice.farmer} />
+            </Box>
+            <Box className="order-products-container-2">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Order Details</Typography>
+              </Box>
+              <OrderProducts
+                invoice={invoice}
+                allInputProducts={[]}
+                onOrderUpdate={(_) => null}
+              />
+            </Box>
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">

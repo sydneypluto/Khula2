@@ -7,9 +7,6 @@ export function FarmDetailCard(props: {farmer: IFarmer}) {
   const farm = farmer.farm;
   return (
     <Card className="farmer-detail-card" variant="outlined">
-      <Box className="row header">
-        <Typography variant="subtitle1">Farm Details</Typography>
-      </Box>
       <Box className="row">
         <Box className="title-container">
           <Typography variant="subtitle2">Farm</Typography>

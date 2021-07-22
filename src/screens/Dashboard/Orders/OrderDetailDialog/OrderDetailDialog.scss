@@ -16,11 +16,37 @@
 
     .grid-column{
       height: calc(100vh - 64px);
+      display: flex;
+      flex-direction: column;
     }
   }
 
   .order-info-container{
+
+    display: flex;
+    flex-direction: column;
     padding: 1rem;
+    padding-bottom: 2rem;
+    flex: 1;
+    overflow-y: scroll;
+
+    .farm-details-container{
+      margin-bottom: 1rem;
+    }
+
+    .order-products-container{
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-container{
+      padding: 0.5rem;
+      .MuiTypography-root{
+        font-weight: 500;
+      }
+    }
+
   }
 
 }
