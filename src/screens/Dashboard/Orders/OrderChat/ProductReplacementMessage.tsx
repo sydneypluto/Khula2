@@ -39,25 +39,31 @@ export const ProductReplacementMessage = (props: {
           variant="outlined"
         >
           <Box className="product-replacement-container">
-            <Typography variant="overline">
-              Product Replacement Request
-            </Typography>
+            <Box className="title-container">
+              <Typography variant="overline">
+                Product Replacement Request
+              </Typography>
+            </Box>
             <Box mb={1}>
               <Divider />
             </Box>
-            <Box>
-              <Typography variant="body1" gutterBottom>
-                The following item is not available:
-              </Typography>
+            <Box className="message-container">
+              <Box mb={1}>
+                <Typography variant="body2">
+                  The following item is not available:
+                </Typography>
+              </Box>
               <ProductReplacementCard
                 product={message.productData!.previousProduct}
                 price={message.productData?.previousPrice!}
                 quantity={message.productData?.previousQuantity!}
               />
               <Box mt={2} />
-              <Typography variant="body1" gutterBottom>
-                Would you like to replace it with the following?
-              </Typography>
+              <Box mb={1}>
+                <Typography variant="body2" gutterBottom>
+                  Would you like to replace it with the following?
+                </Typography>
+              </Box>
               <ProductReplacementCard
                 product={message.productData!.replacementProduct}
                 price={message.productData?.price!}
@@ -67,7 +73,7 @@ export const ProductReplacementMessage = (props: {
             <Box mt={2}>
               <Divider />
             </Box>
-            <Box className="response-container">
+            <Box className="footer-container">
               <Typography variant="overline">
                 {message.productData?.response}
               </Typography>
@@ -106,14 +112,22 @@ const ProductReplacementCard = (props: {
         title={product.name}
       />
       <CardContent className="body">
-        <Typography variant="body2">{product.name}</Typography>
-        <Typography variant="body2">{product.category}</Typography>
-        <Typography variant="body2">
-          {quantity} x R {_NumberWithSpaces(props.price)}
-        </Typography>
-        <Typography variant="body2" color="primary">
-          R {_NumberWithSpaces(price * quantity)}
-        </Typography>
+        <Box className="row">
+          <Typography variant="body2">{product.name}</Typography>
+        </Box>
+        <Box className="row">
+          <Typography variant="body2">{product.category}</Typography>
+        </Box>
+        <Box className="row">
+          <Typography variant="body2">
+            {quantity} x R {_NumberWithSpaces(props.price)}
+          </Typography>
+        </Box>
+        <Box className="row">
+          <Typography variant="body2" color="primary">
+            R {_NumberWithSpaces(price * quantity)}
+          </Typography>
+        </Box>
       </CardContent>
     </Card>
   );

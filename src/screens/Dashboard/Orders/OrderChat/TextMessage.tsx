@@ -29,7 +29,7 @@ export function TextMessage(props: {
           className={isSent ? 'sent-message' : 'received-message'}
           variant="outlined"
         >
-          <Typography className="body1">{message.textData?.message}</Typography>
+          <Typography variant="body2">{message.textData?.message}</Typography>
         </Card>
         <Box
           className="caption-container"
