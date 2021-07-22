@@ -1,5 +1,7 @@
 import {
   IFarmInputInvoice,
+  IFarmInputOrder,
+  IFarmInputProduct,
   IInputMessage,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -13,7 +15,12 @@ import React, {useEffect, useState} from 'react';
 import {TransitionProps} from '@material-ui/core/transitions';
 import Slide from '@material-ui/core/Slide';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
-import {apiGETORDERMESSAGES, apiSENDTEXTORDERMESSAGE} from 'constants/Api';
+import {
+  apiGETINPUTPRODUCTS,
+  apiGETORDERMESSAGES,
+  apiSENDREPLACEMENTORDERMESSAGE,
+  apiSENDTEXTORDERMESSAGE,
+} from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 
@@ -31,6 +38,11 @@ export function OrderDetailDialog(props: {
     false,
   );
   const [messages, setMessages] = useState<IInputMessage[]>([]);
+
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
+    false,
+  );
+  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
   const loadMessages = (invoiceId: number) => {
     setIsLoadingMessages(true);
@@ -71,6 +83,42 @@ export function OrderDetailDialog(props: {
     if (invoice) loadMessages(invoice.id);
   }, [invoice]);
 
+  const loadAllProducts = () => {
+    setIsLoadingAllProducts(true);
+    apiGETINPUTPRODUCTS()
+      .then(setAllProducts)
+      .catch((error) => {
+        alert('Error loading products. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingAllProducts(false));
+  };
+
+  const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
+    const promises = updatedOrders
+      .map((order) => ({
+        invoiceId: invoice!.id,
+        orderId: order.id,
+        quantity: order.quantity,
+        price: order.price,
+        replacementProductStockCode: order.product.stockCode,
+      }))
+      .map((orderReplacement) =>
+        apiSENDREPLACEMENTORDERMESSAGE(orderReplacement),
+      );
+
+    Promise.all(promises)
+      .then(() => refreshMessages(invoice!.id))
+      .catch((error) => {
+        alert('Error updating order');
+        console.error(error);
+      });
+  };
+
+  useEffect(() => {
+    if (!allProducts?.length) loadAllProducts();
+  }, []);
+
   if (!invoice) return null;
 
   return (
@@ -110,9 +158,10 @@ export function OrderDetailDialog(props: {
                 <Typography variant="subtitle1">Order Details</Typography>
               </Box>
               <OrderProducts
+                isLoading={isLoadingAllProducts}
                 invoice={invoice}
-                allInputProducts={[]}
-                onOrderUpdate={(_) => null}
+                allInputProducts={allProducts}
+                onOrderUpdate={handleOrderUpdates}
               />
             </Box>
           </Paper>

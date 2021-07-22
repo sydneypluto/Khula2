@@ -22,12 +22,16 @@ import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
 import {_NumberWithSpaces} from 'constants/index';
+import {Skeleton} from '@material-ui/lab';
 
 export function OrderProducts(props: {
+  isLoading?: boolean;
   invoice: IFarmInputInvoice;
   allInputProducts: IFarmInputProduct[];
   onOrderUpdate: (updatedOrders: IFarmInputOrder[]) => any;
 }) {
+  if (props.isLoading)
+    return <Skeleton variant="rect" height={400} style={{borderRadius: 8}} />;
   return (
     <OrderProductsTable
       invoice={props.invoice}
@@ -168,7 +172,7 @@ function OrderProductsTable(props: {
                       size="small"
                       value={newQty}
                       type="number"
-                      InputProps={{inputProps: {min: 0}}}
+                      InputProps={{inputProps: {min: 1}}}
                       variant="outlined"
                       onChange={(event) =>
                         updateQty(index, parseInt(event.target.value))
