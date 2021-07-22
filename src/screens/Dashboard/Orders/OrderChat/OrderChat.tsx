@@ -44,9 +44,16 @@ export function OrderChat(props: {
       <AppBar className="app-bar" elevation={0} variant="outlined">
         <Toolbar>
           <Avatar src={invoice.farmer.image} className={'avatar'} />
-          <Typography variant="body2" className="title" color="textPrimary">
-            {invoice.farmer.name} {invoice.farmer.surname}
-          </Typography>
+          <Box className="title">
+            <Typography variant="body2" color="textPrimary">
+              {invoice.farmer.name} {invoice.farmer.surname}
+            </Typography>
+            {invoice.farmer?.farm?.name && (
+              <Typography variant="caption" color="textPrimary">
+                {invoice.farmer.farm?.name}
+              </Typography>
+            )}
+          </Box>
         </Toolbar>
       </AppBar>
       <Box className="order-chat-message-container">
