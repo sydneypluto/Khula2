@@ -103,7 +103,7 @@ export default function Analytics(props: IRouteScreenProps) {
         Analytics
       </Typography>
       <MuiPickersUtilsProvider utils={MomentUtils}>
-        <Box flex={'row'} alignContent={'center'}>
+        <Box className={'filter-row'}>
           <Select
             value={dateRangeId}
             onChange={(event: any) => setDateRangeId(event.target.value)}
@@ -149,6 +149,7 @@ export default function Analytics(props: IRouteScreenProps) {
             <StatCard
               heading={'Order Total'}
               value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
+              primary
               wide
             />
             <StatCard
@@ -198,6 +199,7 @@ export default function Analytics(props: IRouteScreenProps) {
             <StatCard
               heading={'Quotes Total'}
               value={'R ' + _NumberWithSpaces(stats.quotesTotal)}
+              primary
               wide
             />
             <StatCard
@@ -244,18 +246,33 @@ export default function Analytics(props: IRouteScreenProps) {
   );
 }
 
-function StatCard(props: {heading: string; value: string; wide?: boolean}) {
+function StatCard(props: {
+  heading: string;
+  value: string;
+  primary?: boolean;
+  wide?: boolean;
+}) {
   const useStyles = makeStyles((theme) => ({
     paper: {
       padding: theme.spacing(3),
       color: theme.palette.text.primary,
       borderRadius: '16px',
     },
+    primaryPaper: {
+      padding: theme.spacing(3),
+      color: 'white',
+      borderRadius: '16px',
+      background: 'linear-gradient(214deg, #69B373 1%, #3E7D40 89%)',
+      borderWidth: 0,
+    },
   }));
   const classes = useStyles();
   return (
     <Grid item xs={props.wide ? 6 : 3}>
-      <Paper className={classes.paper} variant="outlined">
+      <Paper
+        className={props.primary ? classes.primaryPaper : classes.paper}
+        variant="outlined"
+      >
         <Typography variant="subtitle1" gutterBottom>
           {props.heading}
         </Typography>
