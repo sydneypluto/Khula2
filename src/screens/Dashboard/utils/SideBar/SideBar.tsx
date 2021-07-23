@@ -115,11 +115,6 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Overview'}
               icon={<AssessmentIcon />}
             />
-            <DrawerListItem
-              to={'/orders'}
-              title={'Orders'}
-              icon={<LocalShippingIcon />}
-            />
             {user.canViewOrdersAcrossAllDepots && (
               <DrawerListItem
                 to={'/analytics'}
@@ -127,6 +122,11 @@ class Sidebar extends React.Component<SidebarProps> {
                 icon={<PieChartIcon />}
               />
             )}
+            <DrawerListItem
+              to={'/orders'}
+              title={'Orders'}
+              icon={<LocalShippingIcon />}
+            />
             {user.canViewOrdersAcrossAllDepots && (
               <DrawerListItem
                 to={'/quotes'}
