@@ -51,10 +51,14 @@ $drawer-width: 240px;
     }
 
     .drawer-list-item{
-      border-radius: 16px;
+      border-radius: 8px;
       &.active{
         .MuiButtonBase-root{
-          background-color: $khula-green-40;
+          background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+          color: white;
+        }
+        .MuiSvgIcon-root{
+          color: white;
         }
       }
     }
