@@ -1,8 +1,12 @@
 import {Box, Card, Divider, Typography} from '@material-ui/core';
 import React from 'react';
 import {IFarmer} from 'constants/interfaces';
+import {Skeleton} from '@material-ui/lab';
 
-export function FarmDetailCard(props: {farmer: IFarmer}) {
+export function FarmDetailCard(props: {farmer?: IFarmer; isLoading?: boolean}) {
+  if (props.isLoading)
+    return <Skeleton variant="rect" height={200} style={{borderRadius: 8}} />;
+  if (!props.farmer) return null;
   const {farmer} = props;
   const farm = farmer.farm;
   return (

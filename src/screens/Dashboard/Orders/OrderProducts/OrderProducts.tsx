@@ -26,12 +26,13 @@ import {Skeleton} from '@material-ui/lab';
 
 export function OrderProducts(props: {
   isLoading?: boolean;
-  invoice: IFarmInputInvoice;
+  invoice?: IFarmInputInvoice;
   allInputProducts: IFarmInputProduct[];
   onOrderUpdate: (updatedOrders: IFarmInputOrder[]) => any;
 }) {
   if (props.isLoading)
-    return <Skeleton variant="rect" height={400} style={{borderRadius: 8}} />;
+    return <Skeleton variant="rect" height={300} style={{borderRadius: 8}} />;
+  if (!props.invoice) return null;
   return (
     <OrderProductsTable
       invoice={props.invoice}

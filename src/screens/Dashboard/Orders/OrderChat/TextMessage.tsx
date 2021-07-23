@@ -5,7 +5,7 @@ import moment from 'moment';
 
 export function TextMessage(props: {
   myProfileImage?: string;
-  farmerProfileImage: string;
+  farmerProfileImage?: string;
   message: IInputMessage;
 }) {
   const {myProfileImage, farmerProfileImage, message} = props;

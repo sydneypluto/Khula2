@@ -12,7 +12,7 @@ import {ProductReplacementMessage} from 'screens/Dashboard/Orders/OrderChat/Prod
 export function OrderChat(props: {
   isLoading: boolean;
   myProfilePicture?: string;
-  invoice: IFarmInputInvoice;
+  invoice?: IFarmInputInvoice;
   messages: IInputMessage[];
   onMessageSend: (text: string) => any;
 }) {
@@ -41,16 +41,16 @@ export function OrderChat(props: {
 
   return (
     <Box className="order-chat-container-2">
-      <AppBar className="app-bar" elevation={0} variant="outlined">
+      <AppBar className="title-bar" elevation={0} variant="outlined">
         <Toolbar>
-          <Avatar src={invoice.farmer.image} className={'avatar'} />
+          <Avatar src={invoice?.farmer.image} className={'avatar'} />
           <Box className="title">
             <Typography variant="body2" color="textPrimary">
-              {invoice.farmer.name} {invoice.farmer.surname}
+              {invoice?.farmer.name} {invoice?.farmer.surname}
             </Typography>
-            {invoice.farmer?.farm?.name && (
+            {invoice?.farmer?.farm?.name && (
               <Typography variant="caption" color="textPrimary">
-                {invoice.farmer.farm?.name}
+                {invoice?.farmer.farm?.name}
               </Typography>
             )}
           </Box>
@@ -69,14 +69,14 @@ export function OrderChat(props: {
               <TextMessage
                 key={index}
                 myProfileImage={myProfilePicture}
-                farmerProfileImage={invoice.farmer.image}
+                farmerProfileImage={invoice?.farmer.image}
                 message={message}
               />
             ) : (
               <ProductReplacementMessage
                 key={index}
                 myProfileImage={myProfilePicture}
-                farmerProfileImage={invoice.farmer.image}
+                farmerProfileImage={invoice?.farmer.image}
                 message={message}
               />
             ),

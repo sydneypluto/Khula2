@@ -9,8 +9,8 @@ import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
-import {OrderDetailDialog} from 'screens/Dashboard/Orders/OrderDetailDialog/OrderDetailDialog';
 import {connect} from 'react-redux';
+import {Route} from 'react-router-dom';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -22,13 +22,11 @@ class Orders extends React.Component<OrdersProps> {
     invoices: IFarmInputInvoice[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
-    selectedInvoice?: IFarmInputInvoice;
   } = {
     isLoading: true,
     invoices: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
-    selectedInvoice: undefined,
   };
 
   componentDidMount() {
@@ -73,20 +71,12 @@ class Orders extends React.Component<OrdersProps> {
   }
 
   render() {
-    const {user} = this.props;
     const {
       isLoading,
       invoices,
       isRefreshing,
       showRefreshedSnackbar,
-      selectedInvoice,
     } = this.state;
-
-    const handleDialogOpen = (invoice: IFarmInputInvoice) =>
-      this.setState({
-        selectedInvoice: invoice,
-      });
-    const handleDialogClose = () => this.setState({selectedInvoice: undefined});
 
     return (
       <>
@@ -97,31 +87,35 @@ class Orders extends React.Component<OrdersProps> {
           {!isLoading && invoices.length === 0 ? (
             <div className="orders-section">No orders</div>
           ) : (
-            <div className="orders-section">
-              <OrdersTable
-                isLoading={isLoading}
-                invoices={invoices}
-                onInvoiceSelect={handleDialogOpen}
-                onInvoiceChat={handleDialogOpen}
-                onRefresh={() => this.refreshOrders()}
-                isRefreshing={isRefreshing}
-              />
-              <Snackbar
-                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-                open={showRefreshedSnackbar}
-                onClose={() => this.setState({showRefreshedSnackbar: false})}
-                autoHideDuration={3000}
-                message="Orders refreshed"
-              />
-            </div>
+            <Route
+              render={({history}) => (
+                <div className="orders-section">
+                  <OrdersTable
+                    isLoading={isLoading}
+                    invoices={invoices}
+                    onInvoiceSelect={(invoice) =>
+                      history.push(`/orders/${invoice.id}`)
+                    }
+                    onInvoiceChat={(invoice) =>
+                      history.push(`/orders/${invoice.id}`)
+                    }
+                    onRefresh={() => this.refreshOrders()}
+                    isRefreshing={isRefreshing}
+                  />
+                  <Snackbar
+                    anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                    open={showRefreshedSnackbar}
+                    onClose={() =>
+                      this.setState({showRefreshedSnackbar: false})
+                    }
+                    autoHideDuration={3000}
+                    message="Orders refreshed"
+                  />
+                </div>
+              )}
+            />
           )}
         </div>
-        <OrderDetailDialog
-          isOpen={Boolean(selectedInvoice)}
-          onClose={handleDialogClose}
-          user={user}
-          invoice={selectedInvoice}
-        />
       </>
     );
   }

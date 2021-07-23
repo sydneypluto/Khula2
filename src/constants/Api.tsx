@@ -446,6 +446,96 @@ export async function apiGETDEPOTORDERS(
   });
 }
 
+/**
+ * Api to get depot order
+ * @param {number} id
+ * @return {Promise}
+ */
+export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($id: ID!){
+                    farmInputInvoice(id: $id){
+                        id
+                        invoiceNumber
+                        insertedDate
+                        updatedDate
+                        isPaid
+                        latitude
+                        longitude
+                        address
+                        total
+                        outstanding
+                        deliveryType
+                        orders{
+                            id
+                            quantity
+                            price
+                            isDelivered
+                            dueDate
+                            product{
+                                id
+                                name
+                                category
+                                stockCode
+                                size
+                                price
+                                measurement
+                                grade
+                                activeIngredient
+                                tradeName
+                                image
+                            }
+                        }
+                        farmer{
+                            id
+                            name
+                            surname
+                            email
+                            phone
+                            image
+                            farm{
+                                id
+                                name
+                                sizeHectares
+                                type
+                                turnover
+                                numberOfEmployees
+                                province
+                            }
+                        }
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                        depot{
+                            name
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler('farmInputInvoice', query, variables, headers)
+        .then((invoice: IFarmInputInvoice) => {
+          invoice.currOrderStatus =
+            invoice.orderStatus.find((item) => item.status === 'IN_PROGRESS') ||
+            invoice.orderStatus[0];
+          if (!_IsLink(invoice.farmer?.image)) {
+            invoice.farmer.image = '';
+          }
+          resolve(invoice);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
 export async function apiGETDEPOTQUOTES(
   limit?: number,
 ): Promise<IFarmInputQuote[]> {
