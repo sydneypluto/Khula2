@@ -1,22 +1,22 @@
 .product-replacement-container{
 
   .title-container, .footer-container{
-    padding: 0.5rem;
+    //padding: 0.5rem;
   }
 
   .message-container{
-    padding: 0.5rem;
+    //padding: 0.5rem;
   }
 
   .MuiDivider-root{
-    background-color: white;
+    //background-color: white;
   }
 
   .product-replacement-card{
     display: flex;
     flex-direction: row;
     border-radius: 8px;
-    border-width: 0;
+    //border-width: 0;
 
     .MuiCardContent-root:last-child{
       padding-bottom: 0.5rem;
