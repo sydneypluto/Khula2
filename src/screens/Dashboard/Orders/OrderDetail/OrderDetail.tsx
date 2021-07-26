@@ -22,6 +22,7 @@ import {
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 import {Route} from 'react-router-dom';
+import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -165,6 +166,16 @@ export function OrderDetail(props: {
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
+                <Typography variant="subtitle1">Order Details</Typography>
+              </Box>
+              <OrderDetailCard
+                isLoading={isLoadingInvoice}
+                invoice={invoice}
+                user={user}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
                 <Typography variant="subtitle1">Farm Details</Typography>
               </Box>
               <FarmDetailCard
@@ -174,7 +185,7 @@ export function OrderDetail(props: {
             </Box>
             <Box className="order-products-container-2">
               <Box className="header-container">
-                <Typography variant="subtitle1">Order Details</Typography>
+                <Typography variant="subtitle1">Line Items</Typography>
               </Box>
               <OrderProducts
                 isLoading={isLoadingInvoice || isLoadingAllProducts}
