@@ -16,6 +16,7 @@ import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
+import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 
 type DashboardProps = {
   history?: any;
@@ -60,6 +61,16 @@ class Dashboard extends React.Component<DashboardProps> {
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/quotes" exact component={Quotes} />
               )}
+              <Route
+                path="/quotes/:id"
+                exact
+                render={(props) => (
+                  <QuoteDetail
+                    user={this.props.user}
+                    quoteId={props.match.params.id}
+                  />
+                )}
+              />
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/analytics" exact component={Analytics} />
               )}

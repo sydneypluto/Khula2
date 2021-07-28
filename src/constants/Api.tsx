@@ -1224,6 +1224,7 @@ export async function apiGETQUOTEMESSAGES(
 }
 
 function mapQuoteMessage(response: any): IQuoteMessage {
+  response.mType = parseInt(response.mType);
   const quoteMessage: IQuoteMessage = {
     id: response.id,
     quoteId: response.quotationId,
@@ -1235,7 +1236,7 @@ function mapQuoteMessage(response: any): IQuoteMessage {
         : 'PRODUCT',
     message: response.textMessage,
     senderType: response.sender === 0 ? 'FARMER' : 'SUPPLIER',
-    date: new Date(response.sent),
+    date: new Date(parseInt(response.sent)),
   };
   return quoteMessage;
 }

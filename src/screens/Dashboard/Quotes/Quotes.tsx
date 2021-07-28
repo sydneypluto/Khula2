@@ -5,6 +5,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 import {Snackbar, Typography} from '@material-ui/core';
+import {Route} from 'react-router-dom';
 
 /**
  * Component displaying quotes screen
@@ -73,23 +74,27 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
         {!isLoading && quotes.length === 0 ? (
           <div className="quotes-section">No quotes</div>
         ) : (
-          <div className="quotes-section">
-            <QuotesTable
-              isLoading={isLoading}
-              quotes={quotes}
-              onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
-              onQuoteChat={(quote) => this.openQuoteDetail(quote)}
-              onRefresh={() => this.refreshQuotes()}
-              isRefreshing={isRefreshing}
-            />
-            <Snackbar
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-              open={showRefreshedSnackbar}
-              onClose={() => this.setState({showRefreshedSnackbar: false})}
-              autoHideDuration={3000}
-              message="Quotes refreshed"
-            />
-          </div>
+          <Route
+            render={({history}) => (
+              <div className="quotes-section">
+                <QuotesTable
+                  isLoading={isLoading}
+                  quotes={quotes}
+                  onQuoteSelect={(quote) => history.push(`/quotes/${quote.id}`)}
+                  onQuoteChat={(quote) => history.push(`/quotes/${quote.id}`)}
+                  onRefresh={() => this.refreshQuotes()}
+                  isRefreshing={isRefreshing}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Quotes refreshed"
+                />
+              </div>
+            )}
+          />
         )}
       </div>
     );

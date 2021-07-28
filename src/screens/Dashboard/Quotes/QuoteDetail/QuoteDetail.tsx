@@ -1,0 +1,295 @@
+import {
+  IFarmInputProduct,
+  IFarmInputQuote,
+  IFarmInputQuoteLineItem,
+  IQuoteMessage,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import AppBar from '@material-ui/core/AppBar';
+import Toolbar from '@material-ui/core/Toolbar';
+import IconButton from '@material-ui/core/IconButton';
+import CloseIcon from '@material-ui/icons/Close';
+import {Box, Grid, Paper, Snackbar, Typography} from '@material-ui/core';
+import React, {useEffect, useState} from 'react';
+import {
+  apiADDQUOTELINEITEM,
+  apiDELETEQUOTELINEITEM,
+  apiGETDEPOTQUOTE,
+  apiGETINPUTPRODUCTS,
+  apiGETQUOTEMESSAGES,
+  apiSENDQUOTETEXTMESSAGE,
+  apiSUBMITQUOTE,
+  apiUPDATEQUOTELINEITEM,
+} from 'constants/Api';
+import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
+import {Route} from 'react-router-dom';
+import {QuoteDetailCard} from 'screens/Dashboard/Quotes/QuoteDetailCard/QuoteDetailCard';
+import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
+import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
+
+export function QuoteDetail(props: {
+  user: ISupplierUserProfile;
+  quoteId: number;
+}) {
+  const {user, quoteId} = props;
+
+  const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
+  const [quote, setQuote] = useState<IFarmInputQuote>();
+  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  // eslint-disable-next-line no-unused-vars
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
+    false,
+  );
+  const [messages, setMessages] = useState<IQuoteMessage[]>([]);
+
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
+    false,
+  );
+  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
+
+  const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
+    IFarmInputQuoteLineItem[]
+  >([]);
+  const [lineItemsToAdd, setLineItemsToAdd] = useState<
+    IFarmInputQuoteLineItem[]
+  >([]);
+  const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
+  const [isSubmittingQuote, setIsSubmittingQuote] = useState<boolean>(false);
+  const [
+    showSubmittedQuoteSnackbar,
+    setShowSubmittedQuoteSnackbar,
+  ] = useState<boolean>(false);
+
+  const loadQuote = (quoteId: number) => {
+    setIsLoadingQuote(true);
+    apiGETDEPOTQUOTE(quoteId)
+      .then(setQuote)
+      .catch((error) => {
+        alert('Error loading quote. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingQuote(false));
+  };
+
+  useEffect(() => {
+    loadQuote(quoteId);
+  }, [quoteId]);
+
+  const loadMessages = (quoteId: number) => {
+    setIsLoadingMessages(true);
+    apiGETQUOTEMESSAGES(quoteId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingMessages(false));
+  };
+
+  const refreshMessages = (quoteId: number) => {
+    setIsRefreshingMessages(true);
+    apiGETQUOTEMESSAGES(quoteId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsRefreshingMessages(false));
+  };
+
+  // load on mount
+  useEffect(() => {
+    loadMessages(quoteId);
+  }, [quoteId]);
+
+  const loadAllProducts = () => {
+    setIsLoadingAllProducts(true);
+    apiGETINPUTPRODUCTS()
+      .then(setAllProducts)
+      .catch((error) => {
+        alert('Error loading products. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingAllProducts(false));
+  };
+
+  const handleQuoteSubmit = (quoteId: number) => {
+    const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
+      handleAddLineItem(quoteId, lineItemToAdd),
+    );
+    const updatePromises = lineItemsToUpdate.map((lineItemToUpdate) =>
+      handleUpdateLineItem(lineItemToUpdate),
+    );
+    const removePromises = lineItemsToRemove.map((lineItemToRemove) =>
+      handleRemoveLineItem(lineItemToRemove),
+    );
+    const allPromises: Promise<any>[] = [
+      ...addPromises,
+      ...updatePromises,
+      ...removePromises,
+    ];
+    setIsSubmittingQuote(true);
+    return Promise.all(allPromises)
+      .catch((failedToUpdateQuote) => {
+        console.error(failedToUpdateQuote);
+        throw failedToUpdateQuote;
+      })
+      .then(() => apiSUBMITQUOTE(quoteId))
+      .catch((failedToSubmitQuote) => {
+        console.error('Failed to submit quote: ', failedToSubmitQuote);
+        throw failedToSubmitQuote;
+      })
+      .then(() => setShowSubmittedQuoteSnackbar(true))
+      .then(() => loadQuote(quoteId))
+      .catch((err) => {
+        console.error('handleQuoteSubmit err: ', err);
+        alert('Error submitting quote. Please try again later');
+      })
+      .then(() => setTimeout(() => setIsSubmittingQuote(false), 500));
+  };
+
+  const handleAddLineItem = (
+    quoteId: number,
+    lineItemToAdd: IFarmInputQuoteLineItem,
+  ) => {
+    return apiADDQUOTELINEITEM(quoteId, lineItemToAdd)
+      .then(() => true)
+      .catch((failedToAddLineItem) => {
+        console.error(
+          'Failed to add line item',
+          {lineItemToAdd},
+          failedToAddLineItem,
+        );
+        throw failedToAddLineItem;
+      });
+  };
+
+  const handleUpdateLineItem = (lineItemToUpdate: IFarmInputQuoteLineItem) => {
+    return apiUPDATEQUOTELINEITEM(lineItemToUpdate)
+      .then(() => true)
+      .catch((failedToUpdateLineItem) => {
+        console.error(
+          'Failed to update line item',
+          {lineItemToUpdate},
+          failedToUpdateLineItem,
+        );
+        throw failedToUpdateLineItem;
+      });
+  };
+
+  const handleRemoveLineItem = (lineItemToRemove: number) => {
+    return apiDELETEQUOTELINEITEM(lineItemToRemove)
+      .then(() => true)
+      .catch((failedToRemoveLineItem) => {
+        console.error(
+          'Failed to remove line item: ',
+          lineItemToRemove,
+          failedToRemoveLineItem,
+        );
+        throw failedToRemoveLineItem;
+      });
+  };
+
+  const handleMessageSend = (quoteId: number, text: string) => {
+    return apiSENDQUOTETEXTMESSAGE(quoteId, text)
+      .then((response) => {
+        if (response) refreshMessages(quoteId);
+        else throw new Error('Error sending message');
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+        throw error;
+      });
+  };
+
+  useEffect(() => {
+    if (!allProducts?.length) loadAllProducts();
+  }, []);
+
+  return (
+    <div className="order-detail">
+      <AppBar className="app-bar" elevation={0}>
+        <Toolbar>
+          <Route
+            render={({history}) => (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => history.replace('/quotes')}
+                aria-label="close"
+              >
+                <CloseIcon />
+              </IconButton>
+            )}
+          />
+          <Typography variant="h6" className="title">
+            {quote?.quoteNumber}
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Grid container className="container">
+        <Grid item xs={6} className="grid-column">
+          <Paper className="order-info-container" variant="outlined">
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Quote Details</Typography>
+              </Box>
+              <QuoteDetailCard
+                isLoading={isLoadingQuote}
+                quote={quote}
+                user={user}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Farm Details</Typography>
+              </Box>
+              <FarmDetailCard
+                isLoading={isLoadingQuote}
+                farmer={quote?.farmer}
+              />
+            </Box>
+            <Box className="order-products-container-2">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Line Items</Typography>
+              </Box>
+              <QuoteProductInfo
+                isLoading={isLoadingAllProducts}
+                quote={quote}
+                allInputProducts={allProducts}
+                onLineItemAdd={(newLineItem) => {
+                  setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
+                }}
+                onLineItemUpdate={(updatedLineItem) => {
+                  setLineItemsToUpdate([...lineItemsToUpdate, updatedLineItem]);
+                }}
+                onLineItemRemove={(lineItemId) => {
+                  setLineItemsToRemove([...lineItemsToRemove, lineItemId]);
+                }}
+                onSubmitQuote={() => handleQuoteSubmit(quoteId)}
+                isSubmittingQuote={isSubmittingQuote}
+              />
+            </Box>
+          </Paper>
+        </Grid>
+        <Grid item xs={6} className="grid-column">
+          <QuoteChat
+            isLoading={isLoadingMessages}
+            myProfilePicture={user.pictureUrl}
+            quote={quote}
+            messages={messages}
+            onMessageSend={(text) => handleMessageSend(quoteId, text)}
+          />
+        </Grid>
+      </Grid>
+      <Snackbar
+        anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+        open={showSubmittedQuoteSnackbar}
+        onClose={() => setShowSubmittedQuoteSnackbar(false)}
+        autoHideDuration={3000}
+        message="Quote submitted"
+      />
+    </div>
+  );
+}

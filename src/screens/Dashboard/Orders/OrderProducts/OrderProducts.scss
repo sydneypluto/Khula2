@@ -2,6 +2,13 @@
   border-radius: 0.5rem !important;
   flex: 1;
 
+  &.header-row{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
   .order-products-table{
 
     .order-product-row:hover{
@@ -16,6 +23,10 @@
 
     .order-product-name{
       width: 30%;
+    }
+
+    .order-product-price{
+      width: 25%;
     }
 
     .order-product-qty{
