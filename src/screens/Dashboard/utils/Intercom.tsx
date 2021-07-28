@@ -1,9 +1,11 @@
 import {connect} from 'react-redux';
 import {ISidePanel, ISupplierUserProfile} from 'constants/interfaces';
 import {useEffect} from 'react';
+import {useLocation} from 'react-router-dom';
 
 function Intercom(props: {user: ISupplierUserProfile; sidepanel?: ISidePanel}) {
   const {user, sidepanel} = props;
+  const location = useLocation();
 
   useEffect(() => {
     const script = document.createElement('script');
@@ -40,19 +42,23 @@ function Intercom(props: {user: ISupplierUserProfile; sidepanel?: ISidePanel}) {
   }, [user]);
 
   useEffect(() => {
+    const isDetailScreen =
+      location.pathname.includes('/orders/') ||
+      location.pathname.includes('/quotes/');
+
     const intercom = document
       .getElementsByClassName('intercom-lightweight-app')
       .item(0);
     if (!intercom) return;
 
-    if (sidepanel?.open) {
+    if (sidepanel?.open || isDetailScreen) {
       // @ts-ignore
       intercom.style.display = 'none';
     } else {
       // @ts-ignore
       intercom.style.display = 'inherit';
     }
-  }, [sidepanel]);
+  }, [sidepanel, location]);
 
   return null;
 }
