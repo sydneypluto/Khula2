@@ -224,7 +224,7 @@ export function QuoteDetail(props: {
             )}
           />
           <Typography variant="h6" className="title">
-            {quote?.quoteNumber}
+            Quote {quote?.quoteNumber}
           </Typography>
         </Toolbar>
       </AppBar>

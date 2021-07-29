@@ -157,7 +157,7 @@ export function OrderDetail(props: {
             )}
           />
           <Typography variant="h6" className="title">
-            {invoice?.invoiceNumber}
+            Invoice {invoice?.invoiceNumber}
           </Typography>
         </Toolbar>
       </AppBar>
