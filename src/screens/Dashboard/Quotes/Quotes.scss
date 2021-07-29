@@ -1,5 +1,5 @@
-$table-font-weight: 300;
-$table-font-colour: $secondary-grey;
+$table-font-weight: 400;
+$table-font-colour: $secondary-text;
 
 .quotes-container {
   margin:2rem;
@@ -7,6 +7,12 @@ $table-font-colour: $secondary-grey;
 
   .hidden{
     visibility: hidden;
+  }
+
+  .actions-row{
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 1rem;
   }
 
   .quotes-title{
@@ -27,13 +33,18 @@ $table-font-colour: $secondary-grey;
       justify-content: space-between;
       margin-bottom: 1rem;
 
+      .MuiButton-root{
+        border-color: rgba(0, 0, 0, 0.12);
+      }
+
       .unselected-filter{
         background-color: $white;
       }
 
       .selected-filter{
-        background-color: $khula-green;
+        background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
         color: $white;
+        border-color: white;
       }
 
       .quotes-table-search-container{
@@ -51,6 +62,7 @@ $table-font-colour: $secondary-grey;
           font-weight: 300;
           font-size: 0.875rem;
           flex: 1;
+          padding-left: 0.5rem;
         }
 
         .quotes-table-search-icon{

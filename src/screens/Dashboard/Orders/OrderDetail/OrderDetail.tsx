@@ -1,0 +1,211 @@
+import {
+  IFarmInputInvoice,
+  IFarmInputOrder,
+  IFarmInputProduct,
+  IInputMessage,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import AppBar from '@material-ui/core/AppBar';
+import Toolbar from '@material-ui/core/Toolbar';
+import IconButton from '@material-ui/core/IconButton';
+import CloseIcon from '@material-ui/icons/Close';
+import {Box, Grid, Paper, Typography} from '@material-ui/core';
+import React, {useEffect, useState} from 'react';
+import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
+import {
+  apiGETDEPOTORDER,
+  apiGETINPUTPRODUCTS,
+  apiGETORDERMESSAGES,
+  apiSENDREPLACEMENTORDERMESSAGE,
+  apiSENDTEXTORDERMESSAGE,
+} from 'constants/Api';
+import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
+import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
+import {Route} from 'react-router-dom';
+import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
+
+export function OrderDetail(props: {
+  user: ISupplierUserProfile;
+  invoiceId: number;
+}) {
+  const {user, invoiceId} = props;
+
+  const [isLoadingInvoice, setIsLoadingInvoice] = useState<boolean>(false);
+  const [invoice, setInvoice] = useState<IFarmInputInvoice>();
+  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  // eslint-disable-next-line no-unused-vars
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
+    false,
+  );
+  const [messages, setMessages] = useState<IInputMessage[]>([]);
+
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
+    false,
+  );
+  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
+
+  const loadInvoice = (invoiceId: number) => {
+    setIsLoadingInvoice(true);
+    apiGETDEPOTORDER(invoiceId)
+      .then(setInvoice)
+      .catch((error) => {
+        alert('Error loading invoice. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingInvoice(false));
+  };
+
+  useEffect(() => {
+    loadInvoice(invoiceId);
+  }, [invoiceId]);
+
+  const loadMessages = (invoiceId: number) => {
+    setIsLoadingMessages(true);
+    apiGETORDERMESSAGES(invoiceId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingMessages(false));
+  };
+
+  const refreshMessages = (invoiceId: number) => {
+    setIsRefreshingMessages(true);
+    apiGETORDERMESSAGES(invoiceId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsRefreshingMessages(false));
+  };
+
+  const handleTextMessageSend = (invoiceId: number, text: string) => {
+    apiSENDTEXTORDERMESSAGE(invoiceId, text)
+      .then((response) => {
+        if (response.success) refreshMessages(invoiceId);
+        else throw new Error(response.message);
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+      });
+  };
+
+  // load on mount
+  useEffect(() => {
+    loadMessages(invoiceId);
+  }, [invoiceId]);
+
+  const loadAllProducts = () => {
+    setIsLoadingAllProducts(true);
+    apiGETINPUTPRODUCTS()
+      .then(setAllProducts)
+      .catch((error) => {
+        alert('Error loading products. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingAllProducts(false));
+  };
+
+  const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
+    const promises = updatedOrders
+      .map((order) => ({
+        invoiceId: invoiceId,
+        orderId: order.id,
+        quantity: order.quantity,
+        price: order.price,
+        replacementProductStockCode: order.product.stockCode,
+      }))
+      .map((orderReplacement) =>
+        apiSENDREPLACEMENTORDERMESSAGE(orderReplacement),
+      );
+
+    Promise.all(promises)
+      .then(() => refreshMessages(invoiceId))
+      .catch((error) => {
+        alert('Error updating order');
+        console.error(error);
+      });
+  };
+
+  useEffect(() => {
+    if (!allProducts?.length) loadAllProducts();
+  }, []);
+
+  return (
+    <div
+      // fullScreen
+      // open={isOpen}
+      // onClose={onClose}
+      // TransitionComponent={Transition}
+      className="order-detail"
+    >
+      <AppBar className="app-bar" elevation={0}>
+        <Toolbar>
+          <Route
+            render={({history}) => (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => history.replace('/orders')}
+                aria-label="close"
+              >
+                <CloseIcon />
+              </IconButton>
+            )}
+          />
+          <Typography variant="h6" className="title">
+            Invoice {invoice?.invoiceNumber}
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Grid container className="container">
+        <Grid item xs={5} className="grid-column">
+          <Paper className="order-info-container" variant="outlined">
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Order Details</Typography>
+              </Box>
+              <OrderDetailCard
+                isLoading={isLoadingInvoice}
+                invoice={invoice}
+                user={user}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Farm Details</Typography>
+              </Box>
+              <FarmDetailCard
+                isLoading={isLoadingInvoice}
+                farmer={invoice?.farmer}
+              />
+            </Box>
+            <Box className="order-products-container-2">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Line Items</Typography>
+              </Box>
+              <OrderProducts
+                isLoading={isLoadingInvoice || isLoadingAllProducts}
+                invoice={invoice}
+                allInputProducts={allProducts}
+                onOrderUpdate={handleOrderUpdates}
+              />
+            </Box>
+          </Paper>
+        </Grid>
+        <Grid item xs={7} className="grid-column">
+          <OrderChat
+            isLoading={isLoadingMessages}
+            myProfilePicture={user.pictureUrl}
+            invoice={invoice}
+            messages={messages}
+            onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
+          />
+        </Grid>
+      </Grid>
+    </div>
+  );
+}

@@ -9,12 +9,16 @@ import NavigationService from './NavigationService';
 import {
   IAuthResponse,
   IDepot,
+  IDepotStatistics,
+  IFarmer,
   IFarmInputInvoice,
   IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IGenericResponse,
   IInputMessage,
+  IInputQuoteAddress,
+  IInputQuoteProductInput,
   IOrderReplacement,
   IQuoteMessage,
   ISupplierUserInput,
@@ -437,6 +441,96 @@ export async function apiGETDEPOTORDERS(
             }
           });
           resolve(invoices);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get depot order
+ * @param {number} id
+ * @return {Promise}
+ */
+export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($id: ID!){
+                    farmInputInvoice(id: $id){
+                        id
+                        invoiceNumber
+                        insertedDate
+                        updatedDate
+                        isPaid
+                        latitude
+                        longitude
+                        address
+                        total
+                        outstanding
+                        deliveryType
+                        orders{
+                            id
+                            quantity
+                            price
+                            isDelivered
+                            dueDate
+                            product{
+                                id
+                                name
+                                category
+                                stockCode
+                                size
+                                price
+                                measurement
+                                grade
+                                activeIngredient
+                                tradeName
+                                image
+                            }
+                        }
+                        farmer{
+                            id
+                            name
+                            surname
+                            email
+                            phone
+                            image
+                            farm{
+                                id
+                                name
+                                sizeHectares
+                                type
+                                turnover
+                                numberOfEmployees
+                                province
+                            }
+                        }
+                        orderStatus{
+                            index
+                            status
+                            description
+                        }
+                        depot{
+                            name
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler('farmInputInvoice', query, variables, headers)
+        .then((invoice: IFarmInputInvoice) => {
+          invoice.currOrderStatus =
+            invoice.orderStatus.find((item) => item.status === 'IN_PROGRESS') ||
+            invoice.orderStatus[0];
+          if (!_IsLink(invoice.farmer?.image)) {
+            invoice.farmer.image = '';
+          }
+          resolve(invoice);
         })
         .catch((error) => {
           reject(error);
@@ -1133,6 +1227,7 @@ export async function apiGETQUOTEMESSAGES(
 }
 
 function mapQuoteMessage(response: any): IQuoteMessage {
+  response.mType = parseInt(response.mType);
   const quoteMessage: IQuoteMessage = {
     id: response.id,
     quoteId: response.quotationId,
@@ -1144,7 +1239,180 @@ function mapQuoteMessage(response: any): IQuoteMessage {
         : 'PRODUCT',
     message: response.textMessage,
     senderType: response.sender === 0 ? 'FARMER' : 'SUPPLIER',
-    date: new Date(response.sent),
+    date: new Date(parseInt(response.sent)),
   };
   return quoteMessage;
+}
+
+export async function apiGetDepotStatistics(
+  startDate?: Date,
+  endDate?: Date,
+  depotId?: number,
+): Promise<IDepotStatistics> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      startDate: startDate?.toString(),
+      endDate: endDate?.toString(),
+      depotId: depotId,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($startDate: String, $endDate: String, $depotId: ID){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotId: $depotId){
+              startDate
+              endDate
+              depot{
+                id
+                name
+              }
+              
+              invoicesTotal
+              invoicesCount
+              paidInvoicesTotal
+              unpaidInvoicesTotal
+              paidInvoicesCount
+              unpaidInvoicesCount
+              completedInvoicesTotal
+              incompleteInvoicesTotal
+              completedInvoicesCount
+              incompleteInvoicesCount
+              
+              quotesTotal
+              quotesCount
+              pendingQuotesTotal
+              pendingQuotesCount
+              completeQuotesTotal
+              completeQuotesCount
+              expiredQuotesTotal
+              expiredQuotesCount
+              rejectedQuotesTotal
+              rejectedQuotesCount
+            }
+          }`;
+      graphqlRequestHandler('depotStatistics', query, variables, headers)
+        .then((stats: IDepotStatistics) => {
+          stats.startDate = new Date(stats.startDate);
+          stats.endDate = new Date(stats.endDate);
+          resolve(stats);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {
+      searchName: searchTerm,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($searchName:String){
+              searchFarmer(searchName:$searchName){
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                  }
+                }
+            }`;
+      graphqlRequestHandler('searchFarmer', query, variables, headers)
+        .then((farmers: IFarmer[]) => {
+          return resolve(farmers);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetNearestDepots(
+  latitude: string,
+  longitude: string,
+): Promise<IDepot[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {latitude, longitude};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($latitude:String,$longitude:String){
+              getDeports(latitude:$latitude,longitude:$longitude) {
+                  id
+                  deportId
+                  name
+                  address1
+                  address2
+                  address3
+                  address4
+                  address5
+                  latitude
+                  longitude
+              }
+          }`;
+      graphqlRequestHandler('getDeports', query, variables, headers)
+        .then((depots: IDepot[]) => {
+          return resolve(depots);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiCreateQuote(
+  farmerId: number,
+  products: IInputQuoteProductInput[],
+  deliveryAddress?: IInputQuoteAddress,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {farmerId, inputs: products, deliveryAddress};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $farmerId: ID, 
+            $inputs:[FarmInputQuoteLineItemInput]!, 
+            $deliveryAddress: DeliveryAddressInput
+          ){
+              createFarmInputQuote(farmerId: $farmerId, inputs: $inputs, deliveryAddress: $deliveryAddress){
+                  success
+                  message
+                  reference
+              }
+            }`;
+      graphqlRequestHandler('createFarmInputQuote', query, variables, headers)
+        .then((response: IGenericResponse) => {
+          if (response?.success) return resolve(response);
+          else return reject(response.message);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
 }

@@ -389,6 +389,7 @@ export interface IFarmer {
   email: string;
   phone: string;
   image: string;
+  address?: string;
   farm?: IFarm;
 }
 
@@ -465,4 +466,43 @@ export interface IQuoteMessage {
   date: Date;
   message: string;
   senderType: 'FARMER' | 'SUPPLIER';
+}
+
+export interface IDepotStatistics {
+  startDate: Date;
+  endDate: Date;
+  depot?: IDepot;
+  invoicesTotal: number;
+  invoicesCount: number;
+  paidInvoicesTotal: number;
+  paidInvoicesCount: number;
+  unpaidInvoicesTotal: number;
+  unpaidInvoicesCount: number;
+  completedInvoicesTotal: number;
+  completedInvoicesCount: number;
+  incompleteInvoicesTotal: number;
+  incompleteInvoicesCount: number;
+  quotesTotal: number;
+  quotesCount: number;
+  pendingQuotesTotal: number;
+  pendingQuotesCount: number;
+  completeQuotesTotal: number;
+  completeQuotesCount: number;
+  expiredQuotesTotal: number;
+  expiredQuotesCount: number;
+  rejectedQuotesTotal: number;
+  rejectedQuotesCount: number;
+}
+
+export interface IInputQuoteProductInput {
+  stockCode: string;
+  price: number;
+  quantity: number;
+}
+
+export interface IInputQuoteAddress {
+  address: string;
+  latitude: string;
+  longitude: string;
+  deportId?: number;
 }

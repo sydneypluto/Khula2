@@ -1,5 +1,11 @@
-$table-font-weight: 300;
-$table-font-colour: $secondary-grey;
+@import "OrderDetailDialog/OrderDetailDialog";
+@import "OrderChat/OrderChat";
+@import "FarmerDetailCard/FarmDetailCard";
+@import "OrderProducts/OrderProducts";
+@import "OrderDetail/OrderDetail";
+
+$table-font-weight: 400;
+$table-font-colour: $secondary-text;
 
 .orders-container {
   margin:2rem;
@@ -27,13 +33,18 @@ $table-font-colour: $secondary-grey;
       justify-content: space-between;
       margin-bottom: 1rem;
 
+      .MuiButton-root{
+        border-color: rgba(0, 0, 0, 0.12);
+      }
+
       .unselected-filter{
         background-color: $white;
       }
 
       .selected-filter{
-        background-color: $khula-green;
+        background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
         color: $white;
+        border-color: white;
       }
 
       .orders-table-search-container{
@@ -51,6 +62,7 @@ $table-font-colour: $secondary-grey;
           font-weight: 300;
           font-size: 0.875rem;
           flex: 1;
+          padding-left: 0.5rem;
         }
 
         .orders-table-search-icon{
@@ -120,19 +132,6 @@ $table-font-colour: $secondary-grey;
 
 .order-confirmation-dialog{
 
-  .heading h2{
-    font-size:1.2rem;
-    color: $khula-charcoal;
-    font-weight: 300;
-  }
-
-  .body{
-    color: $khula-charcoal;
-  }
-
-  .accept-button{
-    color: $khula-green;
-  }
 }
 
 .order-detail-container{

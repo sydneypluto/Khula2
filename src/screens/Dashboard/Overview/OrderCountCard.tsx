@@ -10,49 +10,68 @@ import {
 import {Link} from 'react-router-dom';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import React from 'react';
-import {ISupplierUserProfileStats} from 'constants/interfaces';
 
-export function OrderCountCard(statistics: ISupplierUserProfileStats) {
+export function OrderCountCard(props: {
+  numToFulfil: number;
+  numPaid: number;
+  numUnpaid: number;
+}) {
+  const {numPaid, numToFulfil, numUnpaid} = props;
   return (
-    <Card className="order-count-card">
+    <Card className="order-count-card" variant="outlined">
       <CardContent>
         <List dense>
-          <Link to="/orders" className="list-item">
-            <ListItem button>
-              <ListItemText
-                primary={statistics.ordersToFulfil + ' orders to fulfil'}
-              />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
-          <Link to="/orders?paid=1" className="list-item">
-            <ListItem button>
-              <ListItemText primary={statistics.paidOrders + ' paid orders'} />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
-          <Link to="/orders?paid=0" className="list-item">
-            <ListItem button>
-              <ListItemText
-                primary={statistics.unpaidOrders + ' unpaid orders'}
-              />
-              <ListItemSecondaryAction>
-                <IconButton edge="end">
-                  <ChevronRightIcon />
-                </IconButton>
-              </ListItemSecondaryAction>
-            </ListItem>
-          </Link>
+          <StatLine
+            link={'/orders'}
+            title={numToFulfil + ' orders to fulfil'}
+          />
+          <StatLine link={'/orders?paid=1'} title={numPaid + ' paid orders'} />
+          <StatLine
+            link={'/orders?paid=0'}
+            title={numUnpaid + ' unpaid orders'}
+          />
         </List>
       </CardContent>
     </Card>
+  );
+}
+
+export function QuoteCountCard(props: {
+  numPending: number;
+  numRejected: number;
+  numAccepted: number;
+}) {
+  const {numPending, numRejected, numAccepted} = props;
+  return (
+    <Card className="order-count-card" variant="outlined">
+      <CardContent>
+        <List dense>
+          <StatLine link={'/quotes'} title={numPending + ' quotes pending'} />
+          <StatLine
+            link={'/quotes?rejected=1'}
+            title={numRejected + ' rejected quotes'}
+          />
+          <StatLine
+            link={'/quotes?accepted=1'}
+            title={numAccepted + ' accepted quotes'}
+          />
+        </List>
+      </CardContent>
+    </Card>
+  );
+}
+
+function StatLine(props: {link: string; title: string}) {
+  return (
+    <Link to={props.link} className="list-item">
+      <ListItem button>
+        <ListItemText primary={props.title} />
+        <ListItemSecondaryAction>
+          <IconButton edge="end">
+            <ChevronRightIcon />
+          </IconButton>
+        </ListItemSecondaryAction>
+      </ListItem>
+    </Link>
   );
 }
