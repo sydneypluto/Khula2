@@ -44,6 +44,7 @@ export function QuoteProductInfo(props: {
   onLineItemRemove: (lineItemId: number) => any;
   onSubmitQuote: () => any;
   isSubmittingQuote: boolean;
+  isCreating?: boolean;
 }) {
   if (props.isLoading)
     return <Skeleton variant="rect" height={300} style={{borderRadius: 8}} />;
@@ -57,6 +58,7 @@ export function QuoteProductInfo(props: {
       onRemove={(lineItemId) => props.onLineItemRemove(lineItemId)}
       onSubmit={() => props.onSubmitQuote()}
       isSubmittingQuote={props.isSubmittingQuote}
+      isCreating={props.isCreating}
     />
   );
 }
@@ -69,6 +71,7 @@ function QuoteProductsTable(props: {
   onRemove: (lineItemId: number) => any;
   onSubmit: () => any;
   isSubmittingQuote: boolean;
+  isCreating?: boolean;
 }) {
   const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
     props.quote.lineItems.map((lineItem) => ({...lineItem})),
@@ -91,7 +94,7 @@ function QuoteProductsTable(props: {
 
   if (isAdding) {
     const addingLineItem: IFarmInputQuoteLineItem = {
-      id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
+      id: Math.max(0, ...lineItems.map((lineItem) => lineItem.id)) + 1,
       retailPrice: newProduct!.price,
       price: newPrice!,
       originalQuantity: newQty!,
@@ -168,7 +171,7 @@ function QuoteProductsTable(props: {
       props.onEdit(updatedLineItems[editIndex]);
     } else {
       const newLineItem: IFarmInputQuoteLineItem = {
-        id: Math.max(...lineItems.map((lineItem) => lineItem.id)) + 1,
+        id: Math.max(0, ...lineItems.map((lineItem) => lineItem.id)) + 1,
         retailPrice: newProduct!.price,
         price: newPrice!,
         originalQuantity: newQty!,
@@ -215,21 +218,23 @@ function QuoteProductsTable(props: {
 
   return (
     <>
-      <Box className="order-products-table-container-2 header-row">
-        <Chip label={props.quote.formattedState} variant="outlined" />
-        {canEdit && !props.isSubmittingQuote && (
-          <Button
-            variant="outlined"
-            startIcon={<SaveIcon />}
-            onClick={() => submitQuote()}
-            size="small"
-            color={'primary'}
-          >
-            Submit Quote
-          </Button>
-        )}
-        {props.isSubmittingQuote && <CircularProgress size={20} />}
-      </Box>
+      {props.isCreating && (
+        <Box className="order-products-table-container-2 header-row">
+          <Chip label={props.quote.formattedState} variant="outlined" />
+          {canEdit && !props.isSubmittingQuote && (
+            <Button
+              variant="outlined"
+              startIcon={<SaveIcon />}
+              onClick={() => submitQuote()}
+              size="small"
+              color={'primary'}
+            >
+              Submit Quote
+            </Button>
+          )}
+          {props.isSubmittingQuote && <CircularProgress size={20} />}
+        </Box>
+      )}
       <Card variant="outlined" className="order-products-table-container-2">
         <TableContainer className="order-products-table">
           <Table

@@ -4,8 +4,9 @@ import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
-import {Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route} from 'react-router-dom';
+import AddIcon from '@material-ui/icons/Add';
 
 /**
  * Component displaying quotes screen
@@ -64,6 +65,13 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     raTOGGLESIDEPANEL(true, type, false);
   }
 
+  openCreateQuote() {
+    const type = {
+      panelType: ESidePanelView.CREATE_QUOTE,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
   render() {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
     return (
@@ -77,6 +85,18 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
           <Route
             render={({history}) => (
               <div className="quotes-section">
+                <Box className="actions-row">
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={() => this.openCreateQuote()}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    Create Quote
+                  </Button>
+                </Box>
                 <QuotesTable
                   isLoading={isLoading}
                   quotes={quotes}

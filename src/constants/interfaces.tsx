@@ -389,6 +389,7 @@ export interface IFarmer {
   email: string;
   phone: string;
   image: string;
+  address?: string;
   farm?: IFarm;
 }
 
@@ -491,4 +492,17 @@ export interface IDepotStatistics {
   expiredQuotesCount: number;
   rejectedQuotesTotal: number;
   rejectedQuotesCount: number;
+}
+
+export interface IInputQuoteProductInput {
+  stockCode: string;
+  price: number;
+  quantity: number;
+}
+
+export interface IInputQuoteAddress {
+  address: string;
+  latitude: string;
+  longitude: string;
+  deportId?: number;
 }

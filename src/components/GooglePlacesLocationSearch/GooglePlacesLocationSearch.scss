@@ -1,0 +1,38 @@
+.google-places-search-container{
+    .google-places-search-inner-container{
+        //position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        z-index: 10002;
+        margin-bottom: 1rem;
+
+        input{
+            border: 1px solid #e0e0e0 !important;
+        }
+
+        .results-view-container{
+            .result-line{
+                flex-direction: row;
+                border-bottom-width: 1px;
+                border-color: rgba(0,0,0,0.1);
+                padding: 15px;
+                position: relative;
+                z-index: 10001;
+            }
+        }
+    }
+    .icon{
+        color: #f9fcf8;
+        background-color: $khula-green;
+        padding: 7px;
+        border-radius: 10px;
+        margin-left: 15px;
+    }
+    input:focus::-webkit-input-placeholder{
+        color: transparent !important;
+    }
+    input:focus{
+        border: solid 1px $khula-green !important;
+    }
+}
