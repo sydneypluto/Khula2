@@ -17,6 +17,14 @@ $bg-opacity: 0.2;
     -o-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
 
+    .sidepanel-title-bar{
+        position: relative;
+        .title{
+            flex: 1;
+            margin-left: 1rem;
+        }
+    }
+
     .form{
         margin: 1.5rem;
         margin-bottom: 100px;
@@ -26,15 +34,19 @@ $bg-opacity: 0.2;
             width: 100%;
             margin-top: 0.5rem;
 
-            .MuiOutlinedInput-root{
-                background-color: $bg-color;
-            }
+            //.MuiOutlinedInput-root{
+            //    background-color: $bg-color;
+            //}
+        }
+
+        .MuiAutocomplete-root{
+            margin-top: 0.5rem;
         }
 
         .MuiAutocomplete-inputRoot {
             padding: 1rem !important;
             margin-top: 0.5rem;
-            background-color: $bg-color;
+            //background-color: $bg-color;
             font-size: 12px;
         }
 
@@ -43,14 +55,10 @@ $bg-opacity: 0.2;
             justify-content: flex-end;
 
             .secondary-btn{
-                background-color: $white;
-                color: $charcoal;
                 margin-right: 1rem;
             }
 
             .primary-btn{
-                background-color: $khula-green;
-                color: $white;
             }
         }
     }

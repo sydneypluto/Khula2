@@ -53,7 +53,6 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
       <div className="add-member-container roboto">
         {!shouldShowSuccess && (
           <div>
-            <div className="header">Remove Team Member</div>
             <div className="sub-header">
               Are you sure you want to remove the following profile on your team
               members?
@@ -76,14 +75,15 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
               <div className="btns row">
                 <Button
                   className={'secondary-btn'}
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => this.cancel()}
                 >
                   Cancel
                 </Button>
                 <Button
                   className={'primary-btn'}
-                  variant="contained"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => this.submit()}
                 >
                   {isLoading ? <Loader secondary /> : 'Remove'}

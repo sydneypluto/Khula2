@@ -162,7 +162,6 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
   }
 
   render() {
-    const {teamMember} = this.props;
     const {
       isLoadingDepots,
       allDepots,
@@ -190,10 +189,6 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
       <div className="add-member-container roboto">
         {!shouldShowSuccess && (
           <div>
-            <div className="header">Edit Team Member</div>
-            <div className="sub-header">
-              {teamMember.name} {teamMember.surname}
-            </div>
             <div className="form">
               <form noValidate autoComplete="off">
                 <div>
@@ -237,7 +232,6 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                 </div>
                 {isAdmin && (
                   <>
-                    <br />
                     <FormControlLabel
                       control={
                         <Checkbox
@@ -281,14 +275,15 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
               <div className="btns row">
                 <Button
                   className={'secondary-btn'}
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => this.cancel()}
                 >
                   Cancel
                 </Button>
                 <Button
                   className={'primary-btn'}
-                  variant="contained"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => this.validate()}
                 >
                   {isLoading ? <Loader secondary /> : 'Update'}

@@ -213,10 +213,6 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
       <div className="add-member-container roboto">
         {!shouldShowSuccess && (
           <div>
-            <div className="header">Team Member Details</div>
-            <div className="sub-header">
-              Tell us more about your team member
-            </div>
             <div className="form">
               <form noValidate autoComplete="off">
                 <TextField
@@ -312,6 +308,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                               {...params}
                               size="small"
                               variant="outlined"
+                              label="Depot"
                             />
                           )}
                         />
@@ -323,17 +320,18 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
               <div className="btns row">
                 <Button
                   className={'secondary-btn'}
-                  variant="contained"
+                  variant="outlined"
                   onClick={() => this.cancel()}
                 >
                   Cancel
                 </Button>
                 <Button
                   className={'primary-btn'}
-                  variant="contained"
+                  variant="outlined"
+                  color="primary"
                   onClick={() => this.validate()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Add to team'}
+                  {isLoading ? <Loader secondary /> : 'Add To Team'}
                 </Button>
               </div>
             </div>
