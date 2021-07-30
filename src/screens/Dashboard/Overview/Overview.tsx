@@ -124,6 +124,7 @@ class Overview extends React.Component<UserDetails> {
                 <StyledSkeleton height={145} />
               ) : (
                 <OrderStatsCard
+                  link={'/orders'}
                   today={todayStats?.invoicesCount || 0}
                   yesterday={yesterdayStats?.invoicesCount || 0}
                   thisWeek={thisWeekStats?.invoicesCount || 0}
@@ -154,6 +155,7 @@ class Overview extends React.Component<UserDetails> {
                 <StyledSkeleton height={145} />
               ) : (
                 <OrderStatsCard
+                  link={'/quotes'}
                   today={todayStats?.quotesCount || 0}
                   yesterday={yesterdayStats?.quotesCount || 0}
                   thisWeek={thisWeekStats?.quotesCount || 0}
