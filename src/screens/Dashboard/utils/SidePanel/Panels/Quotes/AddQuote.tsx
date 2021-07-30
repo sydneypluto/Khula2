@@ -179,6 +179,7 @@ export default function AddQuote() {
         }}
         onSubmitQuote={handleQuoteCreate}
         isSubmittingQuote={isCreatingQuote}
+        isCreating
       />
       <div className="btns-row">
         <Button
