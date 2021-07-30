@@ -9,11 +9,20 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Snackbar, Typography} from '@material-ui/core';
+import GetAppIcon from '@material-ui/icons/GetApp';
+import {
+  Box,
+  CircularProgress,
+  Grid,
+  Paper,
+  Snackbar,
+  Typography,
+} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
   apiDELETEQUOTELINEITEM,
+  apiDownloadQuote,
   apiGETDEPOTQUOTE,
   apiGETINPUTPRODUCTS,
   apiGETQUOTEMESSAGES,
@@ -59,6 +68,7 @@ export function QuoteDetail(props: {
     showSubmittedQuoteSnackbar,
     setShowSubmittedQuoteSnackbar,
   ] = useState<boolean>(false);
+  const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
 
   const loadQuote = (quoteId: number) => {
     setIsLoadingQuote(true);
@@ -207,6 +217,20 @@ export function QuoteDetail(props: {
     if (!allProducts?.length) loadAllProducts();
   }, []);
 
+  const handleDownload = () => {
+    setIsDownloadingQuote(true);
+    apiDownloadQuote(quoteId)
+      .then((url) => {
+        const newWindow = window.open(url, '_blank');
+        if (newWindow) newWindow.opener = null;
+      })
+      .catch((err) => {
+        alert('Failed to download quote. Please try again later');
+        console.error('Failed to download quote', err);
+      })
+      .then(() => setIsDownloadingQuote(false));
+  };
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -226,6 +250,18 @@ export function QuoteDetail(props: {
           <Typography variant="h6" className="title">
             Quote {quote?.quoteNumber}
           </Typography>
+          <IconButton
+            edge="start"
+            color="inherit"
+            onClick={!isDownloadingQuote ? handleDownload : () => null}
+            aria-label="close"
+          >
+            {isDownloadingQuote ? (
+              <CircularProgress color={'inherit'} size={20} thickness={6} />
+            ) : (
+              <GetAppIcon />
+            )}
+          </IconButton>
         </Toolbar>
       </AppBar>
       <Grid container className="container">

@@ -1416,3 +1416,34 @@ export async function apiCreateQuote(
     });
   });
 }
+
+export async function apiDownloadQuote(quoteId: number): Promise<string> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($quoteId: ID!){
+            farmRequestQuotationDocument(quotationId: $quoteId, download: true){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmRequestQuotationDocument',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (response?.success) return resolve(response.message);
+          else return reject(response.message);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
