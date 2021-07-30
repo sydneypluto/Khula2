@@ -218,7 +218,7 @@ function QuoteProductsTable(props: {
 
   return (
     <>
-      {props.isCreating && (
+      {!props.isCreating && (
         <Box className="order-products-table-container-2 header-row">
           <Chip label={props.quote.formattedState} variant="outlined" />
           {canEdit && !props.isSubmittingQuote && (

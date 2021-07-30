@@ -8,6 +8,7 @@ import {Link} from 'react-router-dom';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 
 export function OrderStatsCard(props: {
+  link: string;
   today: number;
   yesterday: number;
   thisWeek: number;
@@ -15,7 +16,15 @@ export function OrderStatsCard(props: {
   thisMonth: number;
   lastMonth: number;
 }) {
-  const {lastMonth, lastWeek, thisMonth, thisWeek, today, yesterday} = props;
+  const {
+    link,
+    lastMonth,
+    lastWeek,
+    thisMonth,
+    thisWeek,
+    today,
+    yesterday,
+  } = props;
   return (
     <Card className="order-stats-card">
       <CardContent>
@@ -25,18 +34,21 @@ export function OrderStatsCard(props: {
             value={today}
             prevPeriodTitle={'Yesterday'}
             prevPeriodValue={yesterday}
+            link={link}
           />
           <Stat
             title={'This Week'}
             value={thisWeek}
             prevPeriodTitle={'Last Week'}
             prevPeriodValue={lastWeek}
+            link={link}
           />
           <Stat
             title={'This Month'}
             value={thisMonth}
             prevPeriodTitle={'Last Month'}
             prevPeriodValue={lastMonth}
+            link={link}
           />
         </Box>
       </CardContent>
@@ -49,12 +61,13 @@ function Stat(props: {
   value: number;
   prevPeriodTitle: string;
   prevPeriodValue: number;
+  link: string;
 }) {
-  const {title, value, prevPeriodTitle, prevPeriodValue} = props;
+  const {title, value, prevPeriodTitle, prevPeriodValue, link} = props;
   const isSame = value === prevPeriodValue;
   const isIncrease = value >= prevPeriodValue;
   return (
-    <Link to={'/orders'} className="stat-container-link">
+    <Link to={link} className="stat-container-link">
       <ListItem button className="stat-container">
         <Box className="title-row row">
           <Typography variant="caption">{title}</Typography>
