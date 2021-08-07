@@ -15,6 +15,8 @@ import Intercom from 'screens/Dashboard/utils/Intercom';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
+import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
+import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 
 type DashboardProps = {
   history?: any;
@@ -46,12 +48,34 @@ class Dashboard extends React.Component<DashboardProps> {
               <Route path="/" exact component={Overview} />
               <Route path="/my-accounts" exact component={Accounts} />
               <Route path="/orders" exact component={Orders} />
+              <Route
+                path="/orders/:id"
+                exact
+                render={(props) => (
+                  <OrderDetail
+                    user={this.props.user}
+                    invoiceId={props.match.params.id}
+                  />
+                )}
+              />
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/quotes" exact component={Quotes} />
               )}
+              <Route
+                path="/quotes/:id"
+                exact
+                render={(props) => (
+                  <QuoteDetail
+                    user={this.props.user}
+                    quoteId={props.match.params.id}
+                  />
+                )}
+              />
+              {this.props.user.canViewOrdersAcrossAllDepots && (
+                <Route path="/analytics" exact component={Analytics} />
+              )}
               <Route path="/products" exact component={Products} />
               <Route path="/your-farmers" exact component={Farmers} />
-              <Route path="/analytics" exact component={Analytics} />
               <Route path="/vouchers" exact component={Vouchers} />
               <Route path="/my-team" exact component={Team} />
             </Switch>

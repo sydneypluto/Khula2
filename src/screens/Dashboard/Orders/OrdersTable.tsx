@@ -15,6 +15,7 @@ import ImportExportIcon from '@material-ui/icons/ImportExport';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import {
+  Box,
   Button,
   CircularProgress,
   Dialog,
@@ -32,6 +33,7 @@ import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
 import {useLocation} from 'react-router-dom';
 import RefreshIcon from '@material-ui/icons/Refresh';
+import {Skeleton} from '@material-ui/lab';
 
 interface Row extends IFarmInputInvoice {
   depotName: string;
@@ -87,6 +89,7 @@ function useQuery() {
  * @return {any}
  */
 export const OrdersTable = (props: {
+  isLoading: boolean;
   invoices: IFarmInputInvoice[];
   onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
   onInvoiceChat: (invoice: IFarmInputInvoice) => any;
@@ -94,7 +97,6 @@ export const OrdersTable = (props: {
   isRefreshing: boolean;
 }) => {
   const query = useQuery();
-  const [hoverIndex, setHoverIndex] = React.useState(-1);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -104,8 +106,9 @@ export const OrdersTable = (props: {
   const [filterValue, setFilterValue] = React.useState({});
 
   useEffect(() => {
-    if (query.get('paid') === '1') handleFilterToggle('isPaid', true);
-    if (query.get('paid') === '0') handleFilterToggle('isPaid', false);
+    if (query.get('paid') === '1') handleFilterToggle('paymentStatus', 'Paid');
+    if (query.get('paid') === '0')
+      handleFilterToggle('paymentStatus', 'Unpaid');
   }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
@@ -205,22 +208,62 @@ export const OrdersTable = (props: {
   const numDepots = new Set(uniqueDepots).size;
   const showDepotColumn = numDepots > 1;
 
+  function FilterButton(props: {
+    filterField: string;
+    filterValue: string;
+    isLastButton?: boolean;
+  }) {
+    return (
+      <Button
+        variant="outlined"
+        size="small"
+        style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
+        className={
+          filterField === props.filterField && filterValue === props.filterValue
+            ? 'selected-filter'
+            : 'unselected-filter'
+        }
+        onClick={() => handleFilterToggle(props.filterField, props.filterValue)}
+      >
+        {props.filterValue}
+      </Button>
+    );
+  }
+
+  if (props.isLoading)
+    return (
+      <Box>
+        <Skeleton
+          variant="rect"
+          height={40}
+          style={{borderRadius: 8}}
+          className="orders-table-header-container"
+        />
+        <Box mb={1} />
+        <Skeleton variant="rect" height={600} style={{borderRadius: 8}} />
+      </Box>
+    );
+
   return (
-    <div>
-      <div className="orders-table-header-container">
+    <Box>
+      <Box className="orders-table-header-container">
         <Button
-          variant="contained"
+          variant="outlined"
           size="small"
           className="unselected-filter"
           onClick={() => props.onRefresh()}
         >
           {props.isRefreshing ? (
-            <CircularProgress size={20} />
+            <CircularProgress size={20} thickness={6} />
           ) : (
             <RefreshIcon />
           )}
         </Button>
-        <Paper component="form" className="orders-table-search-container">
+        <Paper
+          component="form"
+          className="orders-table-search-container"
+          variant="outlined"
+        >
           <InputBase
             className="orders-table-search-input"
             placeholder="Search orders"
@@ -228,62 +271,25 @@ export const OrdersTable = (props: {
           />
           <SearchIcon className="orders-table-search-icon " />
         </Paper>
-        <div className="row">
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'deliveryType' && filterValue === 'Collection'
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('deliveryType', 'Collection')}
-          >
-            Collection
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'deliveryType' && filterValue === 'Delivery'
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('deliveryType', 'Delivery')}
-          >
-            Delivery
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'isPaid' && filterValue === true
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('isPaid', true)}
-          >
-            Paid
-          </Button>
-          <Button
-            variant="contained"
-            size="small"
-            style={{marginRight: '0.5rem'}}
-            className={
-              filterField === 'isPaid' && filterValue === false
-                ? 'selected-filter'
-                : 'unselected-filter'
-            }
-            onClick={() => handleFilterToggle('isPaid', false)}
-          >
-            Unpaid
-          </Button>
-        </div>
-      </div>
-      <TableContainer component={Paper}>
+        <Box className="row">
+          <FilterButton
+            filterField={'deliveryType'}
+            filterValue={'Collection'}
+          />
+          <FilterButton filterField={'deliveryType'} filterValue={'Delivery'} />
+          <FilterButton filterField={'paymentStatus'} filterValue={'Paid'} />
+          <FilterButton
+            filterField={'paymentStatus'}
+            filterValue={'Unpaid'}
+            isLastButton={true}
+          />
+        </Box>
+      </Box>
+      <TableContainer
+        component={(props) => (
+          <Paper {...props} variant="outlined" square={false} />
+        )}
+      >
         <Table className="orders-table" aria-label="orders table" size="small">
           <TableHead>
             <TableRow>
@@ -324,12 +330,7 @@ export const OrdersTable = (props: {
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
             ).map((invoice, index) => (
-              <TableRow
-                key={invoice.id}
-                className="order-row"
-                onMouseEnter={() => setHoverIndex(index)}
-                onMouseLeave={() => setHoverIndex(-1)}
-              >
+              <TableRow key={invoice.id} className="order-row">
                 <TableCell
                   component="th"
                   scope="row"
@@ -381,7 +382,6 @@ export const OrdersTable = (props: {
                       aria-label="chat"
                       size="small"
                       onClick={() => props.onInvoiceChat(invoice)}
-                      className={hoverIndex !== index ? 'hidden' : ''}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>
@@ -410,7 +410,7 @@ export const OrdersTable = (props: {
           </TableFooter>
         </Table>
       </TableContainer>
-    </div>
+    </Box>
   );
 };
 
@@ -476,8 +476,8 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
         open={open}
         onClose={handleCancel}
       >
-        <DialogTitle className="heading">
-          {props.invoice.invoiceNumber} - Update order status
+        <DialogTitle>
+          Update order status: {props.invoice.invoiceNumber}
         </DialogTitle>
         <DialogContent className="body">
           Are you sure you want to update the order status?
@@ -486,7 +486,11 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
           <Button className="cancel-button" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button className="accept-button" onClick={handleAccept}>
+          <Button
+            className="accept-button"
+            onClick={handleAccept}
+            color={'primary'}
+          >
             Update
           </Button>
         </DialogActions>

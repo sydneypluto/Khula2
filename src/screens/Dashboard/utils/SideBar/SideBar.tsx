@@ -1,11 +1,36 @@
-import React from 'react';
-import SideBarItem from './utils/SideBarItem';
+import React, {ReactNode} from 'react';
 import {raSETUSER} from 'appredux/actions';
 import {lshREMOVEAUTH} from 'constants/LocalStorageService';
 import NavigationService from 'constants/NavigationService';
-import {Paper} from '@material-ui/core';
+import {
+  Box,
+  Card,
+  Divider,
+  Drawer,
+  List,
+  ListItem,
+  ListItemIcon,
+  Toolbar,
+  Typography,
+  CardContent,
+  Avatar,
+  Menu,
+  MenuItem,
+  CardActionArea,
+} from '@material-ui/core';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
+import AssessmentIcon from '@material-ui/icons/Assessment';
+import LocalShippingIcon from '@material-ui/icons/LocalShipping';
+import DescriptionIcon from '@material-ui/icons/Description';
+import ExitToAppIcon from '@material-ui/icons/ExitToApp';
+import PeopleIcon from '@material-ui/icons/People';
+import PieChartIcon from '@material-ui/icons/PieChart';
+import EmailIcon from '@material-ui/icons/Email';
+import PhoneIcon from '@material-ui/icons/Phone';
+import {NavLink} from 'react-router-dom';
+
+const aeciLogo = require('assets/images/aeci_logo.png');
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -19,8 +44,10 @@ type SidebarProps = {
 class Sidebar extends React.Component<SidebarProps> {
   state: {
     sidebarOpen: boolean;
+    userMenuAnchorElement: any;
   } = {
     sidebarOpen: false,
+    userMenuAnchorElement: null,
   };
   logout() {
     raSETUSER(undefined);
@@ -32,35 +59,153 @@ class Sidebar extends React.Component<SidebarProps> {
       this.props.toggle();
     }
   }
+  handleLogOut() {
+    this.handleMenuClose();
+    this.logout();
+  }
+  handleMenuOpen(event: any) {
+    this.setState({userMenuAnchorElement: event.currentTarget});
+  }
+  handleMenuClose() {
+    this.setState({userMenuAnchorElement: null});
+  }
   render() {
+    const {user} = this.props;
+    const userFullName = user.name + ' ' + user.surname;
+    const depotName = user.canViewOrdersAcrossAllDepots
+      ? 'All Depots'
+      : user.depot?.name + ' Depot';
     return (
-      <Paper className={`navmenu-container open`}>
-        <div className="top-btns">
-          <SideBarItem to="/" title="Overview" />
-          <SideBarItem to="/orders" title="Orders" />
-          {this.props.user.canViewOrdersAcrossAllDepots && (
-            <SideBarItem to="/quotes" title="Quotes" />
-          )}
-          <SideBarItem to="/my-team" title="My Team" />
-          {/* <SideBarItem to="/my-accounts" title="My Accounts"/>*/}
-          {/* <SideBarItem to="/products" title="Products"/>*/}
-          {/* <SideBarItem to="/your-farmers" title="Your Farmers"/>*/}
-          {/* <SideBarItem to="/analytics" title="Analytics"/>*/}
-          {/* <SideBarItem to="/vouchers" title="Vouchers"/>*/}
-        </div>
-        <div className="bottom-btns">
-          <div className="logout-btn btn" onClick={() => this.logout()}>
-            <div className="btn-icon-container">
-              <span className={`icon icon-exit`}></span>
-            </div>
-            <div className="nav-title-container line-container">
-              <span className="nav-title">logout</span>
-            </div>
-          </div>
-        </div>
-      </Paper>
+      <Drawer className={'drawer'} variant="permanent">
+        <Toolbar />
+        <Box className={'drawer-container'}>
+          {/* <Box className={'website-name-container'}>*/}
+          {/*  <Typography variant="subtitle1">Supplier Dashboard</Typography>*/}
+          {/* </Box>*/}
+          <Box className={'user-card-container'}>
+            <Card className={'user-card'} variant="outlined">
+              <CardActionArea onClick={(e) => this.handleMenuOpen(e)}>
+                <CardContent className={'user-card-content'}>
+                  <Avatar
+                    alt={userFullName}
+                    src={user.pictureUrl}
+                    className={'avatar'}
+                  />
+                  <Box ml={'16px'}>
+                    <Typography variant="body2">{userFullName}</Typography>
+                    <Typography variant="caption">{depotName}</Typography>
+                  </Box>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+            <Menu
+              anchorEl={this.state.userMenuAnchorElement}
+              keepMounted
+              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+              open={Boolean(this.state.userMenuAnchorElement)}
+              onClose={() => this.handleMenuClose()}
+            >
+              <MenuItem onClick={() => this.handleLogOut()}>Logout</MenuItem>
+            </Menu>
+          </Box>
+          <Divider />
+          <List className={'drawer-list'}>
+            <DrawerListItem
+              to={'/'}
+              title={'Overview'}
+              icon={<AssessmentIcon />}
+            />
+            {user.canViewOrdersAcrossAllDepots && (
+              <DrawerListItem
+                to={'/analytics'}
+                title={'Analytics'}
+                icon={<PieChartIcon />}
+              />
+            )}
+            <DrawerListItem
+              to={'/orders'}
+              title={'Orders'}
+              icon={<LocalShippingIcon />}
+            />
+            {user.canViewOrdersAcrossAllDepots && (
+              <DrawerListItem
+                to={'/quotes'}
+                title={'Quotes'}
+                icon={<DescriptionIcon />}
+              />
+            )}
+            <DrawerListItem
+              to={'/my-team'}
+              title={'My Team'}
+              icon={<PeopleIcon />}
+            />
+          </List>
+          <Divider />
+          <List className={'drawer-list'}>
+            <ListItem
+              button
+              className={'drawer-list-item'}
+              onClick={() => this.handleLogOut()}
+            >
+              <ListItemIcon>
+                <ExitToAppIcon />
+              </ListItemIcon>
+              <Typography variant={'body2'}>Log Out</Typography>
+            </ListItem>
+          </List>
+          <Box flex={1} />
+          <Divider />
+          <Box className="support-container">
+            <Typography variant={'caption'}>Contact us: </Typography>
+            <Box mt={1} />
+            <Box display="flex" flexDirection="row">
+              <PhoneIcon fontSize="small" />
+              <Box mr={2} />
+              <Typography variant={'caption'}>+27 72 875 5331</Typography>
+            </Box>
+            <Box mt={1} />
+            <Box display="flex" flexDirection="row">
+              <EmailIcon fontSize="small" />
+              <Box mr={2} />
+              <Typography variant={'caption'}>supplier@khula.co.za</Typography>
+            </Box>
+          </Box>
+          <Divider />
+          <Box className="partnership-container">
+            <Box className="aeci-logo-container">
+              <img src={aeciLogo} alt={'AECI Plant Health'} />
+            </Box>
+            <Box>
+              <Typography variant={'body2'}>In partnership with</Typography>
+              <Typography variant={'body2'}>AECI Plant Health</Typography>
+            </Box>
+          </Box>
+          <Divider />
+          <Box className="copyright-container">
+            <Typography variant={'caption'}>
+              Copyright © {new Date().getFullYear()} Khula!
+            </Typography>
+          </Box>
+        </Box>
+      </Drawer>
     );
   }
+}
+
+function DrawerListItem(props: {to: string; title: string; icon: ReactNode}) {
+  return (
+    <NavLink
+      to={props.to}
+      className="drawer-list-item"
+      exact
+      activeClassName="active"
+    >
+      <ListItem button key={props.title} className={'drawer-list-item'}>
+        <ListItemIcon>{props.icon}</ListItemIcon>
+        <Typography variant={'body2'}>{props.title}</Typography>
+      </ListItem>
+    </NavLink>
+  );
 }
 
 const mapStateToProps = (state: any) => {

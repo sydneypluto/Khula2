@@ -1,13 +1,22 @@
 import React from 'react';
-import {IFarmInputInvoice, IRouteScreenProps} from 'constants/interfaces';
+import {
+  IFarmInputInvoice,
+  IRouteScreenProps,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {OrdersTable} from 'screens/Dashboard/Orders/OrdersTable';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
-import {Snackbar} from '@material-ui/core';
+import {Snackbar, Typography} from '@material-ui/core';
+import {connect} from 'react-redux';
+import {Route} from 'react-router-dom';
 
-export default class Orders extends React.Component<IRouteScreenProps> {
+type OrdersProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
+
+class Orders extends React.Component<OrdersProps> {
   state: {
     isLoading: boolean;
     invoices: IFarmInputInvoice[];
@@ -22,9 +31,10 @@ export default class Orders extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS()
+      apiGETDEPOTORDERS(10)
         .then((invoices: IFarmInputInvoice[]) => {
           this.setState({invoices, isLoading: false});
+          this.refreshOrders();
         })
         .catch((err) => {
           alert('Error loading depot orders');
@@ -67,32 +77,53 @@ export default class Orders extends React.Component<IRouteScreenProps> {
       isRefreshing,
       showRefreshedSnackbar,
     } = this.state;
+
     return (
-      <div className="orders-container page-container roboto">
-        <div className="orders-title">Orders</div>
-        {isLoading ? (
-          <Loader />
-        ) : invoices.length === 0 ? (
-          <div className="orders-section">No orders</div>
-        ) : (
-          <div className="orders-section">
-            <OrdersTable
-              invoices={invoices}
-              onInvoiceSelect={(invoice) => this.openOrderDetail(invoice)}
-              onInvoiceChat={(invoice) => this.openOrderDetail(invoice)}
-              onRefresh={() => this.refreshOrders()}
-              isRefreshing={isRefreshing}
+      <>
+        <div className="orders-container page-container roboto">
+          <Typography variant="h5" className="page-title">
+            Orders
+          </Typography>
+          {!isLoading && invoices.length === 0 ? (
+            <div className="orders-section">No orders</div>
+          ) : (
+            <Route
+              render={({history}) => (
+                <div className="orders-section">
+                  <OrdersTable
+                    isLoading={isLoading}
+                    invoices={invoices}
+                    onInvoiceSelect={(invoice) =>
+                      history.push(`/orders/${invoice.id}`)
+                    }
+                    onInvoiceChat={(invoice) =>
+                      history.push(`/orders/${invoice.id}`)
+                    }
+                    onRefresh={() => this.refreshOrders()}
+                    isRefreshing={isRefreshing}
+                  />
+                  <Snackbar
+                    anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                    open={showRefreshedSnackbar}
+                    onClose={() =>
+                      this.setState({showRefreshedSnackbar: false})
+                    }
+                    autoHideDuration={3000}
+                    message="Orders refreshed"
+                  />
+                </div>
+              )}
             />
-            <Snackbar
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-              open={showRefreshedSnackbar}
-              onClose={() => this.setState({showRefreshedSnackbar: false})}
-              autoHideDuration={3000}
-              message="Orders refreshed"
-            />
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </>
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Orders);

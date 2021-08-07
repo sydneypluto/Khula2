@@ -1,149 +1,27 @@
 @import './utils/NotificationCounter/NotificationCounter.scss';
 
-.header-container {
-    background-color: $white;
-    height: $header-height;
-    width: 100%;
-    border-bottom: 0.5pt solid #97979747;
-    display: flex;
-    flex-direction: row;
-    font-family: 'Roboto', sans-serif;
-    font-size: 0.9rem;
-    align-items: center;
-    justify-content: space-between;
+.header {
 
-    @media only screen and (min-width: $xlarge-screens) {
-        .header-contents {
-            max-width: 1440px;
-            margin: auto;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+
+    &.MuiAppBar-colorPrimary {
+        background-color: $white;
+    }
+
+    .logo-container{
+        margin-top: 0.2rem;
+        margin-right: 1rem;
+        img {
+            height: 1rem;
+            object-fit: contain;
         }
     }
 
-    .header-contents {
-        display: flex;
-        flex-direction: row;
-        width: 100%;
-        font-family: 'Roboto', sans-serif;
-        font-size: 0.9rem;
+    .title-container{
+        flex: 1;
         align-items: center;
-        justify-content: space-between;
-
-        .header-left {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-
-            .logo {
-                margin-left: 1rem;
-                display: flex;
-                align-items: center;
-                height: $header-height;
-
-                img {
-                    height: 50%;
-                    object-fit: contain;
-                }
-            }
-            .company-logo{
-                margin-left: 2rem;
-                display: flex;
-                align-items: center;
-                height: $header-height;
-
-                img {
-                    height: 50%;
-                    object-fit: contain;
-                }
-            }
-        }
-
-        .links {
-            display: inline-flex;
-            flex-direction: row;
-            align-items: center;
-            margin-right: 2rem;
-
-            .links-ic {
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                .icon-container{
-                    position: relative;
-                    margin-right: 2rem;
-
-                    .badge{
-                        position: absolute;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        font-size:12px;
-                        right: -10px;
-                        top: -10px;
-                        background-color: $khula-green;
-                        width: 20px;
-                        height: 20px;
-                        border-radius: 100%;
-                        color: $white;
-                        font-family: Roboto;
-                    }
-                    .icon{
-                        color: $khula-green;
-                        cursor: pointer;
-                        font-size: 1.2rem;
-                    }
-                }
-            }
-
-            .profile-container {
-                display: flex;
-                align-items: center;
-
-                .profile-name {
-                    font-size: $standard-fz;
-                    font-weight: 100;
-                    margin-right: 10px;
-                    text-transform: capitalize;
-                }
-
-                .profile-ic {
-                    border-radius: 50px;
-                    width: 35px;
-                    height: 35px;
-                }
-            }
-        }
+        justify-content: center;
+        display: flex;
     }
 
-}
-
-@media (max-width: $breakpoint-tablet) {
-    .header-container {
-        .header-contents {
-            padding: 1.5rem 0.8rem;
-
-            .header-left {
-                .logo {
-                    margin-left: 0;
-                    margin-right: 0;
-                }
-            }
-
-            .links {
-                width: fit-content;
-                margin: 0;
-
-                .navbar-container {
-                    .navbar-links {
-                        div {
-                            margin-right: 1rem;
-                        }
-                    }
-                }
-            }
-        }
-
-        .search {
-            display: none !important;
-        }
-    }
 }

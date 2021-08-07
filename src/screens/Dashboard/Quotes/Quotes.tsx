@@ -3,9 +3,10 @@ import {IFarmInputQuote, IRouteScreenProps} from 'constants/interfaces';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
 import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
-import {Snackbar} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {Route} from 'react-router-dom';
+import AddIcon from '@material-ui/icons/Add';
 
 /**
  * Component displaying quotes screen
@@ -25,9 +26,10 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTQUOTES()
+      apiGETDEPOTQUOTES(10)
         .then((quotes: IFarmInputQuote[]) => {
           this.setState({quotes, isLoading: false});
+          this.refreshQuotes();
         })
         .catch((err) => {
           alert('Error loading depot quotes');
@@ -63,32 +65,56 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     raTOGGLESIDEPANEL(true, type, false);
   }
 
+  openCreateQuote() {
+    const type = {
+      panelType: ESidePanelView.CREATE_QUOTE,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
   render() {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
     return (
       <div className="quotes-container page-container roboto">
-        <div className="quotes-title">Quotes</div>
-        {isLoading ? (
-          <Loader />
-        ) : quotes.length === 0 ? (
+        <Typography variant="h5" className="page-title">
+          Quotes
+        </Typography>
+        {!isLoading && quotes.length === 0 ? (
           <div className="quotes-section">No quotes</div>
         ) : (
-          <div className="quotes-section">
-            <QuotesTable
-              quotes={quotes}
-              onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
-              onQuoteChat={(quote) => this.openQuoteDetail(quote)}
-              onRefresh={() => this.refreshQuotes()}
-              isRefreshing={isRefreshing}
-            />
-            <Snackbar
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-              open={showRefreshedSnackbar}
-              onClose={() => this.setState({showRefreshedSnackbar: false})}
-              autoHideDuration={3000}
-              message="Quotes refreshed"
-            />
-          </div>
+          <Route
+            render={({history}) => (
+              <div className="quotes-section">
+                <Box className="actions-row">
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={() => this.openCreateQuote()}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    Create Quote
+                  </Button>
+                </Box>
+                <QuotesTable
+                  isLoading={isLoading}
+                  quotes={quotes}
+                  onQuoteSelect={(quote) => history.push(`/quotes/${quote.id}`)}
+                  onQuoteChat={(quote) => history.push(`/quotes/${quote.id}`)}
+                  onRefresh={() => this.refreshQuotes()}
+                  isRefreshing={isRefreshing}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Quotes refreshed"
+                />
+              </div>
+            )}
+          />
         )}
       </div>
     );

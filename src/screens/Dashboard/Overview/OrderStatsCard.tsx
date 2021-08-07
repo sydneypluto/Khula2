@@ -1,100 +1,92 @@
-import {
-  Button,
-  IconButton,
-  LinearProgress,
-  withStyles,
-} from '@material-ui/core';
+import {Box, ListItem} from '@material-ui/core';
 import Card from '@material-ui/core/Card';
 import CardContent from '@material-ui/core/CardContent';
 import Typography from '@material-ui/core/Typography';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
-import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
-import {Link} from 'react-router-dom';
 import React from 'react';
-import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import {ISupplierUserProfileStats} from 'constants/interfaces';
+import {Link} from 'react-router-dom';
+import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 
-export function OrderStatsCard(statistics: ISupplierUserProfileStats) {
+export function OrderStatsCard(props: {
+  link: string;
+  today: number;
+  yesterday: number;
+  thisWeek: number;
+  lastWeek: number;
+  thisMonth: number;
+  lastMonth: number;
+}) {
+  const {
+    link,
+    lastMonth,
+    lastWeek,
+    thisMonth,
+    thisWeek,
+    today,
+    yesterday,
+  } = props;
   return (
     <Card className="order-stats-card">
       <CardContent>
-        <div className="title-row">
-          <Typography
-            className="order-stats-card-title"
-            color="textSecondary"
-            gutterBottom
-          >
-            Order Summary
-          </Typography>
-          <Link to="/orders" style={{textDecoration: 'none'}}>
-            <div className="action-btn">
-              <Button className="button" size="small">
-                Go to orders
-              </Button>
-              <IconButton style={{color: 'white'}}>
-                <ChevronRightIcon />
-              </IconButton>
-            </div>
-          </Link>
-        </div>
-        <div className="order-stats-card-subtitle-container">
-          <Typography className="stat">{statistics.orders}</Typography>
-          <Typography className="text">Orders</Typography>
-        </div>
-        <div className="summary-stats-container">
-          <div className="stat-container">
-            <div className="title-row row">
-              <div className="title">Today</div>
-              <ArrowDownwardIcon className="icon today-icon" fontSize="small" />
-            </div>
-            <div className="stat-line row">
-              <Typography className="stat">{statistics.todayOrders}</Typography>
-              <Typography className="text">orders</Typography>
-            </div>
-            <BorderLinearProgress variant="determinate" value={10} />
-          </div>
-          <div className="stat-container">
-            <div className="title-row row">
-              <div className="title">Yesterday</div>
-              <ArrowUpwardIcon className="icon" fontSize="small" />
-            </div>
-            <div className="stat-line row">
-              <Typography className="stat">
-                {statistics.yesterdayOrders}
-              </Typography>
-              <Typography className="text">orders</Typography>
-            </div>
-            <BorderLinearProgress variant="determinate" value={20} />
-          </div>
-          <div className="stat-container">
-            <div className="title-row row">
-              <div className="title">{statistics.lastMonthOrders}</div>
-              <ArrowUpwardIcon className="icon" fontSize="small" />
-            </div>
-            <div className="stat-line row">
-              <Typography className="stat">
-                {statistics.lastMonthOrders}
-              </Typography>
-              <Typography className="text">orders</Typography>
-            </div>
-            <BorderLinearProgress variant="determinate" value={80} />
-          </div>
-        </div>
+        <Box className="summary-stats-container">
+          <Stat
+            title={'Today'}
+            value={today}
+            prevPeriodTitle={'Yesterday'}
+            prevPeriodValue={yesterday}
+            link={link}
+          />
+          <Stat
+            title={'This Week'}
+            value={thisWeek}
+            prevPeriodTitle={'Last Week'}
+            prevPeriodValue={lastWeek}
+            link={link}
+          />
+          <Stat
+            title={'This Month'}
+            value={thisMonth}
+            prevPeriodTitle={'Last Month'}
+            prevPeriodValue={lastMonth}
+            link={link}
+          />
+        </Box>
       </CardContent>
     </Card>
   );
 }
 
-const BorderLinearProgress = withStyles(() => ({
-  root: {
-    height: 6,
-    borderRadius: 5,
-  },
-  colorPrimary: {
-    backgroundColor: '#83be8b',
-  },
-  bar: {
-    borderRadius: 5,
-    backgroundColor: '#ffffff',
-  },
-}))(LinearProgress);
+function Stat(props: {
+  title: string;
+  value: number;
+  prevPeriodTitle: string;
+  prevPeriodValue: number;
+  link: string;
+}) {
+  const {title, value, prevPeriodTitle, prevPeriodValue, link} = props;
+  const isSame = value === prevPeriodValue;
+  const isIncrease = value >= prevPeriodValue;
+  return (
+    <Link to={link} className="stat-container-link">
+      <ListItem button className="stat-container">
+        <Box className="title-row row">
+          <Typography variant="caption">{title}</Typography>
+        </Box>
+        <Box className="stat-line row" width={'100%'}>
+          <Typography variant="h3">{value}</Typography>
+        </Box>
+        <Box className="prev-stat-line row">
+          <Typography variant="caption">
+            vs {prevPeriodValue} {prevPeriodTitle}
+          </Typography>
+          <Box mr={1} />
+          {isSame ? null : isIncrease ? (
+            <ArrowUpwardIcon className="icon" fontSize="small" />
+          ) : (
+            <ArrowDownwardIcon className="icon" fontSize="small" />
+          )}
+        </Box>
+      </ListItem>
+    </Link>
+  );
+}

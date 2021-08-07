@@ -7,7 +7,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React from 'react';
+import React, {useEffect} from 'react';
 import {IFarmInputQuote} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
@@ -16,6 +16,7 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import {
+  Box,
   Button,
   CircularProgress,
   IconButton,
@@ -25,6 +26,8 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
+import {Skeleton} from '@material-ui/lab';
+import {useLocation} from 'react-router-dom';
 
 interface Row extends IFarmInputQuote {
   depotName: string;
@@ -68,19 +71,24 @@ const filterRows = (
   return allRows.filter((row) => row[filterField] === filterValue);
 };
 
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
 /**
  * Component displaying orders
  * @param {any} props
  * @return {any}
  */
 export const QuotesTable = (props: {
+  isLoading: boolean;
   quotes: IFarmInputQuote[];
   onQuoteSelect: (quote: IFarmInputQuote) => any;
   onQuoteChat: (quote: IFarmInputQuote) => any;
   onRefresh: () => any;
   isRefreshing: boolean;
 }) => {
-  const [hoverIndex, setHoverIndex] = React.useState(-1);
+  const query = useQuery();
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -88,6 +96,13 @@ export const QuotesTable = (props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
+
+  useEffect(() => {
+    if (query.get('rejected') === '1')
+      handleFilterToggle('formattedState', 'Rejected');
+    if (query.get('accepted') === '1')
+      handleFilterToggle('formattedState', 'Accepted');
+  }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -188,7 +203,7 @@ export const QuotesTable = (props: {
   }) {
     return (
       <Button
-        variant="contained"
+        variant="outlined"
         size="small"
         style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
         className={
@@ -202,23 +217,40 @@ export const QuotesTable = (props: {
       </Button>
     );
   }
+  if (props.isLoading)
+    return (
+      <Box>
+        <Skeleton
+          variant="rect"
+          height={40}
+          style={{borderRadius: 8}}
+          className="quotes-table-header-container"
+        />
+        <Box mb={1} />
+        <Skeleton variant="rect" height={600} style={{borderRadius: 8}} />
+      </Box>
+    );
 
   return (
-    <div>
-      <div className="quotes-table-header-container">
+    <Box>
+      <Box className="quotes-table-header-container">
         <Button
-          variant="contained"
+          variant="outlined"
           size="small"
           className="unselected-filter"
           onClick={() => props.onRefresh()}
         >
           {props.isRefreshing ? (
-            <CircularProgress size={20} />
+            <CircularProgress size={20} thickness={6} />
           ) : (
             <RefreshIcon />
           )}
         </Button>
-        <Paper component="form" className="quotes-table-search-container">
+        <Paper
+          component="form"
+          className="quotes-table-search-container"
+          variant="outlined"
+        >
           <InputBase
             className="quotes-table-search-input"
             placeholder="Search quotes"
@@ -226,7 +258,7 @@ export const QuotesTable = (props: {
           />
           <SearchIcon className="quotes-table-search-icon " />
         </Paper>
-        <div className="row">
+        <Box className="row">
           <FilterButton
             filterField={'formattedState'}
             filterValue={'Rejected'}
@@ -248,9 +280,13 @@ export const QuotesTable = (props: {
             filterValue={'Accepted'}
             isLastButton={true}
           />
-        </div>
-      </div>
-      <TableContainer component={Paper}>
+        </Box>
+      </Box>
+      <TableContainer
+        component={(props) => (
+          <Paper {...props} variant="outlined" square={false} />
+        )}
+      >
         <Table className="quotes-table" aria-label="quotes table" size="small">
           <TableHead>
             <TableRow>
@@ -284,12 +320,7 @@ export const QuotesTable = (props: {
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
             ).map((quote, index) => (
-              <TableRow
-                key={quote.id}
-                className="quote-row"
-                onMouseEnter={() => setHoverIndex(index)}
-                onMouseLeave={() => setHoverIndex(-1)}
-              >
+              <TableRow key={quote.id} className="quote-row">
                 <TableCell
                   component="th"
                   scope="row"
@@ -338,7 +369,6 @@ export const QuotesTable = (props: {
                       aria-label="chat"
                       size="small"
                       onClick={() => props.onQuoteChat(quote)}
-                      className={hoverIndex !== index ? 'hidden' : ''}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>
@@ -367,6 +397,6 @@ export const QuotesTable = (props: {
           </TableFooter>
         </Table>
       </TableContainer>
-    </div>
+    </Box>
   );
 };
