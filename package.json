@@ -40,6 +40,7 @@
     "start": "npm-run-all -p watch-css start-react",
     "start:dev": "REACT_APP_ENV=development npm run start",
     "start:staging": "REACT_APP_ENV=staging npm run start",
+    "start:demo": "REACT_APP_ENV=demo npm run start",
     "start:prod": "REACT_APP_ENV=production npm run start",
     "build": "npm-run-all -p build-css build-react",
     "build:dev": "REACT_APP_ENV=development npm run build",
