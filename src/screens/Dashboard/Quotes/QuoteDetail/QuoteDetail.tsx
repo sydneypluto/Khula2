@@ -295,11 +295,9 @@ export function QuoteDetail(props: {
                 quote={quote}
                 allInputProducts={allProducts}
                 onLineItemAdd={(newLineItem) => {
-                  console.log('item add', newLineItem);
                   setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
                 }}
                 onLineItemUpdate={(updatedLineItem) => {
-                  console.log('item update', updatedLineItem);
                   setLineItemsToUpdate([...lineItemsToUpdate, updatedLineItem]);
                 }}
                 onLineItemRemove={(lineItemId) => {
