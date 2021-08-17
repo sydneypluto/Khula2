@@ -76,6 +76,7 @@ function QuoteProductsTable(props: {
   const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
     props.quote.lineItems.map((lineItem) => ({...lineItem})),
   );
+  const [isUnsaved, setIsUnsaved] = useState<boolean>(true);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [editIndex, setEditIndex] = useState<number>();
@@ -94,6 +95,16 @@ function QuoteProductsTable(props: {
   const canEdit =
     props.quote.state !== 'REJECTED' && props.quote.state !== 'ACCEPTED';
 
+  useEffect(() => {
+    window.onbeforeunload = () => {
+      if (isUnsaved)
+        return 'The information you’ve entered may not be saved. Are you sure you want to leave?';
+    };
+    return () => {
+      window.onbeforeunload = () => undefined;
+    };
+  }, [isUnsaved]);
+
   const getTotal = () => {
     return lineItems.reduce(
       (sum: number, lineItem: IFarmInputQuoteLineItem, index: number) => {
@@ -105,6 +116,7 @@ function QuoteProductsTable(props: {
   };
 
   const handleEditLineItem = (lineItemIndex: number) => {
+    setIsUnsaved(true);
     setIsEditing(true);
     setEditIndex(lineItemIndex);
     const lineItem = lineItems[lineItemIndex];
@@ -128,6 +140,7 @@ function QuoteProductsTable(props: {
       product: defaultProduct,
     };
 
+    setIsUnsaved(true);
     setIsEditing(true);
     setEditIndex(lineItems.length);
     setEditTotal(addedLineItem.price * addedLineItem.quantity);
@@ -159,6 +172,7 @@ function QuoteProductsTable(props: {
     else props.onEdit(updatedLineItem);
     setLineItems(updatedLineItems);
 
+    setIsUnsaved(false);
     cancelEditLineItem();
     if (isAdding) setIsAdding(false);
   };
@@ -179,6 +193,7 @@ function QuoteProductsTable(props: {
       (item, index) => index !== confirmRemoveIndex,
     );
     setLineItems(updatedLineItems);
+    setIsUnsaved(true);
     props.onRemove(lineItemId);
     handleCancelRemove();
   };
