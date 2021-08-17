@@ -18,6 +18,8 @@ import {
   Typography,
 } from '@material-ui/core';
 import logo from 'assets/images/khula-logo-badge-green.svg';
+import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
+import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 
 type AppProps = {
   user: any;
@@ -91,6 +93,26 @@ class App extends React.Component<AppProps> {
       <Switch>
         <Route path="/token-expired" exact component={TokenExpiredScreen} />
         <Route path="/login" exact component={Login} />
+        <Route
+          path="/orders/:id"
+          exact
+          render={(props) => (
+            <OrderDetail
+              user={this.props.user}
+              invoiceId={props.match.params.id}
+            />
+          )}
+        />
+        <Route
+          path="/quotes/:id"
+          exact
+          render={(props) => (
+            <QuoteDetail
+              user={this.props.user}
+              quoteId={props.match.params.id}
+            />
+          )}
+        />
         <Route path="/" component={Dashboard} />
       </Switch>
     );

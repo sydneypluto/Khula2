@@ -11,6 +11,7 @@ import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
+import NavigationService from 'constants/NavigationService';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -94,10 +95,10 @@ class Orders extends React.Component<OrdersProps> {
                     isLoading={isLoading}
                     invoices={invoices}
                     onInvoiceSelect={(invoice) =>
-                      history.push(`/orders/${invoice.id}`)
+                      NavigationService.navigate(`/orders/${invoice.id}`)
                     }
                     onInvoiceChat={(invoice) =>
-                      history.push(`/orders/${invoice.id}`)
+                      NavigationService.navigate(`/orders/${invoice.id}`)
                     }
                     onRefresh={() => this.refreshOrders()}
                     isRefreshing={isRefreshing}

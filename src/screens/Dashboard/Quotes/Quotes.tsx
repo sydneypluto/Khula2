@@ -7,6 +7,7 @@ import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route} from 'react-router-dom';
 import AddIcon from '@material-ui/icons/Add';
+import NavigationService from 'constants/NavigationService';
 
 /**
  * Component displaying quotes screen
@@ -100,8 +101,12 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
                 <QuotesTable
                   isLoading={isLoading}
                   quotes={quotes}
-                  onQuoteSelect={(quote) => history.push(`/quotes/${quote.id}`)}
-                  onQuoteChat={(quote) => history.push(`/quotes/${quote.id}`)}
+                  onQuoteSelect={(quote) =>
+                    NavigationService.navigate(`/quotes/${quote.id}`)
+                  }
+                  onQuoteChat={(quote) =>
+                    NavigationService.navigate(`/quotes/${quote.id}`)
+                  }
                   onRefresh={() => this.refreshQuotes()}
                   isRefreshing={isRefreshing}
                 />
