@@ -16,6 +16,7 @@ import {
   Grid,
   Paper,
   Snackbar,
+  Tooltip,
   Typography,
 } from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
@@ -250,18 +251,20 @@ export function QuoteDetail(props: {
           <Typography variant="h6" className="title">
             Quote {quote?.quoteNumber}
           </Typography>
-          <IconButton
-            edge="start"
-            color="inherit"
-            onClick={!isDownloadingQuote ? handleDownload : () => null}
-            aria-label="close"
-          >
-            {isDownloadingQuote ? (
-              <CircularProgress color={'inherit'} size={20} thickness={6} />
-            ) : (
-              <GetAppIcon />
-            )}
-          </IconButton>
+          <Tooltip title="Download" aria-label="download">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={!isDownloadingQuote ? handleDownload : () => null}
+              aria-label="close"
+            >
+              {isDownloadingQuote ? (
+                <CircularProgress color={'inherit'} size={20} thickness={6} />
+              ) : (
+                <GetAppIcon />
+              )}
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
       <Grid container className="container">
@@ -295,11 +298,9 @@ export function QuoteDetail(props: {
                 quote={quote}
                 allInputProducts={allProducts}
                 onLineItemAdd={(newLineItem) => {
-                  console.log('item add', newLineItem);
                   setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
                 }}
                 onLineItemUpdate={(updatedLineItem) => {
-                  console.log('item update', updatedLineItem);
                   setLineItemsToUpdate([...lineItemsToUpdate, updatedLineItem]);
                 }}
                 onLineItemRemove={(lineItemId) => {

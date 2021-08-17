@@ -107,6 +107,7 @@ export default function AddQuote() {
           line,
       )
       .filter((line) => !lineItemsToRemove.includes(line.id))
+      .sort((a, b) => a.id - b.id)
       .map((line) => ({
         stockCode: line.product.stockCode,
         price: line.price,
