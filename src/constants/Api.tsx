@@ -26,6 +26,8 @@ import {
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 
+// test
+
 export const graphqlRequestHandler = (
   name: any,
   query: any,
