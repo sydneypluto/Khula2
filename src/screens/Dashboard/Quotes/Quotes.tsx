@@ -80,47 +80,43 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
         <Typography variant="h5" className="page-title">
           Quotes
         </Typography>
-        {!isLoading && quotes.length === 0 ? (
-          <div className="quotes-section">No quotes</div>
-        ) : (
-          <Route
-            render={({history}) => (
-              <div className="quotes-section">
-                <Box className="actions-row">
-                  <Button
-                    variant="outlined"
-                    startIcon={<AddIcon />}
-                    onClick={() => this.openCreateQuote()}
-                    size="small"
-                    className="teams-btn"
-                    color={'primary'}
-                  >
-                    Create Quote
-                  </Button>
-                </Box>
-                <QuotesTable
-                  isLoading={isLoading}
-                  quotes={quotes}
-                  onQuoteSelect={(quote) =>
-                    NavigationService.navigate(`/quotes/${quote.id}`)
-                  }
-                  onQuoteChat={(quote) =>
-                    NavigationService.navigate(`/quotes/${quote.id}`)
-                  }
-                  onRefresh={() => this.refreshQuotes()}
-                  isRefreshing={isRefreshing}
-                />
-                <Snackbar
-                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-                  open={showRefreshedSnackbar}
-                  onClose={() => this.setState({showRefreshedSnackbar: false})}
-                  autoHideDuration={3000}
-                  message="Quotes refreshed"
-                />
-              </div>
-            )}
-          />
-        )}
+        <Route
+          render={({history}) => (
+            <div className="quotes-section">
+              <Box className="actions-row">
+                <Button
+                  variant="outlined"
+                  startIcon={<AddIcon />}
+                  onClick={() => this.openCreateQuote()}
+                  size="small"
+                  className="teams-btn"
+                  color={'primary'}
+                >
+                  Create Quote
+                </Button>
+              </Box>
+              <QuotesTable
+                isLoading={isLoading}
+                quotes={quotes}
+                onQuoteSelect={(quote) =>
+                  NavigationService.navigate(`/quotes/${quote.id}`)
+                }
+                onQuoteChat={(quote) =>
+                  NavigationService.navigate(`/quotes/${quote.id}`)
+                }
+                onRefresh={() => this.refreshQuotes()}
+                isRefreshing={isRefreshing}
+              />
+              <Snackbar
+                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                open={showRefreshedSnackbar}
+                onClose={() => this.setState({showRefreshedSnackbar: false})}
+                autoHideDuration={3000}
+                message="Quotes refreshed"
+              />
+            </div>
+          )}
+        />
       </div>
     );
   }

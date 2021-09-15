@@ -127,13 +127,11 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Orders'}
               icon={<LocalShippingIcon />}
             />
-            {user.canViewOrdersAcrossAllDepots && (
-              <DrawerListItem
-                to={'/quotes'}
-                title={'Quotes'}
-                icon={<DescriptionIcon />}
-              />
-            )}
+            <DrawerListItem
+              to={'/quotes'}
+              title={'Quotes'}
+              icon={<DescriptionIcon />}
+            />
             <DrawerListItem
               to={'/my-team'}
               title={'My Team'}

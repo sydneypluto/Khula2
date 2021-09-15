@@ -26,6 +26,8 @@ import {
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 
+// test
+
 export const graphqlRequestHandler = (
   name: any,
   query: any,
@@ -550,7 +552,7 @@ export async function apiGETDEPOTQUOTES(
     return new Promise((resolve, reject) => {
       const query = `
           query variables($limit: Int){
-              farmInputQuotations(limit: $limit){
+              farmInputQuotationsForSupplier(limit: $limit){
                   id
                   quoteNumber
                   insertedOn
@@ -603,7 +605,12 @@ export async function apiGETDEPOTQUOTES(
                   }
               } 
           }`;
-      graphqlRequestHandler('farmInputQuotations', query, variables, headers)
+      graphqlRequestHandler(
+        'farmInputQuotationsForSupplier',
+        query,
+        variables,
+        headers,
+      )
         .then((quotes: IFarmInputQuote[]) => {
           const mappedQuotes = quotes.map(mapQuoteResponse);
           resolve(mappedQuotes);
@@ -626,7 +633,7 @@ export async function apiGETDEPOTQUOTE(
     return new Promise((resolve, reject) => {
       const query = `
           query variable($quoteId: ID!){
-              farmInputQuotation(quotationId: $quoteId){
+              farmInputQuotationForSupplier(quotationId: $quoteId){
                   id
                   quoteNumber
                   insertedOn
@@ -679,7 +686,12 @@ export async function apiGETDEPOTQUOTE(
                   }
               } 
           }`;
-      graphqlRequestHandler('farmInputQuotation', query, variables, headers)
+      graphqlRequestHandler(
+        'farmInputQuotationForSupplier',
+        query,
+        variables,
+        headers,
+      )
         .then((quote: IFarmInputQuote) => {
           resolve(mapQuoteResponse(quote));
         })
@@ -1399,7 +1411,12 @@ export async function apiCreateQuote(
             $inputs:[FarmInputQuoteLineItemInput]!, 
             $deliveryAddress: DeliveryAddressInput
           ){
-              createFarmInputQuote(farmerId: $farmerId, inputs: $inputs, deliveryAddress: $deliveryAddress){
+              createFarmInputQuote(
+                farmerId: $farmerId, 
+                inputs: $inputs, 
+                deliveryAddress: $deliveryAddress,
+                supplierIsCreating: True
+              ){
                   success
                   message
                   reference
