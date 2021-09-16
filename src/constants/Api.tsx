@@ -26,8 +26,6 @@ import {
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 
-// test
-
 export const graphqlRequestHandler = (
   name: any,
   query: any,
@@ -47,7 +45,11 @@ export const graphqlRequestHandler = (
         let shouldReject = true;
         if (error.response) {
           error.response.errors.forEach((item: any) => {
-            if (item.message.toLocaleLowerCase().includes('not authenticate')) {
+            const tokenErrorMessages = [
+              'not authenticate',
+              'user does not have access to this method', // todo fix token validation, should return not authenticate
+            ];
+            if (tokenErrorMessages.includes(item.message.toLocaleLowerCase())) {
               shouldReject = true;
               lshREMOVEAUTH();
               NavigationService.navigate('/token-expired');
