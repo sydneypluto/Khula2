@@ -1415,7 +1415,7 @@ export async function apiCreateQuote(
                 farmerId: $farmerId, 
                 inputs: $inputs, 
                 deliveryAddress: $deliveryAddress,
-                supplierIsCreating: True
+                supplierIsCreating: true
               ){
                   success
                   message
