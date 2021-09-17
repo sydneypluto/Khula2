@@ -408,6 +408,7 @@ export async function apiGETDEPOTORDERS(
                             email
                             phone
                             image
+                            address
                             farm{
                                 id
                                 name
@@ -416,6 +417,7 @@ export async function apiGETDEPOTORDERS(
                                 turnover
                                 numberOfEmployees
                                 province
+                                latLong
                             }
                         }
                         orderStatus{
@@ -506,6 +508,7 @@ export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
                             email
                             phone
                             image
+                            address
                             farm{
                                 id
                                 name
@@ -514,6 +517,7 @@ export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
                                 turnover
                                 numberOfEmployees
                                 province
+                                latLong
                             }
                         }
                         orderStatus{
@@ -592,6 +596,7 @@ export async function apiGETDEPOTQUOTES(
                       email
                       phone
                       image
+                      address
                       farm{
                           id
                           name
@@ -600,6 +605,7 @@ export async function apiGETDEPOTQUOTES(
                           turnover
                           numberOfEmployees
                           province
+                          latLong
                       }
                   }
                   depot{
@@ -673,6 +679,7 @@ export async function apiGETDEPOTQUOTE(
                       email
                       phone
                       image
+                      address
                       farm{
                           id
                           name
@@ -681,6 +688,7 @@ export async function apiGETDEPOTQUOTE(
                           turnover
                           numberOfEmployees
                           province
+                          latLong
                       }
                   }
                   depot{
