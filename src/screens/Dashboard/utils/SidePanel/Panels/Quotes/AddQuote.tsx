@@ -120,8 +120,8 @@ export default function AddQuote() {
       .then((depot) => {
         const deliveryAddress: IInputQuoteAddress = {
           address: region.address,
-          latitude: region.latlong.split(',')[0],
-          longitude: region.latlong.split(',')[1],
+          latitude: region.latlong.split(',')[0].substring(0, 10),
+          longitude: region.latlong.split(',')[1].substring(0, 10),
           deportId: depot.id,
         };
         return apiCreateQuote(selectedFarmer!.id, lineItems, deliveryAddress);
