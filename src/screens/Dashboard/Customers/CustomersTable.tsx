@@ -1,5 +1,5 @@
 import moment from 'moment';
-import {_GetDefaultProfileImage, _NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import TableContainer from '@material-ui/core/TableContainer';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
@@ -7,8 +7,8 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React, {useEffect} from 'react';
-import {IFarmInputInvoice} from 'constants/interfaces';
+import React from 'react';
+import {IFarmer} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
@@ -18,30 +18,25 @@ import {
   Box,
   Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   InputBase,
-  Select,
   TableFooter,
   TablePagination,
   Tooltip,
 } from '@material-ui/core';
-import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 import TablePaginationActions from '@material-ui/core/TablePagination/TablePaginationActions';
-import {useLocation} from 'react-router-dom';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import {Skeleton} from '@material-ui/lab';
 
-interface Row extends IFarmInputInvoice {
-  depotName: string;
+interface Row extends IFarmer {
   farmerFullName: string;
-  numInputs: number;
-  formattedDate: string;
-  currOrderStatusDescription: string;
-  paymentStatus: string;
+  farmName: string;
+  farmHectares: string;
+  farmProvince: string;
+  farmAddress: string;
+  orderTotal: number;
+  lastOrderDate: string;
+  lastChatDate: string;
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -61,11 +56,11 @@ const searchRows = (allRows: Row[], searchTerm: string) => {
   searchTerm = searchTerm.toLowerCase();
   return allRows.filter(
     (row) =>
-      row.invoiceNumber.toLowerCase().includes(searchTerm) ||
-      row.depotName.toLowerCase().includes(searchTerm) ||
       row.farmerFullName.toLowerCase().includes(searchTerm) ||
-      row.formattedDate.toLowerCase().includes(searchTerm) ||
-      row.currOrderStatusDescription.toLowerCase().includes(searchTerm),
+      row.farmName.toLowerCase().includes(searchTerm) ||
+      row.farmHectares.toLowerCase().includes(searchTerm) ||
+      row.farmProvince.toLowerCase().includes(searchTerm) ||
+      row.farmAddress.toLowerCase().includes(searchTerm),
   );
 };
 
@@ -79,37 +74,28 @@ const filterRows = (
   return allRows.filter((row) => row[filterField] === filterValue);
 };
 
-function useQuery() {
-  return new URLSearchParams(useLocation().search);
-}
-
 /**
- * Component displaying orders
+ * Component displaying customers
  * @param {any} props
  * @return {any}
  */
 export const CustomersTable = (props: {
   isLoading: boolean;
-  invoices: IFarmInputInvoice[];
-  onInvoiceSelect: (invoice: IFarmInputInvoice) => any;
-  onInvoiceChat: (invoice: IFarmInputInvoice) => any;
+  farmers: IFarmer[];
+  onFarmerSelect: (farmer: IFarmer) => any;
+  onFarmerChat: (farmer: IFarmer) => any;
   onRefresh: () => any;
   isRefreshing: boolean;
 }) => {
-  const query = useQuery();
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
   const [searchTerm, setSearchTerm] = React.useState('');
-  const [sortField, setSortField] = React.useState('id');
-  const [sortIsAscending, setSortIsAscending] = React.useState(false);
-  const [filterField, setFilterField] = React.useState('');
-  const [filterValue, setFilterValue] = React.useState({});
-
-  useEffect(() => {
-    if (query.get('paid') === '1') handleFilterToggle('paymentStatus', 'Paid');
-    if (query.get('paid') === '0')
-      handleFilterToggle('paymentStatus', 'Unpaid');
-  }, []);
+  const [sortField, setSortField] = React.useState('farmerFullName');
+  const [sortIsAscending, setSortIsAscending] = React.useState(true);
+  const [filterField] = React.useState('');
+  // const [filterField, setFilterField] = React.useState('');
+  const [filterValue] = React.useState({});
+  // const [filterValue, setFilterValue] = React.useState({});
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -134,16 +120,16 @@ export const CustomersTable = (props: {
     setPage(0);
   };
 
-  const handleFilterToggle = (fieldName: string, fieldValue: any) => {
-    if (filterField === fieldName && filterValue === fieldValue) {
-      setFilterField('');
-      setFilterValue('');
-    } else {
-      setFilterField(fieldName);
-      setFilterValue(fieldValue);
-    }
-    setPage(0);
-  };
+  // const handleFilterToggle = (fieldName: string, fieldValue: any) => {
+  //   if (filterField === fieldName && filterValue === fieldValue) {
+  //     setFilterField('');
+  //     setFilterValue('');
+  //   } else {
+  //     setFilterField(fieldName);
+  //     setFilterValue(fieldValue);
+  //   }
+  //   setPage(0);
+  // };
 
   const formatDate = (date: Date): string => {
     return moment(date).format('YYYY-MM-DD');
@@ -151,10 +137,6 @@ export const CustomersTable = (props: {
 
   const formatAmount = (amount: number): string => {
     return _NumberWithSpaces(amount);
-  };
-
-  const invoiceDate = (invoice: IFarmInputInvoice) => {
-    return formatDate(new Date(parseInt(invoice.insertedDate)));
   };
 
   const getSortIcon = (field: string) => {
@@ -187,14 +169,16 @@ export const CustomersTable = (props: {
     );
   };
 
-  const defaultRows: Row[] = props.invoices.map((invoice) => ({
-    ...invoice,
-    depotName: invoice.depot?.name || '',
-    farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
-    numInputs: invoice.orders.length || 0,
-    formattedDate: invoiceDate(invoice),
-    currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+  const defaultRows: Row[] = props.farmers.map((farmer) => ({
+    ...farmer,
+    farmerFullName: farmer.name + ' ' + farmer.surname,
+    farmName: farmer.farm?.name || '',
+    farmHectares: farmer.farm?.sizeHectares || '',
+    farmProvince: farmer.farm?.province || '',
+    farmAddress: '-', // todo farmAddress
+    orderTotal: 105.5, // todo orderTotal
+    lastOrderDate: formatDate(new Date()), // todo lastOrderDate
+    lastChatDate: formatDate(new Date()), // todo lastChatDate
   }));
 
   const rows = [defaultRows]
@@ -202,33 +186,27 @@ export const CustomersTable = (props: {
     .map((rows) => filterRows(rows, filterField, filterValue))
     .map((rows) => searchRows(rows, searchTerm))[0];
 
-  const uniqueDepots = props.invoices
-    .map((invoice) => invoice.depot?.name)
-    .filter((i) => !!i);
-  const numDepots = new Set(uniqueDepots).size;
-  const showDepotColumn = numDepots > 1;
-
-  function FilterButton(props: {
-    filterField: string;
-    filterValue: string;
-    isLastButton?: boolean;
-  }) {
-    return (
-      <Button
-        variant="outlined"
-        size="small"
-        style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
-        className={
-          filterField === props.filterField && filterValue === props.filterValue
-            ? 'selected-filter'
-            : 'unselected-filter'
-        }
-        onClick={() => handleFilterToggle(props.filterField, props.filterValue)}
-      >
-        {props.filterValue}
-      </Button>
-    );
-  }
+  // function FilterButton(props: {
+  //   filterField: string;
+  //   filterValue: string;
+  //   isLastButton?: boolean;
+  // }) {
+  //   return (
+  //     <Button
+  //       variant="outlined"
+  //       size="small"
+  //       style={!props.isLastButton ? {marginRight: '0.5rem'} : undefined}
+  //       className={
+  //         filterField === props.filterField && filterValue === props.filterValue
+  //           ? 'selected-filter'
+  //           : 'unselected-filter'
+  //       }
+  //       onClick={() => handleFilterToggle(props.filterField, props.filterValue)}
+  //     >
+  //       {props.filterValue}
+  //     </Button>
+  //   );
+  // }
 
   if (props.isLoading)
     return (
@@ -272,17 +250,11 @@ export const CustomersTable = (props: {
           <SearchIcon className="customers-table-search-icon " />
         </Paper>
         <Box className="row">
-          <FilterButton
-            filterField={'deliveryType'}
-            filterValue={'Collection'}
-          />
-          <FilterButton filterField={'deliveryType'} filterValue={'Delivery'} />
-          <FilterButton filterField={'paymentStatus'} filterValue={'Paid'} />
-          <FilterButton
-            filterField={'paymentStatus'}
-            filterValue={'Unpaid'}
-            isLastButton={true}
-          />
+          {/* <FilterButton*/}
+          {/*  filterField={'deliveryType'}*/}
+          {/*  filterValue={'Collection'}*/}
+          {/* />*/}
+          {/* // todo filter drop down for provinces*/}
         </Box>
       </Box>
       <TableContainer
@@ -297,33 +269,23 @@ export const CustomersTable = (props: {
         >
           <TableHead>
             <TableRow>
-              <SortableTableCell title="Order" sortField="id" />
-              <SortableTableCell title="Date" sortField="formattedDate" />
-              {showDepotColumn && (
-                <SortableTableCell title="Depot" sortField="depotName" />
-              )}
               <SortableTableCell title="Farmer" sortField="farmerFullName" />
+              <SortableTableCell title="Farm" sortField="farmName" />
+              <SortableTableCell title="Hectares" sortField="farmHectares" />
+              <SortableTableCell title="Province" sortField="farmProvince" />
+              <SortableTableCell title="Address" sortField="farmAddress" />
               <SortableTableCell
-                title="Payment&nbsp;Status"
-                sortField="paymentStatus"
-              />
-              <SortableTableCell
-                title="Delivery&nbsp;Type"
-                sortField="deliveryType"
-              />
-              <SortableTableCell
-                title="Order&nbsp;Status"
-                sortField="currOrderStatusDescription"
-              />
-              {/* <SortableTableCell*/}
-              {/*  title="Inputs"*/}
-              {/*  sortField="numInputs"*/}
-              {/*  rightAligned*/}
-              {/* />*/}
-              <SortableTableCell
-                title="Total&nbsp;(R)"
-                sortField="total"
+                title="Orders&nbsp;Total"
+                sortField="orderTotal"
                 rightAligned
+              />
+              <SortableTableCell
+                title="Last&nbsp;Order"
+                sortField="lastOrderDate"
+              />
+              <SortableTableCell
+                title="Last&nbsp;Message"
+                sortField="lastChatDate"
               />
               <TableCell align="right" />
               {/* icons*/}
@@ -333,59 +295,41 @@ export const CustomersTable = (props: {
             {(rowsPerPage > 0
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
-            ).map((invoice, index) => (
-              <TableRow key={invoice.id} className="customer-row">
-                <TableCell
-                  component="th"
-                  scope="row"
-                  onClick={() => props.onInvoiceSelect(invoice)}
-                >
-                  {invoice.invoiceNumber}
+            ).map((farmer, index) => (
+              <TableRow key={farmer.id} className="customer-row">
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.farmerFullName}
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoiceDate(invoice)}
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.farmName}
                 </TableCell>
-                {showDepotColumn && (
-                  <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                    {invoice.depotName}
-                  </TableCell>
-                )}
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  <div className="farmer-col">
-                    <img
-                      src={invoice.farmer.image || _GetDefaultProfileImage()}
-                      alt={invoice.farmerFullName}
-                    />
-                    {invoice.farmerFullName}
-                  </div>
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.farmHectares}
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoice.paymentStatus}
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.farmProvince}
                 </TableCell>
-                <TableCell onClick={() => props.onInvoiceSelect(invoice)}>
-                  {invoice.deliveryType}
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.farmAddress}
                 </TableCell>
-                <TableCell>
-                  <OrderStatusSelect key={invoice.id} invoice={invoice} />
-                </TableCell>
-                {/* <TableCell*/}
-                {/*  align="right"*/}
-                {/*  onClick={() => props.onInvoiceSelect(invoice)}*/}
-                {/* >*/}
-                {/*  {invoice.orders.length}*/}
-                {/* </TableCell>*/}
                 <TableCell
                   align="right"
-                  onClick={() => props.onInvoiceSelect(invoice)}
+                  onClick={() => props.onFarmerSelect(farmer)}
                 >
-                  {formatAmount(invoice.total)}
+                  {formatAmount(farmer.orderTotal)}
+                </TableCell>
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.lastOrderDate}
+                </TableCell>
+                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
+                  {farmer.lastChatDate}
                 </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Chat to farmer" aria-label="chat">
                     <IconButton
                       aria-label="chat"
                       size="small"
-                      onClick={() => props.onInvoiceChat(invoice)}
+                      onClick={() => props.onFarmerChat(farmer)}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>
@@ -415,90 +359,5 @@ export const CustomersTable = (props: {
         </Table>
       </TableContainer>
     </Box>
-  );
-};
-
-/**
- * Component selector for order statuses
- * @param {any} props
- * @return {any}
- */
-const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
-  const orderStatuses = props.invoice.orderStatus;
-  const firstStatus =
-    orderStatuses.find((item) => item.index === 0) ||
-    props.invoice.orderStatus[0];
-  const currStatus =
-    orderStatuses.find((item) => item.status === 'IN_PROGRESS') ||
-    props.invoice.orderStatus[0];
-  const [orderStatus, setOrderStatus] = React.useState(
-    currStatus ? currStatus : firstStatus,
-  );
-  const [tempOrderStatus, setTempOrderStatus] = React.useState(orderStatus);
-  const [open, setOpen] = React.useState(false);
-
-  const handleChange = (event: {target: {value: any}}) => {
-    const selectedStatusIndex = parseInt(event.target.value);
-    const selectedStatus = orderStatuses.find(
-      (status) => status.index === selectedStatusIndex,
-    );
-    setTempOrderStatus(selectedStatus || orderStatus);
-    setOpen(true);
-  };
-
-  const handleAccept = async () => {
-    // noinspection UnnecessaryLocalVariableJS
-    const currStatus = orderStatus;
-    try {
-      await apiUPDATEINPUTORDERSTATUS(props.invoice.id, tempOrderStatus.index);
-      setOrderStatus(tempOrderStatus);
-      setOpen(false);
-    } catch (error) {
-      alert('Error updating order status');
-      console.error('Error updating order status: ', error);
-      setOrderStatus(currStatus);
-      setOpen(false);
-    }
-  };
-
-  const handleCancel = () => {
-    setOpen(false);
-  };
-
-  return (
-    <div>
-      <Select native value={orderStatus.index} onChange={handleChange}>
-        {orderStatuses.map((status) => (
-          <option key={status.index} value={status.index}>
-            {status.description}
-          </option>
-        ))}
-      </Select>
-      <Dialog
-        className="order-confirmation-dialog"
-        disableEscapeKeyDown
-        open={open}
-        onClose={handleCancel}
-      >
-        <DialogTitle>
-          Update order status: {props.invoice.invoiceNumber}
-        </DialogTitle>
-        <DialogContent className="body">
-          Are you sure you want to update the order status?
-        </DialogContent>
-        <DialogActions>
-          <Button className="cancel-button" onClick={handleCancel}>
-            Cancel
-          </Button>
-          <Button
-            className="accept-button"
-            onClick={handleAccept}
-            color={'primary'}
-          >
-            Update
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </div>
   );
 };

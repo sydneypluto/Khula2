@@ -1,12 +1,10 @@
 import React from 'react';
 import {
-  IFarmInputInvoice,
+  IFarmer,
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import {apiGETDEPOTORDERS} from 'constants/Api';
+import {apiSearchFarmers} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
@@ -20,61 +18,52 @@ type CustomersProps = IRouteScreenProps & {
 class Customers extends React.Component<CustomersProps> {
   state: {
     isLoading: boolean;
-    invoices: IFarmInputInvoice[];
+    customers: IFarmer[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
-    invoices: [],
+    customers: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS(10)
-        .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({invoices, isLoading: false});
-          this.refreshOrders();
+      apiSearchFarmers('Ja') // todo fetch customers
+        .then((customers: IFarmer[]) => {
+          this.setState({customers, isLoading: false});
         })
         .catch((err) => {
-          alert('Error loading depot orders');
+          alert('Error loading customers');
           console.error(err);
-          this.setState({invoices: [], isLoading: false});
+          this.setState({customers: [], isLoading: false});
         });
     });
   }
 
   refreshOrders() {
     this.setState({isRefreshing: true}, () => {
-      apiGETDEPOTORDERS()
-        .then((invoices: IFarmInputInvoice[]) => {
+      apiSearchFarmers('Ja') // todo fetch customers
+        .then((customers: IFarmer[]) => {
           this.setState({
-            invoices,
+            customers,
             isRefreshing: false,
             showRefreshedSnackbar: true,
           });
         })
         .catch((err) => {
-          alert('Error refreshing depot orders');
+          alert('Error refreshing customers orders');
           console.error(err);
-          this.setState({invoices: [], isRefreshing: false});
+          this.setState({customers: [], isRefreshing: false});
         });
     });
-  }
-
-  openOrderDetail(invoice: IFarmInputInvoice) {
-    const type = {
-      panelType: ESidePanelView.ORDER_DETAIL,
-      data: invoice,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
   }
 
   render() {
     const {
       isLoading,
-      invoices,
+      customers,
       isRefreshing,
       showRefreshedSnackbar,
     } = this.state;
@@ -85,20 +74,20 @@ class Customers extends React.Component<CustomersProps> {
           <Typography variant="h5" className="page-title">
             Customers
           </Typography>
-          {!isLoading && invoices.length === 0 ? (
-            <div className="customers-section">No orders</div>
+          {!isLoading && customers.length === 0 ? (
+            <div className="customers-section">No customers</div>
           ) : (
             <Route
               render={({history}) => (
                 <div className="customers-section">
                   <CustomersTable
                     isLoading={isLoading}
-                    invoices={invoices}
-                    onInvoiceSelect={(invoice) =>
-                      NavigationService.navigate(`/orders/${invoice.id}`)
+                    farmers={customers}
+                    onFarmerSelect={(farmer) =>
+                      NavigationService.navigate(`/farmers/${farmer.id}`)
                     }
-                    onInvoiceChat={(invoice) =>
-                      NavigationService.navigate(`/orders/${invoice.id}`)
+                    onFarmerChat={(farmer) =>
+                      NavigationService.navigate(`/farmers/${farmer.id}`)
                     }
                     onRefresh={() => this.refreshOrders()}
                     isRefreshing={isRefreshing}
