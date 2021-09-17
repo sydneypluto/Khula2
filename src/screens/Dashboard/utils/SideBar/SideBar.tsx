@@ -21,13 +21,14 @@ import {
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import AssessmentIcon from '@material-ui/icons/Assessment';
-import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import DescriptionIcon from '@material-ui/icons/Description';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import PeopleIcon from '@material-ui/icons/People';
 import PieChartIcon from '@material-ui/icons/PieChart';
 import EmailIcon from '@material-ui/icons/Email';
 import PhoneIcon from '@material-ui/icons/Phone';
+import AccountBoxIcon from '@material-ui/icons/AccountBox';
+import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import {NavLink} from 'react-router-dom';
 
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -122,6 +123,11 @@ class Sidebar extends React.Component<SidebarProps> {
                 icon={<PieChartIcon />}
               />
             )}
+            <DrawerListItem
+              to={'/customers'}
+              title={'Customers'}
+              icon={<AccountBoxIcon />}
+            />
             <DrawerListItem
               to={'/orders'}
               title={'Orders'}

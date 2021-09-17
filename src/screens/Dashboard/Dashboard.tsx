@@ -15,6 +15,7 @@ import Intercom from 'screens/Dashboard/utils/Intercom';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
+import Customers from 'screens/Dashboard/Customers/Customers';
 
 type DashboardProps = {
   history?: any;
@@ -48,6 +49,7 @@ class Dashboard extends React.Component<DashboardProps> {
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/analytics" exact component={Analytics} />
               )}
+              <Route path="/customers" exact component={Customers} />
               <Route path="/orders" exact component={Orders} />
               <Route path="/quotes" exact component={Quotes} />
               <Route path="/products" exact component={Products} />
