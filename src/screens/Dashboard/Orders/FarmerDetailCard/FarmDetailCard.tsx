@@ -35,6 +35,17 @@ export function FarmDetailCard(props: {farmer?: IFarmer; isLoading?: boolean}) {
       <Divider />
       <Box className="row">
         <Box className="title-container">
+          <Typography variant="subtitle2">Address</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            {farmer.address || ''}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
           <Typography variant="subtitle2">Hectares</Typography>
         </Box>
         <Box className="value-container">
