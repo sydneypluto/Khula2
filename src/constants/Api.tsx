@@ -1304,6 +1304,8 @@ export async function apiGetDepotStatistics(
               
               quotesTotal
               quotesCount
+              activePendingQuotesTotal
+              activePendingQuotesCount
               pendingQuotesTotal
               pendingQuotesCount
               completeQuotesTotal
