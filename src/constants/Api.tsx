@@ -569,6 +569,7 @@ export async function apiGETDEPOTQUOTES(
                   total
                   isForDelivery
                   state
+                  isExpired
                   lineItems{
                       id
                       retailPrice
@@ -652,6 +653,7 @@ export async function apiGETDEPOTQUOTE(
                   total
                   isForDelivery
                   state
+                  isExpired
                   lineItems{
                       id
                       retailPrice

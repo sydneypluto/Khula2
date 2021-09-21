@@ -47,6 +47,14 @@ $table-font-colour: $secondary-text;
         border-color: white;
       }
 
+      .select-filter{
+        width: 15rem;
+        background-color: white;
+        .MuiOutlinedInput-notchedOutline{
+          border-color: #e0e0e0;
+        }
+      }
+
       .quotes-table-search-container{
         display: flex;
         flex-direction: row;

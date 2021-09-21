@@ -357,6 +357,7 @@ export interface IFarmInputQuote {
   deliveryType: 'Delivery' | 'Collection';
   state: QuotationStatus;
   formattedState: FormattedQuotationStatus;
+  isExpired: boolean;
 }
 
 export type QuotationStatus =

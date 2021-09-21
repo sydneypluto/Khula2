@@ -8,7 +8,7 @@ import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
 import React, {useEffect} from 'react';
-import {IFarmInputQuote} from 'constants/interfaces';
+import {FormattedQuotationStatus, IFarmInputQuote} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
@@ -19,8 +19,12 @@ import {
   Box,
   Button,
   CircularProgress,
+  FormControl,
   IconButton,
   InputBase,
+  InputLabel,
+  MenuItem,
+  Select,
   TableFooter,
   TablePagination,
   Tooltip,
@@ -34,6 +38,7 @@ interface Row extends IFarmInputQuote {
   farmerFullName: string;
   numInputs: number;
   formattedDate: string;
+  formattedIsExpired: 'Active' | 'Expired';
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -94,14 +99,15 @@ export const QuotesTable = (props: {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [sortField, setSortField] = React.useState('id');
   const [sortIsAscending, setSortIsAscending] = React.useState(false);
-  const [filterField, setFilterField] = React.useState('');
-  const [filterValue, setFilterValue] = React.useState({});
+  const [filterField, setFilterField] = React.useState('formattedIsExpired');
+  const [filterValue, setFilterValue] = React.useState('Active');
+  const [stateFilters, setStateFilters] = React.useState<
+    FormattedQuotationStatus[]
+  >([]);
 
   useEffect(() => {
-    if (query.get('rejected') === '1')
-      handleFilterToggle('formattedState', 'Rejected');
-    if (query.get('accepted') === '1')
-      handleFilterToggle('formattedState', 'Accepted');
+    if (query.get('rejected') === '1') setStateFilters(['Rejected']);
+    if (query.get('accepted') === '1') setStateFilters(['Accepted']);
   }, []);
 
   const handleSearchUpdate = (searchTerm: string) => {
@@ -183,11 +189,16 @@ export const QuotesTable = (props: {
     farmerFullName: quote.farmer.name + ' ' + quote.farmer.surname,
     numInputs: quote.lineItems.length || 0,
     formattedDate: quoteDate(quote),
+    formattedIsExpired: quote.isExpired ? 'Expired' : 'Active',
   }));
 
   const rows = [defaultRows]
     .map((rows) => sortRows(rows, sortField, sortIsAscending))
     .map((rows) => filterRows(rows, filterField, filterValue))
+    .map((rows) => {
+      if (!stateFilters?.length) return rows;
+      return rows.filter((row) => stateFilters.includes(row.formattedState));
+    })
     .map((rows) => searchRows(rows, searchTerm))[0];
 
   const uniqueDepots = props.quotes
@@ -195,6 +206,43 @@ export const QuotesTable = (props: {
     .filter((i) => !!i);
   const numDepots = new Set(uniqueDepots).size;
   const showDepotColumn = numDepots > 1;
+
+  function StateFilterSelect() {
+    const statuses: FormattedQuotationStatus[] = [
+      'Rejected',
+      'Pending',
+      'In Review',
+      'Pending Farmer Review',
+      'Accepted',
+    ];
+    return (
+      <FormControl
+        className="select-filter"
+        size="small"
+        variant="outlined"
+        style={{marginRight: '0.5rem'}}
+      >
+        <InputLabel id="quote-state-select-label">Status</InputLabel>
+        <Select
+          labelId="quote-state-select-label"
+          id="quote-state-select"
+          multiple
+          label="Status"
+          value={stateFilters}
+          onChange={(event) => {
+            setStateFilters(event.target.value as any);
+            setPage(0);
+          }}
+        >
+          {statuses.map((status) => (
+            <MenuItem key={status} value={status}>
+              {status}
+            </MenuItem>
+          ))}
+        </Select>
+      </FormControl>
+    );
+  }
 
   function FilterButton(props: {
     filterField: string;
@@ -217,6 +265,7 @@ export const QuotesTable = (props: {
       </Button>
     );
   }
+
   if (props.isLoading)
     return (
       <Box>
@@ -259,25 +308,14 @@ export const QuotesTable = (props: {
           <SearchIcon className="quotes-table-search-icon " />
         </Paper>
         <Box className="row">
+          <StateFilterSelect />
           <FilterButton
-            filterField={'formattedState'}
-            filterValue={'Rejected'}
+            filterField={'formattedIsExpired'}
+            filterValue={'Active'}
           />
           <FilterButton
-            filterField={'formattedState'}
-            filterValue={'Pending'}
-          />
-          <FilterButton
-            filterField={'formattedState'}
-            filterValue={'In Review'}
-          />
-          <FilterButton
-            filterField={'formattedState'}
-            filterValue={'Pending Farmer Review'}
-          />
-          <FilterButton
-            filterField={'formattedState'}
-            filterValue={'Accepted'}
+            filterField={'formattedIsExpired'}
+            filterValue={'Expired'}
             isLastButton={true}
           />
         </Box>
