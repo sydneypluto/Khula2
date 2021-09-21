@@ -401,6 +401,7 @@ export interface IFarm {
   turnover: string;
   numberOfEmployees: string;
   province: string;
+  latLong: string;
 }
 
 export interface IFarmInputOrder {
