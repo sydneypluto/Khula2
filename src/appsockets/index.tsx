@@ -5,9 +5,7 @@ import SocketService from '../services/SocketService';
 const SocketProvider = (props: {children: any}) => {
   const [value, setValue] = useState<SocketContextState>(socketState);
   useEffect(() => {
-    console.log('Provider In');
     SocketService.on('newMessage', (messageData) => {
-      console.log('NEW MESSAGE provider:', messageData);
       setValue((state) => {
         return {...state, messageData};
       });
@@ -15,7 +13,6 @@ const SocketProvider = (props: {children: any}) => {
 
     return () => {
       SocketService.off('newMessage');
-      console.log('Provider Out');
     };
   }, []);
   return (
