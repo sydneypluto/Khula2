@@ -20,6 +20,7 @@ import {
 import logo from 'assets/images/khula-logo-badge-green.svg';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
+import SocketService from 'services/SocketService';
 
 type AppProps = {
   user: any;
@@ -46,6 +47,7 @@ class App extends React.Component<AppProps> {
         lshGETAUTH()
           .then((token) => {
             if (token) {
+              SocketService.setOnline(token);
               apiSAVEMYPROFILE()
                 .then(() => {
                   const pathName = history.location

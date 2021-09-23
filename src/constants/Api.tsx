@@ -25,6 +25,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
+import SocketService from 'services/SocketService';
 
 export const graphqlRequestHandler = (
   name: any,
@@ -94,6 +95,7 @@ export async function apiLOGIN(
     graphqlRequestHandler('farmInputSupplierLogin', query, variables)
       .then((auth: IAuthResponse) => {
         if (auth.success) {
+          auth?.token && SocketService.setOnline(auth?.token);
           lshSAVEAUTH(auth).then((d) => {
             if (d.success) {
               apiSAVEMYPROFILE().then((d) => {

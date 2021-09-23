@@ -1,10 +1,12 @@
-import {PLATFORM_ID} from '../constants';
+import {PLATFORM_ID, NODE_API} from '../constants';
+import io from 'socket.io-client';
 
+const socketIo = io(NODE_API);
 /**
  * Class to handle the socket services
  */
 export default class SocketService {
-  private static socket: any;
+  private static socket: any = socketIo;
 
   /**
    * Set up project socket reference
@@ -53,6 +55,9 @@ export default class SocketService {
   static setOnline(token: string) {
     if (this.socket) {
       this.emit('onlineUser', {token, channel: PLATFORM_ID});
+      this.on('connect', () => {
+        this.emit('onlineUser', {token, channel: PLATFORM_ID});
+      });
     }
   }
 }

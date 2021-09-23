@@ -20,8 +20,9 @@ const _storeData = (key: string, value: any) => {
     } catch (error) {}
     localStorage.setItem(encrypt(key), value);
     return {success: true};
-  } catch (error: any) {
-    return {success: false, ...error};
+  } catch (error) {
+    const e: any = error;
+    return {success: false, ...e};
   }
 };
 const _retrieveData = (key: string) => {
@@ -62,8 +63,8 @@ export function lshSAVEAUTH(auth: IAuthResponse): Promise<IGenericResponse> {
  * Get the saved auth from local storage
  * @return {Promise}
  */
-export function lshGETAUTH(): Promise<IAuthResponse> {
-  return Promise.resolve(_retrieveData(ELshKeys.TOKEN) as IAuthResponse);
+export function lshGETAUTH(): Promise<string> {
+  return Promise.resolve(_retrieveData(ELshKeys.TOKEN) as string);
 }
 
 /**
