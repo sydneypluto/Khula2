@@ -5,6 +5,9 @@
             "appredux/*": [
                 "./appredux/*"
             ],
+            "appsockets/*": [
+                "./appsockets/*"
+            ],
             "assets/*": [
                 "./assets/*"
             ],
