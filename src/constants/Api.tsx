@@ -4,8 +4,8 @@ import {
   lshGETAUTH,
   lshREMOVEAUTH,
   lshSAVEAUTH,
-} from 'constants/LocalStorageService';
-import NavigationService from './NavigationService';
+} from 'services/LocalStorageService';
+import NavigationService from '../services/NavigationService';
 import {
   IAuthResponse,
   IDepot,
@@ -1465,7 +1465,7 @@ export async function apiDownloadQuote(quoteId: number): Promise<string> {
         headers,
       )
         .then((response: IGenericResponse) => {
-          if (response?.success) return resolve(response.message);
+          if (response?.success) return resolve(response?.message ?? '');
           else return reject(response.message);
         })
         .catch((error) => {

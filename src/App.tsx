@@ -4,10 +4,10 @@ import {Switch, Route, useHistory} from 'react-router-dom';
 import dotenv from 'dotenv';
 import 'App.css';
 import 'assets/styles/index.css';
-import NavigationService from 'constants/NavigationService';
+import NavigationService from 'services/NavigationService';
 import Dashboard from 'screens/Dashboard/Dashboard';
 import Login from 'screens/Auth/Login/Login';
-import {lshGETAUTH} from 'constants/LocalStorageService';
+import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
 import {

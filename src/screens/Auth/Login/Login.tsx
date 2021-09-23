@@ -4,7 +4,7 @@ import Banner from 'assets/images/banner.png';
 import Logo from 'assets/images/khula-logo-badge-green.svg';
 import {Input} from 'components';
 import AuthButton from '../utils/AuthButton/AuthButton';
-import NavigationService from 'constants/NavigationService';
+import NavigationService from 'services/NavigationService';
 import {apiLOGIN} from 'constants/Api';
 
 /**

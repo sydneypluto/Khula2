@@ -1,4 +1,4 @@
-import {IAuthResponse, IGenericResponse} from './interfaces';
+import {IAuthResponse, IGenericResponse} from '../constants/interfaces';
 const {
   encrypt: mainEncrypt,
   decrypt: mainDecrypt,
@@ -20,7 +20,7 @@ const _storeData = (key: string, value: any) => {
     } catch (error) {}
     localStorage.setItem(encrypt(key), value);
     return {success: true};
-  } catch (error) {
+  } catch (error: any) {
     return {success: false, ...error};
   }
 };
