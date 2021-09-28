@@ -1,5 +1,5 @@
 import moment from 'moment';
-import {_GetDefaultProfileImage, _NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import TableContainer from '@material-ui/core/TableContainer';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
@@ -16,6 +16,7 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import RefreshIcon from '@material-ui/icons/Refresh';
 import {
+  Avatar,
   Box,
   Button,
   CircularProgress,
@@ -376,10 +377,7 @@ export const QuotesTable = (props: {
                 )}
                 <TableCell onClick={() => props.onQuoteSelect(quote)}>
                   <div className="farmer-col">
-                    <img
-                      src={quote.farmer.image || _GetDefaultProfileImage()}
-                      alt={quote.farmerFullName}
-                    />
+                    <Avatar src={quote.farmer.image} className={'avatar'} />
                     {quote.farmerFullName}
                   </div>
                 </TableCell>

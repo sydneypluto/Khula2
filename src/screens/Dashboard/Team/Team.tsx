@@ -6,7 +6,13 @@ import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import Loader from 'components/Loader/Loader';
 import AddIcon from '@material-ui/icons/Add';
-import {Button, IconButton, Tooltip, Typography} from '@material-ui/core';
+import {
+  Avatar,
+  Button,
+  IconButton,
+  Tooltip,
+  Typography,
+} from '@material-ui/core';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
 import TableRow from '@material-ui/core/TableRow';
@@ -126,10 +132,9 @@ export class Team extends React.Component<TeamProps> {
                       onClick={() => this.editTeamMember(teamMember)}
                     >
                       <div className="img-holder">
-                        <img
-                          className="img"
+                        <Avatar
                           src={teamMember.pictureUrl}
-                          alt={teamMember.name}
+                          className={'avatar'}
                         />
                       </div>
                     </TableCell>
