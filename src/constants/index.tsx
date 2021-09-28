@@ -7,8 +7,10 @@ const environment: any = process.env.REACT_APP_ENV
   : 'development';
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;
 export const GRAPH_API = config[environment].graphApi;
+export const NODE_API = config[environment].nodeApi;
 export const GOOGLE_API_KEY = 'AIzaSyAqjBK8fP6gSGZS9oocUYv-bDM-b88cOoo';
 export const FIREBASE_CONFIG = config[environment].firebaseConfig;
+export const PLATFORM_ID = 'WEB_SUPPLIER';
 
 export const _GetImagePath = (name: string) =>
   name ? `${IMAGE_API_ROOT}${name.replace(/ /g, '').toLowerCase()}.png` : '';

@@ -10,19 +10,22 @@ import {FirebaseAppProvider, useAnalytics} from 'reactfire';
 import {FIREBASE_CONFIG} from 'constants/index';
 import firebase from 'firebase';
 import {useLocation} from 'react-router';
+import SocketProvider from './appsockets';
 
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
 
 ReactDOM.render(
-  <Provider store={STORE}>
-    <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
-      <BrowserRouter>
-        <App />
-        <PageViewLogger />
-      </BrowserRouter>
-    </FirebaseAppProvider>
-  </Provider>,
+  <SocketProvider>
+    <Provider store={STORE}>
+      <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
+        <BrowserRouter>
+          <App />
+          <PageViewLogger />
+        </BrowserRouter>
+      </FirebaseAppProvider>
+    </Provider>
+  </SocketProvider>,
   document.getElementById('root'),
 );
 
