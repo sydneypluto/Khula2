@@ -1478,3 +1478,23 @@ export async function apiDownloadQuote(quoteId: number): Promise<string> {
     });
   });
 }
+
+export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($quoteId: ID!){
+            deleteQuote(quoteId: $quoteId){
+              id
+            }
+          }`;
+      graphqlRequestHandler('deleteQuote', query, variables, headers)
+        .then(() => resolve(true))
+        .catch((error) => reject(error));
+    });
+  });
+}
