@@ -80,7 +80,7 @@ export class Team extends React.Component<TeamProps> {
   }
 
   render() {
-    const {team, isLoading, hoverIndex} = this.state;
+    const {team, isLoading} = this.state;
 
     return (
       <div className="teams-container page-container roboto">
@@ -121,12 +121,7 @@ export class Team extends React.Component<TeamProps> {
               </TableHead>
               <TableBody>
                 {team.map((teamMember, index) => (
-                  <TableRow
-                    className="team-row"
-                    key={teamMember.id}
-                    onMouseEnter={() => this.setState({hoverIndex: index})}
-                    onMouseLeave={() => this.setState({hoverIndex: -1})}
-                  >
+                  <TableRow className="team-row" key={teamMember.id}>
                     <TableCell
                       className="profile-col"
                       onClick={() => this.editTeamMember(teamMember)}
@@ -159,7 +154,6 @@ export class Team extends React.Component<TeamProps> {
                           aria-label="edit team member"
                           size="small"
                           onClick={() => this.editTeamMember(teamMember)}
-                          className={hoverIndex !== index ? 'hidden' : ''}
                         >
                           <EditIcon fontSize="inherit" />
                         </IconButton>
@@ -173,7 +167,6 @@ export class Team extends React.Component<TeamProps> {
                           size="small"
                           onClick={() => this.removeTeamMember(teamMember)}
                           style={{color: 'red', marginLeft: 20}}
-                          className={hoverIndex !== index ? 'hidden' : ''}
                         >
                           <DeleteOutlineIcon fontSize="inherit" />
                         </IconButton>
