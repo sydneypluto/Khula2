@@ -43,7 +43,7 @@ import {Route} from 'react-router-dom';
 import {QuoteDetailCard} from 'screens/Dashboard/Quotes/QuoteDetailCard/QuoteDetailCard';
 import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
-import NavigationService from 'constants/NavigationService';
+import {NavigationService} from 'services/index';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
