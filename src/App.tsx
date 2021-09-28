@@ -4,10 +4,10 @@ import {Switch, Route, useHistory} from 'react-router-dom';
 import dotenv from 'dotenv';
 import 'App.css';
 import 'assets/styles/index.css';
-import NavigationService from 'constants/NavigationService';
+import NavigationService from 'services/NavigationService';
 import Dashboard from 'screens/Dashboard/Dashboard';
 import Login from 'screens/Auth/Login/Login';
-import {lshGETAUTH} from 'constants/LocalStorageService';
+import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
 import {
@@ -20,6 +20,7 @@ import {
 import logo from 'assets/images/khula-logo-badge-green.svg';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
+import SocketService from 'services/SocketService';
 
 type AppProps = {
   user: any;
@@ -46,6 +47,7 @@ class App extends React.Component<AppProps> {
         lshGETAUTH()
           .then((token) => {
             if (token) {
+              SocketService.setOnline(token);
               apiSAVEMYPROFILE()
                 .then(() => {
                   const pathName = history.location
