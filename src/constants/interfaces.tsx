@@ -357,6 +357,7 @@ export interface IFarmInputQuote {
   deliveryType: 'Delivery' | 'Collection';
   state: QuotationStatus;
   formattedState: FormattedQuotationStatus;
+  isExpired: boolean;
 }
 
 export type QuotationStatus =
@@ -401,6 +402,7 @@ export interface IFarm {
   turnover: string;
   numberOfEmployees: string;
   province: string;
+  latLong: string;
 }
 
 export interface IFarmInputOrder {
@@ -484,6 +486,8 @@ export interface IDepotStatistics {
   incompleteInvoicesCount: number;
   quotesTotal: number;
   quotesCount: number;
+  activePendingQuotesTotal: number;
+  activePendingQuotesCount: number;
   pendingQuotesTotal: number;
   pendingQuotesCount: number;
   completeQuotesTotal: number;

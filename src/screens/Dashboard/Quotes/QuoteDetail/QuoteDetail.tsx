@@ -10,9 +10,15 @@ import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import GetAppIcon from '@material-ui/icons/GetApp';
+import DeleteIcon from '@material-ui/icons/Delete';
 import {
   Box,
+  Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Paper,
   Snackbar,
@@ -22,6 +28,7 @@ import {
 import React, {useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
+  apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
   apiGETDEPOTQUOTE,
@@ -36,6 +43,7 @@ import {Route} from 'react-router-dom';
 import {QuoteDetailCard} from 'screens/Dashboard/Quotes/QuoteDetailCard/QuoteDetailCard';
 import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
+import {NavigationService} from 'services/index';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -70,6 +78,9 @@ export function QuoteDetail(props: {
     setShowSubmittedQuoteSnackbar,
   ] = useState<boolean>(false);
   const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
+    false,
+  );
 
   const loadQuote = (quoteId: number) => {
     setIsLoadingQuote(true);
@@ -232,6 +243,14 @@ export function QuoteDetail(props: {
       .then(() => setIsDownloadingQuote(false));
   };
 
+  const handleDelete = () => {
+    setShowDeleteConfirmation(false);
+    return apiDeleteQuote(quoteId).catch((err) => {
+      alert('Failed to delete quote. Please try again later');
+      console.error('Failed to delete quote', err);
+    });
+  };
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -265,6 +284,19 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
+          {user.canViewOrdersAcrossAllDepots && (
+            <Tooltip title="Delete" aria-label="delete">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => setShowDeleteConfirmation(true)}
+                aria-label="delete"
+                style={{marginLeft: 4}}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
       <Grid container className="container">
@@ -329,6 +361,43 @@ export function QuoteDetail(props: {
         autoHideDuration={3000}
         message="Quote submitted"
       />
+      <Route>
+        <DeleteQuoteConfirmationDialog
+          isOpen={showDeleteConfirmation}
+          onClose={() => setShowDeleteConfirmation(false)}
+          onConfirm={() =>
+            handleDelete().then(() => NavigationService.goBack())
+          }
+        />
+      </Route>
     </div>
+  );
+}
+
+function DeleteQuoteConfirmationDialog(props: {
+  isOpen: boolean;
+  onClose: () => any;
+  onConfirm: () => any;
+}) {
+  return (
+    <Dialog
+      className="quote-line-item-remove-confirmation-dialog"
+      disableEscapeKeyDown
+      open={props.isOpen}
+      onClose={props.onClose}
+    >
+      <DialogTitle className="heading">Delete quote</DialogTitle>
+      <DialogContent className="body">
+        Are you sure you want to delete the quote? You will not be able to undo.
+      </DialogContent>
+      <DialogActions>
+        <Button className="cancel-button" onClick={props.onClose}>
+          Cancel
+        </Button>
+        <Button className="accept-button" onClick={props.onConfirm}>
+          Remove
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

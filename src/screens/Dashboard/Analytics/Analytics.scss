@@ -1,33 +1,42 @@
 .analytics-container {
   display: flex;
   flex-direction: column;
-  margin:2rem;
-  margin-bottom: 100px;
+  height: 100%;
+  overflow: hidden;
 
-  .filter-row{
-    display: flex;
-    flex-direction: row;
-    align-content: center;
-    margin-top: 0.5rem;
-  }
+  .header-container{
+    margin: 2rem;
+    margin-bottom: 0;
 
-  .date-range-select{
-    margin-right: 0.5rem;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    .MuiSelect-select.MuiSelect-select{
-      width: 12rem;
+    .filter-row{
+      display: flex;
+      flex-direction: row;
+      align-content: center;
+      margin-top: 1.5rem;
     }
-    .MuiSelect-icon{
-      right: 0.5rem;
+
+    .date-range-select{
+      width: 16rem;
+      background-color: white;
+      .MuiOutlinedInput-notchedOutline{
+        border-color: #e0e0e0;
+      }
+      margin-right: 0.5rem;
+    }
+
+    .date-picker{
+      background-color: white;
+      .MuiOutlinedInput-notchedOutline{
+        border-color: #e0e0e0;
+      }
+      margin-right: 0.5rem;
     }
   }
 
-  .MuiInputBase-root{
-    padding-left: 1rem;
-  }
-
-  .date-picker{
-    padding-right: 0.5rem;
+  .body-container{
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 2rem;
+    padding-bottom: 10rem;
   }
 }
