@@ -4,8 +4,8 @@ import {
   lshGETAUTH,
   lshREMOVEAUTH,
   lshSAVEAUTH,
-} from 'constants/LocalStorageService';
-import NavigationService from './NavigationService';
+} from 'services/LocalStorageService';
+import NavigationService from '../services/NavigationService';
 import {
   IAuthResponse,
   IDepot,
@@ -25,6 +25,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
+import SocketService from 'services/SocketService';
 
 export const graphqlRequestHandler = (
   name: any,
@@ -34,7 +35,10 @@ export const graphqlRequestHandler = (
 ): Promise<any> => {
   return new Promise((resolve, reject) => {
     const client = new GraphQLClient(GRAPH_API, {
-      headers: {...headers, ...{platform: 'WEB_SUPPLIER'}},
+      headers: {
+        ...headers,
+        ...{platform: 'WEB_SUPPLIER', requestSourceUserType: 'supplier'},
+      },
     });
     client
       .request(query, variables)
@@ -94,6 +98,7 @@ export async function apiLOGIN(
     graphqlRequestHandler('farmInputSupplierLogin', query, variables)
       .then((auth: IAuthResponse) => {
         if (auth.success) {
+          auth?.token && SocketService.setOnline(auth?.token);
           lshSAVEAUTH(auth).then((d) => {
             if (d.success) {
               apiSAVEMYPROFILE().then((d) => {
@@ -569,6 +574,7 @@ export async function apiGETDEPOTQUOTES(
                   total
                   isForDelivery
                   state
+                  isExpired
                   lineItems{
                       id
                       retailPrice
@@ -652,6 +658,7 @@ export async function apiGETDEPOTQUOTE(
                   total
                   isForDelivery
                   state
+                  isExpired
                   lineItems{
                       id
                       retailPrice
@@ -1304,6 +1311,8 @@ export async function apiGetDepotStatistics(
               
               quotesTotal
               quotesCount
+              activePendingQuotesTotal
+              activePendingQuotesCount
               pendingQuotesTotal
               pendingQuotesCount
               completeQuotesTotal
@@ -1465,12 +1474,32 @@ export async function apiDownloadQuote(quoteId: number): Promise<string> {
         headers,
       )
         .then((response: IGenericResponse) => {
-          if (response?.success) return resolve(response.message);
+          if (response?.success) return resolve(response?.message ?? '');
           else return reject(response.message);
         })
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($quoteId: ID!){
+            deleteQuote(quoteId: $quoteId){
+              id
+            }
+          }`;
+      graphqlRequestHandler('deleteQuote', query, variables, headers)
+        .then(() => resolve(true))
+        .catch((error) => reject(error));
     });
   });
 }

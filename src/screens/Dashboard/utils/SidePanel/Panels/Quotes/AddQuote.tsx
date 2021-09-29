@@ -291,6 +291,7 @@ const emptyQuote: IFarmInputQuote = {
   deliveryType: 'Collection',
   state: 'PENDING',
   formattedState: 'Pending',
+  isExpired: false,
 };
 
 type Region = {
