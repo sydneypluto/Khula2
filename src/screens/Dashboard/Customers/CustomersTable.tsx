@@ -8,7 +8,7 @@ import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
 import React from 'react';
-import {IFarmer} from 'constants/interfaces';
+import {ISupportCustomer} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
@@ -28,7 +28,7 @@ import TablePaginationActions from '@material-ui/core/TablePagination/TablePagin
 import RefreshIcon from '@material-ui/icons/Refresh';
 import {Skeleton} from '@material-ui/lab';
 
-interface Row extends IFarmer {
+interface Row extends ISupportCustomer {
   farmerFullName: string;
   farmName: string;
   farmHectares: string;
@@ -81,9 +81,9 @@ const filterRows = (
  */
 export const CustomersTable = (props: {
   isLoading: boolean;
-  farmers: IFarmer[];
-  onFarmerSelect: (farmer: IFarmer) => any;
-  onFarmerChat: (farmer: IFarmer) => any;
+  customers: ISupportCustomer[];
+  onCustomerSelect: (customer: ISupportCustomer) => any;
+  onCustomerChat: (customer: ISupportCustomer) => any;
   onRefresh: () => any;
   isRefreshing: boolean;
 }) => {
@@ -169,16 +169,16 @@ export const CustomersTable = (props: {
     );
   };
 
-  const defaultRows: Row[] = props.farmers.map((farmer) => ({
-    ...farmer,
-    farmerFullName: farmer.name + ' ' + farmer.surname,
-    farmName: farmer.farm?.name || '',
-    farmHectares: farmer.farm?.sizeHectares || '',
-    farmProvince: farmer.farm?.province || '',
-    farmAddress: '-', // todo farmAddress
+  const defaultRows: Row[] = props.customers.map((customer) => ({
+    ...customer,
+    farmerFullName: customer.farmer.name + ' ' + customer.farmer.surname,
+    farmName: customer.farmer.farm?.name || '',
+    farmHectares: customer.farmer.farm?.sizeHectares || '',
+    farmProvince: customer.farmer.farm?.province || '',
+    farmAddress: customer.farmer.address || '',
     orderTotal: 105.5, // todo orderTotal
     lastOrderDate: formatDate(new Date()), // todo lastOrderDate
-    lastChatDate: formatDate(new Date()), // todo lastChatDate
+    lastChatDate: formatDate(customer.lastMessage.date),
   }));
 
   const rows = [defaultRows]
@@ -295,41 +295,41 @@ export const CustomersTable = (props: {
             {(rowsPerPage > 0
               ? rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
               : rows
-            ).map((farmer, index) => (
-              <TableRow key={farmer.id} className="customer-row">
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.farmerFullName}
+            ).map((customer, index) => (
+              <TableRow key={customer.farmer.id} className="customer-row">
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.farmerFullName}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.farmName}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.farmName}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.farmHectares}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.farmHectares}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.farmProvince}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.farmProvince}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.farmAddress}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.farmAddress}
                 </TableCell>
                 <TableCell
                   align="right"
-                  onClick={() => props.onFarmerSelect(farmer)}
+                  onClick={() => props.onCustomerSelect(customer)}
                 >
-                  {formatAmount(farmer.orderTotal)}
+                  {formatAmount(customer.orderTotal)}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.lastOrderDate}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.lastOrderDate}
                 </TableCell>
-                <TableCell onClick={() => props.onFarmerSelect(farmer)}>
-                  {farmer.lastChatDate}
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.lastChatDate}
                 </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Chat to farmer" aria-label="chat">
                     <IconButton
                       aria-label="chat"
                       size="small"
-                      onClick={() => props.onFarmerChat(farmer)}
+                      onClick={() => props.onCustomerChat(customer)}
                     >
                       <ChatBubbleOutlineIcon fontSize="inherit" />
                     </IconButton>

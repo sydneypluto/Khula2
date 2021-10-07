@@ -23,6 +23,8 @@ import {
   IQuoteMessage,
   ISupplierUserInput,
   ISupplierUserProfile,
+  ISupportCustomer,
+  ISupportMessage,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -143,6 +145,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         latlong
                         isActive
                         canViewOrdersAcrossAllDepots
+                        userId
                         depot {
                             id
                             nulandisId
@@ -1497,4 +1500,110 @@ export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
         .catch((error) => reject(error));
     });
   });
+}
+
+export async function apiGetSupportCustomers(
+  myUserId: string,
+): Promise<ISupportCustomer> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            getSupplierContacts{
+              id
+              from{
+                id
+                name
+                surname
+                email
+                phone
+                address
+                latLong
+                image
+                farmer{
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                      latLong
+                  }
+                }
+              }
+              to{
+                id
+                name
+                surname
+                email
+                phone
+                address
+                latLong
+                image
+                farmer{
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                      latLong
+                  }
+                }
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler('getSupplierContacts', query, variables, headers)
+        .then((response: any) => {
+          const customers: ISupportCustomer = response
+            .map((message: any) => mapSupportMessageResponse(message))
+            .map((message: any) => mapSupportChatResponse(message, myUserId));
+          resolve(customers);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+function mapSupportChatResponse(
+  lastMessage: ISupportMessage,
+  myUserId: string,
+): ISupportCustomer {
+  return {
+    farmer:
+      lastMessage.from.id === myUserId
+        ? lastMessage.to.farmer
+        : lastMessage.from.farmer,
+    lastMessage,
+  };
+}
+
+function mapSupportMessageResponse(response: any): ISupportMessage {
+  return {
+    ...response,
+    date: new Date(parseInt(response.insertedOn)),
+  };
 }

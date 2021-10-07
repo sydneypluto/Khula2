@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-  IFarmer,
   IRouteScreenProps,
   ISupplierUserProfile,
+  ISupportCustomer,
 } from 'constants/interfaces';
-import {apiSearchFarmers} from 'constants/Api';
+import {apiGetSupportCustomers} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
@@ -18,7 +18,7 @@ type CustomersProps = IRouteScreenProps & {
 class Customers extends React.Component<CustomersProps> {
   state: {
     isLoading: boolean;
-    customers: IFarmer[];
+    customers: ISupportCustomer[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
@@ -30,8 +30,8 @@ class Customers extends React.Component<CustomersProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiSearchFarmers('Ja') // todo fetch customers
-        .then((customers: IFarmer[]) => {
+      apiGetSupportCustomers(this.props.user.userId)
+        .then((customers) => {
           this.setState({customers, isLoading: false});
         })
         .catch((err) => {
@@ -44,8 +44,8 @@ class Customers extends React.Component<CustomersProps> {
 
   refreshOrders() {
     this.setState({isRefreshing: true}, () => {
-      apiSearchFarmers('Ja') // todo fetch customers
-        .then((customers: IFarmer[]) => {
+      apiGetSupportCustomers(this.props.user.userId)
+        .then((customers) => {
           this.setState({
             customers,
             isRefreshing: false,
@@ -82,12 +82,16 @@ class Customers extends React.Component<CustomersProps> {
                 <div className="customers-section">
                   <CustomersTable
                     isLoading={isLoading}
-                    farmers={customers}
-                    onFarmerSelect={(farmer) =>
-                      NavigationService.navigate(`/farmers/${farmer.id}`)
+                    customers={customers}
+                    onCustomerSelect={(customer) =>
+                      NavigationService.navigate(
+                        `/customer/${customer.farmer.id}`,
+                      )
                     }
-                    onFarmerChat={(farmer) =>
-                      NavigationService.navigate(`/farmers/${farmer.id}`)
+                    onCustomerChat={(customer) =>
+                      NavigationService.navigate(
+                        `/customer/${customer.farmer.id}`,
+                      )
                     }
                     onRefresh={() => this.refreshOrders()}
                     isRefreshing={isRefreshing}
