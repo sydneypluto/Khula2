@@ -1091,7 +1091,7 @@ export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
     return new Promise((resolve, reject) => {
       const query = `
                 query {
-                    farmInputProductsActive{
+                    farmInputProducts{
                         id
                         name
                         category
@@ -1101,12 +1101,7 @@ export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
                     } 
                 }`;
       const variables = {};
-      graphqlRequestHandler(
-        'farmInputProductsActive',
-        query,
-        variables,
-        headers,
-      )
+      graphqlRequestHandler('farmInputProducts', query, variables, headers)
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
         })
