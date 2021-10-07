@@ -8,8 +8,8 @@ import {apiSearchFarmers} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
-import NavigationService from 'constants/NavigationService';
 import {CustomersTable} from 'screens/Dashboard/Customers/CustomersTable';
+import {NavigationService} from 'services/index';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
