@@ -7,7 +7,7 @@ import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route} from 'react-router-dom';
 import AddIcon from '@material-ui/icons/Add';
-import NavigationService from 'constants/NavigationService';
+import NavigationService from 'services/NavigationService';
 
 /**
  * Component displaying quotes screen

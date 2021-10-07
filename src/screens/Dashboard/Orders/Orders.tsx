@@ -11,7 +11,7 @@ import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
-import NavigationService from 'constants/NavigationService';
+import NavigationService from 'services/NavigationService';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;

@@ -1,7 +1,7 @@
 import React, {ReactNode} from 'react';
 import {raSETUSER} from 'appredux/actions';
-import {lshREMOVEAUTH} from 'constants/LocalStorageService';
-import NavigationService from 'constants/NavigationService';
+import {lshREMOVEAUTH} from 'services/LocalStorageService';
+import NavigationService from 'services/NavigationService';
 import {
   Box,
   Card,
