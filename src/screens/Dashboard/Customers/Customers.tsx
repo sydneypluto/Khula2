@@ -84,53 +84,43 @@ class Customers extends React.Component<CustomersProps> {
           <Typography variant="h5" className="page-title">
             Customers
           </Typography>
-          {!isLoading && customers.length === 0 ? (
-            <div className="customers-section">No customers</div>
-          ) : (
-            <Route
-              render={({history}) => (
-                <div className="customers-section">
-                  <Box className="actions-row">
-                    <Button
-                      variant="outlined"
-                      startIcon={<AddIcon />}
-                      onClick={() => this.openAddCustomer()}
-                      size="small"
-                      className="teams-btn"
-                      color={'primary'}
-                    >
-                      Add customer
-                    </Button>
-                  </Box>
-                  <CustomersTable
-                    isLoading={isLoading}
-                    customers={customers}
-                    onCustomerSelect={(customer) =>
-                      NavigationService.navigate(
-                        `/customers/${customer.user.id}`,
-                      )
-                    }
-                    onCustomerChat={(customer) =>
-                      NavigationService.navigate(
-                        `/customers/${customer.user.id}`,
-                      )
-                    }
-                    onRefresh={() => this.refreshOrders()}
-                    isRefreshing={isRefreshing}
-                  />
-                  <Snackbar
-                    anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-                    open={showRefreshedSnackbar}
-                    onClose={() =>
-                      this.setState({showRefreshedSnackbar: false})
-                    }
-                    autoHideDuration={3000}
-                    message="Customers refreshed"
-                  />
-                </div>
-              )}
-            />
-          )}
+          <Route
+            render={({history}) => (
+              <div className="customers-section">
+                <Box className="actions-row">
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={() => this.openAddCustomer()}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    Add customer
+                  </Button>
+                </Box>
+                <CustomersTable
+                  isLoading={isLoading}
+                  customers={customers}
+                  onCustomerSelect={(customer) =>
+                    NavigationService.navigate(`/customers/${customer.user.id}`)
+                  }
+                  onCustomerChat={(customer) =>
+                    NavigationService.navigate(`/customers/${customer.user.id}`)
+                  }
+                  onRefresh={() => this.refreshOrders()}
+                  isRefreshing={isRefreshing}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Customers refreshed"
+                />
+              </div>
+            )}
+          />
         </div>
       </>
     );
