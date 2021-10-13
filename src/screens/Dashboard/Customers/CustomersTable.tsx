@@ -34,6 +34,7 @@ interface Row extends ISupportCustomer {
   farmProvince: string;
   farmAddress: string;
   lastChatDate: string;
+  lastChatDateFormatted: string;
   lastChatMessage: string;
 }
 
@@ -129,6 +130,10 @@ export const CustomersTable = (props: {
   //   setPage(0);
   // };
 
+  const dateAsString = (date: Date): string => {
+    return moment(date).format('DD MM YYYY hh:mm:ss');
+  };
+
   const formatDateTime = (date: Date): string => {
     return moment(date).calendar();
   };
@@ -170,7 +175,8 @@ export const CustomersTable = (props: {
     farmHectares: customer.farmer.farm?.sizeHectares || '',
     farmProvince: customer.farmer.farm?.province || '',
     farmAddress: customer.farmer.address || '',
-    lastChatDate: formatDateTime(customer.lastMessage.date),
+    lastChatDate: dateAsString(customer.lastMessage.date),
+    lastChatDateFormatted: formatDateTime(customer.lastMessage.date),
     lastChatMessage: customer.lastMessage.message,
   }));
 
@@ -269,7 +275,7 @@ export const CustomersTable = (props: {
               <SortableTableCell title="Address" sortField="farmAddress" />
               <SortableTableCell
                 title="Last&nbsp;Message"
-                sortField="lastMessageDate"
+                sortField="lastChatDate"
               />
               <TableCell>{/* Last Message*/}</TableCell>
               <TableCell align="right"> {/* action icons*/} </TableCell>
@@ -297,7 +303,7 @@ export const CustomersTable = (props: {
                   {customer.farmAddress}
                 </TableCell>
                 <TableCell onClick={() => props.onCustomerSelect(customer)}>
-                  {customer.lastChatDate}
+                  {customer.lastChatDateFormatted}
                 </TableCell>
                 <TableCell onClick={() => props.onCustomerSelect(customer)}>
                   {customer.lastChatMessage}
