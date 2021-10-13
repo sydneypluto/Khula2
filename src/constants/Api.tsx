@@ -25,6 +25,7 @@ import {
   ISupplierUserProfile,
   ISupportCustomer,
   ISupportMessage,
+  IUser,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1606,4 +1607,48 @@ function mapSupportMessageResponse(response: any): ISupportMessage {
     ...response,
     date: new Date(parseInt(response.insertedOn)),
   };
+}
+
+export async function apiGetUser(userId: string): Promise<IUser> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID){
+            user(userId: $userId){
+              id
+              name
+              surname
+              email
+              phone
+              address
+              latLong
+              image
+              farmer{
+                id
+                name
+                surname
+                email
+                phone
+                image
+                address
+                farm{
+                    id
+                    name
+                    sizeHectares
+                    type
+                    turnover
+                    numberOfEmployees
+                    province
+                    latLong
+                }
+              }
+            }
+          }`;
+      graphqlRequestHandler('user', query, variables, headers)
+        .then((user: IUser) => resolve(user))
+        .catch((error) => reject(error));
+    });
+  });
 }
