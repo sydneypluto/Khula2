@@ -43,7 +43,8 @@ $table-font-colour: $secondary-text;
         padding: 0.25rem;
         flex: 1;
         margin-left: 0.5rem;
-        margin-right: 0.5rem;
+        //margin-right: 0.5rem; with filters on the right
+        margin-right: -2px;
 
         .customers-table-search-input{
           color: $charcoal;
