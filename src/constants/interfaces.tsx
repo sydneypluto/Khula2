@@ -527,6 +527,7 @@ export interface IUser {
 }
 
 export interface ISupportCustomer {
+  user: IUser;
   farmer: IFarmer;
   lastMessage: ISupportMessage;
 }

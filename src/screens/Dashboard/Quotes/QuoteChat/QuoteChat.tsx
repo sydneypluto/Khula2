@@ -66,10 +66,12 @@ export function QuoteChat(props: {
           messages.map((message, index) =>
             message.messageType === 'TEXT' ? (
               <TextMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={quote?.farmer.image}
-                message={message}
+                isSent={message.senderType === 'SUPPLIER'}
+                date={message.date}
+                messageText={message.message}
               />
             ) : null,
           )}

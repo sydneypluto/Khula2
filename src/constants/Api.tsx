@@ -1628,11 +1628,11 @@ function mapSupportChatResponse(
   lastMessage: ISupportMessage,
   myUserId: string,
 ): ISupportCustomer {
+  const user =
+    lastMessage.from.id === myUserId ? lastMessage.to : lastMessage.from;
   return {
-    farmer:
-      lastMessage.from.id === myUserId
-        ? lastMessage.to.farmer
-        : lastMessage.from.farmer,
+    user,
+    farmer: user.farmer,
     lastMessage,
   };
 }
@@ -1650,7 +1650,7 @@ export async function apiSendTextSupportMessage(
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {id: customerUserId, type: 'TEXT', message};
+    const variables = {input: {id: customerUserId, type: 'TEXT', message}};
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables($input: SupplierFarmerChatInput){

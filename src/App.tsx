@@ -21,6 +21,7 @@ import logo from 'assets/images/khula-logo-badge-green.svg';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
+import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 
 type AppProps = {
   user: any;
@@ -112,6 +113,16 @@ class App extends React.Component<AppProps> {
             <QuoteDetail
               user={this.props.user}
               quoteId={props.match.params.id}
+            />
+          )}
+        />
+        <Route
+          path="/customers/:id"
+          exact
+          render={(props) => (
+            <CustomerDetail
+              myUser={this.props.user}
+              customerUserId={props.match.params.id}
             />
           )}
         />

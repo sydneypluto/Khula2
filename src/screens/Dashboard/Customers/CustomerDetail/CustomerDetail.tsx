@@ -1,0 +1,145 @@
+import {
+  ISupplierUserProfile,
+  ISupportMessage,
+  IUser,
+} from 'constants/interfaces';
+import AppBar from '@material-ui/core/AppBar';
+import Toolbar from '@material-ui/core/Toolbar';
+import IconButton from '@material-ui/core/IconButton';
+import CloseIcon from '@material-ui/icons/Close';
+import {Box, Grid, Paper, Typography} from '@material-ui/core';
+import React, {useEffect, useState} from 'react';
+import {
+  apiGetSupportMessages,
+  apiGetUser,
+  apiSendTextSupportMessage,
+} from 'constants/Api';
+import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
+import {Route} from 'react-router-dom';
+import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
+
+export function CustomerDetail(props: {
+  myUser: ISupplierUserProfile;
+  customerUserId: string;
+}) {
+  const {myUser, customerUserId} = props;
+
+  const [isLoadingCustomer, setIsLoadingCustomer] = useState<boolean>(false);
+  const [customer, setCustomer] = useState<IUser>();
+  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  // eslint-disable-next-line no-unused-vars
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
+    false,
+  );
+  const [messages, setMessages] = useState<ISupportMessage[]>([]);
+
+  const customerFullName = customer?.farmer
+    ? customer.farmer.name + ' ' + customer.farmer.surname
+    : customer
+    ? customer.name + ' ' + customer.surname
+    : '';
+
+  const loadCustomer = (customerUserId: string) => {
+    setIsLoadingCustomer(true);
+    apiGetUser(customerUserId)
+      .then(setCustomer)
+      .catch((error) => {
+        alert('Error loading customer. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingCustomer(false));
+  };
+
+  useEffect(() => {
+    loadCustomer(customerUserId);
+  }, [customerUserId]);
+
+  const loadMessages = (customerUserId: string) => {
+    setIsLoadingMessages(true);
+    apiGetSupportMessages(myUser.userId, customerUserId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingMessages(false));
+  };
+
+  const refreshMessages = (customerUserId: string) => {
+    setIsRefreshingMessages(true);
+    apiGetSupportMessages(myUser.userId, customerUserId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsRefreshingMessages(false));
+  };
+
+  const handleTextMessageSend = (customerUserId: string, text: string) => {
+    apiSendTextSupportMessage(customerUserId, text)
+      .then((response) => {
+        if (response.success) refreshMessages(customerUserId);
+        else throw new Error(response.message);
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+      });
+  };
+
+  // load on mount
+  useEffect(() => {
+    loadMessages(customerUserId);
+  }, [customerUserId]);
+
+  return (
+    <div className="order-detail">
+      <AppBar className="app-bar" elevation={0}>
+        <Toolbar>
+          <Route
+            render={({history}) => (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => history.replace('/customers')}
+                aria-label="close"
+              >
+                <CloseIcon />
+              </IconButton>
+            )}
+          />
+          <Typography variant="h6" className="title">
+            {customerFullName}
+          </Typography>
+        </Toolbar>
+      </AppBar>
+      <Grid container className="container">
+        <Grid item xs={5} className="grid-column">
+          <Paper className="order-info-container" variant="outlined">
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Farm Details</Typography>
+              </Box>
+              <FarmDetailCard
+                isLoading={isLoadingCustomer}
+                farmer={customer?.farmer}
+              />
+            </Box>
+          </Paper>
+        </Grid>
+        <Grid item xs={7} className="grid-column">
+          <CustomerChat
+            isLoading={isLoadingMessages}
+            myUser={myUser}
+            customer={customer}
+            messages={messages}
+            onMessageSend={(text) =>
+              handleTextMessageSend(customerUserId, text)
+            }
+          />
+        </Grid>
+      </Grid>
+    </div>
+  );
+}

@@ -85,12 +85,12 @@ class Customers extends React.Component<CustomersProps> {
                     customers={customers}
                     onCustomerSelect={(customer) =>
                       NavigationService.navigate(
-                        `/customer/${customer.farmer.id}`,
+                        `/customers/${customer.user.id}`,
                       )
                     }
                     onCustomerChat={(customer) =>
                       NavigationService.navigate(
-                        `/customer/${customer.farmer.id}`,
+                        `/customers/${customer.user.id}`,
                       )
                     }
                     onRefresh={() => this.refreshOrders()}
