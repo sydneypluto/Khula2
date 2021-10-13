@@ -1354,6 +1354,7 @@ export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {
                   phone
                   image
                   address
+                  userId
                   farm{
                       id
                       name

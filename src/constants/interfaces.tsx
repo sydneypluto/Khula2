@@ -393,6 +393,7 @@ export interface IFarmer {
   image: string;
   address?: string;
   farm?: IFarm;
+  userId: string;
 }
 
 export interface IFarm {

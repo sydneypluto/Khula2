@@ -5,11 +5,14 @@ import {
   ISupportCustomer,
 } from 'constants/interfaces';
 import {apiGetSupportCustomers} from 'constants/Api';
-import {Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
 import {CustomersTable} from 'screens/Dashboard/Customers/CustomersTable';
 import {NavigationService} from 'services/index';
+import AddIcon from '@material-ui/icons/Add';
+import {ESidePanelView} from 'constants/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -60,6 +63,13 @@ class Customers extends React.Component<CustomersProps> {
     });
   }
 
+  openAddCustomer() {
+    const type = {
+      panelType: ESidePanelView.ADD_CUSTOMER,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
   render() {
     const {
       isLoading,
@@ -80,6 +90,18 @@ class Customers extends React.Component<CustomersProps> {
             <Route
               render={({history}) => (
                 <div className="customers-section">
+                  <Box className="actions-row">
+                    <Button
+                      variant="outlined"
+                      startIcon={<AddIcon />}
+                      onClick={() => this.openAddCustomer()}
+                      size="small"
+                      className="teams-btn"
+                      color={'primary'}
+                    >
+                      Add customer
+                    </Button>
+                  </Box>
                   <CustomersTable
                     isLoading={isLoading}
                     customers={customers}

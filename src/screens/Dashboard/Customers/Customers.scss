@@ -9,6 +9,12 @@ $table-font-colour: $secondary-text;
     visibility: hidden;
   }
 
+  .actions-row{
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 1rem;
+  }
+
   .customers-section{
 
     .MuiInput-underline:before{
