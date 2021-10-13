@@ -1505,7 +1505,7 @@ export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
 
 export async function apiGetSupportCustomers(
   myUserId: string,
-): Promise<ISupportCustomer> {
+): Promise<ISupportCustomer[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {};
@@ -1579,7 +1579,7 @@ export async function apiGetSupportCustomers(
           }`;
       graphqlRequestHandler('getSupplierContacts', query, variables, headers)
         .then((response: any) => {
-          const customers: ISupportCustomer = response
+          const customers: ISupportCustomer[] = response
             .map((message: any) => mapSupportMessageResponse(message))
             .map((message: any) => mapSupportChatResponse(message, myUserId));
           resolve(customers);
