@@ -69,8 +69,7 @@ export function CustomerChat(props: {
         {!isLoading &&
           messages.map(
             (message, index) =>
-              // todo image support messages
-              message.type === 'TEXT' && (
+              (message.type === 'TEXT' || message.type === 'IMAGE') && (
                 <TextMessage
                   key={message.id}
                   myProfileImage={myUser?.pictureUrl}
