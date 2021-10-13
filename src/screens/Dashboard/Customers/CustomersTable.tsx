@@ -1,5 +1,4 @@
 import moment from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
 import TableContainer from '@material-ui/core/TableContainer';
 import Paper from '@material-ui/core/Paper';
 import Table from '@material-ui/core/Table';
@@ -34,9 +33,8 @@ interface Row extends ISupportCustomer {
   farmHectares: string;
   farmProvince: string;
   farmAddress: string;
-  orderTotal: number;
-  lastOrderDate: string;
   lastChatDate: string;
+  lastChatMessage: string;
 }
 
 const sortRows = (rowsToSort: Row[], fieldName: string, isAsc: boolean) => {
@@ -131,12 +129,8 @@ export const CustomersTable = (props: {
   //   setPage(0);
   // };
 
-  const formatDate = (date: Date): string => {
-    return moment(date).format('YYYY-MM-DD');
-  };
-
-  const formatAmount = (amount: number): string => {
-    return _NumberWithSpaces(amount);
+  const formatDateTime = (date: Date): string => {
+    return moment(date).calendar();
   };
 
   const getSortIcon = (field: string) => {
@@ -176,9 +170,8 @@ export const CustomersTable = (props: {
     farmHectares: customer.farmer.farm?.sizeHectares || '',
     farmProvince: customer.farmer.farm?.province || '',
     farmAddress: customer.farmer.address || '',
-    orderTotal: 105.5, // todo orderTotal
-    lastOrderDate: formatDate(new Date()), // todo lastOrderDate
-    lastChatDate: formatDate(customer.lastMessage.date),
+    lastChatDate: formatDateTime(customer.lastMessage.date),
+    lastChatMessage: customer.lastMessage.message,
   }));
 
   const rows = [defaultRows]
@@ -275,20 +268,11 @@ export const CustomersTable = (props: {
               <SortableTableCell title="Province" sortField="farmProvince" />
               <SortableTableCell title="Address" sortField="farmAddress" />
               <SortableTableCell
-                title="Orders&nbsp;Total"
-                sortField="orderTotal"
-                rightAligned
-              />
-              <SortableTableCell
-                title="Last&nbsp;Order"
-                sortField="lastOrderDate"
-              />
-              <SortableTableCell
                 title="Last&nbsp;Message"
-                sortField="lastChatDate"
+                sortField="lastMessageDate"
               />
-              <TableCell align="right" />
-              {/* icons*/}
+              <TableCell>{/* Last Message*/}</TableCell>
+              <TableCell align="right"> {/* action icons*/} </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -312,17 +296,11 @@ export const CustomersTable = (props: {
                 <TableCell onClick={() => props.onCustomerSelect(customer)}>
                   {customer.farmAddress}
                 </TableCell>
-                <TableCell
-                  align="right"
-                  onClick={() => props.onCustomerSelect(customer)}
-                >
-                  {formatAmount(customer.orderTotal)}
-                </TableCell>
-                <TableCell onClick={() => props.onCustomerSelect(customer)}>
-                  {customer.lastOrderDate}
-                </TableCell>
                 <TableCell onClick={() => props.onCustomerSelect(customer)}>
                   {customer.lastChatDate}
+                </TableCell>
+                <TableCell onClick={() => props.onCustomerSelect(customer)}>
+                  {customer.lastChatMessage}
                 </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Chat to farmer" aria-label="chat">
