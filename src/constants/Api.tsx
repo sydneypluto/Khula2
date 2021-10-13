@@ -1644,6 +1644,27 @@ function mapSupportMessageResponse(response: any): ISupportMessage {
   };
 }
 
+export async function apiSendTextSupportMessage(
+  customerUserId: string,
+  message: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: customerUserId, type: 'TEXT', message};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: SupplierFarmerChatInput){
+            sendSupplierMessage(input: $input){
+              id
+            }
+          }`;
+      graphqlRequestHandler('sendSupplierMessage', query, variables, headers)
+        .then((message: ISupportMessage) => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetUser(userId: string): Promise<IUser> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
