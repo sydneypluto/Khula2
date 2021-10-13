@@ -88,6 +88,7 @@ export interface ISupplierUserProfile {
   depot?: IDepot;
   canViewOrdersAcrossAllDepots: boolean;
   statistics: ISupplierUserProfileStats;
+  userId: string;
 }
 
 export interface ISupplierUserProfileStats {
@@ -392,6 +393,7 @@ export interface IFarmer {
   image: string;
   address?: string;
   farm?: IFarm;
+  userId: string;
 }
 
 export interface IFarm {
@@ -509,4 +511,33 @@ export interface IInputQuoteAddress {
   latitude: string;
   longitude: string;
   deportId?: number;
+}
+
+export interface IUser {
+  id: string;
+  username: string;
+  name: string;
+  surname: string;
+  email: string;
+  phone: string;
+  address: string;
+  latLong: string;
+  image: string;
+  company?: ICompanyProfile;
+  farmer: IFarmer;
+}
+
+export interface ISupportCustomer {
+  user: IUser;
+  farmer: IFarmer;
+  lastMessage: ISupportMessage;
+}
+
+export interface ISupportMessage {
+  id: string;
+  date: Date;
+  from: IUser;
+  to: IUser;
+  type: 'TEXT' | 'IMAGE' | 'REPLACEMENT_REQUEST';
+  message: string;
 }

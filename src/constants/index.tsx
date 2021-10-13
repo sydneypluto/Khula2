@@ -53,4 +53,5 @@ export enum ESidePanelView {
   ORDER_DETAIL = 'order_chat',
   QUOTE_DETAIL = 'quote_chat',
   CREATE_QUOTE = 'add_quote',
+  ADD_CUSTOMER = 'add_customer',
 }

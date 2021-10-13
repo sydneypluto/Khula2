@@ -67,14 +67,16 @@ export function OrderChat(props: {
           messages.map((message, index) =>
             message.textData ? (
               <TextMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={invoice?.farmer.image}
-                message={message}
+                isSent={message.senderType === 'SUPPLIER'}
+                date={message.date}
+                messageText={message.textData.message}
               />
             ) : (
               <ProductReplacementMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={invoice?.farmer.image}
                 message={message}
