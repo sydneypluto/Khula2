@@ -1589,6 +1589,41 @@ export async function apiGetSupportCustomers(
   });
 }
 
+export async function apiGetSupportMessages(
+  myUserId: string,
+  customerUserId: string,
+): Promise<ISupportMessage[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId: customerUserId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID!){
+            getSupplierMessages(userId: $userId){
+              id
+              from{
+                id
+              }
+              to{
+                id
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler('getSupplierMessages', query, variables, headers)
+        .then((response: any) => {
+          const messages: ISupportMessage[] = response.map((message: any) =>
+            mapSupportMessageResponse(message),
+          );
+          resolve(messages);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 function mapSupportChatResponse(
   lastMessage: ISupportMessage,
   myUserId: string,
