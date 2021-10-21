@@ -300,6 +300,7 @@ export const QuotesTable = (props: {
           <InputBase
             className="quotes-table-search-input"
             placeholder="Search quotes"
+            autoFocus
             onChange={(event) => handleSearchUpdate(event.target.value)}
           />
           <SearchIcon className="quotes-table-search-icon " />

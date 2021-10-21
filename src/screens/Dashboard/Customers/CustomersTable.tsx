@@ -240,6 +240,7 @@ export const CustomersTable = (props: {
           <InputBase
             className="customers-table-search-input"
             placeholder="Search customers"
+            autoFocus
             onChange={(event) => handleSearchUpdate(event.target.value)}
           />
           <SearchIcon className="customers-table-search-icon " />
