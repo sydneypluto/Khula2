@@ -4,7 +4,13 @@ import {
   IUser,
 } from 'constants/interfaces';
 import IconButton from '@material-ui/core/IconButton';
-import {Avatar, Box, TextField, Typography} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import SendIcon from '@material-ui/icons/Send';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -14,12 +20,20 @@ import {TextMessage} from 'screens/Dashboard/Orders/OrderChat/TextMessage';
 
 export function CustomerChat(props: {
   isLoading: boolean;
+  isRefreshing: boolean;
   myUser: ISupplierUserProfile;
   customer?: IUser;
   messages: ISupportMessage[];
   onMessageSend: (text: string) => any;
 }) {
-  const {isLoading, myUser, customer, messages, onMessageSend} = props;
+  const {
+    isLoading,
+    isRefreshing,
+    myUser,
+    customer,
+    messages,
+    onMessageSend,
+  } = props;
   const [messageText, setMessageText] = useState<string>('');
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
@@ -98,13 +112,17 @@ export function CustomerChat(props: {
               e.keyCode === 13 && sendMessage();
             }}
           />
-          <IconButton
-            className="send-button"
-            size="small"
-            onClick={sendMessage}
-          >
-            <SendIcon />
-          </IconButton>
+          {isRefreshing ? (
+            <CircularProgress color={'primary'} size={30} thickness={6} />
+          ) : (
+            <IconButton
+              className="send-button"
+              size="small"
+              onClick={sendMessage}
+            >
+              <SendIcon />
+            </IconButton>
+          )}
         </Toolbar>
       </AppBar>
     </Box>

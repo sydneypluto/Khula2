@@ -347,6 +347,7 @@ export function QuoteDetail(props: {
         <Grid item xs={6} className="grid-column">
           <QuoteChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             quote={quote}
             messages={messages}

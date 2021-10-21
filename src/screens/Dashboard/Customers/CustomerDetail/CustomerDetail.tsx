@@ -134,6 +134,7 @@ export function CustomerDetail(props: {
         <Grid item xs={7} className="grid-column">
           <CustomerChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myUser={myUser}
             customer={customer}
             messages={messages}

@@ -202,6 +202,7 @@ export function OrderDetail(props: {
         <Grid item xs={7} className="grid-column">
           <OrderChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             invoice={invoice}
             messages={messages}
