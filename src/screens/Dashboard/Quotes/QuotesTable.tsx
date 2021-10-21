@@ -296,11 +296,7 @@ export const QuotesTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper
-          component="form"
-          className="quotes-table-search-container"
-          variant="outlined"
-        >
+        <Paper className="quotes-table-search-container" variant="outlined">
           <InputBase
             className="quotes-table-search-input"
             placeholder="Search quotes"

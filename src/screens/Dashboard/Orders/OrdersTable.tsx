@@ -263,11 +263,7 @@ export const OrdersTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper
-          component="form"
-          className="orders-table-search-container"
-          variant="outlined"
-        >
+        <Paper className="orders-table-search-container" variant="outlined">
           <InputBase
             className="orders-table-search-input"
             placeholder="Search orders"
