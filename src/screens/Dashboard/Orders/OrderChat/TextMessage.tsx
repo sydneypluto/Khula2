@@ -8,8 +8,16 @@ export function TextMessage(props: {
   isSent: boolean;
   date: Date;
   messageText: string;
+  isImage?: boolean;
 }) {
-  const {myProfileImage, farmerProfileImage, isSent, date, messageText} = props;
+  const {
+    myProfileImage,
+    farmerProfileImage,
+    isSent,
+    date,
+    messageText,
+    isImage,
+  } = props;
   const isReceived = !isSent;
   return (
     <Box
@@ -27,7 +35,11 @@ export function TextMessage(props: {
           className={isSent ? 'sent-message' : 'received-message'}
           variant="outlined"
         >
-          <Typography variant="body2">{messageText}</Typography>
+          {isImage ? (
+            <img src={messageText} alt="" className="message-image" />
+          ) : (
+            <Typography variant="body2">{messageText}</Typography>
+          )}
         </Card>
         <Box
           className="caption-container"

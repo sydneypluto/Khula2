@@ -91,6 +91,7 @@ export function CustomerChat(props: {
                   date={message.date}
                   messageText={message.message}
                   isSent={message.from.id === myUser.userId}
+                  isImage={message.type === 'IMAGE'}
                 />
               ),
           )}
