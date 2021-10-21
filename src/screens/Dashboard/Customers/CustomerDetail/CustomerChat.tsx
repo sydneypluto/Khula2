@@ -95,7 +95,7 @@ export function CustomerChat(props: {
             onChange={handleTextChange}
             onKeyDown={(e) => {
               // send message when you press enter
-              e.keyCode == 13 && sendMessage();
+              e.keyCode === 13 && sendMessage();
             }}
           />
           <IconButton

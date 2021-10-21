@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   IDepot,
   IFarmer,
@@ -57,7 +57,7 @@ export default function AddQuote() {
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
 
-  const loadAllProducts = () => {
+  const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
     apiGETINPUTPRODUCTS()
       .then(setAllProducts)
@@ -66,21 +66,13 @@ export default function AddQuote() {
         console.error(error);
       })
       .then(() => setIsLoadingAllProducts(false));
-  };
-
-  useEffect(() => {
-    if (!allProducts?.length) loadAllProducts();
   }, []);
 
   useEffect(() => {
-    if (farmerSearchTerm.length) {
-      setIsLoadingFarmers(true);
-      const timeout = setTimeout(loadFarmers, 1000);
-      return () => clearTimeout(timeout);
-    }
-  }, [farmerSearchTerm]);
+    if (!allProducts?.length) loadAllProducts();
+  }, [allProducts, loadAllProducts]);
 
-  const loadFarmers = () => {
+  const loadFarmers = useCallback(() => {
     setIsLoadingFarmers(true);
     apiSearchFarmers(farmerSearchTerm)
       .then(setFarmers)
@@ -89,7 +81,15 @@ export default function AddQuote() {
         console.error(error);
       })
       .then(() => setIsLoadingFarmers(false));
-  };
+  }, [farmerSearchTerm]);
+
+  useEffect(() => {
+    if (farmerSearchTerm.length) {
+      setIsLoadingFarmers(true);
+      const timeout = setTimeout(loadFarmers, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [farmerSearchTerm, loadFarmers]);
 
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);

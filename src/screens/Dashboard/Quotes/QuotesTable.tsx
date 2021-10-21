@@ -109,7 +109,7 @@ export const QuotesTable = (props: {
   useEffect(() => {
     if (query.get('rejected') === '1') setStateFilters(['Rejected']);
     if (query.get('accepted') === '1') setStateFilters(['Accepted']);
-  }, []);
+  }, [query]);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);

@@ -10,7 +10,7 @@ import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import {Box, Grid, Paper, Typography} from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
   apiGETDEPOTORDER,
@@ -44,7 +44,7 @@ export function OrderDetail(props: {
   );
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
-  const loadInvoice = (invoiceId: number) => {
+  const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingInvoice(true);
     apiGETDEPOTORDER(invoiceId)
       .then(setInvoice)
@@ -53,13 +53,13 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingInvoice(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadInvoice(invoiceId);
-  }, [invoiceId]);
+  }, [invoiceId, loadInvoice]);
 
-  const loadMessages = (invoiceId: number) => {
+  const loadMessages = useCallback((invoiceId: number) => {
     setIsLoadingMessages(true);
     apiGETORDERMESSAGES(invoiceId)
       .then(setMessages)
@@ -68,9 +68,9 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingMessages(false));
-  };
+  }, []);
 
-  const refreshMessages = (invoiceId: number) => {
+  const refreshMessages = useCallback((invoiceId: number) => {
     setIsRefreshingMessages(true);
     apiGETORDERMESSAGES(invoiceId)
       .then(setMessages)
@@ -79,26 +79,29 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsRefreshingMessages(false));
-  };
+  }, []);
 
-  const handleTextMessageSend = (invoiceId: number, text: string) => {
-    apiSENDTEXTORDERMESSAGE(invoiceId, text)
-      .then((response) => {
-        if (response.success) refreshMessages(invoiceId);
-        else throw new Error(response.message);
-      })
-      .catch((error) => {
-        alert('Error sending message');
-        console.error(error);
-      });
-  };
+  const handleTextMessageSend = useCallback(
+    (invoiceId: number, text: string) => {
+      apiSENDTEXTORDERMESSAGE(invoiceId, text)
+        .then((response) => {
+          if (response.success) refreshMessages(invoiceId);
+          else throw new Error(response.message);
+        })
+        .catch((error) => {
+          alert('Error sending message');
+          console.error(error);
+        });
+    },
+    [refreshMessages],
+  );
 
   // load on mount
   useEffect(() => {
     loadMessages(invoiceId);
-  }, [invoiceId]);
+  }, [invoiceId, loadMessages]);
 
-  const loadAllProducts = () => {
+  const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
     apiGETINPUTPRODUCTS()
       .then(setAllProducts)
@@ -107,7 +110,7 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingAllProducts(false));
-  };
+  }, []);
 
   const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
     const promises = updatedOrders
@@ -132,7 +135,7 @@ export function OrderDetail(props: {
 
   useEffect(() => {
     if (!allProducts?.length) loadAllProducts();
-  }, []);
+  }, [allProducts, loadAllProducts]);
 
   return (
     <div

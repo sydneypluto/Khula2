@@ -8,7 +8,7 @@ import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import {Box, Grid, Paper, Typography} from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiGetSupportMessages,
   apiGetUser,
@@ -39,7 +39,7 @@ export function CustomerDetail(props: {
     ? customer.name + ' ' + customer.surname
     : '';
 
-  const loadCustomer = (customerUserId: string) => {
+  const loadCustomer = useCallback((customerUserId: string) => {
     setIsLoadingCustomer(true);
     apiGetUser(customerUserId)
       .then(setCustomer)
@@ -48,22 +48,25 @@ export function CustomerDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingCustomer(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadCustomer(customerUserId);
-  }, [customerUserId]);
+  }, [customerUserId, loadCustomer]);
 
-  const loadMessages = (customerUserId: string) => {
-    setIsLoadingMessages(true);
-    apiGetSupportMessages(myUser.userId, customerUserId)
-      .then(setMessages)
-      .catch((error) => {
-        alert('Error loading messages. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingMessages(false));
-  };
+  const loadMessages = useCallback(
+    (customerUserId: string) => {
+      setIsLoadingMessages(true);
+      apiGetSupportMessages(myUser.userId, customerUserId)
+        .then(setMessages)
+        .catch((error) => {
+          alert('Error loading messages. Please try again later');
+          console.error(error);
+        })
+        .then(() => setIsLoadingMessages(false));
+    },
+    [myUser],
+  );
 
   const refreshMessages = (customerUserId: string) => {
     setIsRefreshingMessages(true);
@@ -91,7 +94,7 @@ export function CustomerDetail(props: {
   // load on mount
   useEffect(() => {
     loadMessages(customerUserId);
-  }, [customerUserId]);
+  }, [customerUserId, loadMessages]);
 
   return (
     <div className="order-detail">
