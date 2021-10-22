@@ -113,6 +113,13 @@ export function CustomerChat(props: {
               e.keyCode === 13 && sendMessage();
             }}
           />
+          {/* <IconButton*/}
+          {/*  className="photo-upload-button"*/}
+          {/*  size="small"*/}
+          {/*  onClick={() => null}*/}
+          {/* >*/}
+          {/*  <PhotoCameraIcon />*/}
+          {/* </IconButton>*/}
           {isRefreshing ? (
             <CircularProgress color={'primary'} size={30} thickness={6} />
           ) : (
