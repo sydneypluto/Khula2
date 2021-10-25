@@ -13,6 +13,7 @@ import {
 } from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import SendIcon from '@material-ui/icons/Send';
+import PhotoCameraIcon from '@material-ui/icons/PhotoCamera';
 import Toolbar from '@material-ui/core/Toolbar';
 import AppBar from '@material-ui/core/AppBar';
 import {Skeleton} from '@material-ui/lab';
@@ -25,6 +26,7 @@ export function CustomerChat(props: {
   customer?: IUser;
   messages: ISupportMessage[];
   onMessageSend: (text: string) => any;
+  onImageSend: (image: File) => any;
 }) {
   const {
     isLoading,
@@ -33,6 +35,7 @@ export function CustomerChat(props: {
     customer,
     messages,
     onMessageSend,
+    onImageSend,
   } = props;
   const [messageText, setMessageText] = useState<string>('');
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
@@ -48,6 +51,12 @@ export function CustomerChat(props: {
     // ignore when you press enter. Used as a trigger to send message
     if (event.target.value === '\n') return;
     setMessageText(event.target.value);
+  };
+
+  const handleImageUpload = (event: any) => {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    onImageSend(file);
   };
 
   const scrollToBottom = () => {
@@ -113,15 +122,21 @@ export function CustomerChat(props: {
               e.keyCode === 13 && sendMessage();
             }}
           />
-          {/* <IconButton*/}
-          {/*  className="photo-upload-button"*/}
-          {/*  size="small"*/}
-          {/*  onClick={() => null}*/}
-          {/* >*/}
-          {/*  <PhotoCameraIcon />*/}
-          {/* </IconButton>*/}
+          <IconButton
+            component="label"
+            className="photo-upload-button"
+            size="small"
+          >
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleImageUpload}
+            />
+            <PhotoCameraIcon />
+          </IconButton>
           {isRefreshing ? (
-            <CircularProgress color={'primary'} size={30} thickness={6} />
+            <CircularProgress color={'primary'} size={20} thickness={6} />
           ) : (
             <IconButton
               className="send-button"

@@ -12,7 +12,8 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiGetSupportMessages,
   apiGetUser,
-  apiSendTextSupportMessage,
+  apiSendSupportMessage,
+  apiUploadFile,
 } from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {Route} from 'react-router-dom';
@@ -80,7 +81,7 @@ export function CustomerDetail(props: {
   };
 
   const handleTextMessageSend = (customerUserId: string, text: string) => {
-    apiSendTextSupportMessage(customerUserId, text)
+    apiSendSupportMessage(customerUserId, text, 'TEXT')
       .then((response) => {
         if (response.success) refreshMessages(customerUserId);
         else throw new Error(response.message);
@@ -89,6 +90,27 @@ export function CustomerDetail(props: {
         alert('Error sending message');
         console.error(error);
       });
+  };
+
+  const handleImageMessageSend = (customerUserId: string, image: File) => {
+    const fileExtension = image.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `${new Date().getTime()}_${
+      myUser.userId
+    }_customer_chat.${fileExtension}`;
+    setIsRefreshingMessages(true);
+    apiUploadFile(image, fileKey)
+      .then((imageUrl) =>
+        apiSendSupportMessage(customerUserId, imageUrl, 'IMAGE'),
+      )
+      .then((response) => {
+        if (response.success) refreshMessages(customerUserId);
+        else throw new Error(response.message);
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+      })
+      .finally(() => setIsRefreshingMessages(false));
   };
 
   // load on mount
@@ -140,6 +162,9 @@ export function CustomerDetail(props: {
             messages={messages}
             onMessageSend={(text) =>
               handleTextMessageSend(customerUserId, text)
+            }
+            onImageSend={(image) =>
+              handleImageMessageSend(customerUserId, image)
             }
           />
         </Grid>
