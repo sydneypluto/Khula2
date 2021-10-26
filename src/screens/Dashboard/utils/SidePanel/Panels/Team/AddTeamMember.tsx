@@ -1,6 +1,10 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
-import {apiADDTEAMMEMBER, apiGETACTIVEDEPOTS} from 'constants/Api';
+import {
+  apiADDTEAMMEMBER,
+  apiGETACTIVEDEPOTS,
+  apiUploadFile,
+} from 'constants/Api';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Loader from 'components/Loader/Loader';
 import {
@@ -11,9 +15,17 @@ import {
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Button, FormControlLabel, Checkbox} from '@material-ui/core';
+import {
+  Button,
+  FormControlLabel,
+  Checkbox,
+  Box,
+  CircularProgress,
+  Avatar,
+} from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {_ToTitleCase} from 'constants/index';
+import IconButton from '@material-ui/core/IconButton';
 
 type AddTeamMemberProps = {
   user: ISupplierUserProfile;
@@ -32,6 +44,8 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     emailError: '',
     phone: '',
     phoneError: '',
+    pictureUrl: '',
+    isUploadingProfileImage: false,
     password: '',
     passwordError: '',
     confirmPassword: '',
@@ -74,6 +88,25 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     });
   }
 
+  handleImageUpload(event: any) {
+    const image = event?.target?.files?.[0];
+    if (!image) return;
+
+    const fileExtension = image.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `${new Date().getTime()}_${
+      this.props.user.userId
+    }_profile.${fileExtension}`;
+
+    this.setState({isUploadingProfileImage: true});
+    apiUploadFile(image, fileKey)
+      .then((pictureUrl) => this.setState({pictureUrl}))
+      .catch((error) => {
+        alert('Error uploading image. Please try again later');
+        console.error(error);
+      })
+      .finally(() => this.setState({isUploadingProfileImage: false}));
+  }
+
   cancel() {
     raTOGGLESIDEPANEL(false, null);
   }
@@ -104,6 +137,9 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
         surname: this.state.surname,
         email: this.state.email,
         phone: this.state.phone,
+        ...(this.state.pictureUrl.length > 0 && {
+          pictureUrl: this.state.pictureUrl,
+        }),
         password: this.state.password,
         address: this.state.depot
           ? this.depotAddress(this.state.depot || user.depot!)
@@ -190,6 +226,8 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
       emailError,
       phone,
       phoneError,
+      pictureUrl,
+      isUploadingProfileImage,
       password,
       passwordError,
       confirmPassword,
@@ -205,7 +243,9 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     if (isLoadingDepots)
       return (
         <div className="add-member-container p-8">
-          <Loader />
+          <Box display="flex" justifyContent="center">
+            <CircularProgress color={'primary'} size={20} thickness={6} />
+          </Box>
         </div>
       );
 
@@ -215,6 +255,34 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
           <div>
             <div className="form">
               <form noValidate autoComplete="off">
+                <div className="profile-picture-container">
+                  <IconButton
+                    component="label"
+                    className="profile-picture-upload-button"
+                    size="small"
+                    disabled={isUploadingProfileImage}
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => this.handleImageUpload(event)}
+                    />
+                    <div className="avatar-container">
+                      {isUploadingProfileImage ? (
+                        <CircularProgress
+                          color={'primary'}
+                          size={20}
+                          thickness={6}
+                          className={'avatar'}
+                        />
+                      ) : (
+                        <Avatar src={pictureUrl} className={'avatar'} />
+                      )}
+                    </div>
+                  </IconButton>
+                </div>
+                <br />
                 <TextField
                   name="name"
                   className="text-input"
