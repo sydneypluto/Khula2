@@ -7,7 +7,6 @@ import {
 } from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import Loader from 'components/Loader/Loader';
 import {
   IDepot,
   IGenericResponse,
@@ -352,7 +351,15 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                   color="primary"
                   onClick={() => this.validate()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Update'}
+                  {isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={20}
+                      thickness={6}
+                    />
+                  ) : (
+                    'Update'
+                  )}
                 </Button>
               </div>
             </div>

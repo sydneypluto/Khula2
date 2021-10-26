@@ -6,7 +6,6 @@ import {
   apiUploadFile,
 } from 'constants/Api';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import Loader from 'components/Loader/Loader';
 import {
   IDepot,
   IGenericResponse,
@@ -399,7 +398,15 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                   color="primary"
                   onClick={() => this.validate()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Add To Team'}
+                  {isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={20}
+                      thickness={6}
+                    />
+                  ) : (
+                    'Add To Team'
+                  )}
                 </Button>
               </div>
             </div>
