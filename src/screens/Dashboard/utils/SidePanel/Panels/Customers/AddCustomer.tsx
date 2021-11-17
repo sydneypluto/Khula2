@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {IFarmer} from 'constants/interfaces';
 import {
   Box,
@@ -23,15 +23,7 @@ export default function AddCustomer() {
   const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
 
-  useEffect(() => {
-    if (farmerSearchTerm.length) {
-      setIsLoadingFarmers(true);
-      const timeout = setTimeout(loadFarmers, 1000);
-      return () => clearTimeout(timeout);
-    }
-  }, [farmerSearchTerm]);
-
-  const loadFarmers = () => {
+  const loadFarmers = useCallback(() => {
     setIsLoadingFarmers(true);
     apiSearchFarmers(farmerSearchTerm)
       .then(setFarmers)
@@ -40,7 +32,15 @@ export default function AddCustomer() {
         console.error(error);
       })
       .then(() => setIsLoadingFarmers(false));
-  };
+  }, [farmerSearchTerm]);
+
+  useEffect(() => {
+    if (farmerSearchTerm.length) {
+      setIsLoadingFarmers(true);
+      const timeout = setTimeout(loadFarmers, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [farmerSearchTerm, loadFarmers]);
 
   const handleFarmerSelect = (farmer: IFarmer) => {
     raTOGGLESIDEPANEL(false, null);

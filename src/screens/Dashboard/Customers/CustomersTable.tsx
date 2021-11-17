@@ -236,14 +236,11 @@ export const CustomersTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper
-          component="form"
-          className="customers-table-search-container"
-          variant="outlined"
-        >
+        <Paper className="customers-table-search-container" variant="outlined">
           <InputBase
             className="customers-table-search-input"
             placeholder="Search customers"
+            autoFocus
             onChange={(event) => handleSearchUpdate(event.target.value)}
           />
           <SearchIcon className="customers-table-search-icon " />

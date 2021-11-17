@@ -1,5 +1,5 @@
 import {GraphQLClient} from 'graphql-request';
-import {_IsLink, _ToTitleCase, GRAPH_API} from 'constants/index';
+import {_IsLink, _ToTitleCase, FILE_API, GRAPH_API} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -1645,13 +1645,14 @@ function mapSupportMessageResponse(response: any): ISupportMessage {
   };
 }
 
-export async function apiSendTextSupportMessage(
+export async function apiSendSupportMessage(
   customerUserId: string,
   message: string,
+  type: 'TEXT' | 'IMAGE',
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {input: {id: customerUserId, type: 'TEXT', message}};
+    const variables = {input: {id: customerUserId, type, message}};
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables($input: SupplierFarmerChatInput){
@@ -1708,4 +1709,23 @@ export async function apiGetUser(userId: string): Promise<IUser> {
         .catch((error) => reject(error));
     });
   });
+}
+
+export async function apiUploadFile(
+  file: File,
+  fileKey: string,
+  bucket: string = 'khula-farmer-profile-documents',
+): Promise<string> {
+  const form = new FormData();
+  form.append('bucket', bucket);
+  form.append('fileKey', fileKey);
+  form.append('file', file);
+
+  return fetch(FILE_API, {
+    headers: {Authorization: await lshGETAUTH()},
+    method: 'POST',
+    body: form,
+  })
+    .then((res) => res.json())
+    .then((res) => res.url);
 }

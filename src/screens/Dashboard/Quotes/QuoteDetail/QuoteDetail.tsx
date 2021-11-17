@@ -25,7 +25,7 @@ import {
   Tooltip,
   Typography,
 } from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
   apiDeleteQuote,
@@ -82,7 +82,7 @@ export function QuoteDetail(props: {
     false,
   );
 
-  const loadQuote = (quoteId: number) => {
+  const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
     apiGETDEPOTQUOTE(quoteId)
       .then(setQuote)
@@ -91,13 +91,13 @@ export function QuoteDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingQuote(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadQuote(quoteId);
-  }, [quoteId]);
+  }, [quoteId, loadQuote]);
 
-  const loadMessages = (quoteId: number) => {
+  const loadMessages = useCallback((quoteId: number) => {
     setIsLoadingMessages(true);
     apiGETQUOTEMESSAGES(quoteId)
       .then(setMessages)
@@ -106,7 +106,7 @@ export function QuoteDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingMessages(false));
-  };
+  }, []);
 
   const refreshMessages = (quoteId: number) => {
     setIsRefreshingMessages(true);
@@ -122,9 +122,9 @@ export function QuoteDetail(props: {
   // load on mount
   useEffect(() => {
     loadMessages(quoteId);
-  }, [quoteId]);
+  }, [quoteId, loadMessages]);
 
-  const loadAllProducts = () => {
+  const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
     apiGETINPUTPRODUCTS()
       .then(setAllProducts)
@@ -133,7 +133,7 @@ export function QuoteDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingAllProducts(false));
-  };
+  }, []);
 
   const handleQuoteSubmit = (quoteId: number) => {
     const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
@@ -227,7 +227,7 @@ export function QuoteDetail(props: {
 
   useEffect(() => {
     if (!allProducts?.length) loadAllProducts();
-  }, []);
+  }, [allProducts, loadAllProducts]);
 
   const handleDownload = () => {
     setIsDownloadingQuote(true);
@@ -347,6 +347,7 @@ export function QuoteDetail(props: {
         <Grid item xs={6} className="grid-column">
           <QuoteChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             quote={quote}
             messages={messages}

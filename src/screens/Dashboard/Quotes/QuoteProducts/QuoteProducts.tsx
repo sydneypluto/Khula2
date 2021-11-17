@@ -420,7 +420,7 @@ function EditRow(props: {
 
   useEffect(() => {
     onTotalChange(lineTotal || 0);
-  }, [newQty, newPrice]);
+  }, [newQty, newPrice, lineTotal, onTotalChange]);
 
   return (
     <TableRow className="order-product-row" key={lineItem.id}>

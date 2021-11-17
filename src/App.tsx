@@ -87,7 +87,11 @@ class App extends React.Component<AppProps> {
           flexDirection: 'column',
         }}
       >
-        <img src={logo} style={{width: 400}} />
+        <img
+          src={logo}
+          alt={'Khula! Supplier Dashboard'}
+          style={{width: 400}}
+        />
         <CircularProgress size={40} thickness={4} />
         <Box mt={1} />
         <Typography variant="subtitle1">Loading</Typography>

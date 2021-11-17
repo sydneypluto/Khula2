@@ -8,11 +8,12 @@ import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import {Box, Grid, Paper, Typography} from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiGetSupportMessages,
   apiGetUser,
-  apiSendTextSupportMessage,
+  apiSendSupportMessage,
+  apiUploadFile,
 } from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {Route} from 'react-router-dom';
@@ -39,7 +40,7 @@ export function CustomerDetail(props: {
     ? customer.name + ' ' + customer.surname
     : '';
 
-  const loadCustomer = (customerUserId: string) => {
+  const loadCustomer = useCallback((customerUserId: string) => {
     setIsLoadingCustomer(true);
     apiGetUser(customerUserId)
       .then(setCustomer)
@@ -48,22 +49,25 @@ export function CustomerDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingCustomer(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadCustomer(customerUserId);
-  }, [customerUserId]);
+  }, [customerUserId, loadCustomer]);
 
-  const loadMessages = (customerUserId: string) => {
-    setIsLoadingMessages(true);
-    apiGetSupportMessages(myUser.userId, customerUserId)
-      .then(setMessages)
-      .catch((error) => {
-        alert('Error loading messages. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingMessages(false));
-  };
+  const loadMessages = useCallback(
+    (customerUserId: string) => {
+      setIsLoadingMessages(true);
+      apiGetSupportMessages(myUser.userId, customerUserId)
+        .then(setMessages)
+        .catch((error) => {
+          alert('Error loading messages. Please try again later');
+          console.error(error);
+        })
+        .then(() => setIsLoadingMessages(false));
+    },
+    [myUser],
+  );
 
   const refreshMessages = (customerUserId: string) => {
     setIsRefreshingMessages(true);
@@ -77,7 +81,7 @@ export function CustomerDetail(props: {
   };
 
   const handleTextMessageSend = (customerUserId: string, text: string) => {
-    apiSendTextSupportMessage(customerUserId, text)
+    apiSendSupportMessage(customerUserId, text, 'TEXT')
       .then((response) => {
         if (response.success) refreshMessages(customerUserId);
         else throw new Error(response.message);
@@ -88,10 +92,31 @@ export function CustomerDetail(props: {
       });
   };
 
+  const handleImageMessageSend = (customerUserId: string, image: File) => {
+    const fileExtension = image.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `${new Date().getTime()}_${
+      myUser.userId
+    }_customer_chat.${fileExtension}`;
+    setIsRefreshingMessages(true);
+    apiUploadFile(image, fileKey)
+      .then((imageUrl) =>
+        apiSendSupportMessage(customerUserId, imageUrl, 'IMAGE'),
+      )
+      .then((response) => {
+        if (response.success) refreshMessages(customerUserId);
+        else throw new Error(response.message);
+      })
+      .catch((error) => {
+        alert('Error sending message');
+        console.error(error);
+      })
+      .finally(() => setIsRefreshingMessages(false));
+  };
+
   // load on mount
   useEffect(() => {
     loadMessages(customerUserId);
-  }, [customerUserId]);
+  }, [customerUserId, loadMessages]);
 
   return (
     <div className="order-detail">
@@ -131,11 +156,15 @@ export function CustomerDetail(props: {
         <Grid item xs={7} className="grid-column">
           <CustomerChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myUser={myUser}
             customer={customer}
             messages={messages}
             onMessageSend={(text) =>
               handleTextMessageSend(customerUserId, text)
+            }
+            onImageSend={(image) =>
+              handleImageMessageSend(customerUserId, image)
             }
           />
         </Grid>

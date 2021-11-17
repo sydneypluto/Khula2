@@ -4,9 +4,16 @@ import {
   IUser,
 } from 'constants/interfaces';
 import IconButton from '@material-ui/core/IconButton';
-import {Avatar, Box, TextField, Typography} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import SendIcon from '@material-ui/icons/Send';
+import PhotoCameraIcon from '@material-ui/icons/PhotoCamera';
 import Toolbar from '@material-ui/core/Toolbar';
 import AppBar from '@material-ui/core/AppBar';
 import {Skeleton} from '@material-ui/lab';
@@ -14,12 +21,22 @@ import {TextMessage} from 'screens/Dashboard/Orders/OrderChat/TextMessage';
 
 export function CustomerChat(props: {
   isLoading: boolean;
+  isRefreshing: boolean;
   myUser: ISupplierUserProfile;
   customer?: IUser;
   messages: ISupportMessage[];
   onMessageSend: (text: string) => any;
+  onImageSend: (image: File) => any;
 }) {
-  const {isLoading, myUser, customer, messages, onMessageSend} = props;
+  const {
+    isLoading,
+    isRefreshing,
+    myUser,
+    customer,
+    messages,
+    onMessageSend,
+    onImageSend,
+  } = props;
   const [messageText, setMessageText] = useState<string>('');
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
@@ -34,6 +51,12 @@ export function CustomerChat(props: {
     // ignore when you press enter. Used as a trigger to send message
     if (event.target.value === '\n') return;
     setMessageText(event.target.value);
+  };
+
+  const handleImageUpload = (event: any) => {
+    const file = event?.target?.files?.[0];
+    if (!file) return;
+    onImageSend(file);
   };
 
   const scrollToBottom = () => {
@@ -77,6 +100,7 @@ export function CustomerChat(props: {
                   date={message.date}
                   messageText={message.message}
                   isSent={message.from.id === myUser.userId}
+                  isImage={message.type === 'IMAGE'}
                 />
               ),
           )}
@@ -95,16 +119,33 @@ export function CustomerChat(props: {
             onChange={handleTextChange}
             onKeyDown={(e) => {
               // send message when you press enter
-              e.keyCode == 13 && sendMessage();
+              e.keyCode === 13 && sendMessage();
             }}
           />
           <IconButton
-            className="send-button"
+            component="label"
+            className="photo-upload-button"
             size="small"
-            onClick={sendMessage}
           >
-            <SendIcon />
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={handleImageUpload}
+            />
+            <PhotoCameraIcon />
           </IconButton>
+          {isRefreshing ? (
+            <CircularProgress color={'primary'} size={20} thickness={6} />
+          ) : (
+            <IconButton
+              className="send-button"
+              size="small"
+              onClick={sendMessage}
+            >
+              <SendIcon />
+            </IconButton>
+          )}
         </Toolbar>
       </AppBar>
     </Box>

@@ -4,11 +4,12 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETTEAM} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
-import Loader from 'components/Loader/Loader';
 import AddIcon from '@material-ui/icons/Add';
 import {
   Avatar,
+  Box,
   Button,
+  CircularProgress,
   IconButton,
   Tooltip,
   Typography,
@@ -99,7 +100,9 @@ export class Team extends React.Component<TeamProps> {
           Add Team Member
         </Button>
         {isLoading ? (
-          <Loader />
+          <Box display="flex" justifyContent="center">
+            <CircularProgress color={'primary'} size={20} thickness={6} />
+          </Box>
         ) : team.length === 0 ? (
           <div className="teams-section">
             <div className="p-8 my-8">No team members</div>
