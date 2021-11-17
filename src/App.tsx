@@ -21,6 +21,7 @@ import logo from 'assets/images/khula-logo-badge-green.svg';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
+import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 
 type AppProps = {
   user: any;
@@ -86,7 +87,11 @@ class App extends React.Component<AppProps> {
           flexDirection: 'column',
         }}
       >
-        <img src={logo} style={{width: 400}} />
+        <img
+          src={logo}
+          alt={'Khula! Supplier Dashboard'}
+          style={{width: 400}}
+        />
         <CircularProgress size={40} thickness={4} />
         <Box mt={1} />
         <Typography variant="subtitle1">Loading</Typography>
@@ -112,6 +117,16 @@ class App extends React.Component<AppProps> {
             <QuoteDetail
               user={this.props.user}
               quoteId={props.match.params.id}
+            />
+          )}
+        />
+        <Route
+          path="/customers/:id"
+          exact
+          render={(props) => (
+            <CustomerDetail
+              myUser={this.props.user}
+              customerUserId={props.match.params.id}
             />
           )}
         />

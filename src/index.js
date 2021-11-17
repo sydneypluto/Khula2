@@ -42,7 +42,7 @@ function PageViewLogger() {
       // eslint-disable-next-line @typescript-eslint/naming-convention
       path_name: location.pathname,
     });
-  }, [location.pathname]);
+  }, [location.pathname, analytics]);
 
   return null;
 }

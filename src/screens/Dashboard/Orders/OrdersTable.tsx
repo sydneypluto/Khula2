@@ -7,7 +7,7 @@ import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
-import React, {useEffect} from 'react';
+import React, {useCallback, useEffect} from 'react';
 import {IFarmInputInvoice} from 'constants/interfaces';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import SearchIcon from '@material-ui/icons/Search';
@@ -106,12 +106,6 @@ export const OrdersTable = (props: {
   const [filterField, setFilterField] = React.useState('');
   const [filterValue, setFilterValue] = React.useState({});
 
-  useEffect(() => {
-    if (query.get('paid') === '1') handleFilterToggle('paymentStatus', 'Paid');
-    if (query.get('paid') === '0')
-      handleFilterToggle('paymentStatus', 'Unpaid');
-  }, []);
-
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
     setPage(0);
@@ -135,16 +129,25 @@ export const OrdersTable = (props: {
     setPage(0);
   };
 
-  const handleFilterToggle = (fieldName: string, fieldValue: any) => {
-    if (filterField === fieldName && filterValue === fieldValue) {
-      setFilterField('');
-      setFilterValue('');
-    } else {
-      setFilterField(fieldName);
-      setFilterValue(fieldValue);
-    }
-    setPage(0);
-  };
+  const handleFilterToggle = useCallback(
+    (fieldName: string, fieldValue: any) => {
+      if (filterField === fieldName && filterValue === fieldValue) {
+        setFilterField('');
+        setFilterValue('');
+      } else {
+        setFilterField(fieldName);
+        setFilterValue(fieldValue);
+      }
+      setPage(0);
+    },
+    [filterField, filterValue],
+  );
+
+  useEffect(() => {
+    if (query.get('paid') === '1') handleFilterToggle('paymentStatus', 'Paid');
+    if (query.get('paid') === '0')
+      handleFilterToggle('paymentStatus', 'Unpaid');
+  }, [query, handleFilterToggle]);
 
   const formatDate = (date: Date): string => {
     return moment(date).format('YYYY-MM-DD');
@@ -260,14 +263,11 @@ export const OrdersTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper
-          component="form"
-          className="orders-table-search-container"
-          variant="outlined"
-        >
+        <Paper className="orders-table-search-container" variant="outlined">
           <InputBase
             className="orders-table-search-input"
             placeholder="Search orders"
+            autoFocus
             onChange={(event) => handleSearchUpdate(event.target.value)}
           />
           <SearchIcon className="orders-table-search-icon " />

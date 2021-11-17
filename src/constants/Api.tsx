@@ -1,5 +1,5 @@
 import {GraphQLClient} from 'graphql-request';
-import {_IsLink, _ToTitleCase, GRAPH_API} from 'constants/index';
+import {_IsLink, _ToTitleCase, FILE_API, GRAPH_API} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -23,6 +23,9 @@ import {
   IQuoteMessage,
   ISupplierUserInput,
   ISupplierUserProfile,
+  ISupportCustomer,
+  ISupportMessage,
+  IUser,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -143,6 +146,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         latlong
                         isActive
                         canViewOrdersAcrossAllDepots
+                        userId
                         depot {
                             id
                             nulandisId
@@ -1350,6 +1354,7 @@ export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {
                   phone
                   image
                   address
+                  userId
                   farm{
                       id
                       name
@@ -1497,4 +1502,230 @@ export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
         .catch((error) => reject(error));
     });
   });
+}
+
+export async function apiGetSupportCustomers(
+  myUserId: string,
+): Promise<ISupportCustomer[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            getSupplierContacts{
+              id
+              from{
+                id
+                name
+                surname
+                email
+                phone
+                address
+                latLong
+                image
+                farmer{
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                      latLong
+                  }
+                }
+              }
+              to{
+                id
+                name
+                surname
+                email
+                phone
+                address
+                latLong
+                image
+                farmer{
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                      latLong
+                  }
+                }
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler('getSupplierContacts', query, variables, headers)
+        .then((response: any) => {
+          const customers: ISupportCustomer[] = response
+            .map((message: any) => mapSupportMessageResponse(message))
+            .map((message: any) => mapSupportChatResponse(message, myUserId));
+          resolve(customers);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupportMessages(
+  myUserId: string,
+  customerUserId: string,
+): Promise<ISupportMessage[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId: customerUserId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID!){
+            getSupplierMessages(userId: $userId){
+              id
+              from{
+                id
+              }
+              to{
+                id
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler('getSupplierMessages', query, variables, headers)
+        .then((response: any) => {
+          const messages: ISupportMessage[] = response.map((message: any) =>
+            mapSupportMessageResponse(message),
+          );
+          resolve(messages);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+function mapSupportChatResponse(
+  lastMessage: ISupportMessage,
+  myUserId: string,
+): ISupportCustomer {
+  const user =
+    lastMessage.from.id === myUserId ? lastMessage.to : lastMessage.from;
+  return {
+    user,
+    farmer: user.farmer,
+    lastMessage,
+  };
+}
+
+function mapSupportMessageResponse(response: any): ISupportMessage {
+  return {
+    ...response,
+    date: new Date(parseInt(response.insertedOn)),
+  };
+}
+
+export async function apiSendSupportMessage(
+  customerUserId: string,
+  message: string,
+  type: 'TEXT' | 'IMAGE',
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input: {id: customerUserId, type, message}};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: SupplierFarmerChatInput){
+            sendSupplierMessage(input: $input){
+              id
+            }
+          }`;
+      graphqlRequestHandler('sendSupplierMessage', query, variables, headers)
+        .then((message: ISupportMessage) => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetUser(userId: string): Promise<IUser> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID){
+            user(userId: $userId){
+              id
+              name
+              surname
+              email
+              phone
+              address
+              latLong
+              image
+              farmer{
+                id
+                name
+                surname
+                email
+                phone
+                image
+                address
+                farm{
+                    id
+                    name
+                    sizeHectares
+                    type
+                    turnover
+                    numberOfEmployees
+                    province
+                    latLong
+                }
+              }
+            }
+          }`;
+      graphqlRequestHandler('user', query, variables, headers)
+        .then((user: IUser) => resolve(user))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUploadFile(
+  file: File,
+  fileKey: string,
+  bucket: string = 'khula-farmer-profile-documents',
+): Promise<string> {
+  const form = new FormData();
+  form.append('bucket', bucket);
+  form.append('fileKey', fileKey);
+  form.append('file', file);
+
+  return fetch(FILE_API, {
+    headers: {Authorization: await lshGETAUTH()},
+    method: 'POST',
+    body: form,
+  })
+    .then((res) => res.json())
+    .then((res) => res.url);
 }

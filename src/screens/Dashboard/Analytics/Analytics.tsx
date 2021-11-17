@@ -49,7 +49,7 @@ export default function Analytics(props: IRouteScreenProps) {
           'Failed to fetch analytics at the moment. Please try again later',
         );
       });
-  }, [startDate?.toDate().toString(), endDate?.toDate().toString()]);
+  }, [startDate, endDate]);
 
   useEffect(() => {
     switch (dateRangeId) {

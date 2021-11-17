@@ -109,7 +109,7 @@ export const QuotesTable = (props: {
   useEffect(() => {
     if (query.get('rejected') === '1') setStateFilters(['Rejected']);
     if (query.get('accepted') === '1') setStateFilters(['Accepted']);
-  }, []);
+  }, [query]);
 
   const handleSearchUpdate = (searchTerm: string) => {
     setSearchTerm(searchTerm);
@@ -296,14 +296,11 @@ export const QuotesTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper
-          component="form"
-          className="quotes-table-search-container"
-          variant="outlined"
-        >
+        <Paper className="quotes-table-search-container" variant="outlined">
           <InputBase
             className="quotes-table-search-input"
             placeholder="Search quotes"
+            autoFocus
             onChange={(event) => handleSearchUpdate(event.target.value)}
           />
           <SearchIcon className="quotes-table-search-icon " />

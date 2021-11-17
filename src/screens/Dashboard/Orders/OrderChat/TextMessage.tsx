@@ -1,4 +1,3 @@
-import {IInputMessage, IQuoteMessage} from 'constants/interfaces';
 import {Avatar, Box, Card, Typography} from '@material-ui/core';
 import React from 'react';
 import moment from 'moment';
@@ -6,19 +5,22 @@ import moment from 'moment';
 export function TextMessage(props: {
   myProfileImage?: string;
   farmerProfileImage?: string;
-  message: IInputMessage | IQuoteMessage;
+  isSent: boolean;
+  date: Date;
+  messageText: string;
+  isImage?: boolean;
 }) {
-  const {myProfileImage, farmerProfileImage, message} = props;
-  const isSent = props.message.senderType === 'SUPPLIER';
-  const isReceived = props.message.senderType === 'FARMER';
-
-  const messageText =
-    (message as IInputMessage).textData?.message ||
-    (message as IQuoteMessage).message;
-
+  const {
+    myProfileImage,
+    farmerProfileImage,
+    isSent,
+    date,
+    messageText,
+    isImage,
+  } = props;
+  const isReceived = !isSent;
   return (
     <Box
-      key={message.id}
       className={
         isSent ? 'sent-message-container-2' : 'received-message-container-2'
       }
@@ -33,14 +35,18 @@ export function TextMessage(props: {
           className={isSent ? 'sent-message' : 'received-message'}
           variant="outlined"
         >
-          <Typography variant="body2">{messageText}</Typography>
+          {isImage ? (
+            <img src={messageText} alt="" className="message-image" />
+          ) : (
+            <Typography variant="body2">{messageText}</Typography>
+          )}
         </Card>
         <Box
           className="caption-container"
           justifyContent={isSent ? 'flex-end' : null}
         >
           <Typography variant="caption" color="textSecondary">
-            {moment(message.date).calendar()}
+            {moment(date).calendar()}
           </Typography>
         </Box>
       </Box>

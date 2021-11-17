@@ -1,6 +1,12 @@
 import {IFarmInputQuote, IQuoteMessage} from 'constants/interfaces';
 import IconButton from '@material-ui/core/IconButton';
-import {Avatar, Box, TextField, Typography} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import SendIcon from '@material-ui/icons/Send';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -10,12 +16,20 @@ import {TextMessage} from 'screens/Dashboard/Orders/OrderChat/TextMessage';
 
 export function QuoteChat(props: {
   isLoading: boolean;
+  isRefreshing: boolean;
   myProfilePicture?: string;
   quote?: IFarmInputQuote;
   messages: IQuoteMessage[];
   onMessageSend: (text: string) => any;
 }) {
-  const {isLoading, myProfilePicture, quote, messages, onMessageSend} = props;
+  const {
+    isLoading,
+    isRefreshing,
+    myProfilePicture,
+    quote,
+    messages,
+    onMessageSend,
+  } = props;
   const [messageText, setMessageText] = useState<string>('');
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
@@ -66,10 +80,12 @@ export function QuoteChat(props: {
           messages.map((message, index) =>
             message.messageType === 'TEXT' ? (
               <TextMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={quote?.farmer.image}
-                message={message}
+                isSent={message.senderType === 'SUPPLIER'}
+                date={message.date}
+                messageText={message.message}
               />
             ) : null,
           )}
@@ -88,16 +104,20 @@ export function QuoteChat(props: {
             onChange={handleTextChange}
             onKeyDown={(e) => {
               // send message when you press enter
-              e.keyCode == 13 && sendMessage();
+              e.keyCode === 13 && sendMessage();
             }}
           />
-          <IconButton
-            className="send-button"
-            size="small"
-            onClick={sendMessage}
-          >
-            <SendIcon />
-          </IconButton>
+          {isRefreshing ? (
+            <CircularProgress color={'primary'} size={30} thickness={6} />
+          ) : (
+            <IconButton
+              className="send-button"
+              size="small"
+              onClick={sendMessage}
+            >
+              <SendIcon />
+            </IconButton>
+          )}
         </Toolbar>
       </AppBar>
     </Box>

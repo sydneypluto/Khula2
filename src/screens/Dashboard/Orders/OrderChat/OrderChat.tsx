@@ -1,6 +1,12 @@
 import {IFarmInputInvoice, IInputMessage} from 'constants/interfaces';
 import IconButton from '@material-ui/core/IconButton';
-import {Avatar, Box, TextField, Typography} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import SendIcon from '@material-ui/icons/Send';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -11,12 +17,20 @@ import {ProductReplacementMessage} from 'screens/Dashboard/Orders/OrderChat/Prod
 
 export function OrderChat(props: {
   isLoading: boolean;
+  isRefreshing: boolean;
   myProfilePicture?: string;
   invoice?: IFarmInputInvoice;
   messages: IInputMessage[];
   onMessageSend: (text: string) => any;
 }) {
-  const {isLoading, myProfilePicture, invoice, messages, onMessageSend} = props;
+  const {
+    isLoading,
+    isRefreshing,
+    myProfilePicture,
+    invoice,
+    messages,
+    onMessageSend,
+  } = props;
   const [messageText, setMessageText] = useState<string>('');
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
@@ -67,14 +81,16 @@ export function OrderChat(props: {
           messages.map((message, index) =>
             message.textData ? (
               <TextMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={invoice?.farmer.image}
-                message={message}
+                isSent={message.senderType === 'SUPPLIER'}
+                date={message.date}
+                messageText={message.textData.message}
               />
             ) : (
               <ProductReplacementMessage
-                key={index}
+                key={message.id}
                 myProfileImage={myProfilePicture}
                 farmerProfileImage={invoice?.farmer.image}
                 message={message}
@@ -96,16 +112,20 @@ export function OrderChat(props: {
             onChange={handleTextChange}
             onKeyDown={(e) => {
               // send message when you press enter
-              e.keyCode == 13 && sendMessage();
+              e.keyCode === 13 && sendMessage();
             }}
           />
-          <IconButton
-            className="send-button"
-            size="small"
-            onClick={sendMessage}
-          >
-            <SendIcon />
-          </IconButton>
+          {isRefreshing ? (
+            <CircularProgress color={'primary'} size={30} thickness={6} />
+          ) : (
+            <IconButton
+              className="send-button"
+              size="small"
+              onClick={sendMessage}
+            >
+              <SendIcon />
+            </IconButton>
+          )}
         </Toolbar>
       </AppBar>
     </Box>
