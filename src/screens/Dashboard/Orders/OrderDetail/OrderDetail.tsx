@@ -9,7 +9,7 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Typography} from '@material-ui/core';
+import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
@@ -23,6 +23,7 @@ import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDeta
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 import {Route} from 'react-router-dom';
 import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
+import GetAppIcon from '@material-ui/icons/GetApp';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -137,6 +138,11 @@ export function OrderDetail(props: {
     if (!allProducts?.length) loadAllProducts();
   }, [allProducts, loadAllProducts]);
 
+  const handleDownload = () => {
+    const newWindow = window.open(invoice!.documentUrl, '_blank');
+    if (newWindow) newWindow.opener = null;
+  };
+
   return (
     <div
       // fullScreen
@@ -162,6 +168,18 @@ export function OrderDetail(props: {
           <Typography variant="h6" className="title">
             Invoice {invoice?.invoiceNumber}
           </Typography>
+          {invoice?.documentUrl && (
+            <Tooltip title="Download" aria-label="download">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleDownload}
+                aria-label="close"
+              >
+                <GetAppIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
       <Grid container className="container">
