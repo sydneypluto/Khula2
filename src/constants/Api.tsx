@@ -703,6 +703,7 @@ export async function apiGETDEPOTQUOTE(
                       }
                   }
                   depot{
+                      id
                       name
                   }
               } 
@@ -1728,4 +1729,66 @@ export async function apiUploadFile(
   })
     .then((res) => res.json())
     .then((res) => res.url);
+}
+
+export async function apiCheckoutQuote(
+  quote: IFarmInputQuote,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const products: IInputQuoteProductInput[] = quote.lineItems.map((item) => ({
+      id: item.product.id,
+      stockCode: item.product.stockCode,
+      price: item.price,
+      quantity: item.quantity,
+    }));
+    const deliveryAddress: IInputQuoteAddress = {
+      address: quote.address,
+      deportId: quote.depot.id,
+      latitude: quote.latitude,
+      longitude: quote.longitude,
+    };
+    const variables = {
+      inputs: products,
+      deliveryAddress,
+      paymentType: 1,
+      quoteId: quote.id,
+      farmerId: quote.farmer.id,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $inputs:[inputData]!,
+            $deliveryAddress:DeliveryAddressInput,
+            $paymentType:ID,
+            $quoteId:ID,
+            $farmerId:ID
+          ){
+              buyMultipleInputProducts(
+                inputs:$inputs,
+                deliveryAddress:$deliveryAddress,
+                paymentType:$paymentType,
+                quoteId:$quoteId,
+                farmerId:$farmerId
+              ){ 
+                  success
+                  message
+                  reference
+              }
+          }`;
+      graphqlRequestHandler(
+        'buyMultipleInputProducts',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (response?.success) return resolve(response);
+          else return reject(response.message);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
 }

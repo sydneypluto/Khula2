@@ -501,6 +501,7 @@ export interface IDepotStatistics {
 }
 
 export interface IInputQuoteProductInput {
+  id?: string | number;
   stockCode: string;
   price: number;
   quantity: number;
