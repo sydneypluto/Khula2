@@ -28,6 +28,7 @@ import {
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
+  apiCheckoutQuote,
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
@@ -44,6 +45,7 @@ import {QuoteDetailCard} from 'screens/Dashboard/Quotes/QuoteDetailCard/QuoteDet
 import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {NavigationService} from 'services/index';
+import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -78,6 +80,11 @@ export function QuoteDetail(props: {
     setShowSubmittedQuoteSnackbar,
   ] = useState<boolean>(false);
   const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
+  const [
+    showCreateOrderConfirmation,
+    setShowCreateOrderConfirmation,
+  ] = useState<boolean>(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState<boolean>(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
     false,
   );
@@ -243,11 +250,24 @@ export function QuoteDetail(props: {
       .then(() => setIsDownloadingQuote(false));
   };
 
+  const handleCreateOrder = () => {
+    setShowCreateOrderConfirmation(false);
+    setIsCreatingOrder(true);
+    return apiCheckoutQuote(quote!)
+      .catch((err) => {
+        alert('Failed to create order. Please try again later');
+        console.error('Failed to create order from quote', err);
+        throw err;
+      })
+      .finally(() => setIsCreatingOrder(false));
+  };
+
   const handleDelete = () => {
     setShowDeleteConfirmation(false);
     return apiDeleteQuote(quoteId).catch((err) => {
       alert('Failed to delete quote. Please try again later');
       console.error('Failed to delete quote', err);
+      throw err;
     });
   };
 
@@ -281,6 +301,27 @@ export function QuoteDetail(props: {
                 <CircularProgress color={'inherit'} size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
+              )}
+            </IconButton>
+          </Tooltip>
+          <Tooltip
+            title="Create Order From Quote"
+            aria-label="create order from quote"
+          >
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={() => {
+                if (!quote || isCreatingOrder) return;
+                setShowCreateOrderConfirmation(true);
+              }}
+              aria-label="create order from quote"
+              style={{marginLeft: 4}}
+            >
+              {isCreatingOrder ? (
+                <CircularProgress color={'inherit'} size={20} thickness={6} />
+              ) : (
+                <LocalShippingIcon />
               )}
             </IconButton>
           </Tooltip>
@@ -363,6 +404,15 @@ export function QuoteDetail(props: {
         message="Quote submitted"
       />
       <Route>
+        <CreateOrderFromQuoteConfirmationDialog
+          isOpen={showCreateOrderConfirmation}
+          onClose={() => setShowCreateOrderConfirmation(false)}
+          onConfirm={() =>
+            handleCreateOrder().then(() =>
+              NavigationService.navigate('/orders'),
+            )
+          }
+        />
         <DeleteQuoteConfirmationDialog
           isOpen={showDeleteConfirmation}
           onClose={() => setShowDeleteConfirmation(false)}
@@ -372,6 +422,38 @@ export function QuoteDetail(props: {
         />
       </Route>
     </div>
+  );
+}
+
+function CreateOrderFromQuoteConfirmationDialog(props: {
+  isOpen: boolean;
+  onClose: () => any;
+  onConfirm: () => any;
+}) {
+  return (
+    <Dialog
+      className="quote-line-item-remove-confirmation-dialog positive-dialog"
+      disableEscapeKeyDown
+      open={props.isOpen}
+      onClose={props.onClose}
+    >
+      <DialogTitle className="heading">Create order from quote</DialogTitle>
+      <DialogContent className="body">
+        Are you sure you want to create an order from this quote?
+      </DialogContent>
+      <DialogActions>
+        <Button className="cancel-button" onClick={props.onClose}>
+          Cancel
+        </Button>
+        <Button
+          className="accept-button"
+          color="primary"
+          onClick={props.onConfirm}
+        >
+          Create Order
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 

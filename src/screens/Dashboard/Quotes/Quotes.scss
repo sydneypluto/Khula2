@@ -422,4 +422,10 @@ $table-font-colour: $secondary-text;
   .accept-button{
     color: $error-txt-red;
   }
+
+  &.positive-dialog{
+    .accept-button{
+      color: $khula-green;
+    }
+  }
 }
