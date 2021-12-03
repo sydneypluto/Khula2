@@ -1,12 +1,10 @@
 import React from 'react';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import {apiGETTEAM} from 'constants/Api';
+import {_ToTitleCase} from 'constants/index';
+import {apiGETACTIVEDEPOTS} from 'constants/Api';
 import {connect} from 'react-redux';
-import {ISupplierUserProfile} from 'constants/interfaces';
+import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {
-  Avatar,
   Box,
   Button,
   CircularProgress,
@@ -34,54 +32,65 @@ type TeamProps = {
 export class Depots extends React.Component<TeamProps> {
   state: {
     isLoading: boolean;
-    team: ISupplierUserProfile[];
-    hoverIndex: number;
+    depots: IDepot[];
   } = {
     isLoading: true,
-    team: [],
-    hoverIndex: -1,
+    depots: [],
   };
-
-  addMember() {
-    const type = {
-      panelType: ESidePanelView.ADD_TEAM_MEMBER,
-      data: {},
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETTEAM()
-        .then((team: ISupplierUserProfile[]) => {
-          this.setState({team, isLoading: false});
+      apiGETACTIVEDEPOTS()
+        .then((depots: IDepot[]) => {
+          this.setState({depots, isLoading: false});
         })
         .catch((err) => {
-          alert('Error loading team members');
+          alert('Error loading depots. Please try again later');
           console.error(err);
-          this.setState({team: [], isLoading: false});
+          this.setState({depots: [], isLoading: false});
         });
     });
   }
 
-  editTeamMember(teamMember: ISupplierUserProfile) {
-    const type = {
-      panelType: ESidePanelView.EDIT_TEAM_MEMBER,
-      data: teamMember,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+  addDepot() {
+    // const type = {
+    //   panelType: ESidePanelView.ADD_TEAM_MEMBER,
+    //   data: {},
+    // };
+    // raTOGGLESIDEPANEL(true, type, false);
   }
 
-  removeTeamMember(teamMember: ISupplierUserProfile) {
-    const type = {
-      panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
-      data: teamMember,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+  editDepot(depot: IDepot) {
+    // const type = {
+    //   panelType: ESidePanelView.EDIT_TEAM_MEMBER,
+    //   data: depot,
+    // };
+    // raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  removeDepot(depot: IDepot) {
+    // const type = {
+    //   panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
+    //   data: depot,
+    // };
+    // raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  depotAddress(depot: IDepot) {
+    return [
+      depot.address1,
+      depot.address2,
+      depot.address3,
+      depot.address4,
+      depot.address5,
+    ]
+      .filter((line) => !!line)
+      .map((line) => _ToTitleCase(line))
+      .join(', ');
   }
 
   render() {
-    const {team, isLoading} = this.state;
+    const {depots, isLoading} = this.state;
 
     return (
       <div className="depots-container page-container roboto">
@@ -91,7 +100,7 @@ export class Depots extends React.Component<TeamProps> {
         <Button
           variant="outlined"
           startIcon={<AddIcon />}
-          onClick={() => this.addMember()}
+          onClick={() => this.addDepot()}
           size="small"
           className="depots-btn"
           color={'primary'}
@@ -102,7 +111,7 @@ export class Depots extends React.Component<TeamProps> {
           <Box display="flex" justifyContent="center">
             <CircularProgress color={'primary'} size={20} thickness={6} />
           </Box>
-        ) : team.length === 0 ? (
+        ) : depots.length === 0 ? (
           <div className="depots-section">
             <div className="p-8 my-8">No depots</div>
           </div>
@@ -114,60 +123,41 @@ export class Depots extends React.Component<TeamProps> {
           >
             <Table className="depots-table" aria-label="depots table">
               <TableHead>
-                <TableCell>{/* image */}</TableCell>
-                <TableCell>First Name</TableCell>
-                <TableCell>Surname</TableCell>
-                <TableCell>Email</TableCell>
-                <TableCell>Cell</TableCell>
+                <TableCell>ID</TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Address</TableCell>
                 <TableCell>{/* buttons */}</TableCell>
               </TableHead>
               <TableBody>
-                {team.map((teamMember, index) => (
-                  <TableRow className="depot-row" key={teamMember.id}>
+                {depots.map((depot, index) => (
+                  <TableRow className="depot-row" key={depot.id}>
                     <TableCell
                       className="profile-col"
-                      onClick={() => this.editTeamMember(teamMember)}
+                      onClick={() => this.editDepot(depot)}
                     >
-                      <div className="img-holder">
-                        <Avatar
-                          src={teamMember.pictureUrl}
-                          className={'avatar'}
-                        />
-                      </div>
+                      {depot.id}
                     </TableCell>
-                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
-                      {teamMember.name}
+                    <TableCell onClick={() => this.editDepot(depot)}>
+                      {depot.name}
                     </TableCell>
-                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
-                      {teamMember.surname}
-                    </TableCell>
-                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
-                      {teamMember.email}
-                    </TableCell>
-                    <TableCell onClick={() => this.editTeamMember(teamMember)}>
-                      {teamMember.phone}
+                    <TableCell onClick={() => this.editDepot(depot)}>
+                      {this.depotAddress(depot)}
                     </TableCell>
                     <TableCell align="right">
-                      <Tooltip
-                        title="Edit team member"
-                        aria-label="edit team member"
-                      >
+                      <Tooltip title="Edit depot" aria-label="edit depot">
                         <IconButton
-                          aria-label="edit team member"
+                          aria-label="edit depot"
                           size="small"
-                          onClick={() => this.editTeamMember(teamMember)}
+                          onClick={() => this.editDepot(depot)}
                         >
                           <EditIcon fontSize="inherit" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip
-                        title="Remove team member"
-                        aria-label="remove team member"
-                      >
+                      <Tooltip title="Remove depot" aria-label="remove depot">
                         <IconButton
-                          aria-label="remove team member"
+                          aria-label="remove depot"
                           size="small"
-                          onClick={() => this.removeTeamMember(teamMember)}
+                          onClick={() => this.removeDepot(depot)}
                           style={{color: 'red', marginLeft: 20}}
                         >
                           <DeleteOutlineIcon fontSize="inherit" />
