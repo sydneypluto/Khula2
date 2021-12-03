@@ -2,6 +2,24 @@
   "name": "khula-supplier",
   "version": "0.1.0",
   "private": true,
+  "scripts": {
+    "start": "npm-run-all -p watch-css start-react",
+    "build": "npm-run-all -p build-css build-react",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject",
+    "build-css": "node-sass-chokidar src/assets/styles/ -o src/assets/styles/",
+    "watch-css": "npm run build-css && node-sass-chokidar src/assets/styles/ -o src/assets/styles/ --watch",
+    "start-react": "react-scripts start",
+    "build-react": "react-scripts build",
+    "format": "prettier --check src/**/*.{js,ts,tsx}",
+    "format:fix": "prettier --write src/**/*.{js,ts,tsx}",
+    "format:fix:staged": "prettier --write",
+    "lint": "eslint src/**/*.{js,ts,tsx}",
+    "lint:fix": "eslint src/**/*.{js,ts,tsx} --fix",
+    "lint:fix:staged": "eslint --fix",
+    "lint:ci": "eslint src/**/*.{js,ts,tsx} --quiet",
+    "lint:fix:ci": "eslint src/**/*.{js,ts,tsx} --quiet --fix"
+  },
   "dependencies": {
     "@date-io/moment": "1.x",
     "@material-ui/core": "4.11.4",
@@ -37,59 +55,6 @@
     "redux": "^4.0.5",
     "socket.io-client": "^4.2.0"
   },
-  "scripts": {
-    "start": "npm-run-all -p watch-css start-react",
-    "start:dev": "REACT_APP_ENV=development npm run start",
-    "start:staging": "REACT_APP_ENV=staging npm run start",
-    "start:demo": "REACT_APP_ENV=demo npm run start",
-    "start:prod": "REACT_APP_ENV=production npm run start",
-    "build": "npm-run-all -p build-css build-react",
-    "build:dev": "REACT_APP_ENV=development npm run build",
-    "build:staging": "REACT_APP_ENV=staging npm run build",
-    "build:prod": "REACT_APP_ENV=production npm run build",
-    "deploy:staging": "npm run build:staging; firebase deploy --only hosting:khula-supplier-staging",
-    "deploy:prod": "npm run build:prod; firebase deploy --only hosting:khula-supplier",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "build-css": "node-sass-chokidar src/assets/styles/ -o src/assets/styles/",
-    "watch-css": "npm run build-css && node-sass-chokidar src/assets/styles/ -o src/assets/styles/ --watch",
-    "start-react": "react-scripts start",
-    "build-react": "react-scripts build",
-    "format": "prettier --check src/**/*.{js,ts,tsx}",
-    "format:fix": "prettier --write src/**/*.{js,ts,tsx}",
-    "format:fix:staged": "prettier --write",
-    "lint": "eslint src/**/*.{js,ts,tsx}",
-    "lint:fix": "eslint src/**/*.{js,ts,tsx} --fix",
-    "lint:fix:staged": "eslint --fix",
-    "lint:ci": "eslint src/**/*.{js,ts,tsx} --quiet",
-    "lint:fix:ci": "eslint src/**/*.{js,ts,tsx} --quiet --fix"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "yarn lint:fix:staged",
-      "yarn format:fix:staged"
-    ]
-  },
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
   "devDependencies": {
     "@babel/helper-builder-react-jsx": "^7.10.4",
     "@babel/helper-builder-react-jsx-experimental": "^7.12.11",
@@ -116,5 +81,31 @@
     "lint-staged": "^10.5.3",
     "prettier": "^2.2.1",
     "typescript": "^3.7.5"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
+    }
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "yarn lint:fix:staged",
+      "yarn format:fix:staged"
+    ]
+  },
+  "eslintConfig": {
+    "extends": "react-app"
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
   }
 }

@@ -1,5 +1,5 @@
 {
-    "development": {
+    "local": {
         "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
         "graphApi": "http://localhost:5000/graphql",
         "nodeApi": "http://localhost:5000",
@@ -14,7 +14,7 @@
             "measurementId": "G-SY3CJ10S0W"
         }
     },
-    "staging": {
+    "development": {
         "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
         "graphApi": "https://graph.khuladev.co.za/graphql",
         "nodeApi": "https://graph.khuladev.co.za",
@@ -29,7 +29,7 @@
             "measurementId": "G-SY3CJ10S0W"
         }
     },
-    "demo": {
+    "qa": {
         "imageApiRoot": "https://www.khulademo.co.za/ProducePic/",
         "graphApi": "https://graph.khulademo.co.za/graphql",
         "nodeApi": "https://graph.khulademo.co.za",
