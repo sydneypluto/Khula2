@@ -29,6 +29,7 @@ import EmailIcon from '@material-ui/icons/Email';
 import PhoneIcon from '@material-ui/icons/Phone';
 import AccountBoxIcon from '@material-ui/icons/AccountBox';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
+import LocationOnIcon from '@material-ui/icons/LocationOn';
 import {NavLink} from 'react-router-dom';
 
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -138,6 +139,13 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Quotes'}
               icon={<DescriptionIcon />}
             />
+            {user.canViewOrdersAcrossAllDepots && (
+              <DrawerListItem
+                to={'/depots'}
+                title={'Depots'}
+                icon={<LocationOnIcon />}
+              />
+            )}
             <DrawerListItem
               to={'/my-team'}
               title={'My Team'}
