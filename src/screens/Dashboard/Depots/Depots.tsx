@@ -1,26 +1,10 @@
 import React from 'react';
-import {_ToTitleCase} from 'constants/index';
 import {apiGETACTIVEDEPOTS} from 'constants/Api';
 import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {
-  Box,
-  Button,
-  CircularProgress,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@material-ui/core';
-import Paper from '@material-ui/core/Paper';
-import Table from '@material-ui/core/Table';
-import TableRow from '@material-ui/core/TableRow';
-import TableCell from '@material-ui/core/TableCell';
-import TableBody from '@material-ui/core/TableBody';
-import TableContainer from '@material-ui/core/TableContainer';
-import EditIcon from '@material-ui/icons/Edit';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import TableHead from '@material-ui/core/TableHead';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {DepotsTable} from 'screens/Dashboard/Depots/DepotsTable';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -33,9 +17,13 @@ export class Depots extends React.Component<TeamProps> {
   state: {
     isLoading: boolean;
     depots: IDepot[];
+    isRefreshing: boolean;
+    showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
     depots: [],
+    isRefreshing: false,
+    showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
@@ -48,6 +36,24 @@ export class Depots extends React.Component<TeamProps> {
           alert('Error loading depots. Please try again later');
           console.error(err);
           this.setState({depots: [], isLoading: false});
+        });
+    });
+  }
+
+  refreshDepots() {
+    this.setState({isRefreshing: true}, () => {
+      apiGETACTIVEDEPOTS()
+        .then((depots: IDepot[]) => {
+          this.setState({
+            depots,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
+        })
+        .catch((err) => {
+          alert('Error refreshing depots. Please try again later');
+          console.error(err);
+          this.setState({depots: [], isRefreshing: false});
         });
     });
   }
@@ -76,100 +82,42 @@ export class Depots extends React.Component<TeamProps> {
     // raTOGGLESIDEPANEL(true, type, false);
   }
 
-  depotAddress(depot: IDepot) {
-    return [
-      depot.address1,
-      depot.address2,
-      depot.address3,
-      depot.address4,
-      depot.address5,
-    ]
-      .filter((line) => !!line)
-      .map((line) => _ToTitleCase(line))
-      .join(', ');
-  }
-
   render() {
-    const {depots, isLoading} = this.state;
+    const {depots, isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
 
     return (
-      <div className="depots-container page-container roboto">
+      <div className="orders-container page-container roboto">
         <Typography variant="h5" className="page-title">
           Depots
         </Typography>
-        <Button
-          variant="outlined"
-          startIcon={<AddIcon />}
-          onClick={() => this.addDepot()}
-          size="small"
-          className="depots-btn"
-          color={'primary'}
-        >
-          Add Depot
-        </Button>
-        {isLoading ? (
-          <Box display="flex" justifyContent="center">
-            <CircularProgress color={'primary'} size={20} thickness={6} />
-          </Box>
-        ) : depots.length === 0 ? (
-          <div className="depots-section">
-            <div className="p-8 my-8">No depots</div>
-          </div>
-        ) : (
-          <TableContainer
-            component={(props) => (
-              <Paper {...props} variant="outlined" square={false} />
-            )}
+        <Box className="actions-row">
+          <Button
+            variant="outlined"
+            startIcon={<AddIcon />}
+            onClick={() => this.addDepot()}
+            size="small"
+            color={'primary'}
           >
-            <Table className="depots-table" aria-label="depots table">
-              <TableHead>
-                <TableCell>ID</TableCell>
-                <TableCell>Name</TableCell>
-                <TableCell>Address</TableCell>
-                <TableCell>{/* buttons */}</TableCell>
-              </TableHead>
-              <TableBody>
-                {depots.map((depot, index) => (
-                  <TableRow className="depot-row" key={depot.id}>
-                    <TableCell
-                      className="profile-col"
-                      onClick={() => this.editDepot(depot)}
-                    >
-                      {depot.id}
-                    </TableCell>
-                    <TableCell onClick={() => this.editDepot(depot)}>
-                      {depot.name}
-                    </TableCell>
-                    <TableCell onClick={() => this.editDepot(depot)}>
-                      {this.depotAddress(depot)}
-                    </TableCell>
-                    <TableCell align="right">
-                      <Tooltip title="Edit depot" aria-label="edit depot">
-                        <IconButton
-                          aria-label="edit depot"
-                          size="small"
-                          onClick={() => this.editDepot(depot)}
-                        >
-                          <EditIcon fontSize="inherit" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Remove depot" aria-label="remove depot">
-                        <IconButton
-                          aria-label="remove depot"
-                          size="small"
-                          onClick={() => this.removeDepot(depot)}
-                          style={{color: 'red', marginLeft: 20}}
-                        >
-                          <DeleteOutlineIcon fontSize="inherit" />
-                        </IconButton>
-                      </Tooltip>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
+            Add Depot
+          </Button>
+        </Box>
+        <div className="orders-section">
+          <DepotsTable
+            isLoading={isLoading}
+            depots={depots}
+            onDepotSelect={(depot) => this.editDepot(depot)}
+            onDepotRemove={(depot) => this.removeDepot(depot)}
+            onRefresh={() => this.refreshDepots()}
+            isRefreshing={isRefreshing}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showRefreshedSnackbar}
+            onClose={() => this.setState({showRefreshedSnackbar: false})}
+            autoHideDuration={3000}
+            message="Depots refreshed"
+          />
+        </div>
       </div>
     );
   }

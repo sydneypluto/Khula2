@@ -1173,6 +1173,8 @@ export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
           depots{
             id 
             name
+            contact
+            phone
             isActive
             latitude
             longitude

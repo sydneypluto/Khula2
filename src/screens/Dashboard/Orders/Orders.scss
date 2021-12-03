@@ -21,6 +21,12 @@ $table-font-colour: $secondary-text;
     color: $khula-charcoal;
   }
 
+  .actions-row{
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 1rem;
+  }
+
   .orders-section{
 
     .MuiInput-underline:before{
