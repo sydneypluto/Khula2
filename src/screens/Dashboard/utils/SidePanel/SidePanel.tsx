@@ -19,6 +19,7 @@ import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
 import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddCustomer';
+import AddDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddDepot';
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
@@ -80,6 +81,8 @@ const SidePanel = (props: SidePanelProps) => {
         return `Create Quote`;
       case ESidePanelView.ADD_CUSTOMER:
         return `Add Customer`;
+      case ESidePanelView.ADD_DEPOT:
+        return `Add Depot`;
       default:
         return null;
     }
@@ -105,6 +108,8 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddQuote />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
+      case ESidePanelView.ADD_DEPOT:
+        return <AddDepot />;
       default:
         return null;
     }

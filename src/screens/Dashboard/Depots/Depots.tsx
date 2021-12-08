@@ -5,6 +5,8 @@ import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {DepotsTable} from 'screens/Dashboard/Depots/DepotsTable';
+import {ESidePanelView} from 'constants/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -59,11 +61,11 @@ export class Depots extends React.Component<TeamProps> {
   }
 
   addDepot() {
-    // const type = {
-    //   panelType: ESidePanelView.ADD_TEAM_MEMBER,
-    //   data: {},
-    // };
-    // raTOGGLESIDEPANEL(true, type, false);
+    const type = {
+      panelType: ESidePanelView.ADD_DEPOT,
+      data: {},
+    };
+    raTOGGLESIDEPANEL(true, type, false);
   }
 
   editDepot(depot: IDepot) {

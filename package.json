@@ -44,6 +44,7 @@
     "react-async-script-loader": "^0.3.0",
     "react-device-detect": "^1.13.1",
     "react-dom": "^16.13.1",
+    "react-hook-form": "^7.21.0",
     "react-is": "^16.13.1",
     "react-load-script": "^0.0.6",
     "react-loading-skeleton": "^2.1.1",
@@ -80,7 +81,7 @@
     "husky": "^4.3.7",
     "lint-staged": "^10.5.3",
     "prettier": "^2.2.1",
-    "typescript": "^3.7.5"
+    "typescript": "4.1.6"
   },
   "husky": {
     "hooks": {
