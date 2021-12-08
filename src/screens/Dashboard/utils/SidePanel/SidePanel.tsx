@@ -4,6 +4,7 @@ import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
 import Cart from './Panels/Cart/Cart';
 import {
+  IDepot,
   IFarmInputInvoice,
   IFarmInputQuote,
   ISidePanel,
@@ -19,7 +20,7 @@ import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
 import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddCustomer';
-import AddDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddDepot';
+import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
@@ -83,6 +84,10 @@ const SidePanel = (props: SidePanelProps) => {
         return `Add Customer`;
       case ESidePanelView.ADD_DEPOT:
         return `Add Depot`;
+      case ESidePanelView.EDIT_DEPOT: {
+        const depot = sidePanelData as IDepot;
+        return `Update Depot: ${depot.name}`;
+      }
       default:
         return null;
     }
@@ -109,7 +114,9 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
       case ESidePanelView.ADD_DEPOT:
-        return <AddDepot />;
+        return <AddOrUpdateDepot />;
+      case ESidePanelView.EDIT_DEPOT:
+        return <AddOrUpdateDepot depot={sidePanelData} />;
       default:
         return null;
     }

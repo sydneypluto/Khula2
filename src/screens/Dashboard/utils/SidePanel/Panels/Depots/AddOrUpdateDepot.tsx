@@ -5,6 +5,7 @@ import {Controller, useForm} from 'react-hook-form';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
+import {IDepot} from 'constants/interfaces';
 
 type DepotInput = {
   name: string;
@@ -17,18 +18,25 @@ type DepotInput = {
   address5: string;
 };
 
-export default function AddDepot() {
+export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control, reset} = useForm<DepotInput>();
+  const {handleSubmit, control, reset} = useForm<DepotInput>({
+    defaultValues: props?.depot,
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [
     hasSuccessfullyCreatedDepot,
     setHasSuccessfullyCreatedDepot,
   ] = useState(false);
 
+  const isAdding = !props.depot;
+  const isUpdating = !isAdding;
+
   const onSubmit = (depot: DepotInput) => {
     setIsLoading(true);
     new Promise((resolve) => setTimeout(resolve, 2000))
+      .then(() => isAdding && console.log('adding depot'))
+      .then(() => isUpdating && console.log('updating depot'))
       .then(() => console.log({depot}))
       .then(() => setHasSuccessfullyCreatedDepot(true))
       .catch((err) => {
@@ -49,21 +57,27 @@ export default function AddDepot() {
               <div className="success-gif">
                 <CheckIcon />
               </div>
-              <div className="success-msg">Depot added successfully</div>
+              <div className="success-msg">
+                {isAdding
+                  ? 'Depot added successfully'
+                  : 'Depot updated successfully'}
+              </div>
             </div>
             <div className="btn-container">
-              <Button
-                className="primary-btn alt-button"
-                type="submit"
-                variant="outlined"
-                disabled={isLoading}
-                onClick={() => {
-                  reset();
-                  setHasSuccessfullyCreatedDepot(false);
-                }}
-              >
-                Add another depot
-              </Button>
+              {isAdding && (
+                <Button
+                  className="primary-btn alt-button"
+                  type="submit"
+                  variant="outlined"
+                  disabled={isLoading}
+                  onClick={() => {
+                    reset();
+                    setHasSuccessfullyCreatedDepot(false);
+                  }}
+                >
+                  Add another depot
+                </Button>
+              )}
               <Button
                 className="primary-btn"
                 type="submit"
@@ -259,8 +273,10 @@ export default function AddDepot() {
             >
               {isLoading ? (
                 <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
+              ) : isAdding ? (
                 'Add Depot'
+              ) : (
+                'Update Depot'
               )}
             </Button>
           </div>

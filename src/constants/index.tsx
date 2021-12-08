@@ -56,4 +56,5 @@ export enum ESidePanelView {
   CREATE_QUOTE = 'add_quote',
   ADD_CUSTOMER = 'add_customer',
   ADD_DEPOT = 'add_depot',
+  EDIT_DEPOT = 'edit_depot',
 }

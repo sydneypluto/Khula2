@@ -69,11 +69,11 @@ export class Depots extends React.Component<TeamProps> {
   }
 
   editDepot(depot: IDepot) {
-    // const type = {
-    //   panelType: ESidePanelView.EDIT_TEAM_MEMBER,
-    //   data: depot,
-    // };
-    // raTOGGLESIDEPANEL(true, type, false);
+    const type = {
+      panelType: ESidePanelView.EDIT_DEPOT,
+      data: depot,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
   }
 
   removeDepot(depot: IDepot) {
