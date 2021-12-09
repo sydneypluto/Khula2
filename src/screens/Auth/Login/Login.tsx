@@ -1,93 +1,165 @@
-import React from 'react';
-import {IRouteScreenProps} from 'constants/interfaces';
-import Banner from 'assets/images/banner.png';
+import React, {useState} from 'react';
 import Logo from 'assets/images/khula-logo-badge-green.svg';
-import AuthButton from '../utils/AuthButton/AuthButton';
 import NavigationService from 'services/NavigationService';
 import {apiLOGIN} from 'constants/Api';
 import TextField from '@material-ui/core/TextField';
+import {
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  Container,
+  CssBaseline,
+  FormControlLabel,
+  Grid,
+  Link,
+  makeStyles,
+  Paper,
+  Typography,
+} from '@material-ui/core';
 
-/**
- * Component displaying login screen
- */
-export default class Login extends React.Component<IRouteScreenProps> {
-  state: {
-    username: string;
-    password: string;
-    loading: boolean;
-  } = {
-    username: '',
-    password: '',
-    loading: false,
+const useStyles = makeStyles((theme) => ({
+  paper: {
+    marginTop: theme.spacing(8),
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center',
+    padding: theme.spacing(4),
+    paddingTop: theme.spacing(0),
+  },
+  avatar: {
+    width: 128,
+    height: 128,
+  },
+  form: {
+    width: '100%', // Fix IE 11 issue.
+    marginTop: theme.spacing(3),
+  },
+  submit: {
+    margin: theme.spacing(3, 0, 2),
+  },
+}));
+
+export default function LogIn() {
+  const classes = useStyles();
+  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleSignIn = (e: any) => {
+    e.preventDefault(); // prevent http post on submit
+    setLoading(true);
+    apiLOGIN(username, password)
+      .then((response) => {
+        if (response.success) {
+          NavigationService.navigate('/');
+        } else {
+          alert(response.message);
+        }
+      })
+      .catch((signInError) => {
+        console.log('Failed to sign in', signInError);
+        alert('Unable to sign in at the moment. Please try again later');
+      })
+      .finally(() => setLoading(false));
   };
-  doLogin() {
-    const {username, password} = this.state;
-    this.setState({loading: true}, () => {
-      apiLOGIN(username, password)
-        .then((response) => {
-          if (response.success) {
-            NavigationService.navigate('/');
-            this.setState({loading: false});
-          } else {
-            this.setState({nextError: response.message, loading: false});
-            alert(response.message);
-          }
-        })
-        .catch((e) => {
-          this.setState({nextError: e.message, loading: false});
-          alert(e.message);
-        });
-    });
-  }
-  render() {
-    const {username, password, loading} = this.state;
-    return (
-      <div
-        className="login-container  animate__animated animate__fadeIn"
-        style={{backgroundImage: `url(${Banner})`}}
-      >
-        <img src={Logo} className="logo" alt="logo" />
-        <div className="form-container">
-          <div className="header animate__animated animate__fadeInDown">
-            Log in to your Khula account!
-          </div>
-          <div className="sub-header animate__animated animate__fadeInDown">
-            Log in to your account so you explore the Market and buy good food
-            anywhere
-          </div>
-          <div className="form animate__animated animate__fadeInUp">
-            <TextField
-              name="email"
-              className="text-input text-input-on-dark"
-              label="Email"
-              variant="outlined"
-              value={username}
-              onChange={(e) => {
-                this.setState({username: e.target.value});
-              }}
+
+  return (
+    <Container className="login-container" component="main" maxWidth="xs">
+      <CssBaseline />
+      <Paper className={classes.paper} variant="outlined">
+        <Avatar className={classes.avatar} src={Logo} variant="square" />
+        <Box mb={4} mt={-1}>
+          <Typography component="h1" variant="subtitle1">
+            Supplier Dashboard
+          </Typography>
+        </Box>
+        <Typography component="h1" variant="h5">
+          Sign In
+        </Typography>
+        <form className={classes.form} noValidate onSubmit={handleSignIn}>
+          <TextField
+            variant="outlined"
+            margin="normal"
+            fullWidth
+            id="email"
+            label="Email Address"
+            name="email"
+            autoComplete="email"
+            autoFocus
+            onChange={(event) => setUsername(event.target?.value)}
+          />
+          <TextField
+            variant="outlined"
+            margin="normal"
+            fullWidth
+            name="password"
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            id="password"
+            autoComplete="current-password"
+            onChange={(event) => setPassword(event.target?.value)}
+          />
+          <Box display="flex">
+            <FormControlLabel
+              control={
+                <Checkbox
+                  color="primary"
+                  onChange={(event, checked) => setShowPassword(checked)}
+                />
+              }
+              label="Show password"
             />
-            <br />
-            <TextField
-              name="password"
-              className="text-input text-input-on-dark"
-              label="Password"
-              variant="outlined"
-              type="password"
-              color="primary"
-              onChange={(e) => {
-                this.setState({password: e.target.value});
-              }}
-            />
-            <AuthButton
-              loading={loading}
-              disabled={!(username.length > 0 && password.length > 0)}
-              onClick={() => this.doLogin()}
-              title="Login"
-              style={{margin: 'auto', marginTop: 30}}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
+          </Box>
+          <Button
+            fullWidth
+            variant="contained"
+            color="primary"
+            className={classes.submit}
+            type="submit"
+          >
+            {loading ? (
+              <CircularProgress color="inherit" size={24} thickness={6} />
+            ) : (
+              'Sign In'
+            )}
+          </Button>
+          <Grid container spacing={1}>
+            <Grid item xs>
+              <Link href="#" variant="body2">
+                Forgot password?
+              </Link>
+            </Grid>
+            <Grid item>
+              <Link
+                href="mailto:support@khula.co.za?subject=Supplier%20Registration"
+                variant="body2"
+              >
+                {"Don't have an account? Email support@khula.co.za"}
+              </Link>
+            </Grid>
+          </Grid>
+        </form>
+      </Paper>
+      <Box mt={8}>
+        <Copyright />
+      </Box>
+    </Container>
+  );
+}
+
+function Copyright() {
+  return (
+    <Typography variant="body2" color="textSecondary" align="center">
+      {'Copyright © '}
+      <Link color="inherit" href="https://khula.co.za/">
+        Khula!
+      </Link>{' '}
+      {new Date().getFullYear()}
+      {'.'}
+    </Typography>
+  );
 }
