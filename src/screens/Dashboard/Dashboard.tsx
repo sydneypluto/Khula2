@@ -4,12 +4,8 @@ import Sidebar from './utils/SideBar/SideBar';
 import Header from './utils/Header/Header';
 import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
-import Accounts from './Accounts/Accounts';
 import Orders from './Orders/Orders';
-import Products from './Products/Products';
-import Farmers from './Farmers/Farmers';
 import Analytics from './Analytics/Analytics';
-import Vouchers from './Vouchers/Vouchers';
 import {Team} from 'screens/Dashboard/Team/Team';
 import Intercom from 'screens/Dashboard/utils/Intercom';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
@@ -46,16 +42,12 @@ class Dashboard extends React.Component<DashboardProps> {
           <div className={`content-section open`}>
             <Switch>
               <Route path="/" exact component={Overview} />
-              <Route path="/my-accounts" exact component={Accounts} />
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/analytics" exact component={Analytics} />
               )}
               <Route path="/customers" exact component={Customers} />
               <Route path="/orders" exact component={Orders} />
               <Route path="/quotes" exact component={Quotes} />
-              <Route path="/products" exact component={Products} />
-              <Route path="/your-farmers" exact component={Farmers} />
-              <Route path="/vouchers" exact component={Vouchers} />
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/depots" exact component={Depots} />
               )}
