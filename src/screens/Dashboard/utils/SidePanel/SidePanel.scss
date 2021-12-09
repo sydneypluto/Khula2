@@ -1,7 +1,7 @@
 @import "./Panels/Panels.scss";
 $container-height: calc(100vh - #{$header-height});
 $panel-width: 600px;
-$panel-width-wide: 1200px;
+$panel-width-wide: 800px;
 $bg-opacity: 0.2;
 
 .sidepanel-container{
