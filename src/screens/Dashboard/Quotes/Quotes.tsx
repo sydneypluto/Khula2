@@ -58,14 +58,6 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     });
   }
 
-  openQuoteDetail(quote: IFarmInputQuote) {
-    const type = {
-      panelType: ESidePanelView.QUOTE_DETAIL,
-      data: quote,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
   openCreateQuote() {
     const type = {
       panelType: ESidePanelView.CREATE_QUOTE,

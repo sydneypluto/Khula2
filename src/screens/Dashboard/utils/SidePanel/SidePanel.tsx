@@ -3,19 +3,11 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
 import Cart from './Panels/Cart/Cart';
-import {
-  IDepot,
-  IFarmInputInvoice,
-  IFarmInputQuote,
-  ISidePanel,
-  ISupplierUserProfile,
-} from 'constants/interfaces';
+import {IDepot, ISidePanel, ISupplierUserProfile} from 'constants/interfaces';
 import Invoice from './Panels/Invoice/Invoice';
 import AddTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddTeamMember';
 import EditTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember';
 import RemoveTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember';
-import OrderDetail from 'screens/Dashboard/utils/SidePanel/Panels/Orders/OrderDetail';
-import QuoteDetail from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/QuoteDetail';
 import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
@@ -50,10 +42,7 @@ const SidePanel = (props: SidePanelProps) => {
   const isOpen = sidepanel && sidepanel.open;
   const sidePanelData = sidepanel?.panelInfo?.data;
   const panelType = sidepanel?.panelInfo?.panelType;
-  const isWide =
-    panelType === ESidePanelView.ORDER_DETAIL ||
-    panelType === ESidePanelView.QUOTE_DETAIL ||
-    panelType === ESidePanelView.CREATE_QUOTE;
+  const isWide = panelType === ESidePanelView.CREATE_QUOTE;
 
   function panelTitle() {
     switch (panelType) {
@@ -70,14 +59,6 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.REMOVE_TEAM_MEMBER: {
         const teamMember = sidePanelData as ISupplierUserProfile;
         return `Remove ${teamMember.name} ${teamMember.surname}`;
-      }
-      case ESidePanelView.ORDER_DETAIL: {
-        const invoice = sidePanelData as IFarmInputInvoice;
-        return `Invoice ${invoice.invoiceNumber}`;
-      }
-      case ESidePanelView.QUOTE_DETAIL: {
-        const quote = sidePanelData as IFarmInputQuote;
-        return `Quote ${quote.quoteNumber}`;
       }
       case ESidePanelView.CREATE_QUOTE:
         return `Create Quote`;
@@ -106,10 +87,6 @@ const SidePanel = (props: SidePanelProps) => {
         return <EditTeamMember teamMember={sidePanelData} />;
       case ESidePanelView.REMOVE_TEAM_MEMBER:
         return <RemoveTeamMember teamMember={sidePanelData} />;
-      case ESidePanelView.ORDER_DETAIL:
-        return <OrderDetail invoice={sidePanelData} />;
-      case ESidePanelView.QUOTE_DETAIL:
-        return <QuoteDetail quote={sidePanelData} />;
       case ESidePanelView.CREATE_QUOTE:
         return <AddQuote />;
       case ESidePanelView.ADD_CUSTOMER:

@@ -5,8 +5,6 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {OrdersTable} from 'screens/Dashboard/Orders/OrdersTable';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
@@ -61,14 +59,6 @@ class Orders extends React.Component<OrdersProps> {
           this.setState({invoices: [], isRefreshing: false});
         });
     });
-  }
-
-  openOrderDetail(invoice: IFarmInputInvoice) {
-    const type = {
-      panelType: ESidePanelView.ORDER_DETAIL,
-      data: invoice,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
   }
 
   render() {

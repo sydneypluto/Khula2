@@ -51,8 +51,6 @@ export enum ESidePanelView {
   ADD_TEAM_MEMBER = 'add_team_member',
   EDIT_TEAM_MEMBER = 'edit_team_member',
   REMOVE_TEAM_MEMBER = 'remove_team_member',
-  ORDER_DETAIL = 'order_chat',
-  QUOTE_DETAIL = 'quote_chat',
   CREATE_QUOTE = 'add_quote',
   ADD_CUSTOMER = 'add_customer',
   ADD_DEPOT = 'add_depot',
