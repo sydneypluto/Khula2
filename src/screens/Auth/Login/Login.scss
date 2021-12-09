@@ -33,6 +33,7 @@
         .form{
             width: 50%;
             margin: 0;
+
             .input{
                 margin: 20px 0;
                 width: 100%;
@@ -62,6 +63,25 @@
                     cursor: pointer;
                 }
             }
+        }
+    }
+    .text-input-on-dark {
+        // https://mui.com/components/text-fields/#CustomizedInputs.tsx
+        & label {
+            color: white;
+        }
+
+        & fieldset {
+            border-color: white;
+        }
+
+        &:hover fieldset {
+            border-color: $khula-green;
+        }
+
+        .MuiOutlinedInput-root {
+            border-radius: 0.5rem;
+            color: white;
         }
     }
 }

@@ -2,10 +2,10 @@ import React from 'react';
 import {IRouteScreenProps} from 'constants/interfaces';
 import Banner from 'assets/images/banner.png';
 import Logo from 'assets/images/khula-logo-badge-green.svg';
-import {Input} from 'components';
 import AuthButton from '../utils/AuthButton/AuthButton';
 import NavigationService from 'services/NavigationService';
 import {apiLOGIN} from 'constants/Api';
+import TextField from '@material-ui/core/TextField';
 
 /**
  * Component displaying login screen
@@ -56,20 +56,28 @@ export default class Login extends React.Component<IRouteScreenProps> {
             anywhere
           </div>
           <div className="form animate__animated animate__fadeInUp">
-            <Input
-              onChangeText={(username) => this.setState({username})}
-              className="input"
-              placeholder="Email"
+            <TextField
+              name="email"
+              className="text-input text-input-on-dark"
+              label="Email"
+              variant="outlined"
+              value={username}
+              onChange={(e) => {
+                this.setState({username: e.target.value});
+              }}
             />
-            <Input
-              onChangeText={(password) => this.setState({password})}
-              className="input last-input"
-              placeholder="password"
+            <br />
+            <TextField
+              name="password"
+              className="text-input text-input-on-dark"
+              label="Password"
+              variant="outlined"
               type="password"
+              color="primary"
+              onChange={(e) => {
+                this.setState({password: e.target.value});
+              }}
             />
-            <div className="forgot-password">
-              <span>FORGOT PASSWORD</span>
-            </div>
             <AuthButton
               loading={loading}
               disabled={!(username.length > 0 && password.length > 0)}
