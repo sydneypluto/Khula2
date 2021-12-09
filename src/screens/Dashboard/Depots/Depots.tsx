@@ -7,6 +7,12 @@ import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {DepotsTable} from 'screens/Dashboard/Depots/DepotsTable';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import Dialog from '@material-ui/core/Dialog';
+import DialogActions from '@material-ui/core/DialogActions';
+import DialogContent from '@material-ui/core/DialogContent';
+import DialogContentText from '@material-ui/core/DialogContentText';
+import DialogTitle from '@material-ui/core/DialogTitle';
+import {NavigationService} from 'services/index';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -21,11 +27,13 @@ export class Depots extends React.Component<TeamProps> {
     depots: IDepot[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
+    depotToRemove?: IDepot;
   } = {
     isLoading: true,
     depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
+    depotToRemove: undefined,
   };
 
   componentDidMount() {
@@ -77,15 +85,31 @@ export class Depots extends React.Component<TeamProps> {
   }
 
   removeDepot(depot: IDepot) {
-    // const type = {
-    //   panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
-    //   data: depot,
-    // };
-    // raTOGGLESIDEPANEL(true, type, false);
+    this.setState({depotToRemove: depot});
+  }
+
+  confirmRemoveDepot(depot: IDepot) {
+    new Promise((resolve) => setTimeout(resolve, 1000))
+      .then(() => console.log('mock removed depot', depot))
+      .then(() => {
+        NavigationService.navigate('/');
+        setTimeout(() => NavigationService.navigate('depots'), 50);
+      })
+      .catch((err) => {
+        alert('Unable to remove depot at the moment. Please try again later.');
+        console.error(err);
+      })
+      .finally(() => this.setState({depotToRemove: undefined}));
   }
 
   render() {
-    const {depots, isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
+    const {
+      depots,
+      isLoading,
+      isRefreshing,
+      showRefreshedSnackbar,
+      depotToRemove,
+    } = this.state;
 
     return (
       <div className="orders-container page-container roboto">
@@ -119,10 +143,47 @@ export class Depots extends React.Component<TeamProps> {
             autoHideDuration={3000}
             message="Depots refreshed"
           />
+          <RemoveDepotDialog
+            open={!!depotToRemove}
+            depot={depotToRemove}
+            onConfirm={() => this.confirmRemoveDepot(depotToRemove!)}
+            onCancel={() => this.setState({depotToRemove: undefined})}
+          />
         </div>
       </div>
     );
   }
+}
+
+function RemoveDepotDialog(props: {
+  open: boolean;
+  depot?: IDepot;
+  onConfirm: () => any;
+  onCancel: () => any;
+}) {
+  return (
+    <div>
+      <Dialog open={props.open} onClose={props.onCancel}>
+        <DialogTitle>Confirm Remove Depot</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to remove {props.depot?.name} depot? You will
+            not be able to undo.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={props.onCancel}>Cancel</Button>
+          <Button
+            onClick={props.onConfirm}
+            className="warning-button"
+            autoFocus
+          >
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
 }
 
 const mapStateToProps = (state: any) => {
