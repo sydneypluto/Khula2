@@ -225,7 +225,12 @@ export const DepotsTable = (props: {
             <RefreshIcon />
           )}
         </Button>
-        <Paper className="orders-table-search-container" variant="outlined">
+        <Paper
+          className="orders-table-search-container"
+          variant="outlined"
+          // todo remove marginRight on search if filter buttons
+          style={{marginRight: '-0.2rem'}}
+        >
           <InputBase
             className="orders-table-search-input"
             placeholder="Search depots"
