@@ -139,9 +139,16 @@ export function OrderDetail(props: {
   }, [allProducts, loadAllProducts]);
 
   const handleDownload = () => {
-    const newWindow = window.open(invoice!.documentUrl, '_blank');
+    const url = createCacheAvoidingUrl(invoice!.documentUrl || ''); // todo pdf cache should be fixed on BE for all apps
+    const newWindow = window.open(url, '_blank');
     if (newWindow) newWindow.opener = null;
   };
+
+  function createCacheAvoidingUrl(url: string) {
+    const searchParamToAvoidCache = `date=${new Date().getTime()}`;
+    const appendChar = url.includes('?') ? '&' : '?';
+    return `${url}${appendChar}${searchParamToAvoidCache}`;
+  }
 
   return (
     <div

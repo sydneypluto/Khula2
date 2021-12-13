@@ -188,7 +188,7 @@ function OrderProductsTable(props: {
                 <TableCell align="right">
                   <Typography variant="body2" color="textSecondary">
                     {_NumberWithSpaces(
-                      isEditing
+                      isEditing && editIndex === index
                         ? newPrice! * newQty!
                         : order.price * order.quantity,
                     )}
