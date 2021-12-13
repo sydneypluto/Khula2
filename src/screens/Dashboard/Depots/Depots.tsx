@@ -162,27 +162,21 @@ function RemoveDepotDialog(props: {
   onCancel: () => any;
 }) {
   return (
-    <div>
-      <Dialog open={props.open} onClose={props.onCancel}>
-        <DialogTitle>Confirm Remove Depot</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            Are you sure you want to remove {props.depot?.name} depot? You will
-            not be able to undo.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={props.onCancel}>Cancel</Button>
-          <Button
-            onClick={props.onConfirm}
-            className="warning-button"
-            autoFocus
-          >
-            Remove
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </div>
+    <Dialog open={props.open} onClose={props.onCancel}>
+      <DialogTitle>Confirm Remove Depot</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to remove {props.depot?.name} depot? You will
+          not be able to undo.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={props.onCancel}>Cancel</Button>
+        <Button onClick={props.onConfirm} className="warning-button" autoFocus>
+          Remove
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 
