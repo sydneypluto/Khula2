@@ -239,6 +239,7 @@ export function QuoteDetail(props: {
   const handleDownload = () => {
     setIsDownloadingQuote(true);
     apiDownloadQuote(quoteId)
+      .then((url) => createCacheAvoidingUrl(url)) // todo pdf cache should be fixed on BE for all apps
       .then((url) => {
         const newWindow = window.open(url, '_blank');
         if (newWindow) newWindow.opener = null;
@@ -249,6 +250,12 @@ export function QuoteDetail(props: {
       })
       .then(() => setIsDownloadingQuote(false));
   };
+
+  function createCacheAvoidingUrl(url: string) {
+    const searchParamToAvoidCache = `date=${new Date().getTime()}`;
+    const appendChar = url.includes('?') ? '&' : '?';
+    return `${url}${appendChar}${searchParamToAvoidCache}`;
+  }
 
   const handleCreateOrder = () => {
     setShowCreateOrderConfirmation(false);
