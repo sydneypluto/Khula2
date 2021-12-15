@@ -13,6 +13,7 @@ import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import {Depots} from 'screens/Dashboard/Depots/Depots';
+import Depots2 from 'screens/Dashboard/Depots/Depots2';
 
 type DashboardProps = {
   history?: any;
@@ -50,6 +51,9 @@ class Dashboard extends React.Component<DashboardProps> {
               <Route path="/quotes" exact component={Quotes} />
               {this.props.user.canViewOrdersAcrossAllDepots && (
                 <Route path="/depots" exact component={Depots} />
+              )}
+              {this.props.user.canViewOrdersAcrossAllDepots && (
+                <Route path="/depots2" exact component={Depots2} />
               )}
               <Route path="/my-team" exact component={Team} />
             </Switch>
