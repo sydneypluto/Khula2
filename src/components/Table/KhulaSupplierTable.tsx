@@ -145,6 +145,7 @@ export function KhulaSupplierTable(props: {
         <Paper
           className="khula-supplier-table-search-container"
           variant="outlined"
+          style={{...(!filters?.length && {marginRight: -2})}}
         >
           <InputBase
             className="khula-supplier-table-search-input"
@@ -154,11 +155,13 @@ export function KhulaSupplierTable(props: {
           />
           <SearchIcon className="khula-supplier-table-search-icon" />
         </Paper>
-        <FilterSelect
-          filters={filters}
-          activeFilterIndexes={activeFilterIndexes}
-          onActiveFilterIndexesChange={handleFiltersUpdate}
-        />
+        {filters?.length ? (
+          <FilterSelect
+            filters={filters}
+            activeFilterIndexes={activeFilterIndexes}
+            onActiveFilterIndexesChange={handleFiltersUpdate}
+          />
+        ) : null}
       </Box>
       <TableContainer
         component={(props) => (
