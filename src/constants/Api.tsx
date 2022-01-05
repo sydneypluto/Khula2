@@ -113,8 +113,7 @@ export async function apiLOGIN(
             }
           });
         } else {
-          const error = new Error(auth.message);
-          reject(error);
+          resolve(auth);
         }
       })
       .catch((error) => {
