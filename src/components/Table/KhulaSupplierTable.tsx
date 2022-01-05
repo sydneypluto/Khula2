@@ -264,7 +264,7 @@ const filterRows = (rows: Row[], activeFilters: Filter[]) => {
   if (!activeFilters?.length) return rows;
 
   const rowIsEligible = (row: Row, activeFilters: Filter[]) => {
-    return activeFilters.some((filter) => row[filter.field] == filter.value);
+    return activeFilters.every((filter) => row[filter.field] == filter.value);
   };
 
   return rows.filter((row) => rowIsEligible(row, activeFilters));
