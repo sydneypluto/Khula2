@@ -144,10 +144,7 @@ export class Depots extends React.Component<TeamProps> {
               (depot) => this.removeDepot(depot),
             )}
             defaultSortField={'id'}
-            filters={[
-              {field: 'id', value: 10, title: 'Depot 10'},
-              {field: 'id', value: 99, title: 'Depot 99'},
-            ]}
+            filters={[]}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshDepots()}
