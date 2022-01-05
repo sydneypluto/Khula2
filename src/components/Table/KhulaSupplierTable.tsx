@@ -174,7 +174,7 @@ export function KhulaSupplierTable(props: {
                     title={header.title}
                     sortField={header.field}
                     rightAligned={header.isRightAligned}
-                    icon={getSortIcon(header.field)}
+                    icon={getSortIcon(header.sortField || header.field)}
                     onToggle={() =>
                       handleSortUpdate(header.sortField || header.field)
                     }
