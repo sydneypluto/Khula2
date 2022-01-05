@@ -89,7 +89,7 @@ export class Quotes extends React.Component<QuotesProps> {
     const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
 
     return (
-      <div className="quotes-container page-container roboto">
+      <div className="table-screen quotes-container">
         <Typography variant="h5" className="page-title">
           Quotes
         </Typography>
