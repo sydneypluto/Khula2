@@ -3,15 +3,8 @@ import {apiGETACTIVEDEPOTS} from 'constants/Api';
 import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {
-  Box,
-  Button,
-  IconButton,
-  Snackbar,
-  Tooltip,
-  Typography,
-} from '@material-ui/core';
-import {_ToTitleCase, ESidePanelView} from 'constants/index';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
@@ -19,92 +12,14 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
+import {Row, KhulaSupplierTable} from 'components/Table/KhulaSupplierTable';
 import {
-  HeaderConfig,
-  Row,
-  KhulaSupplierTable,
-} from 'components/Table/KhulaSupplierTable';
-import EditIcon from '@material-ui/icons/Edit';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+  depotTableHeaders,
+  depotTableRows,
+} from 'screens/Dashboard/Depots/DepotTableSetup';
 
 type TeamProps = {
   user: ISupplierUserProfile;
-};
-
-const depotTableHeaders: HeaderConfig[] = [
-  {
-    field: 'id',
-    title: 'Depot',
-    isSortable: true,
-    isSearchable: false,
-    isRightAligned: true,
-  },
-  {
-    field: 'name',
-    title: 'Name',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
-  {
-    field: 'contact',
-    title: 'Contact Name',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
-  {
-    field: 'phone',
-    title: 'Contact Phone',
-    isSortable: false,
-    isSearchable: false,
-    isRightAligned: false,
-  },
-  {
-    field: 'formattedAddress',
-    title: 'Address',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-    maxWidth: 200,
-  },
-  {
-    field: 'actions',
-    title: '',
-    isSortable: false,
-    isSearchable: false,
-    isRightAligned: true,
-  },
-];
-
-const depotTableRows = (
-  depots: IDepot[],
-  onEdit: (depot: IDepot) => any,
-  onRemove: (depot: IDepot) => any,
-) =>
-  depots.map((depot) => ({
-    ...depot,
-    formattedAddress: formattedDepotAddress(depot),
-    formattedLatLong: `${depot.latitude}, ${depot.longitude}`,
-    actions: (
-      <DepotRowIcons
-        onEdit={() => onEdit(depot)}
-        onRemove={() => onRemove(depot)}
-      />
-    ),
-  }));
-
-const formattedDepotAddress = (depot: IDepot) => {
-  return [
-    depot.address1,
-    depot.address2,
-    depot.address3,
-    depot.address4,
-    depot.address5,
-  ]
-    .filter((line) => !!line)
-    .map((line) => _ToTitleCase(line))
-    .join(', ');
 };
 
 /**
@@ -259,28 +174,6 @@ export class Depots extends React.Component<TeamProps> {
       </div>
     );
   }
-}
-
-function DepotRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
-  return (
-    <Box display="flex" flexDirection="row">
-      <Tooltip title="Edit depot" aria-label="edit depot">
-        <IconButton aria-label="edit depot" size="small" onClick={props.onEdit}>
-          <EditIcon fontSize="inherit" />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title="Remove depot" aria-label="remove depot">
-        <IconButton
-          aria-label="remove depot"
-          size="small"
-          onClick={props.onRemove}
-          style={{color: 'red', marginLeft: 10}}
-        >
-          <DeleteOutlineIcon fontSize="inherit" />
-        </IconButton>
-      </Tooltip>
-    </Box>
-  );
 }
 
 function RemoveDepotDialog(props: {
