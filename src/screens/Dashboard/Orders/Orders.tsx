@@ -258,7 +258,7 @@ function OrderRowIcons(props: {onSelect: () => any}) {
     <Box display="flex" flexDirection="row">
       <Tooltip title="View order" aria-label="View order">
         <IconButton
-          aria-label="view depot"
+          aria-label="view order"
           size="small"
           onClick={props.onSelect}
         >
