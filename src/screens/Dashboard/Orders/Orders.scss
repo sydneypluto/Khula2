@@ -79,6 +79,13 @@ $table-font-colour: $secondary-text;
 
     }
 
+    .farmer-avatar{
+      height: 25px;
+      width: 25px;
+      margin-right: -0.5rem;
+    }
+
+    // todo remove this css - refactored into KhulaSupplierTable
     .orders-table{
 
       .orders-table-col-heading{
