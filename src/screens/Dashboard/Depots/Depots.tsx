@@ -120,7 +120,7 @@ export class Depots extends React.Component<TeamProps> {
       depots.find((depot) => depot.id == row.id);
 
     return (
-      <div className="orders-container page-container roboto">
+      <div className="table-screen depots-container">
         <Typography variant="h5" className="page-title">
           Depots
         </Typography>
@@ -135,7 +135,7 @@ export class Depots extends React.Component<TeamProps> {
             Add Depot
           </Button>
         </Box>
-        <div className="orders-section">
+        <div className="depots-section">
           <KhulaSupplierTable
             headers={depotTableHeaders}
             rows={depotTableRows(
