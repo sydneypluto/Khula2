@@ -35,6 +35,7 @@ export type HeaderConfig = {
   searchField?: string;
   isRightAligned?: boolean;
   maxWidth?: number;
+  noWrap?: boolean;
 };
 
 export type Row = {
@@ -201,6 +202,7 @@ export function KhulaSupplierTable(props: {
                     align={header.isRightAligned ? 'right' : 'left'}
                     style={{
                       ...(header.maxWidth && {maxWidth: header.maxWidth}),
+                      ...(header.noWrap && {whiteSpace: 'nowrap'}),
                     }}
                     onClick={() =>
                       // ignores on click event for react node cells
