@@ -252,44 +252,6 @@ export interface ICartItem {
   farmer: IFarmerProfile;
 }
 
-export interface IChartItem {
-  label?: string;
-  type?: string;
-  fill?: false;
-  lineTension?: number;
-  backgroundColor?: string;
-  borderColor?: string;
-  borderCapStyle?: string;
-  borderDash?: Array<any>;
-  borderDashOffset?: number; // float
-  borderJoinStyle?: string;
-  pointBorderColor?: string;
-  pointBackgroundColor?: string;
-  pointBorderWidth?: number;
-  pointHoverRadius?: number;
-  pointHoverBackgroundColor?: string;
-  pointHoverBorderColor?: string;
-  pointHoverBorderWidth?: number;
-  pointRadius?: number;
-  pointHitRadius?: number;
-  data?: Array<number>;
-  borderWidth?: number;
-  hoverBackgroundColor?: string;
-  hoverBorderColor?: string;
-}
-
-export interface IChartDataAlias {
-  labels?: Array<string>;
-  datasets: Array<IChartItem>;
-}
-
-export interface IStatIteam {
-  title?: string;
-  image?: number | string;
-  amount?: number | string;
-  completed?: number;
-}
-
 export interface IPanelTypeInformation {
   panelType: ESidePanelView;
   data?: any;
@@ -298,17 +260,6 @@ export interface ISidePanel {
   open: boolean;
   panelInfo?: IPanelTypeInformation;
   withoutOverlay?: boolean;
-}
-export interface IFarmerFilter {
-  certification?: Array<any>;
-  farmSize?: {
-    min: number;
-    max: number;
-  };
-  landOwnership?: Array<string>;
-  province?: Array<string>;
-  produceType?: Array<any>;
-  lookingForFunding?: Boolean;
 }
 
 export interface IFarmInputInvoice {
