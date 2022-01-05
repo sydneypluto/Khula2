@@ -30,7 +30,9 @@ export type HeaderConfig = {
   field: string;
   title: string;
   isSortable?: boolean;
+  sortField?: string;
   isSearchable?: boolean;
+  searchField?: string;
   isRightAligned?: boolean;
   maxWidth?: number;
 };
@@ -172,7 +174,9 @@ export function KhulaSupplierTable(props: {
                     sortField={header.field}
                     rightAligned={header.isRightAligned}
                     icon={getSortIcon(header.field)}
-                    onToggle={() => handleSortUpdate(header.field)}
+                    onToggle={() =>
+                      handleSortUpdate(header.sortField || header.field)
+                    }
                   />
                 ) : (
                   <TableCell align={header.isRightAligned ? 'right' : 'left'}>
@@ -245,7 +249,7 @@ const searchRows = (
 
   const searchFields = headers
     .filter((header) => header.isSearchable)
-    .map((header) => header.field);
+    .map((header) => header.searchField || header.field);
 
   const rowIsEligible = (row: Row, searchTerm: string) => {
     return searchFields.some((field) =>
