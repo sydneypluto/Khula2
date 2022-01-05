@@ -8,11 +8,17 @@ import {apiGetSupportCustomers} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
-import {CustomersTable} from 'screens/Dashboard/Customers/CustomersTable';
 import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  customerTableFilters,
+  customerTableHeaders,
+  customerTableRows,
+  customerTableDefaultSortField,
+} from 'screens/Dashboard/Customers/CustomerTableSetup';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -45,7 +51,7 @@ class Customers extends React.Component<CustomersProps> {
     });
   }
 
-  refreshOrders() {
+  refreshCustomers() {
     this.setState({isRefreshing: true}, () => {
       apiGetSupportCustomers(this.props.user.userId)
         .then((customers) => {
@@ -78,6 +84,12 @@ class Customers extends React.Component<CustomersProps> {
       showRefreshedSnackbar,
     } = this.state;
 
+    const mapRowToCustomer = (row: Row) =>
+      // @ts-ignore
+      customers.find((customer) => customer.farmer.id == row.id);
+
+    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+
     return (
       <>
         <div className="customers-container page-container roboto">
@@ -99,17 +111,26 @@ class Customers extends React.Component<CustomersProps> {
                     Add customer
                   </Button>
                 </Box>
-                <CustomersTable
+                <KhulaSupplierTable
+                  headers={customerTableHeaders(isAdmin)}
+                  rows={customerTableRows(customers, (customer) => {
+                    NavigationService.navigate(
+                      `/customers/${customer.user.id}`,
+                    );
+                  })}
+                  filters={customerTableFilters}
+                  defaultSortField={customerTableDefaultSortField}
+                  defaultSortIsAscending={false}
                   isLoading={isLoading}
-                  customers={customers}
-                  onCustomerSelect={(customer) =>
-                    NavigationService.navigate(`/customers/${customer.user.id}`)
-                  }
-                  onCustomerChat={(customer) =>
-                    NavigationService.navigate(`/customers/${customer.user.id}`)
-                  }
-                  onRefresh={() => this.refreshOrders()}
                   isRefreshing={isRefreshing}
+                  onRefresh={() => this.refreshCustomers()}
+                  onRowSelect={(row) => {
+                    const customer = mapRowToCustomer(row);
+                    if (!customer) return;
+                    NavigationService.navigate(
+                      `/customers/${customer.user.id}`,
+                    );
+                  }}
                 />
                 <Snackbar
                   anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
