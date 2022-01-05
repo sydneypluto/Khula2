@@ -33,7 +33,6 @@ import {
 import SearchIcon from '@material-ui/icons/Search';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 import {GOOGLE_API_KEY} from 'constants/index';
-import Loader from 'components/Loader/Loader';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
 export default function AddQuote() {
@@ -190,7 +189,11 @@ export default function AddQuote() {
           onClick={handleQuoteCreate}
           disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
         >
-          {isCreatingQuote ? <Loader secondary /> : 'Create Quote'}
+          {isCreatingQuote ? (
+            <CircularProgress color="inherit" size={24} thickness={6} />
+          ) : (
+            'Create Quote'
+          )}
         </Button>
       </div>
       <Snackbar

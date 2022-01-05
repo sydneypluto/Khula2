@@ -1,3 +1,3 @@
-import Loader from './Loader/Loader';
+import {KhulaSupplierTable} from './Table/KhulaSupplierTable';
 
-export {Loader};
+export {KhulaSupplierTable};

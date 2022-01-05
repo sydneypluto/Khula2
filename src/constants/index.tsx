@@ -46,7 +46,6 @@ export const _IsLink = (url: string) => {
 };
 
 export enum ESidePanelView {
-  CART = 'cart',
   INVOICE = 'invoice',
   ADD_TEAM_MEMBER = 'add_team_member',
   EDIT_TEAM_MEMBER = 'edit_team_member',

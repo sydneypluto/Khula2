@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {IDepotStatistics, IRouteScreenProps} from 'constants/interfaces';
 import {
   Box,
+  CircularProgress,
   Divider,
   FormControl,
   Grid,
@@ -18,7 +19,6 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import Loader from 'components/Loader/Loader';
 import {_NumberWithSpaces} from 'constants/index';
 import {apiGetDepotStatistics} from 'constants/Api';
 
@@ -155,7 +155,7 @@ export default function Analytics(props: IRouteScreenProps) {
         </Box>
       </div>
       {!stats ? (
-        <Loader />
+        <CircularProgress color="primary" size={24} thickness={6} />
       ) : (
         <Box className="body-container">
           {/* <Typography variant="h6" gutterBottom>*/}

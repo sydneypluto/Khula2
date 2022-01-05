@@ -2,7 +2,6 @@ import React, {useState, useEffect} from 'react';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
-import Cart from './Panels/Cart/Cart';
 import {IDepot, ISidePanel, ISupplierUserProfile} from 'constants/interfaces';
 import Invoice from './Panels/Invoice/Invoice';
 import AddTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddTeamMember';
@@ -46,8 +45,6 @@ const SidePanel = (props: SidePanelProps) => {
 
   function panelTitle() {
     switch (panelType) {
-      case ESidePanelView.CART:
-        return 'Cart';
       case ESidePanelView.INVOICE:
         return 'Invoice';
       case ESidePanelView.ADD_TEAM_MEMBER:
@@ -77,8 +74,6 @@ const SidePanel = (props: SidePanelProps) => {
 
   function panelContent() {
     switch (panelType) {
-      case ESidePanelView.CART:
-        return <Cart />;
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
       case ESidePanelView.ADD_TEAM_MEMBER:
