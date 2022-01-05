@@ -96,7 +96,7 @@ export class Team extends React.Component<TeamProps> {
       team.find((teamMember) => teamMember.id == row.id);
 
     return (
-      <div className="orders-container page-container roboto">
+      <div className="table-screen teams-container">
         <Typography variant="h5" className="page-title">
           My Team
         </Typography>
