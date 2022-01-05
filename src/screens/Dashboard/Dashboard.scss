@@ -70,3 +70,18 @@
     color: $error-txt-red !important;
 }
 
+.table-screen{
+    margin:2rem;
+    margin-bottom: 100px;
+
+    .page-title{
+        margin-bottom: 1rem;
+    }
+
+    .actions-row{
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 1rem;
+    }
+}
+

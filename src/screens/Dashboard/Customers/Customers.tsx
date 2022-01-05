@@ -92,7 +92,7 @@ class Customers extends React.Component<CustomersProps> {
 
     return (
       <>
-        <div className="customers-container page-container roboto">
+        <div className="table-screen customers-container">
           <Typography variant="h5" className="page-title">
             Customers
           </Typography>
