@@ -82,7 +82,7 @@ class Orders extends React.Component<OrdersProps> {
 
     return (
       <>
-        <div className="orders-container page-container roboto">
+        <div className="table-screen orders-container">
           <Typography variant="h5" className="page-title">
             Orders
           </Typography>
