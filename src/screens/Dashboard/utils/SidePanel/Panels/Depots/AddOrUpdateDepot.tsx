@@ -40,7 +40,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
       .then(() => console.log({depot}))
       .then(() => setHasSuccessfullyCreatedDepot(true))
       .catch((err) => {
-        alert('Failed to add depot at the moment. Please try again later');
+        alert('Failed to update depot at the moment. Please try again later');
         console.error('Failed to add depot', err);
       })
       .finally(() => {
