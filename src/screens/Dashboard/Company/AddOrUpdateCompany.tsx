@@ -12,6 +12,7 @@ import {Controller, useForm} from 'react-hook-form';
 import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
 import {apiUploadFile} from 'constants/Api';
 import IconButton from '@material-ui/core/IconButton';
+import Autocomplete from '@material-ui/lab/Autocomplete';
 
 export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
@@ -179,6 +180,46 @@ export function AddOrUpdateCompany(props: {
               )}
               rules={{
                 required: 'City required',
+              }}
+            />
+            <Controller
+              name="province"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <Autocomplete
+                  id="provinces"
+                  disableClearable
+                  options={[
+                    'Eastern Cape',
+                    'Free State',
+                    'Gauteng',
+                    'KwaZulu-Natal',
+                    'Limpopo',
+                    'Mpumalanga',
+                    'Northern Cape',
+                    'North West',
+                    'Western Cape',
+                  ]}
+                  getOptionLabel={(province: string) => province}
+                  size="small"
+                  value={value}
+                  onChange={(event, depot) => onChange(depot)}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      className="input"
+                      label="Province"
+                      variant="outlined"
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={isLoading}
+                      size="medium"
+                    />
+                  )}
+                />
+              )}
+              rules={{
+                required: 'Province required',
               }}
             />
             <Controller

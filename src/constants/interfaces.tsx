@@ -140,7 +140,7 @@ export interface ICompanyProfile {
   addressLine1?: string;
   addressLine2?: string;
   city?: string;
-  province?: string; // todo
+  province?: string;
   areaCode?: string;
 }
 export interface IProductDetails {
