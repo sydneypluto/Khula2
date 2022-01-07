@@ -20,6 +20,7 @@ import {
 
 type TeamProps = {
   user: ISupplierUserProfile;
+  hideTitle?: boolean;
 };
 
 /**
@@ -121,9 +122,11 @@ export class Depots extends React.Component<TeamProps> {
 
     return (
       <div className="table-screen depots-container">
-        <Typography variant="h5" className="page-title">
-          Depots
-        </Typography>
+        {!this.props.hideTitle && (
+          <Typography variant="h5" className="page-title">
+            Depots
+          </Typography>
+        )}
         <Box className="actions-row">
           <Button
             variant="outlined"
