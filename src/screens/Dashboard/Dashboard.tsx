@@ -6,13 +6,11 @@ import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
 import Orders from './Orders/Orders';
 import Analytics from './Analytics/Analytics';
-import {Team} from 'screens/Dashboard/Team/Team';
 import Intercom from 'screens/Dashboard/utils/Intercom';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
-import Depots2 from 'screens/Dashboard/Depots/Depots';
 import Company from 'screens/Dashboard/Company/Company';
 
 type DashboardProps = {
@@ -49,10 +47,10 @@ class Dashboard extends React.Component<DashboardProps> {
               <Route path="/customers" exact component={Customers} />
               <Route path="/orders" exact component={Orders} />
               <Route path="/quotes" exact component={Quotes} />
-              {this.props.user.canViewOrdersAcrossAllDepots && (
-                <Route path="/depots" exact component={Depots2} />
-              )}
-              <Route path="/my-team" exact component={Team} />
+              {/* {this.props.user.canViewOrdersAcrossAllDepots && (*/}
+              {/*  <Route path="/depots" exact component={Depots2} />*/}
+              {/* )}*/}
+              {/* <Route path="/my-team" exact component={Team} />*/}
               <Route path="/company" exact component={Company} />
             </Switch>
           </div>

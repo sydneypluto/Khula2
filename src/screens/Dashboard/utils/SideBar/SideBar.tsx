@@ -23,13 +23,11 @@ import {connect} from 'react-redux';
 import AssessmentIcon from '@material-ui/icons/Assessment';
 import DescriptionIcon from '@material-ui/icons/Description';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
-import PeopleIcon from '@material-ui/icons/People';
 import PieChartIcon from '@material-ui/icons/PieChart';
 import EmailIcon from '@material-ui/icons/Email';
 import PhoneIcon from '@material-ui/icons/Phone';
 import AccountBoxIcon from '@material-ui/icons/AccountBox';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
-import LocationOnIcon from '@material-ui/icons/LocationOn';
 import BusinessIcon from '@material-ui/icons/Business';
 import {NavLink} from 'react-router-dom';
 
@@ -140,18 +138,18 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Quotes'}
               icon={<DescriptionIcon />}
             />
-            {user.canViewOrdersAcrossAllDepots && (
-              <DrawerListItem
-                to={'/depots'}
-                title={'Depots'}
-                icon={<LocationOnIcon />}
-              />
-            )}
-            <DrawerListItem
-              to={'/my-team'}
-              title={'My Team'}
-              icon={<PeopleIcon />}
-            />
+            {/* {user.canViewOrdersAcrossAllDepots && (*/}
+            {/*  <DrawerListItem*/}
+            {/*    to={'/depots'}*/}
+            {/*    title={'Depots'}*/}
+            {/*    icon={<LocationOnIcon />}*/}
+            {/*  />*/}
+            {/* )}*/}
+            {/* <DrawerListItem*/}
+            {/*  to={'/my-team'}*/}
+            {/*  title={'My Team'}*/}
+            {/*  icon={<PeopleIcon />}*/}
+            {/* />*/}
             <DrawerListItem
               to={'/company'}
               title={'Company'}
