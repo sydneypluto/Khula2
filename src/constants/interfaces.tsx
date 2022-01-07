@@ -89,6 +89,7 @@ export interface ISupplierUserProfile {
   canViewOrdersAcrossAllDepots: boolean;
   statistics: ISupplierUserProfileStats;
   userId: string;
+  company?: ICompanyProfile;
 }
 
 export interface ISupplierUserProfileStats {
@@ -134,11 +135,13 @@ export interface ISupplierUserInput {
 export interface ICompanyProfile {
   id: number;
   name: string;
+  image?: string; // todo
   location?: string;
-  image?: string;
-  deliveryAddress?: string;
-  invoiceAddress?: string;
-  buyerType?: number;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  province?: string; // todo
+  areaCode?: string;
 }
 export interface IProductDetails {
   id: number;

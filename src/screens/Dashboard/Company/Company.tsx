@@ -4,13 +4,8 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETTEAM} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
-import AddIcon from '@material-ui/icons/Add';
-import {Box, Button, Snackbar, Typography} from '@material-ui/core';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
-import {
-  teamTableHeaders,
-  teamTableRows,
-} from 'screens/Dashboard/Team/TeamTableSetup';
+import {Typography} from '@material-ui/core';
+import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -89,55 +84,12 @@ export class Company extends React.Component<TeamProps> {
   }
 
   render() {
-    const {team, isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
-
-    const mapRowToTeamMember = (row: Row) =>
-      // @ts-ignore
-      team.find((teamMember) => teamMember.id == row.id);
-
     return (
       <div className="table-screen company-container">
         <Typography variant="h5" className="page-title">
           My Company
         </Typography>
-        <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addMember()}
-            size="small"
-            color={'primary'}
-          >
-            Add Team Member
-          </Button>
-        </Box>
-        <div className="orders-section">
-          <KhulaSupplierTable
-            headers={teamTableHeaders}
-            rows={teamTableRows(
-              team,
-              (teamMember) => this.editTeamMember(teamMember),
-              (teamMember) => this.removeTeamMember(teamMember),
-            )}
-            defaultSortField={'name'}
-            filters={[]}
-            isLoading={isLoading}
-            isRefreshing={isRefreshing}
-            onRefresh={() => this.refreshTeamMembers()}
-            onRowSelect={(row: any) => {
-              const teamMember = mapRowToTeamMember(row);
-              if (!teamMember) return;
-              this.editTeamMember(teamMember);
-            }}
-          />
-          <Snackbar
-            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-            open={showRefreshedSnackbar}
-            onClose={() => this.setState({showRefreshedSnackbar: false})}
-            autoHideDuration={3000}
-            message="Team refreshed"
-          />
-        </div>
+        <AddOrUpdateCompany company={this.props?.user?.company} />
       </div>
     );
   }
