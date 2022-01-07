@@ -1,0 +1,152 @@
+import React from 'react';
+import {ESidePanelView} from 'constants/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {apiGETTEAM} from 'constants/Api';
+import {connect} from 'react-redux';
+import {ISupplierUserProfile} from 'constants/interfaces';
+import AddIcon from '@material-ui/icons/Add';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  teamTableHeaders,
+  teamTableRows,
+} from 'screens/Dashboard/Team/TeamTableSetup';
+
+type TeamProps = {
+  user: ISupplierUserProfile;
+};
+
+/**
+ * Component used to display team members
+ */
+export class Company extends React.Component<TeamProps> {
+  state: {
+    isLoading: boolean;
+    team: ISupplierUserProfile[];
+    isRefreshing: boolean;
+    showRefreshedSnackbar: boolean;
+  } = {
+    isLoading: true,
+    team: [],
+    isRefreshing: false,
+    showRefreshedSnackbar: false,
+  };
+
+  addMember() {
+    const type = {
+      panelType: ESidePanelView.ADD_TEAM_MEMBER,
+      data: {},
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  componentDidMount() {
+    this.setState({isLoading: true}, () => {
+      apiGETTEAM()
+        .then((team: ISupplierUserProfile[]) => {
+          this.setState({team, isLoading: false});
+        })
+        .catch((err) => {
+          alert('Error loading team members');
+          console.error(err);
+          this.setState({team: [], isLoading: false});
+        });
+    });
+  }
+
+  refreshTeamMembers() {
+    this.setState({isRefreshing: true}, () => {
+      apiGETTEAM()
+        .then((team: ISupplierUserProfile[]) => {
+          this.setState({
+            team,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
+        })
+        .catch((err) => {
+          alert('Error loading team members');
+          console.error(err);
+          this.setState({team: [], isRefreshing: false});
+        });
+    });
+  }
+
+  editTeamMember(teamMember: ISupplierUserProfile) {
+    const type = {
+      panelType: ESidePanelView.EDIT_TEAM_MEMBER,
+      data: teamMember,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  removeTeamMember(teamMember: ISupplierUserProfile) {
+    const type = {
+      panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
+      data: teamMember,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  render() {
+    const {team, isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
+
+    const mapRowToTeamMember = (row: Row) =>
+      // @ts-ignore
+      team.find((teamMember) => teamMember.id == row.id);
+
+    return (
+      <div className="table-screen company-container">
+        <Typography variant="h5" className="page-title">
+          My Company
+        </Typography>
+        <Box className="actions-row">
+          <Button
+            variant="outlined"
+            startIcon={<AddIcon />}
+            onClick={() => this.addMember()}
+            size="small"
+            color={'primary'}
+          >
+            Add Team Member
+          </Button>
+        </Box>
+        <div className="orders-section">
+          <KhulaSupplierTable
+            headers={teamTableHeaders}
+            rows={teamTableRows(
+              team,
+              (teamMember) => this.editTeamMember(teamMember),
+              (teamMember) => this.removeTeamMember(teamMember),
+            )}
+            defaultSortField={'name'}
+            filters={[]}
+            isLoading={isLoading}
+            isRefreshing={isRefreshing}
+            onRefresh={() => this.refreshTeamMembers()}
+            onRowSelect={(row: any) => {
+              const teamMember = mapRowToTeamMember(row);
+              if (!teamMember) return;
+              this.editTeamMember(teamMember);
+            }}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showRefreshedSnackbar}
+            onClose={() => this.setState({showRefreshedSnackbar: false})}
+            autoHideDuration={3000}
+            message="Team refreshed"
+          />
+        </div>
+      </div>
+    );
+  }
+}
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+
+export default connect(mapStateToProps)(Company);

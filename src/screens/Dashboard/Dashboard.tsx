@@ -13,6 +13,7 @@ import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import Depots2 from 'screens/Dashboard/Depots/Depots';
+import {Company} from 'screens/Dashboard/Company/Company';
 
 type DashboardProps = {
   history?: any;
@@ -52,6 +53,7 @@ class Dashboard extends React.Component<DashboardProps> {
                 <Route path="/depots" exact component={Depots2} />
               )}
               <Route path="/my-team" exact component={Team} />
+              <Route path="/company" exact component={Company} />
             </Switch>
           </div>
           <div className="right-sidebar-section">

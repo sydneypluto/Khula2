@@ -30,6 +30,7 @@ import PhoneIcon from '@material-ui/icons/Phone';
 import AccountBoxIcon from '@material-ui/icons/AccountBox';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import LocationOnIcon from '@material-ui/icons/LocationOn';
+import BusinessIcon from '@material-ui/icons/Business';
 import {NavLink} from 'react-router-dom';
 
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -150,6 +151,11 @@ class Sidebar extends React.Component<SidebarProps> {
               to={'/my-team'}
               title={'My Team'}
               icon={<PeopleIcon />}
+            />
+            <DrawerListItem
+              to={'/company'}
+              title={'Company'}
+              icon={<BusinessIcon />}
             />
           </List>
           <Divider />
