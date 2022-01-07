@@ -13,7 +13,7 @@ import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import Depots2 from 'screens/Dashboard/Depots/Depots';
-import {Company} from 'screens/Dashboard/Company/Company';
+import Company from 'screens/Dashboard/Company/Company';
 
 type DashboardProps = {
   history?: any;

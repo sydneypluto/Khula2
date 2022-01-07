@@ -5,6 +5,17 @@
         padding-top: 2rem;
         padding-bottom: 2rem;
         width: 25rem;
+
+        .company-picture-container{
+            display: flex;
+            justify-content: center;
+            padding-bottom: 1rem;
+
+            .avatar{
+                width: 100px;
+                height: 100px;
+            }
+        }
     }
 
     .btns-row{

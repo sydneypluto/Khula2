@@ -135,7 +135,7 @@ export interface ISupplierUserInput {
 export interface ICompanyProfile {
   id: number;
   name: string;
-  image?: string; // todo
+  image?: string;
   location?: string;
   addressLine1?: string;
   addressLine2?: string;

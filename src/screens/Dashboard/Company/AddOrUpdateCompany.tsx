@@ -1,5 +1,7 @@
 import React, {useState} from 'react';
 import {
+  Avatar,
+  Box,
   Button,
   CircularProgress,
   Paper,
@@ -7,9 +9,14 @@ import {
   TextField,
 } from '@material-ui/core';
 import {Controller, useForm} from 'react-hook-form';
-import {ICompanyProfile} from 'constants/interfaces';
+import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
+import {apiUploadFile} from 'constants/Api';
+import IconButton from '@material-ui/core/IconButton';
 
-export function AddOrUpdateCompany(props: {company?: ICompanyProfile}) {
+export function AddOrUpdateCompany(props: {
+  user: ISupplierUserProfile;
+  company?: ICompanyProfile;
+}) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ICompanyProfile>({
     defaultValues: props?.company,
@@ -18,6 +25,7 @@ export function AddOrUpdateCompany(props: {company?: ICompanyProfile}) {
   const [showUpdateSuccessSnackbar, setShowUpdateSuccessSnackbar] = useState(
     false,
   );
+  const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
 
   const isAdding = !props.company;
   const isUpdating = !isAdding;
@@ -38,11 +46,65 @@ export function AddOrUpdateCompany(props: {company?: ICompanyProfile}) {
       });
   };
 
+  const uploadImage = (event: any) => {
+    const image = event?.target?.files?.[0];
+    if (!image) return;
+
+    const fileExtension = image.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `${new Date().getTime()}_${
+      props.user.userId
+    }_profile.${fileExtension}`;
+
+    setIsUploadingProfileImage(true);
+    return apiUploadFile(image, fileKey)
+      .catch((error) => {
+        alert('Error uploading image. Please try again later');
+        console.error(error);
+        throw error;
+      })
+      .finally(() => setIsUploadingProfileImage(false));
+  };
+
   return (
     <Paper variant="outlined" className="form-outer-container">
       <div className="generic-form-container">
         <div className="form-container">
           <form className="form" onSubmit={handleSubmit(onSubmit)}>
+            <Controller
+              name="image"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <Box className="company-picture-container">
+                  <IconButton
+                    component="label"
+                    className="company-picture-upload-button"
+                    size="medium"
+                    disabled={isUploadingProfileImage}
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => {
+                        uploadImage(event)?.then(onChange);
+                      }}
+                    />
+                    <div className="avatar-container">
+                      {isUploadingProfileImage ? (
+                        <CircularProgress
+                          color={'primary'}
+                          size={20}
+                          thickness={6}
+                          className={'avatar'}
+                        />
+                      ) : (
+                        <Avatar src={value} className={'avatar'} />
+                      )}
+                    </div>
+                  </IconButton>
+                </Box>
+              )}
+            />
             <Controller
               name="name"
               control={control}

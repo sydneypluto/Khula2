@@ -7,14 +7,14 @@ import {ISupplierUserProfile} from 'constants/interfaces';
 import {Typography} from '@material-ui/core';
 import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
 
-type TeamProps = {
+type CompanyProps = {
   user: ISupplierUserProfile;
 };
 
 /**
  * Component used to display team members
  */
-export class Company extends React.Component<TeamProps> {
+class Company extends React.Component<CompanyProps> {
   state: {
     isLoading: boolean;
     team: ISupplierUserProfile[];
@@ -84,12 +84,13 @@ export class Company extends React.Component<TeamProps> {
   }
 
   render() {
+    const user = this.props.user;
     return (
       <div className="table-screen company-container">
         <Typography variant="h5" className="page-title">
           My Company
         </Typography>
-        <AddOrUpdateCompany company={this.props?.user?.company} />
+        <AddOrUpdateCompany user={user} company={user.company} />
       </div>
     );
   }
