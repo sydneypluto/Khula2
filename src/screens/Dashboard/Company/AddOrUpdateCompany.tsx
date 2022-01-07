@@ -253,7 +253,7 @@ export function AddOrUpdateCompany(props: {
                 {isLoading ? (
                   <CircularProgress color={'primary'} size={24} thickness={6} />
                 ) : (
-                  'Update Company'
+                  'Update'
                 )}
               </Button>
             </div>
