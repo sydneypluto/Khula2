@@ -26,7 +26,7 @@ import {
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {
   apiCreateQuote,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGetNearestDepots,
   apiSearchFarmers,
 } from 'constants/Api';
@@ -58,7 +58,7 @@ export default function AddQuote() {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary()
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');

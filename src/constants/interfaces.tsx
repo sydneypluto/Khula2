@@ -381,9 +381,12 @@ export interface IFarmInputProduct {
   measurement: string;
   grade: string;
   isActive: boolean;
-  activeIngredient: string;
+  activeIngredient?: string;
   tradeName: string;
-  image: string;
+  image?: string;
+  productType: string;
+  labelLink?: string;
+  subCategoryName: string;
 }
 
 export interface IInputMessage {

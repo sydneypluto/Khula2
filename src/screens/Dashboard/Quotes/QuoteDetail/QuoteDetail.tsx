@@ -33,7 +33,7 @@ import {
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
   apiGETDEPOTQUOTE,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
@@ -133,7 +133,7 @@ export function QuoteDetail(props: {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary()
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');

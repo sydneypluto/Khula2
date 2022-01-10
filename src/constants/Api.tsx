@@ -1088,7 +1088,9 @@ export async function apiSENDREPLACEMENTORDERMESSAGE(
  * Api to get all input products
  * @return {Promise}
  */
-export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
+export async function apiGetInputProductsSummary(): Promise<
+  IFarmInputProduct[]
+> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1105,6 +1107,46 @@ export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
                         image
                     } 
                 }`;
+      const variables = {};
+      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+        .then((products: IFarmInputProduct[]) => {
+          resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+/**
+ * Api to get all input products
+ * @return {Promise}
+ */
+export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+              farmInputProducts{
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryName
+              } 
+          }`;
       const variables = {};
       graphqlRequestHandler('farmInputProducts', query, variables, headers)
         .then((products: IFarmInputProduct[]) => {

@@ -14,7 +14,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
   apiGETDEPOTORDER,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -104,7 +104,7 @@ export function OrderDetail(props: {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary()
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
