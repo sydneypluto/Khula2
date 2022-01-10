@@ -29,6 +29,7 @@ import PhoneIcon from '@material-ui/icons/Phone';
 import AccountBoxIcon from '@material-ui/icons/AccountBox';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import BusinessIcon from '@material-ui/icons/Business';
+import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import {NavLink} from 'react-router-dom';
 
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -127,6 +128,11 @@ class Sidebar extends React.Component<SidebarProps> {
               to={'/customers'}
               title={'Customers'}
               icon={<AccountBoxIcon />}
+            />
+            <DrawerListItem
+              to={'/products'}
+              title={'Products'}
+              icon={<ShoppingCartIcon />}
             />
             <DrawerListItem
               to={'/orders'}
