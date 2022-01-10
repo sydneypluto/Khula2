@@ -155,7 +155,9 @@ export default function Analytics(props: IRouteScreenProps) {
         </Box>
       </div>
       {!stats ? (
-        <CircularProgress color="primary" size={24} thickness={6} />
+        <Box pt={2} display="flex" justifyContent="center">
+          <CircularProgress color="primary" size={24} thickness={6} />
+        </Box>
       ) : (
         <Box className="body-container">
           {/* <Typography variant="h6" gutterBottom>*/}
