@@ -2,7 +2,12 @@ import React, {useState, useEffect} from 'react';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
-import {IDepot, ISidePanel, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IDepot,
+  IFarmInputProduct,
+  ISidePanel,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import Invoice from './Panels/Invoice/Invoice';
 import AddTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddTeamMember';
 import EditTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember';
@@ -12,9 +17,12 @@ import CloseIcon from '@material-ui/icons/Close';
 import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
 import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddCustomer';
 import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
+import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
+
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
+  user: ISupplierUserProfile;
 };
 
 const SidePanel = (props: SidePanelProps) => {
@@ -67,6 +75,12 @@ const SidePanel = (props: SidePanelProps) => {
         const depot = sidePanelData as IDepot;
         return `Update Depot: ${depot.name}`;
       }
+      case ESidePanelView.ADD_PRODUCT:
+        return `Add Product`;
+      case ESidePanelView.EDIT_PRODUCT: {
+        const product = sidePanelData as IFarmInputProduct;
+        return `Update Product: ${product.name}`;
+      }
       default:
         return null;
     }
@@ -90,6 +104,10 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddOrUpdateDepot />;
       case ESidePanelView.EDIT_DEPOT:
         return <AddOrUpdateDepot depot={sidePanelData} />;
+      case ESidePanelView.ADD_PRODUCT:
+        return <AddOrUpdateProduct user={props.user} />;
+      case ESidePanelView.EDIT_PRODUCT:
+        return <AddOrUpdateProduct user={props.user} product={sidePanelData} />;
       default:
         return null;
     }
@@ -134,6 +152,7 @@ const SidePanel = (props: SidePanelProps) => {
 const mapStateToProps = (state: any) => {
   return {
     sidepanel: state.sidepanel,
+    user: state.user,
   };
 };
 export default connect(mapStateToProps)(SidePanel);

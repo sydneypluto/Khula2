@@ -15,6 +15,8 @@ import {
   productTableHeaders,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
+import {ESidePanelView} from 'constants/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -71,19 +73,19 @@ export class Products extends React.Component<ProductsProps> {
   }
 
   addProduct() {
-    // const type = {
-    //   panelType: ESidePanelView.ADD_DEPOT,
-    //   data: {},
-    // };
-    // raTOGGLESIDEPANEL(true, type, false);
+    const type = {
+      panelType: ESidePanelView.ADD_PRODUCT,
+      data: {},
+    };
+    raTOGGLESIDEPANEL(true, type, false);
   }
 
   editProduct(product: IFarmInputProduct) {
-    // const type = {
-    //   panelType: ESidePanelView.EDIT_DEPOT,
-    //   data: product,
-    // };
-    // raTOGGLESIDEPANEL(true, type, false);
+    const type = {
+      panelType: ESidePanelView.EDIT_PRODUCT,
+      data: product,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
   }
 
   removeProduct(product: IFarmInputProduct) {
