@@ -174,6 +174,7 @@ export function KhulaSupplierTable(props: {
               {headers.map((header) =>
                 header.isSortable ? (
                   <SortableTableCell
+                    key={header.field}
                     title={header.title}
                     sortField={header.field}
                     rightAligned={header.isRightAligned}
@@ -183,7 +184,10 @@ export function KhulaSupplierTable(props: {
                     }
                   />
                 ) : (
-                  <TableCell align={header.isRightAligned ? 'right' : 'left'}>
+                  <TableCell
+                    key={header.field}
+                    align={header.isRightAligned ? 'right' : 'left'}
+                  >
                     {header.title}
                   </TableCell>
                 ),
