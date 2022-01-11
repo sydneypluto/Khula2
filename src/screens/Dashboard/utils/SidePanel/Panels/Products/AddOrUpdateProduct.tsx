@@ -17,10 +17,10 @@ import {apiUploadFile} from 'constants/Api';
 
 type ProductInput = {
   name: string;
-  price: number; // todo form might pass price through as string - it does
+  price: number;
   category: string; // todo does category come from predefined options?
   stockCode: string;
-  size: number; // todo form might pass size through as string - it does
+  size: number;
   measurement: string; // todo does measurement come from predefined options?
   productType: string; // todo what is product type?
   image?: string;
@@ -214,7 +214,7 @@ export default function AddOrUpdateProduct(props: {
                 variant="outlined"
                 type="number"
                 value={value}
-                onChange={onChange}
+                onChange={(value) => onChange(parseFloat(value.target.value))}
                 error={!!error}
                 helperText={error ? error.message : null}
                 disabled={isLoading}
@@ -272,7 +272,7 @@ export default function AddOrUpdateProduct(props: {
                 variant="outlined"
                 type="number"
                 value={value}
-                onChange={onChange}
+                onChange={(value) => onChange(parseFloat(value.target.value))}
                 error={!!error}
                 helperText={error ? error.message : null}
                 disabled={isLoading}
