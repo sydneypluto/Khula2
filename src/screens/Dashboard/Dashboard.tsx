@@ -54,6 +54,9 @@ class Dashboard extends React.Component<DashboardProps> {
               {/* )}*/}
               {/* <Route path="/my-team" exact component={Team} />*/}
               <Route path="/company" exact component={Company} />
+              {this.props.user.canViewOrdersAcrossAllDepots && (
+                <Route path="/invite" exact component={Company} />
+              )}
             </Switch>
           </div>
           <div className="right-sidebar-section">

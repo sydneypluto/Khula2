@@ -30,6 +30,7 @@ import AccountBoxIcon from '@material-ui/icons/AccountBox';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import BusinessIcon from '@material-ui/icons/Business';
 import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
+import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import {NavLink} from 'react-router-dom';
 
 const aeciLogo = require('assets/images/aeci_logo.png');
@@ -161,6 +162,13 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Company'}
               icon={<BusinessIcon />}
             />
+            {user.canViewOrdersAcrossAllDepots && (
+              <DrawerListItem
+                to={'/invite'}
+                title={'Invite'}
+                icon={<PersonAddIcon />}
+              />
+            )}
           </List>
           <Divider />
           <List className={'drawer-list'}>
