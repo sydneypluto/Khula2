@@ -1,0 +1,25 @@
+.invite-supplier-stepper-container{
+  display: flex;
+  flex-direction: column;
+
+  .stepper-container{
+    margin-bottom: 1rem;
+  }
+
+  .step-content-container{
+    flex: 1;
+    padding: 2rem;
+
+    .step-content{
+      margin-bottom: 1rem;
+      min-height: 16rem;
+    }
+  }
+
+  .btn-row{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+}

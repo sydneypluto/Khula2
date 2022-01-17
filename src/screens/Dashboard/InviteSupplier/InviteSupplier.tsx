@@ -1,0 +1,56 @@
+import React from 'react';
+import {
+  IFarmInputInvoice,
+  IRouteScreenProps,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import {apiGETDEPOTORDERS} from 'constants/Api';
+import {Typography} from '@material-ui/core';
+import {connect} from 'react-redux';
+import {InviteSupplierStepper} from 'screens/Dashboard/InviteSupplier/InviteSupplierStepper';
+
+type InviteProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
+
+class InviteSupplier extends React.Component<InviteProps> {
+  state: {
+    isLoading: boolean;
+  } = {
+    isLoading: true,
+  };
+
+  componentDidMount() {
+    this.setState({isLoading: true}, () => {
+      apiGETDEPOTORDERS(10)
+        .then((invoices: IFarmInputInvoice[]) => {
+          this.setState({invoices, isLoading: false});
+        })
+        .catch((err) => {
+          alert('Error loading depot orders');
+          console.error(err);
+          this.setState({invoices: [], isLoading: false});
+        });
+    });
+  }
+
+  render() {
+    // const {isLoading} = this.state;
+
+    return (
+      <div className="table-screen invite-supplier-container">
+        <Typography variant="h5" className="page-title">
+          Invite Supplier
+        </Typography>
+        <InviteSupplierStepper />
+      </div>
+    );
+  }
+}
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(InviteSupplier);
