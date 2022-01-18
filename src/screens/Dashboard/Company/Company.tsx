@@ -1,7 +1,4 @@
 import React from 'react';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import {apiGETTEAM} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {AppBar, Tab, Tabs} from '@material-ui/core';
@@ -18,74 +15,10 @@ type CompanyProps = {
  */
 class Company extends React.Component<CompanyProps> {
   state: {
-    isLoading: boolean;
-    team: ISupplierUserProfile[];
-    isRefreshing: boolean;
-    showRefreshedSnackbar: boolean;
     tabIndex: number;
   } = {
-    isLoading: true,
-    team: [],
-    isRefreshing: false,
-    showRefreshedSnackbar: false,
     tabIndex: 0,
   };
-
-  addMember() {
-    const type = {
-      panelType: ESidePanelView.ADD_TEAM_MEMBER,
-      data: {},
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
-  componentDidMount() {
-    this.setState({isLoading: true}, () => {
-      apiGETTEAM()
-        .then((team: ISupplierUserProfile[]) => {
-          this.setState({team, isLoading: false});
-        })
-        .catch((err) => {
-          alert('Error loading team members');
-          console.error(err);
-          this.setState({team: [], isLoading: false});
-        });
-    });
-  }
-
-  refreshTeamMembers() {
-    this.setState({isRefreshing: true}, () => {
-      apiGETTEAM()
-        .then((team: ISupplierUserProfile[]) => {
-          this.setState({
-            team,
-            isRefreshing: false,
-            showRefreshedSnackbar: true,
-          });
-        })
-        .catch((err) => {
-          alert('Error loading team members');
-          console.error(err);
-          this.setState({team: [], isRefreshing: false});
-        });
-    });
-  }
-
-  editTeamMember(teamMember: ISupplierUserProfile) {
-    const type = {
-      panelType: ESidePanelView.EDIT_TEAM_MEMBER,
-      data: teamMember,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
-  removeTeamMember(teamMember: ISupplierUserProfile) {
-    const type = {
-      panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
-      data: teamMember,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
 
   render() {
     const user = this.props.user;
