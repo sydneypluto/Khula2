@@ -173,10 +173,10 @@ function OrderProductsTable(props: {
                       size="small"
                       value={newQty}
                       type="number"
-                      InputProps={{inputProps: {min: 1}}}
+                      InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                       variant="outlined"
                       onChange={(event) =>
-                        updateQty(index, parseInt(event.target.value))
+                        updateQty(index, parseFloat(event.target.value))
                       }
                     />
                   ) : (
