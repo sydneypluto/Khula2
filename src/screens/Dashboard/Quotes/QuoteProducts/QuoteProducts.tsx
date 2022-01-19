@@ -399,7 +399,7 @@ function EditRow(props: {
   const [newQty, setNewQty] = useState<string>(lineItem.quantity.toString());
   const [newPrice, setNewPrice] = useState<string>(lineItem.price.toString());
 
-  const lineTotal = parseFloat(newPrice!) * parseInt(newQty!);
+  const lineTotal = parseFloat(newPrice!) * parseFloat(newQty!);
   const canSave =
     !!newQty &&
     !isNaN(Number(newQty)) &&
@@ -413,7 +413,7 @@ function EditRow(props: {
   };
 
   const handleSaveEdit = () => {
-    const qty = parseInt(newQty);
+    const qty = parseFloat(newQty);
     const price = parseFloat(parseFloat(newPrice).toFixed(2));
     props.onSaveEdit(newProduct, qty, price);
   };
@@ -465,7 +465,7 @@ function EditRow(props: {
           size="small"
           value={newQty}
           type="number"
-          InputProps={{inputProps: {min: 1}}}
+          InputProps={{inputProps: {min: 0.01, step: 0.01}}}
           variant="outlined"
           onChange={(event) => setNewQty(event.target.value)}
         />
