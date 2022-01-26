@@ -7,7 +7,10 @@ import {
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
-import {InviteSupplierStepper} from 'screens/Dashboard/InviteSupplier/InviteSupplierStepper';
+import {
+  InviteSupplierForm,
+  InviteSupplierFormSubmission,
+} from 'screens/Dashboard/InviteSupplier/InviteSupplierForm';
 
 type InviteProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -34,15 +37,21 @@ class InviteSupplier extends React.Component<InviteProps> {
     });
   }
 
+  handleFormSubmission(submission: InviteSupplierFormSubmission) {}
+
   render() {
-    // const {isLoading} = this.state;
+    const {isLoading} = this.state;
 
     return (
       <div className="table-screen invite-supplier-container">
         <Typography variant="h5" className="page-title">
           Invite Supplier
         </Typography>
-        <InviteSupplierStepper />
+        <InviteSupplierForm
+          user={this.props.user}
+          isLoading={isLoading}
+          onSubmit={(submission) => this.handleFormSubmission(submission)}
+        />
       </div>
     );
   }

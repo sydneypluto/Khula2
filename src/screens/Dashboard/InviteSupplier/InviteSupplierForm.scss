@@ -1,0 +1,48 @@
+.invite-supplier-form-container{
+  display: flex;
+  flex-direction: column;
+
+  .stepper-container{
+    margin-bottom: 1rem;
+  }
+
+  .step-content-container{
+    flex: 1;
+    padding: 2rem;
+    padding-top: 0;
+
+    .step-content{
+      margin-bottom: 1rem;
+      min-height: 16rem;
+    }
+  }
+
+  .generic-form-container {
+
+    .form-container{
+      width: auto;
+
+      .form{
+        margin: 0;
+
+        .company-picture-container{
+          display: flex;
+          justify-content: center;
+          padding-bottom: 1rem;
+
+          .avatar{
+            width: 80px;
+            height: 80px;
+          }
+        }
+
+        .btns-row{
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+        }
+
+      }
+    }
+  }
+}
