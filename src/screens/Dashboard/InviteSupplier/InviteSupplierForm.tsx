@@ -8,7 +8,7 @@ import {
   IDepot,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {CompanyForm} from 'screens/Dashboard/Company/AddOrUpdateCompany';
+import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
