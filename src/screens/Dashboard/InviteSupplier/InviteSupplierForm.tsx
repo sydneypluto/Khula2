@@ -6,10 +6,12 @@ import {Box, Typography} from '@material-ui/core';
 import {
   ICompanyProfile,
   IDepot,
+  ISupplierUserInput,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
+import {UserForm} from 'components/CompanyForm/UserForm';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
@@ -21,18 +23,20 @@ export type InviteSupplierFormSubmission = {
 
 export function InviteSupplierForm(props: {
   user: ISupplierUserProfile;
+  depots: IDepot[];
   isLoading: boolean;
   onSubmit: (submission: InviteSupplierFormSubmission) => any;
 }) {
-  const [activeStep, setActiveStep] = React.useState(0);
+  const [activeStep, setActiveStep] = React.useState(2);
   const [company, setCompany] = React.useState<ICompanyProfile>();
   const [depot, setDepot] = React.useState<IDepot>();
+  const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
 
   const handleReset = () => {
     setActiveStep(0);
     setCompany(undefined);
     setDepot(undefined);
-    // setAdminUser(undefined);
+    setAdminUser(undefined);
   };
 
   const handleCompanySubmit = (company: ICompanyProfile) => {
@@ -42,6 +46,11 @@ export function InviteSupplierForm(props: {
 
   const handleDepotSubmit = (depot: IDepot) => {
     setDepot(depot);
+    handleNext();
+  };
+
+  const handleAdminUserSubmit = (user: ISupplierUserInput) => {
+    setAdminUser(user);
     handleNext();
   };
 
@@ -78,6 +87,21 @@ export function InviteSupplierForm(props: {
             onCancel={handleBack}
           />
         );
+      case 2:
+        return (
+          <UserForm
+            loggedInUser={props.user}
+            depots={props.depots}
+            user={adminUser}
+            isLoading={props.isLoading}
+            submitButtonTitle={'Finish'}
+            onSubmit={handleAdminUserSubmit}
+            cancelButtonTitle={'Back'}
+            onCancel={handleBack}
+            shouldCapturePassword
+            hideDepotFields
+          />
+        );
       default:
         return <Typography>{steps[activeStep]}</Typography>;
     }
@@ -100,26 +124,6 @@ export function InviteSupplierForm(props: {
       </Stepper>
       <Box className="step-content-container">
         <Box className="step-content">{getStepContent()}</Box>
-        {/* <Box className="btn-row">*/}
-        {/*  {activeStep === steps.length ? (*/}
-        {/*    <Button variant="outlined" onClick={handleReset}>*/}
-        {/*      Reset*/}
-        {/*    </Button>*/}
-        {/*  ) : (*/}
-        {/*    <>*/}
-        {/*      <Button*/}
-        {/*        disabled={activeStep === 0}*/}
-        {/*        onClick={handleBack}*/}
-        {/*        variant="outlined"*/}
-        {/*      >*/}
-        {/*        Back*/}
-        {/*      </Button>*/}
-        {/*      <Button variant="contained" color="primary" onClick={handleNext}>*/}
-        {/*        {activeStep === steps.length - 1 ? 'Finish' : 'Next'}*/}
-        {/*      </Button>*/}
-        {/*    </>*/}
-        {/*  )}*/}
-        {/* </Box>*/}
       </Box>
     </Box>
   );

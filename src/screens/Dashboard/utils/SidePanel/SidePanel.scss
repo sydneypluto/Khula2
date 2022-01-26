@@ -267,7 +267,7 @@ $bg-opacity: 0.2;
             display: flex;
             flex-direction: column;
 
-            .MuiFormControl-root{
+            .MuiFormControl-root, .MuiFormControlLabel-root{
                 margin-bottom: 1rem;
             }
 
