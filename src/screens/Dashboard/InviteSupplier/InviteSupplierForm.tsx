@@ -9,6 +9,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
+import {DepotForm} from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
@@ -25,26 +26,32 @@ export function InviteSupplierForm(props: {
 }) {
   const [activeStep, setActiveStep] = React.useState(0);
   const [company, setCompany] = React.useState<ICompanyProfile>();
+  const [depot, setDepot] = React.useState<IDepot>();
 
   const handleReset = () => {
     setActiveStep(0);
     setCompany(undefined);
-    // setDefaultDepot(undefined);
+    setDepot(undefined);
     // setAdminUser(undefined);
   };
 
   const handleCompanySubmit = (company: ICompanyProfile) => {
     setCompany(company);
+    handleNext();
+  };
+
+  const handleDepotSubmit = (depot: IDepot) => {
+    setDepot(depot);
+    handleNext();
+  };
+
+  const handleNext = () => {
     setActiveStep((prevActiveStep) => prevActiveStep + 1);
   };
 
-  // const handleNext = () => {
-  //   setActiveStep((prevActiveStep) => prevActiveStep + 1);
-  // };
-  //
-  // const handleBack = () => {
-  //   setActiveStep((prevActiveStep) => prevActiveStep - 1);
-  // };
+  const handleBack = () => {
+    setActiveStep((prevActiveStep) => prevActiveStep - 1);
+  };
 
   const getStepContent = () => {
     switch (activeStep) {
@@ -58,6 +65,17 @@ export function InviteSupplierForm(props: {
             onSubmit={handleCompanySubmit}
             cancelButtonTitle={'Reset'}
             onCancel={handleReset}
+          />
+        );
+      case 1:
+        return (
+          <DepotForm
+            depot={depot}
+            isLoading={props.isLoading}
+            submitButtonTitle={'Next'}
+            onSubmit={handleDepotSubmit}
+            cancelButtonTitle={'Back'}
+            onCancel={handleBack}
           />
         );
       default:

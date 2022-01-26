@@ -19,10 +19,7 @@ type DepotInput = {
 };
 
 export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
-  // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control, reset} = useForm<DepotInput>({
-    defaultValues: props?.depot,
-  });
+  const [depot, setDepot] = useState(props.depot);
   const [isLoading, setIsLoading] = useState(false);
   const [
     hasSuccessfullyCreatedDepot,
@@ -32,7 +29,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
   const isAdding = !props.depot;
   const isUpdating = !isAdding;
 
-  const onSubmit = (depot: DepotInput) => {
+  const handleSubmit = (depot: DepotInput) => {
     setIsLoading(true);
     new Promise((resolve) => setTimeout(resolve, 2000))
       .then(() => isAdding && console.log('adding depot'))
@@ -46,6 +43,10 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
       .finally(() => {
         setIsLoading(false);
       });
+  };
+
+  const handleCancel = () => {
+    raTOGGLESIDEPANEL(false, null);
   };
 
   if (hasSuccessfullyCreatedDepot) {
@@ -71,7 +72,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                   variant="outlined"
                   disabled={isLoading}
                   onClick={() => {
-                    reset();
+                    setDepot(undefined);
                     setHasSuccessfullyCreatedDepot(false);
                   }}
                 >
@@ -100,9 +101,34 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
   }
 
   return (
+    <DepotForm
+      depot={depot}
+      isLoading={isLoading}
+      submitButtonTitle={isAdding ? 'Add Depot' : 'Update Depot'}
+      onSubmit={handleSubmit}
+      cancelButtonTitle={'Cancel'}
+      onCancel={handleCancel}
+    />
+  );
+}
+
+export function DepotForm(props: {
+  depot?: IDepot;
+  isLoading: boolean;
+  submitButtonTitle: string;
+  onSubmit: (depot: IDepot) => any;
+  cancelButtonTitle?: string;
+  onCancel?: () => any;
+}) {
+  // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
+  const {handleSubmit, control} = useForm<IDepot>({
+    defaultValues: props?.depot,
+  });
+
+  return (
     <div className="generic-form-container">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(onSubmit)}>
+        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
           <Controller
             name="name"
             control={control}
@@ -115,7 +141,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -135,7 +161,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -155,7 +181,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -175,7 +201,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -195,7 +221,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -215,7 +241,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
             rules={{
@@ -235,7 +261,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
           />
@@ -252,31 +278,32 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
                 onChange={onChange}
                 error={!!error}
                 helperText={error ? error.message : null}
-                disabled={isLoading}
+                disabled={props.isLoading}
               />
             )}
           />
           <div className="btns row" style={{marginTop: '1rem'}}>
-            <Button
-              className={'secondary-btn'}
-              variant="outlined"
-              onClick={() => raTOGGLESIDEPANEL(false, null)}
-            >
-              Cancel
-            </Button>
+            {props.cancelButtonTitle && (
+              <Button
+                className={'secondary-btn'}
+                variant="outlined"
+                onClick={props.onCancel}
+                disabled={props.isLoading}
+              >
+                {props.cancelButtonTitle}
+              </Button>
+            )}
             <Button
               className={'primary-btn'}
               type="submit"
               variant="outlined"
               color="primary"
-              disabled={isLoading}
+              disabled={props.isLoading}
             >
-              {isLoading ? (
+              {props.isLoading ? (
                 <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : isAdding ? (
-                'Add Depot'
               ) : (
-                'Update Depot'
+                props.submitButtonTitle
               )}
             </Button>
           </div>

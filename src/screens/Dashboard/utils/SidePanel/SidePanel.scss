@@ -270,6 +270,11 @@ $bg-opacity: 0.2;
             .MuiFormControl-root{
                 margin-bottom: 1rem;
             }
+
+            .MuiOutlinedInput-input{
+                font-size: 16px;
+                font-weight: 300;
+            }
         }
     }
 }
