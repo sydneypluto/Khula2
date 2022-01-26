@@ -9,7 +9,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
-import {DepotForm} from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
+import {DepotForm} from 'components/DepotForm/DepotForm';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
