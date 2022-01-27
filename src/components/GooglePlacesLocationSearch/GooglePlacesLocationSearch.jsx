@@ -121,6 +121,8 @@ class GooglePlacesLocationSearch extends Component {
       query: input.value,
       [`${input.name}Error`]: null,
     });
+    const value = e.target.value;
+    if (!value && this.props.onCleared) this.props.onCleared();
   }
   setFocusToSearch() {
     if (this.inputComponent) {
