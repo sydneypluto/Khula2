@@ -11,7 +11,7 @@ import {
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
-import {UserForm} from 'components/CompanyForm/UserForm';
+import {UserForm} from 'components/UserForm/UserForm';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
