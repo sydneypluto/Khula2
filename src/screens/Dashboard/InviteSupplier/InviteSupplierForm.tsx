@@ -2,7 +2,7 @@ import React from 'react';
 import Stepper from '@material-ui/core/Stepper';
 import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
-import {Box} from '@material-ui/core';
+import {Box, Button, Typography} from '@material-ui/core';
 import {
   ICompanyProfile,
   IDepot,
@@ -12,6 +12,7 @@ import {
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {UserForm} from 'components/UserForm/UserForm';
+import CheckIcon from 'components/CheckIcon/CheckIcon';
 
 const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 
@@ -27,7 +28,7 @@ export function InviteSupplierForm(props: {
   isLoading: boolean;
   onSubmit: (submission: InviteSupplierFormSubmission) => any;
 }) {
-  const [activeStep, setActiveStep] = React.useState(2);
+  const [activeStep, setActiveStep] = React.useState(3);
   const [company, setCompany] = React.useState<ICompanyProfile>();
   const [depot, setDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
@@ -78,14 +79,16 @@ export function InviteSupplierForm(props: {
         );
       case 1:
         return (
-          <DepotForm
-            depot={depot}
-            isLoading={props.isLoading}
-            submitButtonTitle={'Next'}
-            onSubmit={handleDepotSubmit}
-            cancelButtonTitle={'Back'}
-            onCancel={handleBack}
-          />
+          <Box mt={2}>
+            <DepotForm
+              depot={depot}
+              isLoading={props.isLoading}
+              submitButtonTitle={'Next'}
+              onSubmit={handleDepotSubmit}
+              cancelButtonTitle={'Back'}
+              onCancel={handleBack}
+            />
+          </Box>
         );
       case 2:
         return (
@@ -101,6 +104,10 @@ export function InviteSupplierForm(props: {
             shouldCapturePassword
             hideDepotFields
           />
+        );
+      case 3:
+        return (
+          <SuccessForm isLoading={props.isLoading} onReset={handleReset} />
         );
       default:
         throw Error('Unhandled form step: ' + activeStep);
@@ -125,6 +132,28 @@ export function InviteSupplierForm(props: {
       <Box className="step-content-container">
         <Box className="step-content">{getStepContent()}</Box>
       </Box>
+    </Box>
+  );
+}
+
+function SuccessForm(props: {isLoading: boolean; onReset: () => any}) {
+  return (
+    <Box display="flex" flexDirection="column" alignItems="center" p={3}>
+      <CheckIcon />
+      <Box mt={2} mb={4}>
+        <Typography variant="subtitle1">
+          Successfully created supplier
+        </Typography>
+      </Box>
+      <Button
+        className={'primary-btn'}
+        variant="outlined"
+        color="primary"
+        disabled={props.isLoading}
+        onClick={props.onReset}
+      >
+        Create Another Supplier
+      </Button>
     </Box>
   );
 }
