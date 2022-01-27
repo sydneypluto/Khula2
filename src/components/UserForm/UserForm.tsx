@@ -73,11 +73,13 @@ export function UserForm(props: {
     setShowPassword((prevState) => !prevState);
   };
 
-  const onSubmit = (user: ISupplierUserInput) => {
+  const onSubmit = (user: Submission) => {
     // admin default depot
     if (user.canViewOrdersAcrossAllDepots) {
       user.depotId = props.defaultDepot?.id || props.depots?.[0]?.id;
     }
+    // @ts-ignore
+    delete user.confirmPassword;
     props.onSubmit(user);
   };
 
@@ -156,6 +158,25 @@ export function UserForm(props: {
             )}
             rules={{
               required: 'Surname required',
+            }}
+          />
+          <Controller
+            name="phone"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <TextField
+                className="input"
+                label="Phone"
+                variant="outlined"
+                value={value}
+                onChange={onChange}
+                error={!!error}
+                helperText={error ? error.message : null}
+                disabled={props.isLoading}
+              />
+            )}
+            rules={{
+              required: 'Phone required',
             }}
           />
           <Controller

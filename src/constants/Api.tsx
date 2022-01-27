@@ -8,6 +8,7 @@ import {
 import NavigationService from '../services/NavigationService';
 import {
   IAuthResponse,
+  ICompanyProfile,
   IDepot,
   IDepotStatistics,
   IFarmer,
@@ -1833,6 +1834,37 @@ export async function apiCheckoutQuote(
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export type OnboardSupplierInput = ICompanyProfile & {
+  depots: IDepot[];
+  adminUser: ISupplierUserInput;
+};
+
+export async function apiOnboardSupplier(
+  input: OnboardSupplierInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: InputSupplierCompanyInput!){
+            onboardInputSupplierCompany(input: $input){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'onboardInputSupplierCompany',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
     });
   });
 }

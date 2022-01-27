@@ -500,3 +500,10 @@ export interface ISupportMessage {
   type: 'TEXT' | 'IMAGE' | 'REPLACEMENT_REQUEST';
   message: string;
 }
+
+export interface IRegion {
+  address: string;
+  latlong: string;
+  country: string;
+  province: string;
+}

@@ -7,6 +7,7 @@ import {
   IFarmInputQuoteLineItem,
   IInputQuoteAddress,
   IInputQuoteProductInput,
+  IRegion,
 } from 'constants/interfaces';
 import {
   Box,
@@ -51,7 +52,7 @@ export default function AddQuote() {
   const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
-  const [region, setRegion] = useState<Region>();
+  const [region, setRegion] = useState<IRegion>();
 
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
@@ -297,14 +298,7 @@ const emptyQuote: IFarmInputQuote = {
   isExpired: false,
 };
 
-type Region = {
-  address: string;
-  latlong: string;
-  country: string;
-  province: string;
-};
-
-async function getNearestDepot(region: Region) {
+async function getNearestDepot(region: IRegion) {
   const nearestDepots: IDepot[] = await apiGetNearestDepots(
     region.latlong.split(',')[0],
     region.latlong.split(',')[1],

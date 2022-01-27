@@ -1,10 +1,15 @@
 import React from 'react';
 import {
   IDepot,
+  IGenericResponse,
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {apiGETACTIVEDEPOTS} from 'constants/Api';
+import {
+  apiGETACTIVEDEPOTS,
+  apiOnboardSupplier,
+  OnboardSupplierInput,
+} from 'constants/Api';
 import {Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {
@@ -20,9 +25,11 @@ class InviteSupplier extends React.Component<InviteProps> {
   state: {
     isLoading: boolean;
     depots: IDepot[];
+    isSuccess: boolean;
   } = {
     isLoading: false,
     depots: [],
+    isSuccess: false,
   };
 
   componentDidMount() {
@@ -39,10 +46,32 @@ class InviteSupplier extends React.Component<InviteProps> {
     });
   }
 
-  handleFormSubmission(submission: InviteSupplierFormSubmission) {}
+  handleFormSubmission(submission: InviteSupplierFormSubmission) {
+    this.setState({isLoading: true}, () => {
+      const input: OnboardSupplierInput = {
+        ...submission.company,
+        depots: [submission.defaultDepot],
+        adminUser: submission.adminUser,
+      };
+      apiOnboardSupplier(input)
+        .then((response: IGenericResponse) => {
+          this.setState({isSuccess: response.success});
+          if (!response.success) alert(response.message);
+        })
+        .catch((err) => {
+          alert('Error creating supplier. Please try again later');
+          console.error(err);
+        })
+        .finally(() => this.setState({isLoading: false}));
+    });
+  }
+
+  handleFormReset() {
+    this.setState({isSuccess: false});
+  }
 
   render() {
-    const {isLoading, depots} = this.state;
+    const {isLoading, depots, isSuccess} = this.state;
 
     return (
       <div className="table-screen invite-supplier-container">
@@ -54,6 +83,8 @@ class InviteSupplier extends React.Component<InviteProps> {
           depots={depots}
           isLoading={isLoading}
           onSubmit={(submission) => this.handleFormSubmission(submission)}
+          isSuccess={isSuccess}
+          onReset={() => this.handleFormReset()}
         />
       </div>
     );

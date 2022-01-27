@@ -19,7 +19,7 @@ const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
 export type InviteSupplierFormSubmission = {
   company: ICompanyProfile;
   defaultDepot: IDepot;
-  adminUser: ISupplierUserProfile;
+  adminUser: ISupplierUserInput;
 };
 
 export function InviteSupplierForm(props: {
@@ -27,17 +27,20 @@ export function InviteSupplierForm(props: {
   depots: IDepot[];
   isLoading: boolean;
   onSubmit: (submission: InviteSupplierFormSubmission) => any;
+  isSuccess: boolean;
+  onReset: () => any;
 }) {
-  const [activeStep, setActiveStep] = React.useState(3);
+  const [activeStep, setActiveStep] = React.useState(1);
   const [company, setCompany] = React.useState<ICompanyProfile>();
-  const [depot, setDepot] = React.useState<IDepot>();
+  const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
 
   const handleReset = () => {
     setActiveStep(0);
     setCompany(undefined);
-    setDepot(undefined);
+    setDefaultDepot(undefined);
     setAdminUser(undefined);
+    props.onReset();
   };
 
   const handleCompanySubmit = (company: ICompanyProfile) => {
@@ -46,13 +49,22 @@ export function InviteSupplierForm(props: {
   };
 
   const handleDepotSubmit = (depot: IDepot) => {
-    setDepot(depot);
+    setDefaultDepot(depot);
     handleNext();
   };
 
   const handleAdminUserSubmit = (user: ISupplierUserInput) => {
     setAdminUser(user);
-    handleNext();
+    const submission = {
+      company: company!,
+      defaultDepot: defaultDepot!,
+      adminUser: user,
+    };
+    handleFinalSubmit(submission);
+  };
+
+  const handleFinalSubmit = (submission: InviteSupplierFormSubmission) => {
+    props.onSubmit(submission);
   };
 
   const handleNext = () => {
@@ -65,6 +77,10 @@ export function InviteSupplierForm(props: {
 
   const getStepContent = () => {
     switch (activeStep) {
+      case -1:
+        return (
+          <SuccessForm isLoading={props.isLoading} onReset={handleReset} />
+        );
       case 0:
         return (
           <CompanyForm
@@ -81,7 +97,7 @@ export function InviteSupplierForm(props: {
         return (
           <Box mt={2}>
             <DepotForm
-              depot={depot}
+              depot={defaultDepot}
               isLoading={props.isLoading}
               submitButtonTitle={'Next'}
               onSubmit={handleDepotSubmit}
@@ -104,10 +120,6 @@ export function InviteSupplierForm(props: {
             shouldCapturePassword
             hideDepotFields
           />
-        );
-      case 3:
-        return (
-          <SuccessForm isLoading={props.isLoading} onReset={handleReset} />
         );
       default:
         throw Error('Unhandled form step: ' + activeStep);

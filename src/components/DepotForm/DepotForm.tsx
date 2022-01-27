@@ -1,7 +1,15 @@
-import {IDepot} from 'constants/interfaces';
+import {IDepot, IRegion} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
-import {Button, CircularProgress, TextField} from '@material-ui/core';
+import {
+  Button,
+  CircularProgress,
+  FormControl,
+  FormHelperText,
+  TextField,
+} from '@material-ui/core';
 import React from 'react';
+import {GOOGLE_API_KEY} from 'constants/index';
+import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 
 export function DepotForm(props: {
   depot?: IDepot;
@@ -11,15 +19,39 @@ export function DepotForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
 }) {
+  type FormData = IDepot & {
+    region: IRegion;
+  };
+
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control} = useForm<IDepot>({
+  const {handleSubmit, control} = useForm<FormData>({
     defaultValues: props?.depot,
   });
+
+  const onSubmit = (data: FormData) => {
+    const addressParts = data.region.address.split(',');
+    const latitude = data.region.latlong.split(',')[0];
+    const longitude = data.region.latlong.split(',')[1];
+
+    const depot: IDepot = {
+      ...data,
+      // @ts-ignore
+      region: undefined,
+      address1: addressParts[0],
+      address2: addressParts[1],
+      address3: addressParts[2],
+      address4: addressParts[3],
+      address5: addressParts[4],
+      latitude,
+      longitude,
+    };
+    props.onSubmit(depot);
+  };
 
   return (
     <div className="generic-form-container">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
+        <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Controller
             name="name"
             control={control}
@@ -80,98 +112,28 @@ export function DepotForm(props: {
             }}
           />
           <Controller
-            name="address1"
+            name="region"
             control={control}
-            defaultValue=""
             render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 1"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
+              <FormControl error={!!error}>
+                <GooglePlacesLocationSearch
+                  placeholder="Address"
+                  queryCountries={['za']}
+                  stylesInput={{height: 46, marginLeft: 0}}
+                  googleApiKey={GOOGLE_API_KEY}
+                  value={value?.address}
+                  onSelect={(region: IRegion) => {
+                    console.log('region', region);
+                    onChange(region);
+                  }}
+                  onCleared={() => onChange(undefined)}
+                />
+                {error && <FormHelperText>{error.message}</FormHelperText>}
+              </FormControl>
             )}
             rules={{
-              required: 'Address line 1 required',
+              required: 'Address required',
             }}
-          />
-          <Controller
-            name="address2"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 2"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Address line 2 required',
-            }}
-          />
-          <Controller
-            name="address3"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 3"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Address line 3 required',
-            }}
-          />
-          <Controller
-            name="address4"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 4"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-          />
-          <Controller
-            name="address5"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 5"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
           />
           <div className="btns row" style={{marginTop: '1rem'}}>
             {props.cancelButtonTitle && (
