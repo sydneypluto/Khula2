@@ -2,7 +2,7 @@ import React from 'react';
 import Stepper from '@material-ui/core/Stepper';
 import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
-import {Box, Typography} from '@material-ui/core';
+import {Box} from '@material-ui/core';
 import {
   ICompanyProfile,
   IDepot,
@@ -103,7 +103,7 @@ export function InviteSupplierForm(props: {
           />
         );
       default:
-        return <Typography>{steps[activeStep]}</Typography>;
+        throw Error('Unhandled form step: ' + activeStep);
     }
   };
 
