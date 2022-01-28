@@ -145,7 +145,8 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         address
                         latlong
                         isActive
-                        canViewOrdersAcrossAllDepots
+                        isAdmin
+                        isKhulaAdmin
                         userId
                         depot {
                             id

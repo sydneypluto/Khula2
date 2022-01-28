@@ -86,10 +86,11 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
-  canViewOrdersAcrossAllDepots: boolean;
   statistics: ISupplierUserProfileStats;
   userId: string;
   company?: ICompanyProfile;
+  isAdmin: boolean;
+  isKhulaAdmin: boolean;
 }
 
 export interface ISupplierUserProfileStats {
@@ -130,7 +131,7 @@ export interface ISupplierUserInput {
   latlong?: string;
   isActive?: boolean;
   depotId?: number;
-  canViewOrdersAcrossAllDepots: boolean;
+  isAdmin: boolean;
 }
 export interface ICompanyProfile {
   id: number;

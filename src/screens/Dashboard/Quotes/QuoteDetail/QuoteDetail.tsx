@@ -332,7 +332,7 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          {user.canViewOrdersAcrossAllDepots && (
+          {user.isAdmin && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton
                 edge="start"

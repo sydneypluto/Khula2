@@ -86,7 +86,7 @@ export class Quotes extends React.Component<QuotesProps> {
       // @ts-ignore
       quotes.find((quote) => quote.id == row.id);
 
-    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+    const isAdmin = this.props.user.isAdmin;
 
     return (
       <div className="table-screen quotes-container">

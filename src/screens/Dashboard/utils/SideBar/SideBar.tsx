@@ -75,9 +75,7 @@ class Sidebar extends React.Component<SidebarProps> {
   render() {
     const {user} = this.props;
     const userFullName = user.name + ' ' + user.surname;
-    const depotName = user.canViewOrdersAcrossAllDepots
-      ? 'All Depots'
-      : user.depot?.name + ' Depot';
+    const depotName = user.isAdmin ? 'All Depots' : user.depot?.name + ' Depot';
     return (
       <Drawer className={'drawer'} variant="permanent">
         <Toolbar />
@@ -118,7 +116,7 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Overview'}
               icon={<AssessmentIcon />}
             />
-            {user.canViewOrdersAcrossAllDepots && (
+            {user.isAdmin && (
               <DrawerListItem
                 to={'/analytics'}
                 title={'Analytics'}
@@ -145,7 +143,7 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Quotes'}
               icon={<DescriptionIcon />}
             />
-            {/* {user.canViewOrdersAcrossAllDepots && (*/}
+            {/* {user.isAdmin && (*/}
             {/*  <DrawerListItem*/}
             {/*    to={'/depots'}*/}
             {/*    title={'Depots'}*/}
@@ -162,7 +160,7 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Company'}
               icon={<BusinessIcon />}
             />
-            {user.canViewOrdersAcrossAllDepots && (
+            {user.isAdmin && (
               <DrawerListItem
                 to={'/invite'}
                 title={'Invite'}

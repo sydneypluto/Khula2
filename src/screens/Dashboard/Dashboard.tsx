@@ -43,19 +43,19 @@ class Dashboard extends React.Component<DashboardProps> {
           <div className={`content-section open`}>
             <Switch>
               <Route path="/" exact component={Overview} />
-              {this.props.user.canViewOrdersAcrossAllDepots && (
+              {this.props.user.isAdmin && (
                 <Route path="/analytics" exact component={Analytics} />
               )}
               <Route path="/customers" exact component={Customers} />
               <Route path="/products" exact component={Products} />
               <Route path="/orders" exact component={Orders} />
               <Route path="/quotes" exact component={Quotes} />
-              {/* {this.props.user.canViewOrdersAcrossAllDepots && (*/}
+              {/* {this.props.user.isAdmin && (*/}
               {/*  <Route path="/depots" exact component={Depots2} />*/}
               {/* )}*/}
               {/* <Route path="/my-team" exact component={Team} />*/}
               <Route path="/company" exact component={Company} />
-              {this.props.user.canViewOrdersAcrossAllDepots && (
+              {this.props.user.isAdmin && (
                 <Route path="/invite" exact component={Invite} />
               )}
             </Switch>

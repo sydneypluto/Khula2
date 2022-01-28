@@ -46,9 +46,7 @@ export function UserForm(props: {
 
   const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showDepotSelect, setShowDepotSelect] = useState(
-    !props.user?.canViewOrdersAcrossAllDepots,
-  );
+  const [showDepotSelect, setShowDepotSelect] = useState(!props.user?.isAdmin);
 
   const uploadImage = (event: any) => {
     const image = event?.target?.files?.[0];
@@ -75,7 +73,7 @@ export function UserForm(props: {
 
   const onSubmit = (user: Submission) => {
     // admin default depot
-    if (user.canViewOrdersAcrossAllDepots) {
+    if (user.isAdmin) {
       user.depotId = props.defaultDepot?.id || props.depots?.[0]?.id;
     }
     // @ts-ignore
@@ -281,7 +279,7 @@ export function UserForm(props: {
           {!props.hideDepotFields && (
             <>
               <Controller
-                name="canViewOrdersAcrossAllDepots"
+                name="isAdmin"
                 control={control}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <FormControlLabel

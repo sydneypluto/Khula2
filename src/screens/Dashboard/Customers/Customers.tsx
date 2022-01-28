@@ -88,7 +88,7 @@ class Customers extends React.Component<CustomersProps> {
       // @ts-ignore
       customers.find((customer) => customer.farmer.id == row.id);
 
-    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+    const isAdmin = this.props.user.isAdmin;
 
     return (
       <>

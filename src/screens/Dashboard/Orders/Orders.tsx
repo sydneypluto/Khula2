@@ -78,7 +78,7 @@ class Orders extends React.Component<OrdersProps> {
       // @ts-ignore
       invoices.find((invoice) => invoice.id == row.id);
 
-    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+    const isAdmin = this.props.user.isAdmin;
 
     return (
       <>
