@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import Stepper from '@material-ui/core/Stepper';
 import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
@@ -30,10 +30,14 @@ export function InviteSupplierForm(props: {
   isSuccess: boolean;
   onReset: () => any;
 }) {
-  const [activeStep, setActiveStep] = React.useState(props.isSuccess ? -1 : 0);
+  const [activeStep, setActiveStep] = React.useState(0);
   const [company, setCompany] = React.useState<ICompanyProfile>();
   const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
+
+  useEffect(() => {
+    if (props.isSuccess) setActiveStep(-1);
+  }, [props.isSuccess]);
 
   const handleReset = () => {
     setActiveStep(0);
