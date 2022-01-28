@@ -30,7 +30,7 @@ export function InviteSupplierForm(props: {
   isSuccess: boolean;
   onReset: () => any;
 }) {
-  const [activeStep, setActiveStep] = React.useState(1);
+  const [activeStep, setActiveStep] = React.useState(props.isSuccess ? -1 : 0);
   const [company, setCompany] = React.useState<ICompanyProfile>();
   const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
@@ -54,6 +54,16 @@ export function InviteSupplierForm(props: {
   };
 
   const handleAdminUserSubmit = (user: ISupplierUserInput) => {
+    user.address = [
+      defaultDepot?.address1,
+      defaultDepot?.address2,
+      defaultDepot?.address3,
+      defaultDepot?.address4,
+      defaultDepot?.address5,
+    ]
+      .filter((i) => i)
+      .join(',');
+    user.latlong = defaultDepot?.latitude + ',' + defaultDepot?.longitude;
     setAdminUser(user);
     const submission = {
       company: company!,
