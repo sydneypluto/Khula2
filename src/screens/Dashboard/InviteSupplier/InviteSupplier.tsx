@@ -49,7 +49,7 @@ class InviteSupplier extends React.Component<InviteProps> {
   handleFormSubmission(submission: InviteSupplierFormSubmission) {
     this.setState({isLoading: true}, () => {
       const input: OnboardSupplierInput = {
-        ...submission.company,
+        company: submission.company,
         depots: [submission.defaultDepot],
         adminUser: submission.adminUser,
       };

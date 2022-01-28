@@ -1838,7 +1838,8 @@ export async function apiCheckoutQuote(
   });
 }
 
-export type OnboardSupplierInput = ICompanyProfile & {
+export type OnboardSupplierInput = {
+  company: ICompanyProfile;
   depots: IDepot[];
   adminUser: ISupplierUserInput;
 };
@@ -1851,18 +1852,13 @@ export async function apiOnboardSupplier(
     const variables = {input};
     return new Promise((resolve, reject) => {
       const query = `
-          mutation variables($input: InputSupplierCompanyInput!){
-            onboardInputSupplierCompany(input: $input){
+          mutation variables($input: OnboardInputSupplierInput!){
+            onboardInputSupplier(input: $input){
               success
               message
             }
           }`;
-      graphqlRequestHandler(
-        'onboardInputSupplierCompany',
-        query,
-        variables,
-        headers,
-      )
+      graphqlRequestHandler('onboardInputSupplier', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });
