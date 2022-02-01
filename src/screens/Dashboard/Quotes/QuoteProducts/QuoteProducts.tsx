@@ -88,9 +88,9 @@ function QuoteProductsTable(props: {
   ] = useState<boolean>(false);
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
 
-  const lineItemInputIds = lineItems.map((item) => item.product.id);
+  // const lineItemInputIds = lineItems.map((item) => item.product.id);
   const availableInputProducts = props.allInputProducts
-    .filter((input) => !lineItemInputIds.includes(input.id))
+    // .filter((input) => !lineItemInputIds.includes(input.id))
     .sort((a, b) => a.name.localeCompare(b.name));
   const canEdit =
     props.quote.state !== 'REJECTED' && props.quote.state !== 'ACCEPTED';
