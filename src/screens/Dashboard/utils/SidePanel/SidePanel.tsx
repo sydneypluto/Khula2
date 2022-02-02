@@ -49,6 +49,7 @@ const SidePanel = (props: SidePanelProps) => {
   const sidePanelData = sidepanel?.panelInfo?.data;
   const panelType = sidepanel?.panelInfo?.panelType;
   const isWide =
+    panelType === ESidePanelView.CREATE_QUOTE ||
     panelType === ESidePanelView.ORDER_DETAIL ||
     panelType === ESidePanelView.QUOTE_DETAIL;
 
