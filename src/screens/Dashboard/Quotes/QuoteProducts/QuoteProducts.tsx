@@ -74,9 +74,7 @@ function QuoteProductsTable(props: {
   isSubmittingQuote: boolean;
   isCreating?: boolean;
 }) {
-  const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
-    props.quote.lineItems.map((lineItem) => ({...lineItem})),
-  );
+  const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>([]);
   const [isUnsaved, setIsUnsaved] = useState<boolean>(true);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -105,6 +103,15 @@ function QuoteProductsTable(props: {
       window.onbeforeunload = () => undefined;
     };
   }, [isUnsaved]);
+
+  useEffect(() => {
+    lineItems?.forEach((lineItem) => props.onRemove(lineItem.id));
+    const newLineItems = props.quote.lineItems.map((lineItem) => ({
+      ...lineItem,
+    }));
+    setLineItems(newLineItems);
+    newLineItems?.forEach((lineItem) => props.onAdd(lineItem));
+  }, [props.quote]);
 
   const getTotal = () => {
     return lineItems.reduce(

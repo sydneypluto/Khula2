@@ -23,6 +23,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {
   IDepot,
   IFarmer,
+  IFarmInputInvoice,
   IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
@@ -31,6 +32,7 @@ import {
 } from 'constants/interfaces';
 import {
   apiCreateQuote,
+  apiGETDEPOTORDER,
   apiGETDEPOTQUOTE,
   apiGETINPUTPRODUCTS,
   apiGetNearestDepots,
@@ -120,6 +122,23 @@ export function QuoteCreate(props: {}) {
     const quoteId = query.get('quote');
     if (quoteId && !isNaN(Number(quoteId))) loadQuote(Number(quoteId));
   }, [query.get('quote'), loadQuote]);
+
+  const loadInvoice = useCallback((invoiceId: number) => {
+    setIsLoadingQuote(true);
+    apiGETDEPOTORDER(invoiceId)
+      .then(mapInvoiceToQuote)
+      .then(setQuote)
+      .catch((error) => {
+        alert('Error loading invoice. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingQuote(false));
+  }, []);
+
+  useEffect(() => {
+    const invoiceId = query.get('invoice');
+    if (invoiceId && !isNaN(Number(invoiceId))) loadInvoice(Number(invoiceId));
+  }, [query.get('invoice'), loadInvoice]);
 
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);
@@ -240,13 +259,16 @@ export function QuoteCreate(props: {}) {
           quote={quote || emptyQuote}
           allInputProducts={allProducts}
           onLineItemAdd={(newLineItem) => {
-            setLineItemsToAdd([newLineItem, ...lineItemsToAdd]);
+            setLineItemsToAdd((prevValues) => [newLineItem, ...prevValues]);
           }}
           onLineItemUpdate={(updatedLineItem) => {
-            setLineItemsToUpdate([updatedLineItem, ...lineItemsToUpdate]);
+            setLineItemsToUpdate((prevValues) => [
+              updatedLineItem,
+              ...prevValues,
+            ]);
           }}
           onLineItemRemove={(lineItemId) => {
-            setLineItemsToRemove([lineItemId, ...lineItemsToRemove]);
+            setLineItemsToRemove((prevValues) => [lineItemId, ...prevValues]);
           }}
           onSubmitQuote={handleQuoteCreate}
           isSubmittingQuote={isCreatingQuote}
@@ -334,6 +356,20 @@ function FarmerList(props: {
     </Card>
   );
 }
+
+const mapInvoiceToQuote = (invoice: IFarmInputInvoice) => {
+  const quote: IFarmInputQuote = {
+    ...emptyQuote,
+    total: invoice.total,
+    lineItems: invoice.orders.map((order) => ({
+      ...order,
+      retailPrice: order.product.price,
+      originalQuantity: Number(order.quantity),
+      quantity: Number(order.quantity),
+    })),
+  };
+  return quote;
+};
 
 const emptyQuote: IFarmInputQuote = {
   id: Math.random(),

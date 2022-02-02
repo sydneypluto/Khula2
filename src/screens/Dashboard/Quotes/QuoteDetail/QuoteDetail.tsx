@@ -252,15 +252,15 @@ export function QuoteDetail(props: {
       .then(() => setIsDownloadingQuote(false));
   };
 
-  const handleCopyQuote = () => {
-    NavigationService.navigate('/create-quote?quote=' + quoteId);
-  };
-
   function createCacheAvoidingUrl(url: string) {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
   }
+
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?quote=' + quoteId);
+  };
 
   const handleCreateOrder = () => {
     setShowCreateOrderConfirmation(false);
@@ -316,12 +316,12 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          <Tooltip title="Copy" aria-label="copy quote">
+          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
             <IconButton
               edge="start"
               color="inherit"
               onClick={handleCopyQuote}
-              aria-label="copy"
+              aria-label="copy to new quote"
               style={{marginLeft: 4}}
             >
               <LibraryAddIcon />
