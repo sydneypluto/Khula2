@@ -227,9 +227,9 @@ function QuoteProductsTable(props: {
                 <TableCell>Product</TableCell>
                 <TableCell align="right">Retail&nbsp;(R)</TableCell>
                 <TableCell align="right">Unit&nbsp;(R)</TableCell>
-                <TableCell align="right">Qty</TableCell>
                 <TableCell align="right">Discount&nbsp;(R)</TableCell>
                 <TableCell align="right">Discount&nbsp;(%)</TableCell>
+                <TableCell align="right">Qty</TableCell>
                 <TableCell align="right">Total&nbsp;(R)</TableCell>
                 {/* icons*/}
                 <TableCell align="right" />
@@ -360,11 +360,6 @@ function DisplayRow(props: {
           {_NumberWithSpaces(lineItem.price)}
         </Typography>
       </TableCell>
-      <TableCell className="order-product-qty" align="right">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.quantity}
-        </Typography>
-      </TableCell>
       <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(discountCalculation.discountAmount.toFixed(2))}
@@ -373,6 +368,11 @@ function DisplayRow(props: {
       <TableCell className="order-product-qty" align="right">
         <Typography variant="body2" color="textSecondary">
           {discountCalculation.discountPercentage.toFixed(2)}
+        </Typography>
+      </TableCell>
+      <TableCell className="order-product-qty" align="right">
+        <Typography variant="body2" color="textSecondary">
+          {lineItem.quantity}
         </Typography>
       </TableCell>
       <TableCell align="right">
@@ -521,7 +521,11 @@ function EditRow(props: {
             )}
           />
         ) : (
-          <Typography variant="body2" color="textSecondary">
+          <Typography
+            className="order-product-name"
+            variant="body2"
+            color="textSecondary"
+          >
             {lineItem.product.name}
           </Typography>
         )}
@@ -539,16 +543,6 @@ function EditRow(props: {
           InputProps={{inputProps: {min: 1}}}
           variant="outlined"
           onChange={(event) => handlePriceChange(event.target.value)}
-        />
-      </TableCell>
-      <TableCell className="order-product-qty" align="right">
-        <TextField
-          size="small"
-          value={newQty}
-          type="number"
-          InputProps={{inputProps: {min: 0.01, step: 1}}}
-          variant="outlined"
-          onChange={(event) => setNewQty(event.target.value)}
         />
       </TableCell>
       <TableCell className="order-product-price" align="right">
@@ -573,7 +567,17 @@ function EditRow(props: {
           }
         />
       </TableCell>
-      <TableCell className="order-product-price" align="right">
+      <TableCell className="order-product-qty" align="right">
+        <TextField
+          size="small"
+          value={newQty}
+          type="number"
+          InputProps={{inputProps: {min: 0, step: 1}}}
+          variant="outlined"
+          onChange={(event) => setNewQty(event.target.value)}
+        />
+      </TableCell>
+      <TableCell align="right">
         <Typography variant="body2" color="textSecondary">
           {canSave ? _NumberWithSpaces(lineTotal) : null}
         </Typography>

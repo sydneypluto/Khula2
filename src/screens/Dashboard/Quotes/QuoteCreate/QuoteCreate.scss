@@ -1,0 +1,62 @@
+
+.order-detail {
+  background-color: #f7f7f7;
+  height: 100vh;
+
+  .add-quote {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+
+    .farmer-details-container{
+      max-width: 500px;
+    }
+
+    .add-quote-title{
+      margin: 0;
+      margin-bottom: 1rem;
+    }
+
+    .farmer-search-container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex: 1;
+      margin-bottom: 1rem;
+
+      .farmer-search-input {
+        flex: 1;
+        padding: 0.25rem;
+        padding-left: 1rem;
+      }
+
+      .search-icon {
+        margin: 0 0.5rem;
+      }
+    }
+
+    .farmer-list {
+      max-height: 20rem;
+      margin-bottom: 1rem;
+      overflow-y: scroll;
+    }
+
+    .order-products-table{
+
+      .order-product-name{
+        min-width: 20%;
+      }
+
+      .order-product-price{
+        min-width: 10%;
+      }
+
+      .order-product-qty{
+        width: 10%;
+        min-width: 50px;
+      }
+    }
+
+  }
+
+}

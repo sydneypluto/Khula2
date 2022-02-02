@@ -348,7 +348,7 @@ export function QuoteDetail(props: {
         </Toolbar>
       </AppBar>
       <Grid container className="container">
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={7} className="grid-column">
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -392,7 +392,7 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={5} className="grid-column">
           <QuoteChat
             isLoading={isLoadingMessages}
             isRefreshing={isRefreshingMessages}

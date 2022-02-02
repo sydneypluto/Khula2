@@ -67,10 +67,7 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
   }
 
   openCreateQuote() {
-    const type = {
-      panelType: ESidePanelView.CREATE_QUOTE,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+    NavigationService.navigate('create-quote');
   }
 
   render() {
