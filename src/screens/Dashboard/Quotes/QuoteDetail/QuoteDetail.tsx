@@ -11,6 +11,7 @@ import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import DeleteIcon from '@material-ui/icons/Delete';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {
   Box,
   Button,
@@ -251,6 +252,10 @@ export function QuoteDetail(props: {
       .then(() => setIsDownloadingQuote(false));
   };
 
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?quote=' + quoteId);
+  };
+
   function createCacheAvoidingUrl(url: string) {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
@@ -302,13 +307,24 @@ export function QuoteDetail(props: {
               edge="start"
               color="inherit"
               onClick={!isDownloadingQuote ? handleDownload : () => null}
-              aria-label="close"
+              aria-label="download"
             >
               {isDownloadingQuote ? (
                 <CircularProgress color={'inherit'} size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
               )}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Copy" aria-label="copy quote">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleCopyQuote}
+              aria-label="copy"
+              style={{marginLeft: 4}}
+            >
+              <LibraryAddIcon />
             </IconButton>
           </Tooltip>
           <Tooltip

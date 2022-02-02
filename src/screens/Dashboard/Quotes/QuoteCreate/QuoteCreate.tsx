@@ -1,5 +1,5 @@
 import Toolbar from '@material-ui/core/Toolbar';
-import {Route} from 'react-router-dom';
+import {Route, useLocation} from 'react-router-dom';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import {
@@ -31,6 +31,7 @@ import {
 } from 'constants/interfaces';
 import {
   apiCreateQuote,
+  apiGETDEPOTQUOTE,
   apiGETINPUTPRODUCTS,
   apiGetNearestDepots,
   apiSearchFarmers,
@@ -41,9 +42,17 @@ import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProd
 import SearchIcon from '@material-ui/icons/Search';
 import {NavigationService} from 'services/index';
 
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
 export function QuoteCreate(props: {}) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
+
+  const query = useQuery();
+  const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
+  const [quote, setQuote] = useState<IFarmInputQuote>();
 
   const [lineItemsToAdd, setLineItemsToAdd] = useState<
     IFarmInputQuoteLineItem[]
@@ -95,6 +104,22 @@ export function QuoteCreate(props: {}) {
       return () => clearTimeout(timeout);
     }
   }, [farmerSearchTerm, loadFarmers]);
+
+  const loadQuote = useCallback((quoteId: number) => {
+    setIsLoadingQuote(true);
+    apiGETDEPOTQUOTE(quoteId)
+      .then(setQuote)
+      .catch((error) => {
+        alert('Error loading quote. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingQuote(false));
+  }, []);
+
+  useEffect(() => {
+    const quoteId = query.get('quote');
+    if (quoteId && !isNaN(Number(quoteId))) loadQuote(Number(quoteId));
+  }, [query.get('quote'), loadQuote]);
 
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);
@@ -211,8 +236,8 @@ export function QuoteCreate(props: {}) {
           Line Items
         </Typography>
         <QuoteProductInfo
-          isLoading={isLoadingAllProducts}
-          quote={emptyQuote}
+          isLoading={isLoadingAllProducts || isLoadingQuote}
+          quote={quote || emptyQuote}
           allInputProducts={allProducts}
           onLineItemAdd={(newLineItem) => {
             setLineItemsToAdd([newLineItem, ...lineItemsToAdd]);
