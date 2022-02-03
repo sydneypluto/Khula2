@@ -1,0 +1,406 @@
+import Toolbar from '@material-ui/core/Toolbar';
+import {Route, useLocation} from 'react-router-dom';
+import IconButton from '@material-ui/core/IconButton';
+import CloseIcon from '@material-ui/icons/Close';
+import {
+  Box,
+  Button,
+  Card,
+  Checkbox,
+  CircularProgress,
+  Container,
+  InputBase,
+  List,
+  ListItem,
+  ListItemSecondaryAction,
+  ListItemText,
+  Paper,
+  Snackbar,
+  Typography,
+} from '@material-ui/core';
+import AppBar from '@material-ui/core/AppBar';
+import React, {useCallback, useEffect, useState} from 'react';
+import {
+  IDepot,
+  IFarmer,
+  IFarmInputInvoice,
+  IFarmInputProduct,
+  IFarmInputQuote,
+  IFarmInputQuoteLineItem,
+  IInputQuoteAddress,
+  IInputQuoteProductInput,
+} from 'constants/interfaces';
+import {
+  apiCreateQuote,
+  apiGETDEPOTORDER,
+  apiGETDEPOTQUOTE,
+  apiGETINPUTPRODUCTS,
+  apiGetNearestDepots,
+  apiSearchFarmers,
+} from 'constants/Api';
+import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
+import {GOOGLE_API_KEY} from 'constants/index';
+import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
+import SearchIcon from '@material-ui/icons/Search';
+import {NavigationService} from 'services/index';
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
+export function QuoteCreate(props: {}) {
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
+  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
+
+  const query = useQuery();
+  const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
+  const [quote, setQuote] = useState<IFarmInputQuote>();
+
+  const [lineItemsToAdd, setLineItemsToAdd] = useState<
+    IFarmInputQuoteLineItem[]
+  >([]);
+  const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
+    IFarmInputQuoteLineItem[]
+  >([]);
+  const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
+
+  const [farmerSearchTerm, setFarmerSearchTerm] = useState<string>('');
+  const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
+  const [farmers, setFarmers] = useState<IFarmer[]>([]);
+  const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
+  const [region, setRegion] = useState<Region>();
+
+  const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
+  const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
+
+  const loadAllProducts = useCallback(() => {
+    setIsLoadingAllProducts(true);
+    apiGETINPUTPRODUCTS()
+      .then(setAllProducts)
+      .catch((error) => {
+        alert('Error loading products. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingAllProducts(false));
+  }, []);
+
+  useEffect(() => {
+    if (!allProducts?.length) loadAllProducts();
+  }, [allProducts, loadAllProducts]);
+
+  const loadFarmers = useCallback(() => {
+    setIsLoadingFarmers(true);
+    apiSearchFarmers(farmerSearchTerm)
+      .then(setFarmers)
+      .catch((error) => {
+        alert('Error loading farmers. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingFarmers(false));
+  }, [farmerSearchTerm]);
+
+  useEffect(() => {
+    if (farmerSearchTerm.length) {
+      setIsLoadingFarmers(true);
+      const timeout = setTimeout(loadFarmers, 1000);
+      return () => clearTimeout(timeout);
+    }
+  }, [farmerSearchTerm, loadFarmers]);
+
+  const loadQuote = useCallback((quoteId: number) => {
+    setIsLoadingQuote(true);
+    apiGETDEPOTQUOTE(quoteId)
+      .then(setQuote)
+      .catch((error) => {
+        alert('Error loading quote. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingQuote(false));
+  }, []);
+
+  useEffect(() => {
+    const quoteId = query.get('quote');
+    if (quoteId && !isNaN(Number(quoteId))) loadQuote(Number(quoteId));
+  }, [query.get('quote'), loadQuote]);
+
+  const loadInvoice = useCallback((invoiceId: number) => {
+    setIsLoadingQuote(true);
+    apiGETDEPOTORDER(invoiceId)
+      .then(mapInvoiceToQuote)
+      .then(setQuote)
+      .catch((error) => {
+        alert('Error loading invoice. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingQuote(false));
+  }, []);
+
+  useEffect(() => {
+    const invoiceId = query.get('invoice');
+    if (invoiceId && !isNaN(Number(invoiceId))) loadInvoice(Number(invoiceId));
+  }, [query.get('invoice'), loadInvoice]);
+
+  const handleFarmerSelect = (farmer: IFarmer) => {
+    setSelectedFarmer(farmer);
+  };
+
+  const handleFarmerDeselect = (farmer: IFarmer) => {
+    setSelectedFarmer(undefined);
+  };
+
+  const handleQuoteCreate = () => {
+    const lineItems: IInputQuoteProductInput[] = lineItemsToAdd
+      .map(
+        (line) =>
+          lineItemsToUpdate.find((updateLine) => updateLine.id == line.id) ||
+          line,
+      )
+      .filter((line) => !lineItemsToRemove.includes(line.id))
+      .sort((a, b) => a.id - b.id)
+      .map((line) => ({
+        stockCode: line.product.stockCode,
+        price: line.price,
+        quantity: line.quantity,
+      }));
+
+    if (!region) return;
+    setIsCreatingQuote(true);
+    getNearestDepot(region)
+      .then((depot) => {
+        const deliveryAddress: IInputQuoteAddress = {
+          address: region.address,
+          latitude: region.latlong.split(',')[0].substring(0, 10),
+          longitude: region.latlong.split(',')[1].substring(0, 10),
+          deportId: depot.id,
+        };
+        return apiCreateQuote(selectedFarmer!.id, lineItems, deliveryAddress);
+      })
+      .then(() => setShowSnackbar(true))
+      .catch((err) => {
+        alert('Failed to create quote at the moment. Please try again later.');
+        console.error('Failed to create quote ', err);
+      })
+      .then(() => {
+        setIsCreatingQuote(false);
+        setTimeout(() => NavigationService.navigate('quotes'), 1000);
+      });
+  };
+
+  return (
+    <Box className="order-detail">
+      <AppBar className="app-bar" elevation={0}>
+        <Toolbar>
+          <Route
+            render={({history}) => (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => history.replace('/quotes')}
+                aria-label="close"
+              >
+                <CloseIcon />
+              </IconButton>
+            )}
+          />
+          <Typography variant="h6" className="title">
+            Create Quote
+          </Typography>
+          <Button
+            color="inherit"
+            variant="text"
+            onClick={handleQuoteCreate}
+            disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
+          >
+            {isCreatingQuote ? (
+              <CircularProgress size={20} thickness={6} color="inherit" />
+            ) : (
+              'Create'
+            )}
+          </Button>
+        </Toolbar>
+      </AppBar>
+      <Container className="add-quote" maxWidth="lg">
+        <Box className="farmer-details-container">
+          <Typography variant="subtitle1" className="add-quote-title">
+            Farmer
+          </Typography>
+          {!selectedFarmer && (
+            <FarmerSearch
+              onSearchTermChange={setFarmerSearchTerm}
+              isLoading={isLoadingFarmers}
+            />
+          )}
+          {!!farmerSearchTerm.length && !isLoadingFarmers && (
+            <FarmerList
+              farmers={selectedFarmer ? [selectedFarmer] : farmers}
+              isSelected={!!selectedFarmer}
+              onFarmerSelect={handleFarmerSelect}
+              onFarmerDeselect={handleFarmerDeselect}
+            />
+          )}
+          {!!selectedFarmer && (
+            <>
+              <GooglePlacesLocationSearch
+                placeholder="Farmer address"
+                queryCountries={['za']}
+                stylesInput={{height: 40, marginLeft: 0}}
+                googleApiKey={GOOGLE_API_KEY}
+                value={selectedFarmer.address}
+                onSelect={setRegion}
+              />
+            </>
+          )}
+        </Box>
+        <Typography variant="subtitle1" className="add-quote-title">
+          Line Items
+        </Typography>
+        <QuoteProductInfo
+          isLoading={isLoadingAllProducts || isLoadingQuote}
+          quote={quote || emptyQuote}
+          allInputProducts={allProducts}
+          onLineItemAdd={(newLineItem) => {
+            setLineItemsToAdd((prevValues) => [newLineItem, ...prevValues]);
+          }}
+          onLineItemUpdate={(updatedLineItem) => {
+            setLineItemsToUpdate((prevValues) => [
+              updatedLineItem,
+              ...prevValues,
+            ]);
+          }}
+          onLineItemRemove={(lineItemId) => {
+            setLineItemsToRemove((prevValues) => [lineItemId, ...prevValues]);
+          }}
+          onSubmitQuote={handleQuoteCreate}
+          isSubmittingQuote={isCreatingQuote}
+          isCreating
+        />
+      </Container>
+      <Snackbar
+        anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+        open={showSnackbar}
+        onClose={() => setShowSnackbar(false)}
+        autoHideDuration={3000}
+        message="Quote created"
+      />
+    </Box>
+  );
+}
+
+function FarmerSearch(props: {
+  onSearchTermChange: (searchTerm: string) => any;
+  isLoading?: boolean;
+}) {
+  return (
+    <Paper
+      component="form"
+      className="farmer-search-container"
+      variant="outlined"
+    >
+      <InputBase
+        className="farmer-search-input"
+        placeholder="Search farmers"
+        onChange={(event) => props.onSearchTermChange(event.target.value)}
+      />
+      {props.isLoading ? (
+        <CircularProgress size={20} thickness={6} className="search-icon" />
+      ) : (
+        <SearchIcon className="search-icon" />
+      )}
+    </Paper>
+  );
+}
+
+function FarmerList(props: {
+  farmers: IFarmer[];
+  isSelected?: boolean;
+  onFarmerSelect: (farmer: IFarmer) => any;
+  onFarmerDeselect: (farmer: IFarmer) => any;
+}) {
+  if (!props.farmers?.length)
+    return (
+      <Card variant="outlined" className="farmer-list">
+        <Box p={1}>
+          <Typography variant="caption">No search results</Typography>
+        </Box>
+      </Card>
+    );
+  return (
+    <Card variant="outlined" className="farmer-list">
+      <List dense>
+        {props.farmers.map((farmer) => (
+          <ListItem
+            button
+            key={farmer.id}
+            onClick={() => props.onFarmerSelect(farmer)}
+          >
+            <ListItemText
+              primary={farmer.name + ' ' + farmer.surname}
+              secondary={farmer.address}
+              // secondary={farmer.farm?.name}
+            />
+            <ListItemSecondaryAction>
+              <Checkbox
+                edge="end"
+                onChange={() =>
+                  props.isSelected
+                    ? props.onFarmerDeselect(farmer)
+                    : props.onFarmerSelect(farmer)
+                }
+                checked={props.isSelected}
+                color="primary"
+              />
+            </ListItemSecondaryAction>
+          </ListItem>
+        ))}
+      </List>
+    </Card>
+  );
+}
+
+const mapInvoiceToQuote = (invoice: IFarmInputInvoice) => {
+  const quote: IFarmInputQuote = {
+    ...emptyQuote,
+    total: invoice.total,
+    lineItems: invoice.orders.map((order) => ({
+      ...order,
+      retailPrice: order.product.price,
+      originalQuantity: Number(order.quantity),
+      quantity: Number(order.quantity),
+    })),
+  };
+  return quote;
+};
+
+const emptyQuote: IFarmInputQuote = {
+  id: Math.random(),
+  quoteNumber: Math.random().toString(8),
+  insertedDate: new Date().toString(),
+  updateDate: new Date().toString(),
+  latitude: '',
+  longitude: '',
+  address: '',
+  total: 0,
+  farmer: {} as IFarmer,
+  lineItems: [],
+  depot: {} as IDepot,
+  isForDelivery: false,
+  deliveryType: 'Collection',
+  state: 'PENDING',
+  formattedState: 'Pending',
+  isExpired: false,
+};
+
+type Region = {
+  address: string;
+  latlong: string;
+  country: string;
+  province: string;
+};
+
+async function getNearestDepot(region: Region) {
+  const nearestDepots: IDepot[] = await apiGetNearestDepots(
+    region.latlong.split(',')[0],
+    region.latlong.split(',')[1],
+  );
+  return nearestDepots[0];
+}

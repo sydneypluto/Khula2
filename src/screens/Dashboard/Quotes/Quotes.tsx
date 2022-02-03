@@ -4,8 +4,6 @@ import {
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route} from 'react-router-dom';
@@ -73,10 +71,7 @@ export class Quotes extends React.Component<QuotesProps> {
   }
 
   openCreateQuote() {
-    const type = {
-      panelType: ESidePanelView.CREATE_QUOTE,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+    NavigationService.navigate('create-quote');
   }
 
   render() {

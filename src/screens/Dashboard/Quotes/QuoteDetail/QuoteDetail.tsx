@@ -11,6 +11,7 @@ import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import GetAppIcon from '@material-ui/icons/GetApp';
 import DeleteIcon from '@material-ui/icons/Delete';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {
   Box,
   Button,
@@ -257,6 +258,10 @@ export function QuoteDetail(props: {
     return `${url}${appendChar}${searchParamToAvoidCache}`;
   }
 
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?quote=' + quoteId);
+  };
+
   const handleCreateOrder = () => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
@@ -302,13 +307,24 @@ export function QuoteDetail(props: {
               edge="start"
               color="inherit"
               onClick={!isDownloadingQuote ? handleDownload : () => null}
-              aria-label="close"
+              aria-label="download"
             >
               {isDownloadingQuote ? (
                 <CircularProgress color={'inherit'} size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
               )}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleCopyQuote}
+              aria-label="copy to new quote"
+              style={{marginLeft: 4}}
+            >
+              <LibraryAddIcon />
             </IconButton>
           </Tooltip>
           <Tooltip
@@ -348,7 +364,7 @@ export function QuoteDetail(props: {
         </Toolbar>
       </AppBar>
       <Grid container className="container">
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={7} className="grid-column">
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -392,7 +408,7 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={5} className="grid-column">
           <QuoteChat
             isLoading={isLoadingMessages}
             isRefreshing={isRefreshingMessages}

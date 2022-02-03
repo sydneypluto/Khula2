@@ -22,6 +22,7 @@ import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
 import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
+import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 
 type AppProps = {
   user: any;
@@ -130,6 +131,7 @@ class App extends React.Component<AppProps> {
             />
           )}
         />
+        <Route path="/create-quote" exact render={(props) => <QuoteCreate />} />
         <Route path="/" component={Dashboard} />
       </Switch>
     );
