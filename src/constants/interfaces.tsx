@@ -86,9 +86,9 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
-  statistics: ISupplierUserProfileStats;
   userId: string;
   company?: ICompanyProfile;
+  brand?: IMainSupplierBrand;
   isAdmin: boolean;
   isKhulaAdmin: boolean;
 }
@@ -143,6 +143,13 @@ export interface ICompanyProfile {
   city?: string;
   province?: string;
   areaCode?: string;
+}
+export interface IMainSupplierBrand {
+  id: number;
+  name: string;
+  image?: string;
+  supplierCode?: string;
+  company?: ICompanyProfile;
 }
 export interface IProductDetails {
   id: number;

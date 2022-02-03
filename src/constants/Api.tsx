@@ -164,14 +164,21 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             latitude
                             longitude
                         }
-                        statistics{
-                          orders
-                          todayOrders
-                          yesterdayOrders
-                          lastMonthOrders
-                          ordersToFulfil
-                          paidOrders
-                          unpaidOrders
+                        company{
+                            id
+                            name
+                            image
+                            location
+                            addressLine1
+                            addressLine2
+                            city
+                            province
+                            areaCode
+                        }
+                        brand{
+                            id
+                            name
+                            image
                         }
                     }
                 }`;
@@ -230,6 +237,22 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
                             address5
                             latitude
                             longitude
+                        }
+                        company{
+                            id
+                            name
+                            image
+                            location
+                            addressLine1
+                            addressLine2
+                            city
+                            province
+                            areaCode
+                        }
+                        brand{
+                            id
+                            name
+                            image
                         }
                     } 
                 }`;

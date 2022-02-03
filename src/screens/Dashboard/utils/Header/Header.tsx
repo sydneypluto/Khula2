@@ -1,10 +1,11 @@
 import React from 'react';
 import Logo from 'assets/images/Logo.svg';
 import {connect} from 'react-redux';
-import {ICartItem} from 'constants/interfaces';
+import {ICartItem, ISupplierUserProfile} from 'constants/interfaces';
 import {AppBar, Box, Toolbar, Typography} from '@material-ui/core';
 
 type HeaderProps = {
+  user: ISupplierUserProfile;
   cart: Array<ICartItem>;
 };
 
@@ -13,6 +14,7 @@ type HeaderProps = {
  */
 class Header extends React.Component<HeaderProps> {
   render() {
+    const companyName = this.props.user.brand?.name;
     return (
       <AppBar position="static" className={'header'} elevation={0}>
         <Toolbar variant="dense">
@@ -22,11 +24,15 @@ class Header extends React.Component<HeaderProps> {
           <Box className="logo-container">
             <img src={Logo} alt="logo" />
           </Box>
-          <Box className={'title-container'}>
+          <Box className="header-padding" />
+          <Box className="title-container">
             <Typography variant="h6" color={'textPrimary'}>
               Supplier Dashboard
             </Typography>
           </Box>
+          <Typography variant="subtitle1" color={'textPrimary'}>
+            {companyName}
+          </Typography>
         </Toolbar>
       </AppBar>
     );
@@ -35,6 +41,7 @@ class Header extends React.Component<HeaderProps> {
 
 const mapStateToProps = (state: any) => {
   return {
+    user: state.user,
     cart: state.cart ? state.cart.cart : [],
   };
 };
