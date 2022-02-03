@@ -34,7 +34,7 @@ import {
   apiCreateQuote,
   apiGETDEPOTORDER,
   apiGETDEPOTQUOTE,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProducts,
   apiGetNearestDepots,
   apiSearchFarmers,
 } from 'constants/Api';
@@ -75,7 +75,7 @@ export function QuoteCreate(props: {}) {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProducts()
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
