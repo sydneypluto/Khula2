@@ -169,7 +169,7 @@ class Sidebar extends React.Component<SidebarProps> {
             )}
             {permissions.onboardSuppliers && (
               <DrawerListItem
-                to={'/invite'}
+                to={'/onboard'}
                 title={'Onboard'}
                 icon={<PersonAddIcon />}
               />

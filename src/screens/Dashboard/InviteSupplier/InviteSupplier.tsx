@@ -76,7 +76,7 @@ class InviteSupplier extends React.Component<InviteProps> {
     return (
       <div className="table-screen invite-supplier-container">
         <Typography variant="h5" className="page-title">
-          Invite Supplier
+          Onboard Supplier
         </Typography>
         <InviteSupplierForm
           user={this.props.user}
