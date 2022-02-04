@@ -180,6 +180,28 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             name
                             image
                         }
+                        permissions{
+                            onboardSuppliers
+                            viewAnalytics
+
+                            manageCompany
+                            manageAllCompanies
+                          
+                            manageCompanyProducts
+                            manageAllProducts
+                          
+                            manageDepotCustomers
+                            manageCompanyCustomers
+                            manageAllCustomers
+                          
+                            manageDepotQuotes
+                            manageCompanyQuotes
+                            manageAllQuotes
+                          
+                            manageDepotOrders
+                            manageCompanyOrders
+                            manageAllOrders
+                        }
                     }
                 }`;
       const variables = {};

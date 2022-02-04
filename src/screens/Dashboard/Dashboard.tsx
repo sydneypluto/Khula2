@@ -7,7 +7,6 @@ import Overview from './Overview/Overview';
 import Orders from './Orders/Orders';
 import Analytics from './Analytics/Analytics';
 import Intercom from 'screens/Dashboard/utils/Intercom';
-import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
@@ -30,6 +29,7 @@ class Dashboard extends React.Component<DashboardProps> {
     open: false,
   };
   render() {
+    const permissions = this.props.user.permissions || {};
     return (
       <div className="dashboard-container roboto">
         <Intercom />
@@ -42,20 +42,35 @@ class Dashboard extends React.Component<DashboardProps> {
           </div>
           <div className={`content-section open`}>
             <Switch>
+              {/* // todo custom overview for non AECI suppliers*/}
               <Route path="/" exact component={Overview} />
-              {this.props.user.isAdmin && (
+              {permissions.viewAnalytics && (
                 <Route path="/analytics" exact component={Analytics} />
               )}
-              <Route path="/customers" exact component={Customers} />
-              <Route path="/products" exact component={Products} />
-              <Route path="/orders" exact component={Orders} />
-              <Route path="/quotes" exact component={Quotes} />
-              {/* {this.props.user.isAdmin && (*/}
-              {/*  <Route path="/depots" exact component={Depots2} />*/}
-              {/* )}*/}
-              {/* <Route path="/my-team" exact component={Team} />*/}
-              <Route path="/company" exact component={Company} />
-              {this.props.user.isAdmin && (
+              {(permissions.manageDepotCustomers ||
+                permissions.manageCompanyCustomers ||
+                permissions.manageAllCustomers) && (
+                <Route path="/customers" exact component={Customers} />
+              )}
+              {(permissions.manageCompanyProducts ||
+                permissions.manageAllProducts) && (
+                <Route path="/products" exact component={Products} />
+              )}
+              {(permissions.manageDepotQuotes ||
+                permissions.manageCompanyQuotes ||
+                permissions.manageAllQuotes) && (
+                <Route path="/quotes" exact component={Orders} />
+              )}
+              {(permissions.manageDepotOrders ||
+                permissions.manageCompanyOrders ||
+                permissions.manageAllOrders) && (
+                <Route path="/orders" exact component={Orders} />
+              )}
+              {(permissions.manageCompany ||
+                permissions.manageAllCompanies) && (
+                <Route path="/company" exact component={Company} />
+              )}
+              {permissions.onboardSuppliers && (
                 <Route path="/invite" exact component={Invite} />
               )}
             </Switch>

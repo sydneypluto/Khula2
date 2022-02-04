@@ -91,6 +91,7 @@ export interface ISupplierUserProfile {
   brand?: IMainSupplierBrand;
   isAdmin: boolean;
   isKhulaAdmin: boolean;
+  permissions: ISupplierUserPermissions;
 }
 
 export interface ISupplierUserProfileStats {
@@ -514,4 +515,27 @@ export interface IRegion {
   latlong: string;
   country: string;
   province: string;
+}
+
+export interface ISupplierUserPermissions {
+  onboardSuppliers: boolean;
+  viewAnalytics: boolean;
+
+  manageCompany: boolean;
+  manageAllCompanies: boolean;
+
+  manageCompanyProducts: boolean;
+  manageAllProducts: boolean;
+
+  manageDepotCustomers: boolean;
+  manageCompanyCustomers: boolean;
+  manageAllCustomers: boolean;
+
+  manageDepotQuotes: boolean;
+  manageCompanyQuotes: boolean;
+  manageAllQuotes: boolean;
+
+  manageDepotOrders: boolean;
+  manageCompanyOrders: boolean;
+  manageAllOrders: boolean;
 }

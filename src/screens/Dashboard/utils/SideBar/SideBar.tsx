@@ -76,6 +76,7 @@ class Sidebar extends React.Component<SidebarProps> {
     const {user} = this.props;
     const userFullName = user.name + ' ' + user.surname;
     const depotName = user.isAdmin ? 'All Depots' : user.depot?.name + ' Depot';
+    const permissions = user.permissions || {};
     return (
       <Drawer className={'drawer'} variant="permanent">
         <Toolbar />
@@ -111,59 +112,65 @@ class Sidebar extends React.Component<SidebarProps> {
           </Box>
           <Divider />
           <List className={'drawer-list'}>
+            {/* // todo custom overview for non AECI suppliers*/}
             <DrawerListItem
               to={'/'}
               title={'Overview'}
               icon={<AssessmentIcon />}
             />
-            {user.isAdmin && (
+            {permissions.viewAnalytics && (
               <DrawerListItem
                 to={'/analytics'}
                 title={'Analytics'}
                 icon={<PieChartIcon />}
               />
             )}
-            <DrawerListItem
-              to={'/customers'}
-              title={'Customers'}
-              icon={<AccountBoxIcon />}
-            />
-            <DrawerListItem
-              to={'/products'}
-              title={'Products'}
-              icon={<ShoppingCartIcon />}
-            />
-            <DrawerListItem
-              to={'/orders'}
-              title={'Orders'}
-              icon={<LocalShippingIcon />}
-            />
-            <DrawerListItem
-              to={'/quotes'}
-              title={'Quotes'}
-              icon={<DescriptionIcon />}
-            />
-            {/* {user.isAdmin && (*/}
-            {/*  <DrawerListItem*/}
-            {/*    to={'/depots'}*/}
-            {/*    title={'Depots'}*/}
-            {/*    icon={<LocationOnIcon />}*/}
-            {/*  />*/}
-            {/* )}*/}
-            {/* <DrawerListItem*/}
-            {/*  to={'/my-team'}*/}
-            {/*  title={'My Team'}*/}
-            {/*  icon={<PeopleIcon />}*/}
-            {/* />*/}
-            <DrawerListItem
-              to={'/company'}
-              title={'Company'}
-              icon={<BusinessIcon />}
-            />
-            {user.isAdmin && (
+            {(permissions.manageDepotCustomers ||
+              permissions.manageCompanyCustomers ||
+              permissions.manageAllCustomers) && (
+              <DrawerListItem
+                to={'/customers'}
+                title={'Customers'}
+                icon={<AccountBoxIcon />}
+              />
+            )}
+            {(permissions.manageCompanyProducts ||
+              permissions.manageAllProducts) && (
+              <DrawerListItem
+                to={'/products'}
+                title={'Products'}
+                icon={<ShoppingCartIcon />}
+              />
+            )}
+            {(permissions.manageDepotQuotes ||
+              permissions.manageCompanyQuotes ||
+              permissions.manageAllQuotes) && (
+              <DrawerListItem
+                to={'/quotes'}
+                title={'Quotes'}
+                icon={<DescriptionIcon />}
+              />
+            )}
+            {(permissions.manageDepotOrders ||
+              permissions.manageCompanyOrders ||
+              permissions.manageAllOrders) && (
+              <DrawerListItem
+                to={'/orders'}
+                title={'Orders'}
+                icon={<LocalShippingIcon />}
+              />
+            )}
+            {(permissions.manageCompany || permissions.manageAllCompanies) && (
+              <DrawerListItem
+                to={'/company'}
+                title={'Company'}
+                icon={<BusinessIcon />}
+              />
+            )}
+            {permissions.onboardSuppliers && (
               <DrawerListItem
                 to={'/invite'}
-                title={'Invite'}
+                title={'Onboard'}
                 icon={<PersonAddIcon />}
               />
             )}
