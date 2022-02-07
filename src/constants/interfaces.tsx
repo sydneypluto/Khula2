@@ -539,3 +539,17 @@ export interface ISupplierUserPermissions {
   manageCompanyOrders: boolean;
   manageAllOrders: boolean;
 }
+
+export interface IFarmInputProductSubCategory {
+  id: string;
+  categoryCode: string;
+  description: string;
+}
+
+export interface IFarmInputProductSubSubCategory {
+  id: string;
+  name: string;
+  description: string;
+  subCategoryId: string;
+  subCategoryCode: string;
+}

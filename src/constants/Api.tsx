@@ -14,6 +14,8 @@ import {
   IFarmer,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputProductSubCategory,
+  IFarmInputProductSubSubCategory,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IGenericResponse,
@@ -1906,6 +1908,66 @@ export async function apiOnboardSupplier(
           }`;
       graphqlRequestHandler('onboardInputSupplier', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputProductSubCategories(): Promise<
+  IFarmInputProductSubCategory[]
+> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputProductSubCategories{
+              id
+              categoryCode
+              description
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductSubCategories',
+        query,
+        variables,
+        headers,
+      )
+        .then((categories: IFarmInputProductSubCategory[]) =>
+          resolve(categories),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputProductSubSubCategories(): Promise<
+  IFarmInputProductSubSubCategory[]
+> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputProductSubSubCategories{
+              id
+              name
+              description
+              subCategoryId
+              subCategoryCode
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductSubSubCategories',
+        query,
+        variables,
+        headers,
+      )
+        .then((categories: IFarmInputProductSubSubCategory[]) =>
+          resolve(categories),
+        )
         .catch((error) => reject(error));
     });
   });
