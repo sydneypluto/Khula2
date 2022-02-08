@@ -27,6 +27,7 @@ import {
   ISupplierUserInput,
   ISupplierUserProfile,
   ISupportCustomer,
+  ISupportCustomer2,
   ISupportMessage,
   IUser,
 } from 'constants/interfaces';
@@ -1689,17 +1690,78 @@ export async function apiGetSupportCustomers(
   });
 }
 
+export async function apiGetSupportCustomers2(
+  myUserId: string,
+): Promise<ISupportCustomer2[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            supplierGetLinkedFarmers{
+              id
+              userId
+              name
+              surname
+              email
+              phone
+              image
+              address
+              farm{
+                  id
+                  name
+                  sizeHectares
+                  type
+                  turnover
+                  numberOfEmployees
+                  province
+                  latLong
+              }
+            }
+          }`;
+      graphqlRequestHandler(
+        'supplierGetLinkedFarmers',
+        query,
+        variables,
+        headers,
+      )
+        .then(async (farmers: IFarmer[]) => {
+          const lastMessagePromises = farmers.map((farmer) =>
+            apiGetSupportMessages(myUserId, farmer.userId, 1).then(
+              (messages) => messages?.[0],
+            ),
+          );
+          const lastMessages: ISupportMessage[] = await Promise.all(
+            lastMessagePromises,
+          );
+
+          const supportContacts: ISupportCustomer2[] = farmers.map(
+            (farmer, index) => ({
+              farmer: farmer,
+              lastMessage: lastMessages[index],
+            }),
+          );
+
+          resolve(supportContacts);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetSupportMessages(
   myUserId: string,
   customerUserId: string,
+  limit?: number,
 ): Promise<ISupportMessage[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {userId: customerUserId};
+    const variables = {userId: customerUserId, limit};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: ID!){
-            getSupplierMessages(userId: $userId){
+          query variables($userId: ID!, $limit: Int){
+            getSupplierMessages(userId: $userId, limit: $limit){
               id
               from{
                 id

@@ -1,5 +1,5 @@
 import {Filter, HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
-import {ISupportCustomer} from 'constants/interfaces';
+import {ISupportCustomer2} from 'constants/interfaces';
 import moment from 'moment';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -63,13 +63,13 @@ export const customerTableHeaders: CustomerTableHeaders = (isAdmin) => [
 export const customerTableDefaultSortField = 'lastChatDate';
 
 type CustomerTableRows = (
-  customers: ISupportCustomer[],
-  onSelect: (customer: ISupportCustomer) => any,
+  customers: ISupportCustomer2[],
+  onSelect: (customer: ISupportCustomer2) => any,
 ) => Row[];
 
 export const customerTableRows: CustomerTableRows = (
-  customers: ISupportCustomer[],
-  onSelect: (customer: ISupportCustomer) => any,
+  customers: ISupportCustomer2[],
+  onSelect: (customer: ISupportCustomer2) => any,
 ) =>
   customers.map((customer) => ({
     ...customer,
@@ -79,11 +79,11 @@ export const customerTableRows: CustomerTableRows = (
     farmHectares: customer.farmer.farm?.sizeHectares || '',
     farmProvince: customer.farmer.farm?.province || '',
     farmAddress: customer.farmer.address || '',
-    lastChatDate: customer.lastMessage.date,
-    lastChatDateFormatted: moment(customer.lastMessage.date).format(
+    lastChatDate: customer.lastMessage?.date,
+    lastChatDateFormatted: moment(customer.lastMessage?.date).format(
       'DD MMM YYYY hh:mm',
     ),
-    lastChatMessage: customer.lastMessage.message,
+    lastChatMessage: customer.lastMessage?.message,
     actions: <CustomerRowIcons onSelect={() => onSelect(customer)} />,
   }));
 

@@ -501,6 +501,11 @@ export interface ISupportCustomer {
   lastMessage: ISupportMessage;
 }
 
+export interface ISupportCustomer2 {
+  farmer: IFarmer;
+  lastMessage?: ISupportMessage;
+}
+
 export interface ISupportMessage {
   id: string;
   date: Date;

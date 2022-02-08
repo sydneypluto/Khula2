@@ -2,9 +2,9 @@ import React from 'react';
 import {
   IRouteScreenProps,
   ISupplierUserProfile,
-  ISupportCustomer,
+  ISupportCustomer2,
 } from 'constants/interfaces';
-import {apiGetSupportCustomers} from 'constants/Api';
+import {apiGetSupportCustomers2} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
@@ -27,7 +27,7 @@ type CustomersProps = IRouteScreenProps & {
 class Customers extends React.Component<CustomersProps> {
   state: {
     isLoading: boolean;
-    customers: ISupportCustomer[];
+    customers: ISupportCustomer2[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
@@ -39,7 +39,7 @@ class Customers extends React.Component<CustomersProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers2(this.props.user.userId)
         .then((customers) => {
           this.setState({customers, isLoading: false});
         })
@@ -53,7 +53,7 @@ class Customers extends React.Component<CustomersProps> {
 
   refreshCustomers() {
     this.setState({isRefreshing: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers2(this.props.user.userId)
         .then((customers) => {
           this.setState({
             customers,
@@ -115,7 +115,7 @@ class Customers extends React.Component<CustomersProps> {
                   headers={customerTableHeaders(isAdmin)}
                   rows={customerTableRows(customers, (customer) => {
                     NavigationService.navigate(
-                      `/customers/${customer.user.id}`,
+                      `/customers/${customer.farmer.userId}`,
                     );
                   })}
                   filters={customerTableFilters}
@@ -128,7 +128,7 @@ class Customers extends React.Component<CustomersProps> {
                     const customer = mapRowToCustomer(row);
                     if (!customer) return;
                     NavigationService.navigate(
-                      `/customers/${customer.user.id}`,
+                      `/customers/${customer.farmer.userId}`,
                     );
                   }}
                 />
