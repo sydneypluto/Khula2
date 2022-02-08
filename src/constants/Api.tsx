@@ -1728,7 +1728,7 @@ export async function apiGetSupportCustomers2(
       )
         .then(async (farmers: IFarmer[]) => {
           const lastMessagePromises = farmers.map((farmer) =>
-            apiGetSupportMessages(myUserId, farmer.userId, 1).then(
+            apiGetSupportMessages(myUserId, farmer.userId, 1, true).then(
               (messages) => messages?.[0],
             ),
           );
@@ -1754,14 +1754,15 @@ export async function apiGetSupportMessages(
   myUserId: string,
   customerUserId: string,
   limit?: number,
+  desc?: boolean,
 ): Promise<ISupportMessage[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {userId: customerUserId, limit};
+    const variables = {userId: customerUserId, limit, desc};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: ID!, $limit: Int){
-            getSupplierMessages(userId: $userId, limit: $limit){
+          query variables($userId: ID!, $limit: Int, $desc: Boolean){
+            getSupplierMessages(userId: $userId, limit: $limit, desc: $desc){
               id
               from{
                 id
