@@ -28,6 +28,7 @@ import {
   ISupplierUserProfile,
   ISupportCustomer,
   ISupportCustomer2,
+  ICompletedSupportForm,
   ISupportMessage,
   IUser,
 } from 'constants/interfaces';
@@ -1744,6 +1745,48 @@ export async function apiGetSupportCustomers2(
           );
 
           resolve(supportContacts);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupportForms(
+  farmerId: string,
+): Promise<ICompletedSupportForm[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($farmerId: ID!){
+            getSupplierFarmerFormChat(farmerId: $farmerId){
+              id
+              from{
+                id
+              }
+              to{
+                id
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler(
+        'getSupplierFarmerFormChat',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          const forms: ICompletedSupportForm[] = response.map((form: any) => {
+            const messages: ISupportMessage[] = form.map((message: any) =>
+              mapSupportMessageResponse(message),
+            );
+            return messages;
+          });
+          resolve(forms);
         })
         .catch((error) => reject(error));
     });

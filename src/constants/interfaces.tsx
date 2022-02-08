@@ -515,6 +515,8 @@ export interface ISupportMessage {
   message: string;
 }
 
+export type ICompletedSupportForm = ISupportMessage[];
+
 export interface IRegion {
   address: string;
   latlong: string;
