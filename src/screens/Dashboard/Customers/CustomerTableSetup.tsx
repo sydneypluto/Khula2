@@ -81,7 +81,7 @@ export const customerTableRows: CustomerTableRows = (
     farmAddress: customer.farmer.address || '',
     lastChatDate: customer.lastMessage?.date,
     lastChatDateFormatted: moment(customer.lastMessage?.date).format(
-      'DD MMM YYYY hh:mm',
+      'DD MMM YYYY HH:mm',
     ),
     lastChatMessage: customer.lastMessage?.message,
     actions: <CustomerRowIcons onSelect={() => onSelect(customer)} />,
