@@ -1194,6 +1194,11 @@ export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
                   tradeName
                   labelLink
                   subCategoryName
+                  brand{
+                    id
+                    name
+                    image
+                  }
               } 
           }`;
       const variables = {};
@@ -1924,7 +1929,7 @@ export async function apiGetInputProductSubCategories(): Promise<
           query{
             farmInputProductSubCategories{
               id
-              categoryCode
+              code
               description
             }
           }`;
@@ -1956,7 +1961,7 @@ export async function apiGetInputProductSubSubCategories(): Promise<
               name
               description
               subCategoryId
-              subCategoryCode
+              code
             }
           }`;
       graphqlRequestHandler(

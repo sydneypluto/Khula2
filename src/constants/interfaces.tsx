@@ -542,7 +542,7 @@ export interface ISupplierUserPermissions {
 
 export interface IFarmInputProductSubCategory {
   id: string;
-  categoryCode: string;
+  code: string;
   description: string;
 }
 
@@ -551,5 +551,5 @@ export interface IFarmInputProductSubSubCategory {
   name: string;
   description: string;
   subCategoryId: string;
-  subCategoryCode: string;
+  code: string;
 }

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Avatar,
   Box,
@@ -11,41 +11,106 @@ import {Controller, useForm} from 'react-hook-form';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
-import {IFarmInputProduct, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IFarmInputProduct,
+  IFarmInputProductSubCategory,
+  IFarmInputProductSubSubCategory,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import IconButton from '@material-ui/core/IconButton';
-import {apiUploadFile} from 'constants/Api';
+import {
+  apiGetInputProductSubCategories,
+  apiGetInputProductSubSubCategories,
+  apiUploadFile,
+} from 'constants/Api';
+import Autocomplete from '@material-ui/lab/Autocomplete';
 
 type ProductInput = {
   name: string;
   price: number;
-  category: string; // todo does category come from predefined options?
+  category: string; // sub_category.code
   stockCode: string;
   size: number;
-  measurement: string; // todo does measurement come from predefined options?
-  productType: string; // todo what is product type?
+  measurement: string; // no predefined set of options
+  productType: string; // no idea what this is. db lists A, B, C etc. Set empty string
   image?: string;
   activeIngredient?: string;
   tradeName?: string;
-  labelLink?: string; // todo include label link. is it editable?
-  subCategoryId: string | number; // todo include subCategoryId. pull category list
+  labelLink?: string; // todo include label link doc. Set as empty string for now
+  subCategoryId?: string | number; // input_sub_sub_category.id
+  subCategoryName?: string; // input_sub_sub_category.name
 };
+
+const DEFAULT_MEASUREMENTS = ['L', 'KG', 'EA', 'KL', 'PER', 'AE'];
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   product?: IFarmInputProduct;
 }) {
-  const {handleSubmit, control, reset} = useForm<ProductInput>({
+  type Submission = ProductInput & {
+    subSubCategory: IFarmInputProductSubSubCategory;
+  };
+  const {handleSubmit, control, reset} = useForm<Submission>({
     defaultValues: props?.product,
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [subCategories, setSubCategories] = useState<
+    IFarmInputProductSubCategory[]
+  >();
+  const [subSubCategories, setSubSubCategories] = useState<
+    IFarmInputProductSubSubCategory[]
+  >();
 
   const isAdding = !props.product;
   const isUpdating = !isAdding;
 
-  const onSubmit = (product: ProductInput) => {
+  // todo should fetch product categories globally
+  useEffect(() => {
+    setIsLoadingCategories(true);
+    apiGetInputProductSubCategories()
+      .then(setSubCategories)
+      .then(() => apiGetInputProductSubSubCategories())
+      .then((subSubCategories) => subSubCategories.sort(sortSubSubCategories))
+      .then(setSubSubCategories)
+      .catch((err) => {
+        alert(
+          'Failed to load categories at the moment. Please try again later',
+        );
+        console.error('Failed to load categories', err);
+      })
+      .finally(() => setIsLoadingCategories(false));
+  }, []);
+
+  const sortSubSubCategories = (
+    a: IFarmInputProductSubSubCategory,
+    b: IFarmInputProductSubSubCategory,
+  ) => {
+    // sort by subCategoryId then name
+    const sort1 = a.subCategoryId.localeCompare(b.subCategoryId);
+    if (sort1 != 0) return sort1;
+    return a.name.localeCompare(b.name);
+  };
+
+  const onSubmit = (submission: Submission) => {
     setIsLoading(true);
+    const product: ProductInput = {
+      name: submission.name,
+      price: submission.price,
+      category: findSubCategory(submission.subSubCategory.subCategoryId)?.code!,
+      stockCode: submission.stockCode,
+      size: submission.size,
+      measurement: submission.measurement,
+      productType: submission.productType || '',
+      image: submission.image,
+      activeIngredient: submission.activeIngredient,
+      tradeName: submission.tradeName,
+      labelLink: submission.labelLink || '',
+      subCategoryId: submission.subSubCategory.id,
+      subCategoryName: submission.subSubCategory.name,
+    };
     new Promise((resolve) => setTimeout(resolve, 2000))
       .then(() => isAdding && console.log('adding product'))
       .then(() => isUpdating && console.log('updating product'))
@@ -77,6 +142,10 @@ export default function AddOrUpdateProduct(props: {
         throw error;
       })
       .finally(() => setIsUploadingImage(false));
+  };
+
+  const findSubCategory = (id: string) => {
+    return subCategories?.find((category) => category.id === id);
   };
 
   if (hasSuccessfullyUpdated) {
@@ -225,25 +294,6 @@ export default function AddOrUpdateProduct(props: {
             }}
           />
           <Controller
-            name="category"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Category"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-            rules={{
-              required: 'Category required',
-            }}
-          />
-          <Controller
             name="stockCode"
             control={control}
             render={({field: {onChange, value}, fieldState: {error}}) => (
@@ -286,15 +336,28 @@ export default function AddOrUpdateProduct(props: {
             name="measurement"
             control={control}
             render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Size"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
+              <Autocomplete
+                id="measurements"
+                disableClearable
+                freeSolo
+                options={DEFAULT_MEASUREMENTS}
                 disabled={isLoading}
+                getOptionLabel={(measurement: string) => measurement}
+                size="small"
+                value={value}
+                onChange={(event, measurement) => onChange(measurement)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    className="input"
+                    label="Measurement"
+                    variant="outlined"
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                    size="small"
+                  />
+                )}
               />
             )}
             rules={{
@@ -316,6 +379,43 @@ export default function AddOrUpdateProduct(props: {
                 disabled={isLoading}
               />
             )}
+          />
+          <Controller
+            name="subSubCategory"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <Autocomplete
+                id="categories"
+                disableClearable
+                options={subSubCategories || []}
+                loading={isLoadingCategories || isLoading}
+                disabled={isLoading}
+                getOptionLabel={(category: IFarmInputProductSubSubCategory) =>
+                  category.name
+                }
+                groupBy={(category) =>
+                  findSubCategory(category.subCategoryId)?.description || ''
+                }
+                size="small"
+                value={value}
+                onChange={(event, category) => onChange(category)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    className="input"
+                    label="Category"
+                    variant="outlined"
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoadingCategories || isLoading}
+                    size="small"
+                  />
+                )}
+              />
+            )}
+            rules={{
+              required: 'Category required',
+            }}
           />
           <div className="btns row" style={{marginTop: '1rem'}}>
             <Button
