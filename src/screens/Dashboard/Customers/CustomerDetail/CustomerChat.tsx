@@ -92,7 +92,9 @@ export function CustomerChat(props: {
         {!isLoading &&
           messages.map(
             (message, index) =>
-              (message.type === 'TEXT' || message.type === 'IMAGE') && (
+              (message.type === 'TEXT' ||
+                message.type === 'IMAGE' ||
+                message.type === 'FORM') && (
                 <TextMessage
                   key={message.id}
                   myProfileImage={myUser?.pictureUrl}

@@ -511,7 +511,7 @@ export interface ISupportMessage {
   date: Date;
   from: IUser;
   to: IUser;
-  type: 'TEXT' | 'IMAGE' | 'REPLACEMENT_REQUEST';
+  type: 'TEXT' | 'IMAGE' | 'REPLACEMENT_REQUEST' | 'FORM';
   message: string;
 }
 
