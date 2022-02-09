@@ -176,7 +176,11 @@ export function CustomerDetail(props: {
               <Box className="header-container">
                 <Typography variant="subtitle1">Completed forms</Typography>
               </Box>
-              <CustomerFormsCard isLoading={isLoadingForms} forms={forms} />
+              <CustomerFormsCard
+                customerUserId={customerUserId}
+                isLoading={isLoadingForms}
+                forms={forms}
+              />
             </Box>
           </Paper>
         </Grid>
