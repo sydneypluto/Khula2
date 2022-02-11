@@ -107,7 +107,7 @@ class App extends React.Component<AppProps> {
           render={(props) => (
             <OrderDetail
               user={this.props.user}
-              invoiceId={props.match.params.id as number}
+              invoiceId={(props.match.params.id as unknown) as number}
             />
           )}
         />
