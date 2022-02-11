@@ -395,7 +395,26 @@ export interface IFarmInputProduct {
   image?: string;
   productType: string;
   labelLink?: string;
-  subCategoryName: string;
+  subCategoryId?: string;
+  subCategoryName?: string;
+}
+
+export interface IFarmInputProductInput {
+  id?: number | string;
+  name: string;
+  price: number;
+  category: string; // sub_category.code
+  stockCode: string;
+  size: number;
+  measurement: string; // no predefined set of options
+  grade: string; // no idea what this is. db lists A, B, C etc. Set empty string
+  activeIngredient?: string;
+  tradeName?: string;
+  image?: string;
+  labelLink?: string; // todo include label link doc. Set as empty string for now
+  subCategoryId?: string | number; // input_sub_sub_category.id
+  subCategoryName?: string; // input_sub_sub_category.name
+  isActive: boolean;
 }
 
 export interface IInputMessage {

@@ -3,7 +3,9 @@ import {
   Avatar,
   Box,
   Button,
+  Checkbox,
   CircularProgress,
+  FormControlLabel,
   TextField,
 } from '@material-ui/core';
 import {NavigationService} from 'services/index';
@@ -13,6 +15,7 @@ import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
   IFarmInputProduct,
+  IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
@@ -21,25 +24,11 @@ import IconButton from '@material-ui/core/IconButton';
 import {
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
+  apiUpdateInputProduct,
   apiUploadFile,
 } from 'constants/Api';
 import Autocomplete from '@material-ui/lab/Autocomplete';
-
-type ProductInput = {
-  name: string;
-  price: number;
-  category: string; // sub_category.code
-  stockCode: string;
-  size: number;
-  measurement: string; // no predefined set of options
-  productType: string; // no idea what this is. db lists A, B, C etc. Set empty string
-  image?: string;
-  activeIngredient?: string;
-  tradeName?: string;
-  labelLink?: string; // todo include label link doc. Set as empty string for now
-  subCategoryId?: string | number; // input_sub_sub_category.id
-  subCategoryName?: string; // input_sub_sub_category.name
-};
+import {Skeleton} from '@material-ui/lab';
 
 const DEFAULT_MEASUREMENTS = ['L', 'KG', 'EA', 'KL', 'PER', 'AE'];
 
@@ -47,10 +36,8 @@ export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   product?: IFarmInputProduct;
 }) {
-  type Submission = ProductInput & {
-    subSubCategory: IFarmInputProductSubSubCategory;
-  };
-  const {handleSubmit, control, reset} = useForm<Submission>({
+  type Submission = IFarmInputProductInput & {};
+  const {handleSubmit, control, reset, setValue} = useForm<Submission>({
     defaultValues: props?.product,
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -65,7 +52,7 @@ export default function AddOrUpdateProduct(props: {
   >();
 
   const isAdding = !props.product;
-  const isUpdating = !isAdding;
+  // const isUpdating = !isAdding;
 
   // todo should fetch product categories globally
   useEffect(() => {
@@ -96,25 +83,25 @@ export default function AddOrUpdateProduct(props: {
 
   const onSubmit = (submission: Submission) => {
     setIsLoading(true);
-    const product: ProductInput = {
+    const product: IFarmInputProductInput = {
+      ...(submission.id && {id: submission.id}),
       name: submission.name,
       price: submission.price,
-      category: findSubCategory(submission.subSubCategory.subCategoryId)?.code!,
+      category: submission.category,
       stockCode: submission.stockCode,
       size: submission.size,
       measurement: submission.measurement,
-      productType: submission.productType || '',
+      grade: submission.grade || '',
       image: submission.image,
       activeIngredient: submission.activeIngredient,
       tradeName: submission.tradeName,
       labelLink: submission.labelLink || '',
-      subCategoryId: submission.subSubCategory.id,
-      subCategoryName: submission.subSubCategory.name,
+      subCategoryId: submission.subCategoryId,
+      subCategoryName: submission.subCategoryName,
+      isActive: submission.isActive,
     };
     new Promise((resolve) => setTimeout(resolve, 2000))
-      .then(() => isAdding && console.log('adding product'))
-      .then(() => isUpdating && console.log('updating product'))
-      .then(() => console.log({product}))
+      .then(() => apiUpdateInputProduct(product))
       .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
         alert('Failed to update product at the moment. Please try again later');
@@ -144,8 +131,12 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => setIsUploadingImage(false));
   };
 
-  const findSubCategory = (id: string) => {
+  const findSubCategory = (id: any) => {
     return subCategories?.find((category) => category.id === id);
+  };
+
+  const findSubSubCategory = (id: any) => {
+    return subSubCategories?.find((category) => category.id === id);
   };
 
   if (hasSuccessfullyUpdated) {
@@ -236,6 +227,22 @@ export default function AddOrUpdateProduct(props: {
                   </div>
                 </IconButton>
               </Box>
+            )}
+          />
+          <Controller
+            name="isActive"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    color="primary"
+                    checked={value}
+                    onChange={(event) => onChange(event.target.checked)}
+                  />
+                }
+                label="Active"
+              />
             )}
           />
           <Controller
@@ -340,6 +347,7 @@ export default function AddOrUpdateProduct(props: {
                 id="measurements"
                 disableClearable
                 freeSolo
+                autoSelect
                 options={DEFAULT_MEASUREMENTS}
                 disabled={isLoading}
                 getOptionLabel={(measurement: string) => measurement}
@@ -380,43 +388,51 @@ export default function AddOrUpdateProduct(props: {
               />
             )}
           />
-          <Controller
-            name="subSubCategory"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Autocomplete
-                id="categories"
-                disableClearable
-                options={subSubCategories || []}
-                loading={isLoadingCategories || isLoading}
-                disabled={isLoading}
-                getOptionLabel={(category: IFarmInputProductSubSubCategory) =>
-                  category.name
-                }
-                groupBy={(category) =>
-                  findSubCategory(category.subCategoryId)?.description || ''
-                }
-                size="small"
-                value={value}
-                onChange={(event, category) => onChange(category)}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    className="input"
-                    label="Category"
-                    variant="outlined"
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={isLoadingCategories || isLoading}
-                    size="small"
-                  />
-                )}
-              />
-            )}
-            rules={{
-              required: 'Category required',
-            }}
-          />
+          {isLoadingCategories && <Skeleton variant="rect" height={54} />}
+          {!isLoadingCategories && (
+            <Controller
+              name="subCategoryId"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <Autocomplete
+                  id="categories"
+                  disableClearable
+                  options={subSubCategories || []}
+                  disabled={isLoading}
+                  getOptionLabel={(category: IFarmInputProductSubSubCategory) =>
+                    category.name
+                  }
+                  groupBy={(category) =>
+                    findSubCategory(category.subCategoryId)?.description || ''
+                  }
+                  size="small"
+                  value={findSubSubCategory(value)}
+                  onChange={(event, category) => {
+                    const categoryCode = findSubCategory(category.subCategoryId)
+                      ?.code!;
+                    setValue('category', categoryCode);
+                    setValue('subCategoryName', category.name);
+                    onChange(category.id);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      className="input"
+                      label="Category"
+                      variant="outlined"
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={isLoadingCategories || isLoading}
+                      size="small"
+                    />
+                  )}
+                />
+              )}
+              rules={{
+                required: 'Category required',
+              }}
+            />
+          )}
           <div className="btns row" style={{marginTop: '1rem'}}>
             <Button
               className={'secondary-btn'}

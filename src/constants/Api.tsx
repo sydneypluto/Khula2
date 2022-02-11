@@ -31,6 +31,7 @@ import {
   ICompletedSupportForm,
   ISupportMessage,
   IUser,
+  IFarmInputProductInput,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1156,6 +1157,7 @@ export async function apiGetInputProductsSummary(): Promise<
                         stockCode
                         price
                         image
+                        isActive
                     } 
                 }`;
       const variables = {};
@@ -1195,7 +1197,10 @@ export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
                   activeIngredient
                   tradeName
                   labelLink
+                  subCategoryId
                   subCategoryName
+                  isActive
+                  grade
                   brand{
                     id
                     name
@@ -1207,6 +1212,52 @@ export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
       graphqlRequestHandler('farmInputProducts', query, variables, headers)
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUpdateInputProduct(
+  input: IFarmInputProductInput,
+): Promise<IFarmInputProduct> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: FarmInputProductInput!){
+              farmInputProductSave(input: $input){
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
+                  brand{
+                    id
+                    name
+                    image
+                  }
+              } 
+          }`;
+      const variables = {input};
+      graphqlRequestHandler('farmInputProductSave', query, variables, headers)
+        .then((product: IFarmInputProduct) => {
+          resolve(product);
         })
         .catch((error) => {
           reject(error);
