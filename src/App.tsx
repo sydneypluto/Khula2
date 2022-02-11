@@ -117,7 +117,7 @@ class App extends React.Component<AppProps> {
           render={(props) => (
             <QuoteDetail
               user={this.props.user}
-              quoteId={props.match.params.id}
+              quoteId={(props.match.params.id as unknown) as number}
             />
           )}
         />
