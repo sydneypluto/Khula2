@@ -97,7 +97,7 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.REMOVE_TEAM_MEMBER:
         return <RemoveTeamMember teamMember={sidePanelData} />;
       case ESidePanelView.CREATE_QUOTE:
-        return <AddQuote />;
+        return <AddQuote user={props.user} />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
       case ESidePanelView.ADD_DEPOT:

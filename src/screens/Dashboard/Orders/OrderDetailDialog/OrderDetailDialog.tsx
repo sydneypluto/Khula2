@@ -85,7 +85,7 @@ export function OrderDetailDialog(props: {
 
   const loadAllProducts = () => {
     setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');

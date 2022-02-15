@@ -11,8 +11,9 @@ import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import Company from 'screens/Dashboard/Company/Company';
-import {Products} from 'screens/Dashboard/Products/Products';
+import Products from 'screens/Dashboard/Products/Products';
 import Invite from 'screens/Dashboard/InviteSupplier/InviteSupplier';
+import Quotes from 'screens/Dashboard/Quotes/Quotes';
 
 type DashboardProps = {
   history?: any;
@@ -59,7 +60,7 @@ class Dashboard extends React.Component<DashboardProps> {
               {(permissions.manageDepotQuotes ||
                 permissions.manageCompanyQuotes ||
                 permissions.manageAllQuotes) && (
-                <Route path="/quotes" exact component={Orders} />
+                <Route path="/quotes" exact component={Quotes} />
               )}
               {(permissions.manageDepotOrders ||
                 permissions.manageCompanyOrders ||

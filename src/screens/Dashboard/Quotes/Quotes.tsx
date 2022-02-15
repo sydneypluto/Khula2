@@ -24,7 +24,7 @@ type QuotesProps = IRouteScreenProps & {
 /**
  * Component displaying quotes screen
  */
-export class Quotes extends React.Component<QuotesProps> {
+class Quotes extends React.Component<QuotesProps> {
   state: {
     isLoading: boolean;
     quotes: IFarmInputQuote[];

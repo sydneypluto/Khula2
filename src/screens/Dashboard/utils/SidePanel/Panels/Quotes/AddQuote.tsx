@@ -8,6 +8,7 @@ import {
   IInputQuoteAddress,
   IInputQuoteProductInput,
   IRegion,
+  ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
   Box,
@@ -36,7 +37,7 @@ import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/Go
 import {GOOGLE_API_KEY} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
-export default function AddQuote() {
+export default function AddQuote(props: {user: ISupplierUserProfile}) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
@@ -59,7 +60,7 @@ export default function AddQuote() {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');

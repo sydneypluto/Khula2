@@ -1141,21 +1141,27 @@ export async function apiSENDREPLACEMENTORDERMESSAGE(
   });
 }
 
-/**
- * Api to get all input products
- * @return {Promise}
- */
-export async function apiGetInputProductsSummary(): Promise<
-  IFarmInputProduct[]
-> {
+export async function apiGetInputProductsSummary(
+  user: ISupplierUserProfile,
+): Promise<IFarmInputProduct[]> {
+  const queryName = user.isKhulaAdmin
+    ? 'farmInputProducts'
+    : 'farmInputProductsByMainSupplier';
+  const queryVariables1 = user.isKhulaAdmin
+    ? ''
+    : 'variables($mainSupplierId: ID!)';
+  const queryVariables2 = user.isKhulaAdmin
+    ? ''
+    : '(mainSupplierId: $mainSupplierId)';
+
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
       const query = `
-                query {
-                    farmInputProducts{
+                query ${queryVariables1}{
+                    ${queryName} ${queryVariables2}{
                         id
                         name
                         category
@@ -1165,8 +1171,8 @@ export async function apiGetInputProductsSummary(): Promise<
                         isActive
                     } 
                 }`;
-      const variables = {};
-      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+      const variables = {mainSupplierId: user.mainSupplier?.id};
+      graphqlRequestHandler(queryName, query, variables, headers)
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
         })
@@ -1177,19 +1183,27 @@ export async function apiGetInputProductsSummary(): Promise<
   });
 }
 
-/**
- * Api to get all input products
- * @return {Promise}
- */
-export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
+export async function apiGetInputProducts(
+  user: ISupplierUserProfile,
+): Promise<IFarmInputProduct[]> {
+  const queryName = user.isKhulaAdmin
+    ? 'farmInputProducts'
+    : 'farmInputProductsByMainSupplier';
+  const queryVariables1 = user.isKhulaAdmin
+    ? ''
+    : 'variables($mainSupplierId: ID!)';
+  const queryVariables2 = user.isKhulaAdmin
+    ? ''
+    : '(mainSupplierId: $mainSupplierId)';
+
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query {
-              farmInputProducts{
+          query ${queryVariables1}{
+              ${queryName} ${queryVariables2}{
                   id
                   name
                   price
@@ -1213,8 +1227,8 @@ export async function apiGetInputProducts(): Promise<IFarmInputProduct[]> {
                   }
               } 
           }`;
-      const variables = {};
-      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+      const variables = {mainSupplierId: user.mainSupplier?.id};
+      graphqlRequestHandler(queryName, query, variables, headers)
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
         })

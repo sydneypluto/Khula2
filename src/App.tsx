@@ -131,7 +131,11 @@ class App extends React.Component<AppProps> {
             />
           )}
         />
-        <Route path="/create-quote" exact render={(props) => <QuoteCreate />} />
+        <Route
+          path="/create-quote"
+          exact
+          render={(props) => <QuoteCreate user={this.props.user} />}
+        />
         <Route path="/" component={Dashboard} />
       </Switch>
     );

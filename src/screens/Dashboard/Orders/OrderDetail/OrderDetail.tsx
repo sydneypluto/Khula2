@@ -106,7 +106,7 @@ export function OrderDetail(props: {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');

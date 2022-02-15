@@ -25,7 +25,7 @@ type ProductsProps = {
 /**
  * Component used to display products
  */
-export class Products extends React.Component<ProductsProps> {
+class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
     products: IFarmInputProduct[];
@@ -42,7 +42,7 @@ export class Products extends React.Component<ProductsProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGetInputProducts()
+      apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
           this.setState({products, isLoading: false});
         })
@@ -56,7 +56,7 @@ export class Products extends React.Component<ProductsProps> {
 
   refreshInputProducts() {
     this.setState({isRefreshing: true}, () => {
-      apiGetInputProducts()
+      apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
           this.setState({
             products,

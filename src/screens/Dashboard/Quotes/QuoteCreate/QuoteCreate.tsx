@@ -29,6 +29,7 @@ import {
   IFarmInputQuoteLineItem,
   IInputQuoteAddress,
   IInputQuoteProductInput,
+  ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
   apiCreateQuote,
@@ -48,7 +49,7 @@ function useQuery() {
   return new URLSearchParams(useLocation().search);
 }
 
-export function QuoteCreate(props: {}) {
+export function QuoteCreate(props: {user: ISupplierUserProfile}) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
@@ -75,7 +76,7 @@ export function QuoteCreate(props: {}) {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGetInputProducts()
+    apiGetInputProducts(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
