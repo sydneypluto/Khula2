@@ -185,6 +185,11 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             name
                             image
                         }
+                        mainSupplier{
+                            id
+                            name
+                            image
+                        }
                         permissions{
                             onboardSuppliers
                             viewAnalytics

@@ -89,6 +89,7 @@ export interface ISupplierUserProfile {
   userId: string;
   company?: ICompanyProfile;
   brand?: IMainSupplierBrand;
+  mainSupplier?: IMainSupplier;
   isAdmin: boolean;
   isKhulaAdmin: boolean;
   permissions: ISupplierUserPermissions;
@@ -144,6 +145,12 @@ export interface ICompanyProfile {
   city?: string;
   province?: string;
   areaCode?: string;
+}
+export interface IMainSupplier {
+  id: string;
+  image: string;
+  name: string;
+  company?: ICompanyProfile;
 }
 export interface IMainSupplierBrand {
   id: number;
