@@ -140,10 +140,8 @@ class Products extends React.Component<ProductsProps> {
         <div className="products-section">
           <KhulaSupplierTable
             headers={productTableHeaders}
-            rows={productTableRows(
-              products,
-              (product) => this.editProduct(product),
-              (product) => this.removeProduct(product),
+            rows={productTableRows(products, (product) =>
+              this.editProduct(product),
             )}
             defaultSortField={'id'}
             filters={[]}

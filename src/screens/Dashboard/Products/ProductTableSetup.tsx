@@ -4,7 +4,6 @@ import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
 
 export const productTableHeaders: HeaderConfig[] = [
   {
@@ -76,20 +75,14 @@ export const productTableHeaders: HeaderConfig[] = [
 export const productTableRows = (
   products: IFarmInputProduct[],
   onEdit: (product: IFarmInputProduct) => any,
-  onRemove: (product: IFarmInputProduct) => any,
 ) =>
   products.map((product) => ({
     ...product,
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
-    actions: (
-      <ProductRowIcons
-        onEdit={() => onEdit(product)}
-        onRemove={() => onRemove(product)}
-      />
-    ),
+    actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
-function ProductRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
+function ProductRowIcons(props: {onEdit: () => any}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
@@ -99,16 +92,6 @@ function ProductRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
           onClick={props.onEdit}
         >
           <EditIcon fontSize="inherit" />
-        </IconButton>
-      </Tooltip>
-      <Tooltip title="Remove product" aria-label="remove product">
-        <IconButton
-          aria-label="remove product"
-          size="small"
-          onClick={props.onRemove}
-          style={{color: 'red', marginLeft: 10}}
-        >
-          <DeleteOutlineIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
     </Box>
