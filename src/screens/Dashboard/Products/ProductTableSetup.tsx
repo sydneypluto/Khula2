@@ -4,6 +4,8 @@ import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
+import CheckIcon from '@material-ui/icons/Check';
+import CloseIcon from '@material-ui/icons/Close';
 
 export const productTableHeaders: HeaderConfig[] = [
   {
@@ -29,15 +31,16 @@ export const productTableHeaders: HeaderConfig[] = [
     isRightAligned: true,
   },
   {
-    field: 'tradeName',
-    title: 'Trade Name',
+    field: 'isActiveFormatted',
+    title: 'Active',
     isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
+    sortField: 'isActive',
+    isSearchable: false,
+    isRightAligned: true,
   },
   {
-    field: 'activeIngredient',
-    title: 'Active Ingredient',
+    field: 'tradeName',
+    title: 'Trade Name',
     isSortable: true,
     isSearchable: true,
     isRightAligned: false,
@@ -58,7 +61,7 @@ export const productTableHeaders: HeaderConfig[] = [
   },
   {
     field: 'measurement',
-    title: 'Measurement',
+    title: 'Meas',
     isSortable: true,
     isSearchable: true,
     isRightAligned: false,
@@ -79,6 +82,7 @@ export const productTableRows = (
   products.map((product) => ({
     ...product,
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
+    isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
