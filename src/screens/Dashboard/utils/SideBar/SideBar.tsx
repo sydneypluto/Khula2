@@ -33,7 +33,7 @@ import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import {NavLink} from 'react-router-dom';
 
-const aeciLogo = require('assets/images/aeci_logo.png');
+// const aeciLogo = require('assets/images/aeci_logo.png');
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -206,16 +206,16 @@ class Sidebar extends React.Component<SidebarProps> {
             </Box>
           </Box>
           <Divider />
-          <Box className="partnership-container">
-            <Box className="aeci-logo-container">
-              <img src={aeciLogo} alt={'AECI Plant Health'} />
-            </Box>
-            <Box>
-              <Typography variant={'body2'}>In partnership with</Typography>
-              <Typography variant={'body2'}>AECI Plant Health</Typography>
-            </Box>
-          </Box>
-          <Divider />
+          {/* <Box className="partnership-container">*/}
+          {/*  <Box className="aeci-logo-container">*/}
+          {/*    <img src={aeciLogo} alt={'AECI Plant Health'} />*/}
+          {/*  </Box>*/}
+          {/*  <Box>*/}
+          {/*    <Typography variant={'body2'}>In partnership with</Typography>*/}
+          {/*    <Typography variant={'body2'}>AECI Plant Health</Typography>*/}
+          {/*  </Box>*/}
+          {/* </Box>*/}
+          {/* <Divider />*/}
           <Box className="copyright-container">
             <Typography variant={'caption'}>
               Copyright © {new Date().getFullYear()} Khula!
