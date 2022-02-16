@@ -12,6 +12,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
+  productTableFilters,
   productTableHeaders,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
@@ -144,7 +145,7 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product),
             )}
             defaultSortField={'name'}
-            filters={[]}
+            filters={productTableFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}

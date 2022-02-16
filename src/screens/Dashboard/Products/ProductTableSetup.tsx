@@ -1,4 +1,4 @@
-import {HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {Filter, HeaderConfig} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputProduct} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -101,3 +101,16 @@ function ProductRowIcons(props: {onEdit: () => any}) {
     </Box>
   );
 }
+
+export const productTableFilters: Filter[] = [
+  {
+    field: 'isActive',
+    value: true,
+    title: 'Active',
+  },
+  {
+    field: 'isActive',
+    value: false,
+    title: 'Inactive',
+  },
+];
