@@ -143,7 +143,7 @@ class Products extends React.Component<ProductsProps> {
             rows={productTableRows(products, (product) =>
               this.editProduct(product),
             )}
-            defaultSortField={'id'}
+            defaultSortField={'name'}
             filters={[]}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
