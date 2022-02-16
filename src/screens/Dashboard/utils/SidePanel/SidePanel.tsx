@@ -138,7 +138,9 @@ const SidePanel = (props: SidePanelProps) => {
                 <CloseIcon />
               </IconButton>
               <Box className="title">
-                <Typography variant="h6">{panelTitle()}</Typography>
+                <Typography variant="h6" noWrap>
+                  {panelTitle()}
+                </Typography>
               </Box>
             </Toolbar>
           </AppBar>
