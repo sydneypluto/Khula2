@@ -1397,6 +1397,27 @@ function mapDepotResponse(depots: IDepot[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export async function apiDepotSave(input: IDepot): Promise<void> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {input};
+      const query = `
+        mutation variables($input: DepotInput!){
+          depotSave(input: $input){
+            ${depotFields}
+          }
+        }
+      `;
+      graphqlRequestHandler('supplierDepots', query, variables, headers)
+        .then((depot: IDepot) => resolve())
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiSENDQUOTETEXTMESSAGE(
   quoteId: number,
   message: string,

@@ -1,4 +1,4 @@
-import {IDepot, IRegion} from 'constants/interfaces';
+import {IDepot, IRegion, ISupplierUserProfile} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
 import {
   Button,
@@ -12,6 +12,7 @@ import {GOOGLE_API_KEY} from 'constants/index';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 
 export function DepotForm(props: {
+  user?: ISupplierUserProfile;
   depot?: IDepot;
   isLoading: boolean;
   submitButtonTitle: string;
@@ -30,10 +31,15 @@ export function DepotForm(props: {
 
   const onSubmit = (data: FormData) => {
     const addressParts = data.region.address.split(',');
-    const latitude = data.region.latlong.split(',')[0];
-    const longitude = data.region.latlong.split(',')[1];
+    const latitude = data.region.latlong.split(',')[0].substr(0, 10);
+    const longitude = data.region.latlong.split(',')[1].substr(0, 10);
 
     const depot: IDepot = {
+      // @ts-ignore
+      nulandisId: 0,
+      // @ts-ignore
+      code: data.name.substr(0, 5),
+      brandId: props.user?.brand?.id,
       ...data,
       // @ts-ignore
       region: undefined,

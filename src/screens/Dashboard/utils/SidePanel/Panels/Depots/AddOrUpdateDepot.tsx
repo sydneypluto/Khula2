@@ -4,21 +4,14 @@ import {NavigationService} from 'services/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
-import {IDepot} from 'constants/interfaces';
+import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import {DepotForm} from 'components/DepotForm/DepotForm';
+import {apiDepotSave} from 'constants/Api';
 
-type DepotInput = {
-  name: string;
-  contact: string;
-  phone: string;
-  address1: string;
-  address2: string;
-  address3: string;
-  address4: string;
-  address5: string;
-};
-
-export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
+export default function AddOrUpdateDepot(props: {
+  user: ISupplierUserProfile;
+  depot?: IDepot;
+}) {
   const [depot, setDepot] = useState(props.depot);
   const [isLoading, setIsLoading] = useState(false);
   const [
@@ -27,14 +20,10 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
   ] = useState(false);
 
   const isAdding = !props.depot;
-  const isUpdating = !isAdding;
 
-  const handleSubmit = (depot: DepotInput) => {
+  const handleSubmit = (depot: IDepot) => {
     setIsLoading(true);
-    new Promise((resolve) => setTimeout(resolve, 2000))
-      .then(() => isAdding && console.log('adding depot'))
-      .then(() => isUpdating && console.log('updating depot'))
-      .then(() => console.log({depot}))
+    apiDepotSave(depot)
       .then(() => setHasSuccessfullyCreatedDepot(true))
       .catch((err) => {
         alert('Failed to update depot at the moment. Please try again later');
@@ -102,6 +91,7 @@ export default function AddOrUpdateDepot(props: {depot?: IDepot}) {
 
   return (
     <DepotForm
+      user={props.user}
       depot={depot}
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add Depot' : 'Update Depot'}
