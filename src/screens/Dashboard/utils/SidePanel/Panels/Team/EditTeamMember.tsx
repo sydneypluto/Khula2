@@ -1,7 +1,8 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
 import {
-  apiGETACTIVEDEPOTS,
+  apiGetAllActiveDepots,
+  apiGetSupplierActiveDepots,
   apiUPDATETEAMMEMBER,
   apiUploadFile,
 } from 'constants/Api';
@@ -54,10 +55,13 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
 
   componentDidMount() {
     const {user, teamMember} = this.props;
+    const callApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
     this.setState({...this.props.teamMember}, () => {
       if (user.isAdmin) {
         this.setState({isLoadingDepots: true}, () => {
-          apiGETACTIVEDEPOTS()
+          callApi()
             .then((allDepots) => {
               this.setState({
                 isLoadingDepots: false,

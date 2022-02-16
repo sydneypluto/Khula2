@@ -1,5 +1,5 @@
 import React from 'react';
-import {apiGETACTIVEDEPOTS} from 'constants/Api';
+import {apiGetAllActiveDepots, apiGetSupplierActiveDepots} from 'constants/Api';
 import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
@@ -43,7 +43,11 @@ export class Depots extends React.Component<TeamProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETACTIVEDEPOTS()
+      const user = this.props.user;
+      const callApi = user.isKhulaAdmin
+        ? () => apiGetAllActiveDepots()
+        : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+      callApi()
         .then((depots: IDepot[]) => {
           this.setState({depots, isLoading: false});
         })
@@ -57,7 +61,11 @@ export class Depots extends React.Component<TeamProps> {
 
   refreshDepots() {
     this.setState({isRefreshing: true}, () => {
-      apiGETACTIVEDEPOTS()
+      const user = this.props.user;
+      const callApi = user.isKhulaAdmin
+        ? () => apiGetAllActiveDepots()
+        : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+      callApi()
         .then((depots: IDepot[]) => {
           this.setState({
             depots,

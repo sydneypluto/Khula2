@@ -39,9 +39,9 @@ export function DepotForm(props: {
       region: undefined,
       address1: addressParts[0],
       address2: addressParts[1],
-      address3: addressParts[2],
-      address4: addressParts[3],
-      address5: addressParts[4],
+      address3: addressParts[2] || '',
+      address4: addressParts[3] || '',
+      address5: addressParts[4] || '',
       latitude,
       longitude,
     };
@@ -57,6 +57,7 @@ export function DepotForm(props: {
             control={control}
             render={({field: {onChange, value}, fieldState: {error}}) => (
               <TextField
+                autoFocus
                 className="input"
                 label="Name"
                 variant="outlined"

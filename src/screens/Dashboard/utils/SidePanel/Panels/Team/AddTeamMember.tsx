@@ -2,7 +2,8 @@ import React from 'react';
 import TextField from '@material-ui/core/TextField';
 import {
   apiADDTEAMMEMBER,
-  apiGETACTIVEDEPOTS,
+  apiGetAllActiveDepots,
+  apiGetSupplierActiveDepots,
   apiUploadFile,
 } from 'constants/Api';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
@@ -57,10 +58,13 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
 
   componentDidMount() {
     const {user} = this.props;
+    const callApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
     this.setState({depot: user.depot}, () => {
       if (user.isAdmin) {
         this.setState({isLoadingDepots: true}, () => {
-          apiGETACTIVEDEPOTS()
+          callApi()
             .then((allDepots) => {
               const user = this.props.user;
               this.setState({

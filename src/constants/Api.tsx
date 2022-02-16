@@ -1328,7 +1328,7 @@ export async function apiUPDATEINPUTORDERSTATUS(
   });
 }
 
-export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
+export async function apiGetAllActiveDepots(): Promise<IDepot[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1338,36 +1338,63 @@ export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
       const query = `
         {
           depots{
-            id 
-            name
-            contact
-            phone
-            isActive
-            latitude
-            longitude
-            address1
-            address2
-            address3
-            address4
-            address5
+            ${depotFields}
           }
         }
       `;
       graphqlRequestHandler('depots', query, variables, headers)
-        .then((depots: IDepot[]) => {
-          depots = depots
-            .filter((depot) => depot.isActive)
-            .sort((a, b) => a.name.localeCompare(b.name));
-          depots.forEach((depot) => {
-            depot.name = _ToTitleCase(depot.name);
-          });
-          resolve(depots);
-        })
-        .catch((error) => {
-          reject(error);
-        });
+        .then((depots: IDepot[]) => resolve(mapDepotResponse(depots)))
+        .catch((error) => reject(error));
     });
   });
+}
+
+export async function apiGetSupplierActiveDepots(
+  mainSupplierId: string | number,
+): Promise<IDepot[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {mainSupplierId};
+      const query = `
+        query variables($mainSupplierId: ID){
+          supplierDepots(mainSupplierId: $mainSupplierId){
+            ${depotFields}
+          }
+        }
+      `;
+      graphqlRequestHandler('supplierDepots', query, variables, headers)
+        .then((depots: IDepot[]) => resolve(mapDepotResponse(depots)))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+const depotFields = `
+  id 
+  name
+  contact
+  phone
+  isActive
+  latitude
+  longitude
+  address1
+  address2
+  address3
+  address4
+  address5
+`;
+
+function mapDepotResponse(depots: IDepot[]) {
+  return depots
+    .filter((depot) => depot.isActive)
+    .map((depot) => {
+      depot.name = _ToTitleCase(depot.name);
+      return depot;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function apiSENDQUOTETEXTMESSAGE(

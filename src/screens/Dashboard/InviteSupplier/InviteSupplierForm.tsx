@@ -24,7 +24,6 @@ export type InviteSupplierFormSubmission = {
 
 export function InviteSupplierForm(props: {
   user: ISupplierUserProfile;
-  depots: IDepot[];
   isLoading: boolean;
   onSubmit: (submission: InviteSupplierFormSubmission) => any;
   isSuccess: boolean;
@@ -124,7 +123,7 @@ export function InviteSupplierForm(props: {
         return (
           <UserForm
             loggedInUser={props.user}
-            depots={props.depots}
+            depots={[]}
             user={adminUser}
             isLoading={props.isLoading}
             submitButtonTitle={'Finish'}

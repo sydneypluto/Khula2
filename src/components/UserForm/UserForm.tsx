@@ -125,6 +125,7 @@ export function UserForm(props: {
             control={control}
             render={({field: {onChange, value}, fieldState: {error}}) => (
               <TextField
+                autoFocus
                 className="input"
                 label="First Name"
                 variant="outlined"

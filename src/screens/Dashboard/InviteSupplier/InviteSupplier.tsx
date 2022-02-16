@@ -1,15 +1,10 @@
 import React from 'react';
 import {
-  IDepot,
   IGenericResponse,
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {
-  apiGETACTIVEDEPOTS,
-  apiOnboardSupplier,
-  OnboardSupplierInput,
-} from 'constants/Api';
+import {apiOnboardSupplier, OnboardSupplierInput} from 'constants/Api';
 import {Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {
@@ -24,27 +19,13 @@ type InviteProps = IRouteScreenProps & {
 class InviteSupplier extends React.Component<InviteProps> {
   state: {
     isLoading: boolean;
-    depots: IDepot[];
     isSuccess: boolean;
   } = {
     isLoading: false,
-    depots: [],
     isSuccess: false,
   };
 
-  componentDidMount() {
-    this.setState({isLoading: true}, () => {
-      apiGETACTIVEDEPOTS()
-        .then((depots: IDepot[]) => {
-          this.setState({depots, isLoading: false});
-        })
-        .catch((err) => {
-          alert('Error loading depots. Please try again later');
-          console.error(err);
-          this.setState({depots: [], isLoading: false});
-        });
-    });
-  }
+  componentDidMount() {}
 
   handleFormSubmission(submission: InviteSupplierFormSubmission) {
     this.setState({isLoading: true}, () => {
@@ -71,7 +52,7 @@ class InviteSupplier extends React.Component<InviteProps> {
   }
 
   render() {
-    const {isLoading, depots, isSuccess} = this.state;
+    const {isLoading, isSuccess} = this.state;
 
     return (
       <div className="table-screen invite-supplier-container">
@@ -80,7 +61,6 @@ class InviteSupplier extends React.Component<InviteProps> {
         </Typography>
         <InviteSupplierForm
           user={this.props.user}
-          depots={depots}
           isLoading={isLoading}
           onSubmit={(submission) => this.handleFormSubmission(submission)}
           isSuccess={isSuccess}
