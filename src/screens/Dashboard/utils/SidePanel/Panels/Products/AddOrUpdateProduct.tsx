@@ -6,6 +6,7 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
+  InputAdornment,
   TextField,
 } from '@material-ui/core';
 import {NavigationService} from 'services/index';
@@ -29,6 +30,8 @@ import {
 } from 'constants/Api';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Skeleton} from '@material-ui/lab';
+import OpenInNewIcon from '@material-ui/icons/OpenInNew';
+import PublishIcon from '@material-ui/icons/Publish';
 
 const DEFAULT_MEASUREMENTS = ['L', 'KG', 'EA', 'KL', 'PER', 'AE'];
 
@@ -42,6 +45,7 @@ export default function AddOrUpdateProduct(props: {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [isUploadingLabel, setIsUploadingLabel] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
   const [subCategories, setSubCategories] = useState<
@@ -129,6 +133,23 @@ export default function AddOrUpdateProduct(props: {
         throw error;
       })
       .finally(() => setIsUploadingImage(false));
+  };
+
+  const uploadLabel = (event: any) => {
+    const labelDoc = event?.target?.files?.[0];
+    if (!labelDoc) return;
+
+    const fileExtension = labelDoc.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `product-labels/${new Date().getTime()}.${fileExtension}`;
+
+    setIsUploadingLabel(true);
+    return apiUploadFile(labelDoc, fileKey)
+      .catch((error) => {
+        alert('Error uploading label. Please try again later');
+        console.error(error);
+        throw error;
+      })
+      .finally(() => setIsUploadingLabel(false));
   };
 
   const findSubCategory = (id: any) => {
@@ -433,6 +454,67 @@ export default function AddOrUpdateProduct(props: {
               }}
             />
           )}
+          <Controller
+            name="labelLink"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <TextField
+                className="input"
+                label="Label"
+                variant="outlined"
+                value={value}
+                error={!!error}
+                helperText={error ? error.message : null}
+                disabled={true}
+                InputProps={{
+                  endAdornment: (
+                    <>
+                      {value && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            disabled={isUploadingLabel}
+                            href={value}
+                            target="_blank"
+                            title="Open Label Document"
+                            size="small"
+                          >
+                            <OpenInNewIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      )}
+                      <InputAdornment position="end">
+                        <IconButton
+                          disabled={isUploadingLabel}
+                          title="Upload Label Document"
+                          size="small"
+                          component="label" // important for input upload to work
+                        >
+                          <input
+                            type="file"
+                            accept="application/pdf"
+                            hidden
+                            onChange={(event) => {
+                              uploadLabel(event)?.then(onChange);
+                            }}
+                          />
+                          {isUploadingLabel ? (
+                            <CircularProgress
+                              color={'primary'}
+                              size={20}
+                              thickness={6}
+                              className={'avatar'}
+                            />
+                          ) : (
+                            <PublishIcon />
+                          )}
+                        </IconButton>
+                      </InputAdornment>
+                    </>
+                  ),
+                }}
+              />
+            )}
+          />
           <div className="btns row" style={{marginTop: '1rem'}}>
             <Button
               className={'secondary-btn'}
