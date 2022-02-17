@@ -2201,3 +2201,65 @@ export async function apiGetInputProductSubSubCategories(): Promise<
     });
   });
 }
+
+export async function apiGetCompany(
+  companyId: string,
+): Promise<ICompanyProfile> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {companyId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($companyId: ID!){
+            getCompanyDetails(companyId: $companyId){
+              id
+              name
+              image
+              location
+              addressLine1
+              addressLine2
+              city
+              province
+              areaCode
+            }
+          }`;
+      graphqlRequestHandler('getCompanyDetails', query, variables, headers)
+        .then((company: ICompanyProfile) => resolve(company))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateCompany(
+  company: ICompanyProfile,
+): Promise<ICompanyProfile> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      input: {
+        ...company,
+        id: undefined,
+        companyId: company.id,
+      },
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: OnboardInputSupplierCompanyInput!){
+            companySave(input: $input){
+              id
+              name
+              image
+              location
+              addressLine1
+              addressLine2
+              city
+              province
+              areaCode
+            }
+          }`;
+      graphqlRequestHandler('companySave', query, variables, headers)
+        .then((company: ICompanyProfile) => resolve(company))
+        .catch((error) => reject(error));
+    });
+  });
+}
