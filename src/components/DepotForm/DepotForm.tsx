@@ -2,8 +2,10 @@ import {IDepot, IRegion, ISupplierUserProfile} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
 import {
   Button,
+  Checkbox,
   CircularProgress,
   FormControl,
+  FormControlLabel,
   FormHelperText,
   TextField,
 } from '@material-ui/core';
@@ -25,12 +27,21 @@ export function DepotForm(props: {
     region: IRegion;
   };
 
+  const defaultRegion: IRegion | undefined = props.depot
+    ? {
+        address: formattedDepotAddress(props.depot),
+        latlong: props.depot?.latitude + ',' + props.depot.longitude,
+        province: '',
+        country: '',
+      }
+    : undefined;
+
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<FormData>({
     defaultValues: {
       ...props?.depot,
       ...(props.depot && {
-        region: {address: formattedDepotAddress(props.depot)},
+        region: defaultRegion,
       }),
     },
   });
@@ -64,6 +75,22 @@ export function DepotForm(props: {
     <div className="generic-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
+          <Controller
+            name="isActive"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    color="primary"
+                    checked={value}
+                    onChange={(event) => onChange(event.target.checked)}
+                  />
+                }
+                label="Active"
+              />
+            )}
+          />
           <Controller
             name="name"
             control={control}

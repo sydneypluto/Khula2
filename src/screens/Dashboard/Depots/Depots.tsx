@@ -14,6 +14,7 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
 import {Row, KhulaSupplierTable} from 'components/Table/KhulaSupplierTable';
 import {
+  depotTableFilters,
   depotTableHeaders,
   depotTableRows,
 } from 'screens/Dashboard/Depots/DepotTableSetup';
@@ -149,13 +150,9 @@ export class Depots extends React.Component<TeamProps> {
         <div className="depots-section">
           <KhulaSupplierTable
             headers={depotTableHeaders}
-            rows={depotTableRows(
-              depots,
-              (depot) => this.editDepot(depot),
-              (depot) => this.removeDepot(depot),
-            )}
+            rows={depotTableRows(depots, (depot) => this.editDepot(depot))}
             defaultSortField={'id'}
-            filters={[]}
+            filters={depotTableFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshDepots()}

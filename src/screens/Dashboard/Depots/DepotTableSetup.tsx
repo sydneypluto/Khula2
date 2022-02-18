@@ -1,10 +1,11 @@
-import {HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {Filter, HeaderConfig} from 'components/Table/KhulaSupplierTable';
 import {IDepot} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_ToTitleCase} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+import CheckIcon from '@material-ui/icons/Check';
+import CloseIcon from '@material-ui/icons/Close';
 
 export const depotTableHeaders: HeaderConfig[] = [
   {
@@ -22,6 +23,22 @@ export const depotTableHeaders: HeaderConfig[] = [
     isRightAligned: false,
   },
   {
+    field: 'formattedAddress',
+    title: 'Address',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: false,
+    maxWidth: 200,
+  },
+  {
+    field: 'isActiveFormatted',
+    title: 'Active',
+    isSortable: true,
+    sortField: 'isActive',
+    isSearchable: false,
+    isRightAligned: true,
+  },
+  {
     field: 'contact',
     title: 'Contact Name',
     isSortable: true,
@@ -36,14 +53,6 @@ export const depotTableHeaders: HeaderConfig[] = [
     isRightAligned: false,
   },
   {
-    field: 'formattedAddress',
-    title: 'Address',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-    maxWidth: 200,
-  },
-  {
     field: 'actions',
     title: '',
     isSortable: false,
@@ -55,18 +64,13 @@ export const depotTableHeaders: HeaderConfig[] = [
 export const depotTableRows = (
   depots: IDepot[],
   onEdit: (depot: IDepot) => any,
-  onRemove: (depot: IDepot) => any,
 ) =>
   depots.map((depot) => ({
     ...depot,
     formattedAddress: formattedDepotAddress(depot),
     formattedLatLong: `${depot.latitude}, ${depot.longitude}`,
-    actions: (
-      <DepotRowIcons
-        onEdit={() => onEdit(depot)}
-        onRemove={() => onRemove(depot)}
-      />
-    ),
+    isActiveFormatted: depot.isActive ? <CheckIcon /> : <CloseIcon />,
+    actions: <DepotRowIcons onEdit={() => onEdit(depot)} />,
   }));
 
 export const formattedDepotAddress = (depot: IDepot) => {
@@ -82,7 +86,7 @@ export const formattedDepotAddress = (depot: IDepot) => {
     .join(', ');
 };
 
-function DepotRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
+function DepotRowIcons(props: {onEdit: () => any}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit depot" aria-label="edit depot">
@@ -90,16 +94,19 @@ function DepotRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
-      <Tooltip title="Remove depot" aria-label="remove depot">
-        <IconButton
-          aria-label="remove depot"
-          size="small"
-          onClick={props.onRemove}
-          style={{color: 'red', marginLeft: 10}}
-        >
-          <DeleteOutlineIcon fontSize="inherit" />
-        </IconButton>
-      </Tooltip>
     </Box>
   );
 }
+
+export const depotTableFilters: Filter[] = [
+  {
+    field: 'isActive',
+    value: true,
+    title: 'Active',
+  },
+  {
+    field: 'isActive',
+    value: false,
+    title: 'Inactive',
+  },
+];

@@ -1389,7 +1389,6 @@ const depotFields = `
 
 function mapDepotResponse(depots: IDepot[]) {
   return depots
-    .filter((depot) => depot.isActive)
     .map((depot) => {
       depot.name = _ToTitleCase(depot.name);
       return depot;
