@@ -10,6 +10,7 @@ import {
 import React from 'react';
 import {GOOGLE_API_KEY} from 'constants/index';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
+import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 
 export function DepotForm(props: {
   user?: ISupplierUserProfile;
@@ -26,7 +27,12 @@ export function DepotForm(props: {
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<FormData>({
-    defaultValues: props?.depot,
+    defaultValues: {
+      ...props?.depot,
+      ...(props.depot && {
+        region: {address: formattedDepotAddress(props.depot)},
+      }),
+    },
   });
 
   const onSubmit = (data: FormData) => {
@@ -129,10 +135,7 @@ export function DepotForm(props: {
                   stylesInput={{height: 46, marginLeft: 0}}
                   googleApiKey={GOOGLE_API_KEY}
                   value={value?.address}
-                  onSelect={(region: IRegion) => {
-                    console.log('region', region);
-                    onChange(region);
-                  }}
+                  onSelect={(region: IRegion) => onChange(region)}
                   onCleared={() => onChange(undefined)}
                 />
                 {error && <FormHelperText>{error.message}</FormHelperText>}

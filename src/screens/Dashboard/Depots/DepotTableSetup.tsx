@@ -69,7 +69,7 @@ export const depotTableRows = (
     ),
   }));
 
-const formattedDepotAddress = (depot: IDepot) => {
+export const formattedDepotAddress = (depot: IDepot) => {
   return [
     depot.address1,
     depot.address2,
