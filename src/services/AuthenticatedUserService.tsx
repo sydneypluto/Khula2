@@ -1,0 +1,20 @@
+import {ISupplierUserProfile, ICompanyProfile} from '../constants/interfaces';
+/**
+ * Class to handle the authenticated user services
+ */
+export default class AuthenticatedUserService {
+  private static user?: ISupplierUserProfile;
+  static setUser(user: ISupplierUserProfile) {
+    this.user = user;
+  }
+
+  static getUserId(): any {
+    return this.user?.userId;
+  }
+  static getCompany(): ICompanyProfile | undefined {
+    return this.user?.company;
+  }
+  static getInvitationCode(): string {
+    return this.user?.invitationCode ?? '';
+  }
+}
