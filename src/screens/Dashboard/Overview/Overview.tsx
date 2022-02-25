@@ -14,6 +14,8 @@ import {connect} from 'react-redux';
 import {apiGetDepotStatistics} from 'constants/Api';
 import moment from 'moment';
 import {Skeleton} from '@material-ui/lab';
+import InviteCodePanel from '../Customers/InviteCodePanel/InviteCodePanel';
+import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 const startOfToday = moment().startOf('day').toDate();
 const endOfToday = moment().endOf('day').toDate();
@@ -109,6 +111,9 @@ class Overview extends React.Component<UserDetails> {
     const {user} = this.props;
     return (
       <div className="overview-container roboto">
+        {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
+          <InviteCodePanel />
+        )}
         <Typography variant="subtitle1">Overview</Typography>
         <Typography variant="h4">{getGreeting(user.name)}</Typography>
         <Typography variant="body2" className="page-title">

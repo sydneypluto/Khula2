@@ -19,6 +19,8 @@ import {
   customerTableRows,
   customerTableDefaultSortField,
 } from 'screens/Dashboard/Customers/CustomerTableSetup';
+import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
+import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -93,11 +95,14 @@ class Customers extends React.Component<CustomersProps> {
     return (
       <>
         <div className="table-screen customers-container">
+          {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
+            <InviteCodePanel />
+          )}
           <Typography variant="h5" className="page-title">
             Customers
           </Typography>
           <Route
-            render={({history}) => (
+            render={({}) => (
               <div className="customers-section">
                 <Box className="actions-row">
                   <Button
