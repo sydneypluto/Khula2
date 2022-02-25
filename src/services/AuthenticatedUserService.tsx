@@ -11,6 +11,9 @@ export default class AuthenticatedUserService {
   static getUserId(): any {
     return this.user?.userId;
   }
+  static getUserFullName(): any {
+    return `${this.user?.name} ${this.user?.surname}`;
+  }
   static getCompany(): ICompanyProfile | undefined {
     return this.user?.company;
   }
