@@ -2,9 +2,7 @@ import configFile from '../config.json';
 import dotenv from 'dotenv';
 dotenv.config();
 const config: any = configFile;
-const environment: any = process.env.REACT_APP_ENV
-  ? process.env.REACT_APP_ENV
-  : 'development';
+const environment: any = process.env.REACT_APP_ENV ?? 'development';
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;
 export const GRAPH_API = config[environment].graphApi;
 export const NODE_API = config[environment].nodeApi;

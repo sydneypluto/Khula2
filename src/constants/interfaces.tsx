@@ -88,6 +88,7 @@ export interface ISupplierUserProfile {
   depot?: IDepot;
   canViewOrdersAcrossAllDepots: boolean;
   statistics: ISupplierUserProfileStats;
+  invitationCode?: string;
 }
 
 export interface ISupplierUserProfileStats {

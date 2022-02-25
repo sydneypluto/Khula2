@@ -143,6 +143,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         latlong
                         isActive
                         canViewOrdersAcrossAllDepots
+                        invitationCode
                         depot {
                             id
                             nulandisId
