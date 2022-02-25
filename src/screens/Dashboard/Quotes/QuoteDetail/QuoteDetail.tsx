@@ -10,22 +10,31 @@ import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import GetAppIcon from '@material-ui/icons/GetApp';
+import DeleteIcon from '@material-ui/icons/Delete';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {
   Box,
+  Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Paper,
   Snackbar,
   Tooltip,
   Typography,
 } from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
+  apiCheckoutQuote,
+  apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
   apiGETDEPOTQUOTE,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
@@ -36,6 +45,8 @@ import {Route} from 'react-router-dom';
 import {QuoteDetailCard} from 'screens/Dashboard/Quotes/QuoteDetailCard/QuoteDetailCard';
 import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
+import {NavigationService} from 'services/index';
+import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -70,8 +81,16 @@ export function QuoteDetail(props: {
     setShowSubmittedQuoteSnackbar,
   ] = useState<boolean>(false);
   const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
+  const [
+    showCreateOrderConfirmation,
+    setShowCreateOrderConfirmation,
+  ] = useState<boolean>(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState<boolean>(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
+    false,
+  );
 
-  const loadQuote = (quoteId: number) => {
+  const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
     apiGETDEPOTQUOTE(quoteId)
       .then(setQuote)
@@ -80,13 +99,13 @@ export function QuoteDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingQuote(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadQuote(quoteId);
-  }, [quoteId]);
+  }, [quoteId, loadQuote]);
 
-  const loadMessages = (quoteId: number) => {
+  const loadMessages = useCallback((quoteId: number) => {
     setIsLoadingMessages(true);
     apiGETQUOTEMESSAGES(quoteId)
       .then(setMessages)
@@ -95,7 +114,7 @@ export function QuoteDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingMessages(false));
-  };
+  }, []);
 
   const refreshMessages = (quoteId: number) => {
     setIsRefreshingMessages(true);
@@ -111,18 +130,18 @@ export function QuoteDetail(props: {
   // load on mount
   useEffect(() => {
     loadMessages(quoteId);
-  }, [quoteId]);
+  }, [quoteId, loadMessages]);
 
-  const loadAllProducts = () => {
+  const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
         console.error(error);
       })
       .then(() => setIsLoadingAllProducts(false));
-  };
+  }, []);
 
   const handleQuoteSubmit = (quoteId: number) => {
     const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
@@ -216,11 +235,12 @@ export function QuoteDetail(props: {
 
   useEffect(() => {
     if (!allProducts?.length) loadAllProducts();
-  }, []);
+  }, [allProducts, loadAllProducts]);
 
   const handleDownload = () => {
     setIsDownloadingQuote(true);
     apiDownloadQuote(quoteId)
+      .then((url) => createCacheAvoidingUrl(url)) // todo pdf cache should be fixed on BE for all apps
       .then((url) => {
         const newWindow = window.open(url, '_blank');
         if (newWindow) newWindow.opener = null;
@@ -230,6 +250,37 @@ export function QuoteDetail(props: {
         console.error('Failed to download quote', err);
       })
       .then(() => setIsDownloadingQuote(false));
+  };
+
+  function createCacheAvoidingUrl(url: string) {
+    const searchParamToAvoidCache = `date=${new Date().getTime()}`;
+    const appendChar = url.includes('?') ? '&' : '?';
+    return `${url}${appendChar}${searchParamToAvoidCache}`;
+  }
+
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?quote=' + quoteId);
+  };
+
+  const handleCreateOrder = () => {
+    setShowCreateOrderConfirmation(false);
+    setIsCreatingOrder(true);
+    return apiCheckoutQuote(quote!)
+      .catch((err) => {
+        alert('Failed to create order. Please try again later');
+        console.error('Failed to create order from quote', err);
+        throw err;
+      })
+      .finally(() => setIsCreatingOrder(false));
+  };
+
+  const handleDelete = () => {
+    setShowDeleteConfirmation(false);
+    return apiDeleteQuote(quoteId).catch((err) => {
+      alert('Failed to delete quote. Please try again later');
+      console.error('Failed to delete quote', err);
+      throw err;
+    });
   };
 
   return (
@@ -256,7 +307,7 @@ export function QuoteDetail(props: {
               edge="start"
               color="inherit"
               onClick={!isDownloadingQuote ? handleDownload : () => null}
-              aria-label="close"
+              aria-label="download"
             >
               {isDownloadingQuote ? (
                 <CircularProgress color={'inherit'} size={20} thickness={6} />
@@ -265,10 +316,55 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
+          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleCopyQuote}
+              aria-label="copy to new quote"
+              style={{marginLeft: 4}}
+            >
+              <LibraryAddIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip
+            title="Create Order From Quote"
+            aria-label="create order from quote"
+          >
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={() => {
+                if (!quote || isCreatingOrder) return;
+                setShowCreateOrderConfirmation(true);
+              }}
+              aria-label="create order from quote"
+              style={{marginLeft: 4}}
+            >
+              {isCreatingOrder ? (
+                <CircularProgress color={'inherit'} size={20} thickness={6} />
+              ) : (
+                <LocalShippingIcon />
+              )}
+            </IconButton>
+          </Tooltip>
+          {user.isAdmin && (
+            <Tooltip title="Delete" aria-label="delete">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => setShowDeleteConfirmation(true)}
+                aria-label="delete"
+                style={{marginLeft: 4}}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
       <Grid container className="container">
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={7} className="grid-column">
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -312,9 +408,10 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={6} className="grid-column">
+        <Grid item xs={5} className="grid-column">
           <QuoteChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             quote={quote}
             messages={messages}
@@ -329,6 +426,84 @@ export function QuoteDetail(props: {
         autoHideDuration={3000}
         message="Quote submitted"
       />
+      <Route>
+        <CreateOrderFromQuoteConfirmationDialog
+          isOpen={showCreateOrderConfirmation}
+          onClose={() => setShowCreateOrderConfirmation(false)}
+          onConfirm={() =>
+            handleCreateOrder().then(() =>
+              NavigationService.navigate('/orders'),
+            )
+          }
+        />
+        <DeleteQuoteConfirmationDialog
+          isOpen={showDeleteConfirmation}
+          onClose={() => setShowDeleteConfirmation(false)}
+          onConfirm={() =>
+            handleDelete().then(() => NavigationService.goBack())
+          }
+        />
+      </Route>
     </div>
+  );
+}
+
+function CreateOrderFromQuoteConfirmationDialog(props: {
+  isOpen: boolean;
+  onClose: () => any;
+  onConfirm: () => any;
+}) {
+  return (
+    <Dialog
+      className="quote-line-item-remove-confirmation-dialog positive-dialog"
+      disableEscapeKeyDown
+      open={props.isOpen}
+      onClose={props.onClose}
+    >
+      <DialogTitle className="heading">Create order from quote</DialogTitle>
+      <DialogContent className="body">
+        Are you sure you want to create an order from this quote?
+      </DialogContent>
+      <DialogActions>
+        <Button className="cancel-button" onClick={props.onClose}>
+          Cancel
+        </Button>
+        <Button
+          className="accept-button"
+          color="primary"
+          onClick={props.onConfirm}
+        >
+          Create Order
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+function DeleteQuoteConfirmationDialog(props: {
+  isOpen: boolean;
+  onClose: () => any;
+  onConfirm: () => any;
+}) {
+  return (
+    <Dialog
+      className="quote-line-item-remove-confirmation-dialog"
+      disableEscapeKeyDown
+      open={props.isOpen}
+      onClose={props.onClose}
+    >
+      <DialogTitle className="heading">Delete quote</DialogTitle>
+      <DialogContent className="body">
+        Are you sure you want to delete the quote? You will not be able to undo.
+      </DialogContent>
+      <DialogActions>
+        <Button className="cancel-button" onClick={props.onClose}>
+          Cancel
+        </Button>
+        <Button className="accept-button" onClick={props.onConfirm}>
+          Remove
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

@@ -38,15 +38,14 @@ class GooglePlacesLocationSearch extends Component {
     this.props = props;
   }
 
-  componentWillReceiveProps(nextProps) {
+  UNSAFE_componentWillReceiveProps(nextProps) {
+    this.setState({query: nextProps.value});
     const {isScriptLoaded, isScriptLoadSucceed} = nextProps;
-    if (nextProps.value && nextProps.value !== this.props.value) {
-      this.setState({query: nextProps.value});
-    }
     if (isScriptLoaded && !this.props.isScriptLoaded && isScriptLoadSucceed) {
       this.handleScriptLoad();
     }
   }
+
   handleScriptLoad = () => {
     // Declare Options For Autocomplete
     const options = {
@@ -121,6 +120,8 @@ class GooglePlacesLocationSearch extends Component {
       query: input.value,
       [`${input.name}Error`]: null,
     });
+    const value = e.target.value;
+    if (!value && this.props.onCleared) this.props.onCleared();
   }
   setFocusToSearch() {
     if (this.inputComponent) {

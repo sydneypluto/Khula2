@@ -1,18 +1,30 @@
 import React from 'react';
-import {IFarmInputQuote, IRouteScreenProps} from 'constants/interfaces';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {
+  IFarmInputQuote,
+  IRouteScreenProps,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
-import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route} from 'react-router-dom';
 import AddIcon from '@material-ui/icons/Add';
 import NavigationService from 'services/NavigationService';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  quoteTableFilters,
+  quoteTableHeaders,
+  quoteTableRows,
+} from 'screens/Dashboard/Quotes/QuoteTableSetup';
+import {connect} from 'react-redux';
+
+type QuotesProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
 
 /**
  * Component displaying quotes screen
  */
-export default class Quotes extends React.Component<IRouteScreenProps> {
+class Quotes extends React.Component<QuotesProps> {
   state: {
     isLoading: boolean;
     quotes: IFarmInputQuote[];
@@ -58,25 +70,21 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     });
   }
 
-  openQuoteDetail(quote: IFarmInputQuote) {
-    const type = {
-      panelType: ESidePanelView.QUOTE_DETAIL,
-      data: quote,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
   openCreateQuote() {
-    const type = {
-      panelType: ESidePanelView.CREATE_QUOTE,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+    NavigationService.navigate('create-quote');
   }
 
   render() {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
+
+    const mapRowToQuote = (row: Row) =>
+      // @ts-ignore
+      quotes.find((quote) => quote.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
     return (
-      <div className="quotes-container page-container roboto">
+      <div className="table-screen quotes-container">
         <Typography variant="h5" className="page-title">
           Quotes
         </Typography>
@@ -95,17 +103,20 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
                   Create Quote
                 </Button>
               </Box>
-              <QuotesTable
+              <KhulaSupplierTable
+                headers={quoteTableHeaders(isAdmin)}
+                rows={quoteTableRows(quotes, (quote) => {
+                  NavigationService.navigate(`/quotes/${quote.id}`);
+                })}
+                filters={quoteTableFilters}
                 isLoading={isLoading}
-                quotes={quotes}
-                onQuoteSelect={(quote) =>
-                  NavigationService.navigate(`/quotes/${quote.id}`)
-                }
-                onQuoteChat={(quote) =>
-                  NavigationService.navigate(`/quotes/${quote.id}`)
-                }
-                onRefresh={() => this.refreshQuotes()}
                 isRefreshing={isRefreshing}
+                onRefresh={() => this.refreshQuotes()}
+                onRowSelect={(row) => {
+                  const quote = mapRowToQuote(row);
+                  if (!quote) return;
+                  NavigationService.navigate(`/quotes/${quote.id}`);
+                }}
               />
               <Snackbar
                 anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
@@ -121,3 +132,10 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Quotes);

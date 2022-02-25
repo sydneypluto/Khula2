@@ -9,12 +9,12 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Typography} from '@material-ui/core';
-import React, {useEffect, useState} from 'react';
+import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
+import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
   apiGETDEPOTORDER,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -23,6 +23,9 @@ import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDeta
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 import {Route} from 'react-router-dom';
 import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
+import GetAppIcon from '@material-ui/icons/GetApp';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
+import {NavigationService} from 'services/index';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -44,7 +47,7 @@ export function OrderDetail(props: {
   );
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
-  const loadInvoice = (invoiceId: number) => {
+  const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingInvoice(true);
     apiGETDEPOTORDER(invoiceId)
       .then(setInvoice)
@@ -53,13 +56,13 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingInvoice(false));
-  };
+  }, []);
 
   useEffect(() => {
     loadInvoice(invoiceId);
-  }, [invoiceId]);
+  }, [invoiceId, loadInvoice]);
 
-  const loadMessages = (invoiceId: number) => {
+  const loadMessages = useCallback((invoiceId: number) => {
     setIsLoadingMessages(true);
     apiGETORDERMESSAGES(invoiceId)
       .then(setMessages)
@@ -68,9 +71,9 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsLoadingMessages(false));
-  };
+  }, []);
 
-  const refreshMessages = (invoiceId: number) => {
+  const refreshMessages = useCallback((invoiceId: number) => {
     setIsRefreshingMessages(true);
     apiGETORDERMESSAGES(invoiceId)
       .then(setMessages)
@@ -79,35 +82,38 @@ export function OrderDetail(props: {
         console.error(error);
       })
       .then(() => setIsRefreshingMessages(false));
-  };
+  }, []);
 
-  const handleTextMessageSend = (invoiceId: number, text: string) => {
-    apiSENDTEXTORDERMESSAGE(invoiceId, text)
-      .then((response) => {
-        if (response.success) refreshMessages(invoiceId);
-        else throw new Error(response.message);
-      })
-      .catch((error) => {
-        alert('Error sending message');
-        console.error(error);
-      });
-  };
+  const handleTextMessageSend = useCallback(
+    (invoiceId: number, text: string) => {
+      apiSENDTEXTORDERMESSAGE(invoiceId, text)
+        .then((response) => {
+          if (response.success) refreshMessages(invoiceId);
+          else throw new Error(response.message);
+        })
+        .catch((error) => {
+          alert('Error sending message');
+          console.error(error);
+        });
+    },
+    [refreshMessages],
+  );
 
   // load on mount
   useEffect(() => {
     loadMessages(invoiceId);
-  }, [invoiceId]);
+  }, [invoiceId, loadMessages]);
 
-  const loadAllProducts = () => {
+  const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
         console.error(error);
       })
       .then(() => setIsLoadingAllProducts(false));
-  };
+  }, []);
 
   const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
     const promises = updatedOrders
@@ -132,7 +138,23 @@ export function OrderDetail(props: {
 
   useEffect(() => {
     if (!allProducts?.length) loadAllProducts();
-  }, []);
+  }, [allProducts, loadAllProducts]);
+
+  const handleDownload = () => {
+    const url = createCacheAvoidingUrl(invoice!.documentUrl || ''); // todo pdf cache should be fixed on BE for all apps
+    const newWindow = window.open(url, '_blank');
+    if (newWindow) newWindow.opener = null;
+  };
+
+  function createCacheAvoidingUrl(url: string) {
+    const searchParamToAvoidCache = `date=${new Date().getTime()}`;
+    const appendChar = url.includes('?') ? '&' : '?';
+    return `${url}${appendChar}${searchParamToAvoidCache}`;
+  }
+
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?invoice=' + invoiceId);
+  };
 
   return (
     <div
@@ -159,6 +181,29 @@ export function OrderDetail(props: {
           <Typography variant="h6" className="title">
             Invoice {invoice?.invoiceNumber}
           </Typography>
+          {invoice?.documentUrl && (
+            <Tooltip title="Download" aria-label="download">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleDownload}
+                aria-label="close"
+              >
+                <GetAppIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleCopyQuote}
+              aria-label="copy to new quote"
+              style={{marginLeft: 4}}
+            >
+              <LibraryAddIcon />
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
       <Grid container className="container">
@@ -199,6 +244,7 @@ export function OrderDetail(props: {
         <Grid item xs={7} className="grid-column">
           <OrderChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             invoice={invoice}
             messages={messages}

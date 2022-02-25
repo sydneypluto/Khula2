@@ -1,18 +1,30 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
-import {apiGETACTIVEDEPOTS, apiUPDATETEAMMEMBER} from 'constants/Api';
+import {
+  apiGetAllActiveDepots,
+  apiGetSupplierActiveDepots,
+  apiUPDATETEAMMEMBER,
+  apiUploadFile,
+} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import Loader from 'components/Loader/Loader';
 import {
   IDepot,
   IGenericResponse,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {connect} from 'react-redux';
-import {Button, Checkbox, FormControlLabel} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  CircularProgress,
+  FormControlLabel,
+} from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {_ToTitleCase} from 'constants/index';
+import IconButton from '@material-ui/core/IconButton';
 
 type EditTeamMemberProp = {
   user: ISupplierUserProfile;
@@ -32,26 +44,30 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
     emailError: '',
     phone: '',
     phoneError: '',
+    pictureUrl: '',
+    isUploadingProfileImage: false,
     shouldShowSuccess: false,
     isLoading: false,
     isActive: true,
-    canViewOrdersAcrossAllDepots: false,
+    isAdmin: false,
     depot: undefined,
   };
 
   componentDidMount() {
     const {user, teamMember} = this.props;
+    const callApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
     this.setState({...this.props.teamMember}, () => {
-      if (user.canViewOrdersAcrossAllDepots) {
+      if (user.isAdmin) {
         this.setState({isLoadingDepots: true}, () => {
-          apiGETACTIVEDEPOTS()
+          callApi()
             .then((allDepots) => {
               this.setState({
                 isLoadingDepots: false,
                 allDepots,
                 depot: teamMember.depot,
-                canViewOrdersAcrossAllDepots:
-                  teamMember.canViewOrdersAcrossAllDepots,
+                isAdmin: teamMember.isAdmin,
               });
             })
             .catch((error) => {
@@ -90,13 +106,32 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
       .join(', ');
   }
 
+  handleImageUpload(event: any) {
+    const image = event?.target?.files?.[0];
+    if (!image) return;
+
+    const fileExtension = image.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `${new Date().getTime()}_${
+      this.props.user.userId
+    }_profile.${fileExtension}`;
+
+    this.setState({isUploadingProfileImage: true});
+    apiUploadFile(image, fileKey)
+      .then((pictureUrl) => this.setState({pictureUrl}))
+      .catch((error) => {
+        alert('Error uploading image. Please try again later');
+        console.error(error);
+      })
+      .finally(() => this.setState({isUploadingProfileImage: false}));
+  }
+
   cancel() {
     raTOGGLESIDEPANEL(false, null);
   }
 
   submit() {
     const {user, teamMember} = this.props;
-    const {name, surname, email, phone} = this.state;
+    const {name, surname, email, phone, pictureUrl} = this.state;
     this.setState({isLoading: true}, () => {
       const update = {
         id: teamMember.id,
@@ -104,17 +139,18 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
         ...(surname.length > 0 && {surname}),
         ...(email.length > 0 && {email}),
         ...(phone.length > 0 && {phone}),
+        ...(pictureUrl.length > 0 && {pictureUrl}),
         address: this.state.depot
           ? this.depotAddress(this.state.depot || user.depot!)
           : undefined,
         latlong: this.state.depot
           ? this.depotLatLong(this.state.depot || user.depot!)
           : undefined,
-        depotId: this.state.canViewOrdersAcrossAllDepots
+        depotId: this.state.isAdmin
           ? 1
           : // @ts-ignore
             parseInt(this.state.depot?.id),
-        canViewOrdersAcrossAllDepots: this.state.canViewOrdersAcrossAllDepots,
+        isAdmin: this.state.isAdmin,
       };
 
       apiUPDATETEAMMEMBER(user, update)
@@ -171,17 +207,21 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
       emailError,
       phone,
       phoneError,
-      canViewOrdersAcrossAllDepots,
+      pictureUrl,
+      isUploadingProfileImage,
+      isAdmin,
       depot,
       shouldShowSuccess,
       isLoading,
     } = this.state;
-    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+    const currUserIsAdmin = this.props.user.isAdmin;
 
     if (isLoadingDepots)
       return (
         <div className="add-member-container p-8">
-          <Loader />
+          <Box display="flex" justifyContent="center">
+            <CircularProgress color={'primary'} size={20} thickness={6} />
+          </Box>
         </div>
       );
 
@@ -192,6 +232,34 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
             <div className="form">
               <form noValidate autoComplete="off">
                 <div>
+                  <div className="profile-picture-container">
+                    <IconButton
+                      component="label"
+                      className="profile-picture-upload-button"
+                      size="small"
+                      disabled={isUploadingProfileImage}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(event) => this.handleImageUpload(event)}
+                      />
+                      <div className="avatar-container">
+                        {isUploadingProfileImage ? (
+                          <CircularProgress
+                            color={'primary'}
+                            size={20}
+                            thickness={6}
+                            className={'avatar'}
+                          />
+                        ) : (
+                          <Avatar src={pictureUrl} className={'avatar'} />
+                        )}
+                      </div>
+                    </IconButton>
+                  </div>
+                  <br />
                   <TextField
                     name="name"
                     className="text-input"
@@ -230,24 +298,23 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                     onChange={(e) => this.handleText(e)}
                   />
                 </div>
-                {isAdmin && (
+                {currUserIsAdmin && (
                   <>
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={canViewOrdersAcrossAllDepots}
+                          checked={isAdmin}
                           onChange={(event) =>
                             this.setState({
-                              canViewOrdersAcrossAllDepots:
-                                event.target.checked,
+                              isAdmin: event.target.checked,
                             })
                           }
                           color="primary"
                         />
                       }
-                      label="Can manage orders across all depots"
+                      label="Admin (can see data across all depots)"
                     />
-                    {!canViewOrdersAcrossAllDepots && (
+                    {!isAdmin && (
                       <>
                         <br />
                         <Autocomplete
@@ -286,7 +353,15 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
                   color="primary"
                   onClick={() => this.validate()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Update'}
+                  {isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={20}
+                      thickness={6}
+                    />
+                  ) : (
+                    'Update'
+                  )}
                 </Button>
               </div>
             </div>

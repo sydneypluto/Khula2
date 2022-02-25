@@ -6,7 +6,7 @@ import 'App.css';
 import 'assets/styles/index.css';
 import NavigationService from 'services/NavigationService';
 import Dashboard from 'screens/Dashboard/Dashboard';
-import Login from 'screens/Auth/Login/Login';
+import LogIn from 'screens/Auth/Login/Login';
 import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
@@ -21,6 +21,8 @@ import logo from 'assets/images/khula-logo-badge-green.svg';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
+import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
+import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 
 type AppProps = {
   user: any;
@@ -86,7 +88,11 @@ class App extends React.Component<AppProps> {
           flexDirection: 'column',
         }}
       >
-        <img src={logo} style={{width: 400}} />
+        <img
+          src={logo}
+          alt={'Khula! Supplier Dashboard'}
+          style={{width: 400}}
+        />
         <CircularProgress size={40} thickness={4} />
         <Box mt={1} />
         <Typography variant="subtitle1">Loading</Typography>
@@ -94,14 +100,14 @@ class App extends React.Component<AppProps> {
     ) : (
       <Switch>
         <Route path="/token-expired" exact component={TokenExpiredScreen} />
-        <Route path="/login" exact component={Login} />
+        <Route path="/login" exact component={LogIn} />
         <Route
           path="/orders/:id"
           exact
           render={(props) => (
             <OrderDetail
               user={this.props.user}
-              invoiceId={props.match.params.id}
+              invoiceId={(props.match.params.id as unknown) as number}
             />
           )}
         />
@@ -111,9 +117,24 @@ class App extends React.Component<AppProps> {
           render={(props) => (
             <QuoteDetail
               user={this.props.user}
-              quoteId={props.match.params.id}
+              quoteId={(props.match.params.id as unknown) as number}
             />
           )}
+        />
+        <Route
+          path="/customers/:id"
+          exact
+          render={(props) => (
+            <CustomerDetail
+              myUser={this.props.user}
+              customerUserId={props.match.params.id}
+            />
+          )}
+        />
+        <Route
+          path="/create-quote"
+          exact
+          render={(props) => <QuoteCreate user={this.props.user} />}
         />
         <Route path="/" component={Dashboard} />
       </Switch>

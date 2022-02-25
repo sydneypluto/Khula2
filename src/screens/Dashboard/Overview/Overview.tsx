@@ -170,7 +170,7 @@ class Overview extends React.Component<UserDetails> {
                 <StyledSkeleton height={125} />
               ) : (
                 <QuoteCountCard
-                  numPending={allTimeStats?.pendingQuotesCount || 0}
+                  numPending={allTimeStats?.activePendingQuotesCount || 0}
                   numRejected={todayStats?.rejectedQuotesCount || 0}
                   numAccepted={todayStats?.completeQuotesCount || 0}
                 />

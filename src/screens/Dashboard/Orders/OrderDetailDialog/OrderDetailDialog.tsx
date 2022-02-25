@@ -16,7 +16,7 @@ import {TransitionProps} from '@material-ui/core/transitions';
 import Slide from '@material-ui/core/Slide';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -85,7 +85,7 @@ export function OrderDetailDialog(props: {
 
   const loadAllProducts = () => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
@@ -169,6 +169,7 @@ export function OrderDetailDialog(props: {
         <Grid item xs={7} className="grid-column">
           <OrderChat
             isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
             myProfilePicture={user.pictureUrl}
             invoice={invoice}
             messages={messages}

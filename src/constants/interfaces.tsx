@@ -89,6 +89,13 @@ export interface ISupplierUserProfile {
   canViewOrdersAcrossAllDepots: boolean;
   statistics: ISupplierUserProfileStats;
   invitationCode?: string;
+  userId: string;
+  company?: ICompanyProfile;
+  brand?: IMainSupplierBrand;
+  mainSupplier?: IMainSupplier;
+  isAdmin: boolean;
+  isKhulaAdmin: boolean;
+  permissions: ISupplierUserPermissions;
 }
 
 export interface ISupplierUserProfileStats {
@@ -129,16 +136,31 @@ export interface ISupplierUserInput {
   latlong?: string;
   isActive?: boolean;
   depotId?: number;
-  canViewOrdersAcrossAllDepots: boolean;
+  isAdmin: boolean;
 }
 export interface ICompanyProfile {
   id: number;
   name: string;
-  location?: string;
   image?: string;
-  deliveryAddress?: string;
-  invoiceAddress?: string;
-  buyerType?: number;
+  location?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  province?: string;
+  areaCode?: string;
+}
+export interface IMainSupplier {
+  id: string;
+  image: string;
+  name: string;
+  company?: ICompanyProfile;
+}
+export interface IMainSupplierBrand {
+  id: number;
+  name: string;
+  image?: string;
+  supplierCode?: string;
+  company?: ICompanyProfile;
 }
 export interface IProductDetails {
   id: number;
@@ -252,44 +274,6 @@ export interface ICartItem {
   farmer: IFarmerProfile;
 }
 
-export interface IChartItem {
-  label?: string;
-  type?: string;
-  fill?: false;
-  lineTension?: number;
-  backgroundColor?: string;
-  borderColor?: string;
-  borderCapStyle?: string;
-  borderDash?: Array<any>;
-  borderDashOffset?: number; // float
-  borderJoinStyle?: string;
-  pointBorderColor?: string;
-  pointBackgroundColor?: string;
-  pointBorderWidth?: number;
-  pointHoverRadius?: number;
-  pointHoverBackgroundColor?: string;
-  pointHoverBorderColor?: string;
-  pointHoverBorderWidth?: number;
-  pointRadius?: number;
-  pointHitRadius?: number;
-  data?: Array<number>;
-  borderWidth?: number;
-  hoverBackgroundColor?: string;
-  hoverBorderColor?: string;
-}
-
-export interface IChartDataAlias {
-  labels?: Array<string>;
-  datasets: Array<IChartItem>;
-}
-
-export interface IStatIteam {
-  title?: string;
-  image?: number | string;
-  amount?: number | string;
-  completed?: number;
-}
-
 export interface IPanelTypeInformation {
   panelType: ESidePanelView;
   data?: any;
@@ -298,17 +282,6 @@ export interface ISidePanel {
   open: boolean;
   panelInfo?: IPanelTypeInformation;
   withoutOverlay?: boolean;
-}
-export interface IFarmerFilter {
-  certification?: Array<any>;
-  farmSize?: {
-    min: number;
-    max: number;
-  };
-  landOwnership?: Array<string>;
-  province?: Array<string>;
-  produceType?: Array<any>;
-  lookingForFunding?: Boolean;
 }
 
 export interface IFarmInputInvoice {
@@ -326,6 +299,7 @@ export interface IFarmInputInvoice {
   orders: IFarmInputOrder[];
   depot: IDepot;
   deliveryType: 'Delivery' | 'Collection';
+  documentUrl?: string;
   orderStatus: [
     {
       index: number;
@@ -358,6 +332,7 @@ export interface IFarmInputQuote {
   deliveryType: 'Delivery' | 'Collection';
   state: QuotationStatus;
   formattedState: FormattedQuotationStatus;
+  isExpired: boolean;
 }
 
 export type QuotationStatus =
@@ -392,6 +367,7 @@ export interface IFarmer {
   image: string;
   address?: string;
   farm?: IFarm;
+  userId: string;
 }
 
 export interface IFarm {
@@ -402,6 +378,7 @@ export interface IFarm {
   turnover: string;
   numberOfEmployees: string;
   province: string;
+  latLong: string;
 }
 
 export interface IFarmInputOrder {
@@ -423,9 +400,31 @@ export interface IFarmInputProduct {
   measurement: string;
   grade: string;
   isActive: boolean;
-  activeIngredient: string;
+  activeIngredient?: string;
   tradeName: string;
-  image: string;
+  image?: string;
+  productType: string;
+  labelLink?: string;
+  subCategoryId?: string;
+  subCategoryName?: string;
+}
+
+export interface IFarmInputProductInput {
+  id?: number | string;
+  name: string;
+  price: number;
+  category: string; // sub_category.code
+  stockCode: string;
+  size: number;
+  measurement: string; // no predefined set of options
+  grade: string; // no idea what this is. db lists A, B, C etc. Set empty string
+  activeIngredient?: string;
+  tradeName?: string;
+  image?: string;
+  labelLink?: string; // todo include label link doc. Set as empty string for now
+  subCategoryId?: string | number; // input_sub_sub_category.id
+  subCategoryName?: string; // input_sub_sub_category.name
+  isActive: boolean;
 }
 
 export interface IInputMessage {
@@ -485,6 +484,8 @@ export interface IDepotStatistics {
   incompleteInvoicesCount: number;
   quotesTotal: number;
   quotesCount: number;
+  activePendingQuotesTotal: number;
+  activePendingQuotesCount: number;
   pendingQuotesTotal: number;
   pendingQuotesCount: number;
   completeQuotesTotal: number;
@@ -496,6 +497,7 @@ export interface IDepotStatistics {
 }
 
 export interface IInputQuoteProductInput {
+  id?: string | number;
   stockCode: string;
   price: number;
   quantity: number;
@@ -506,4 +508,84 @@ export interface IInputQuoteAddress {
   latitude: string;
   longitude: string;
   deportId?: number;
+}
+
+export interface IUser {
+  id: string;
+  username: string;
+  name: string;
+  surname: string;
+  email: string;
+  phone: string;
+  address: string;
+  latLong: string;
+  image: string;
+  company?: ICompanyProfile;
+  farmer: IFarmer;
+}
+
+export interface ISupportCustomer {
+  user: IUser;
+  farmer: IFarmer;
+  lastMessage: ISupportMessage;
+}
+
+export interface ISupportCustomer2 {
+  farmer: IFarmer;
+  lastMessage?: ISupportMessage;
+}
+
+export interface ISupportMessage {
+  id: string;
+  date: Date;
+  from: IUser;
+  to: IUser;
+  type: 'TEXT' | 'IMAGE' | 'REPLACEMENT_REQUEST' | 'FORM';
+  message: string;
+}
+
+export type ICompletedSupportForm = ISupportMessage[];
+
+export interface IRegion {
+  address: string;
+  latlong: string;
+  country: string;
+  province: string;
+}
+
+export interface ISupplierUserPermissions {
+  onboardSuppliers: boolean;
+  viewAnalytics: boolean;
+
+  manageCompany: boolean;
+  manageAllCompanies: boolean;
+
+  manageCompanyProducts: boolean;
+  manageAllProducts: boolean;
+
+  manageDepotCustomers: boolean;
+  manageCompanyCustomers: boolean;
+  manageAllCustomers: boolean;
+
+  manageDepotQuotes: boolean;
+  manageCompanyQuotes: boolean;
+  manageAllQuotes: boolean;
+
+  manageDepotOrders: boolean;
+  manageCompanyOrders: boolean;
+  manageAllOrders: boolean;
+}
+
+export interface IFarmInputProductSubCategory {
+  id: string;
+  code: string;
+  description: string;
+}
+
+export interface IFarmInputProductSubSubCategory {
+  id: string;
+  name: string;
+  description: string;
+  subCategoryId: string;
+  code: string;
 }

@@ -2,7 +2,11 @@ import React, {useEffect, useState} from 'react';
 import {IDepotStatistics, IRouteScreenProps} from 'constants/interfaces';
 import {
   Box,
+  CircularProgress,
+  Divider,
+  FormControl,
   Grid,
+  InputLabel,
   makeStyles,
   MenuItem,
   Paper,
@@ -15,7 +19,6 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import Loader from 'components/Loader/Loader';
 import {_NumberWithSpaces} from 'constants/index';
 import {apiGetDepotStatistics} from 'constants/Api';
 
@@ -46,7 +49,7 @@ export default function Analytics(props: IRouteScreenProps) {
           'Failed to fetch analytics at the moment. Please try again later',
         );
       });
-  }, [startDate?.toDate().toString(), endDate?.toDate().toString()]);
+  }, [startDate, endDate]);
 
   useEffect(() => {
     switch (dateRangeId) {
@@ -99,49 +102,64 @@ export default function Analytics(props: IRouteScreenProps) {
 
   return (
     <div className="analytics-container page-container roboto">
-      <Typography variant="h5" className="page-title">
-        Analytics
-      </Typography>
-      <MuiPickersUtilsProvider utils={MomentUtils}>
-        <Box className={'filter-row'}>
-          <Select
-            value={dateRangeId}
-            onChange={(event: any) => setDateRangeId(event.target.value)}
-            className={'date-range-select'}
-          >
-            <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
-            <MenuItem value={DateRange.CUSTOM}>Custom Date Range</MenuItem>
-            <MenuItem value={DateRange.TODAY}>Today</MenuItem>
-            <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
-            <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
-            <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
-            <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
-            <MenuItem value={DateRange.LAST_30_DAYS}>Last 30 Days</MenuItem>
-            <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
-          </Select>
-          <KeyboardDatePicker
-            disableToolbar
-            variant="inline"
-            format="DD/MM/yyyy"
-            value={startDate}
-            onChange={handleSetStartDate}
-            className={'date-picker'}
-          />
-          <KeyboardDatePicker
-            disableToolbar
-            variant="inline"
-            format="DD/MM/yyyy"
-            value={endDate}
-            onChange={handleSetEndDate}
-            className={'date-picker'}
-          />
+      <div className="header-container">
+        <Typography variant="h5" className="page-title">
+          Analytics
+        </Typography>
+        <MuiPickersUtilsProvider utils={MomentUtils}>
+          <Box className={'filter-row'}>
+            <FormControl className="date-range-select" variant="outlined">
+              <InputLabel id="date-range-select-label">Date Range</InputLabel>
+              <Select
+                labelId="date-range-select-label"
+                id="date-range-select"
+                label="Date Range"
+                value={dateRangeId}
+                onChange={(event: any) => setDateRangeId(event.target.value)}
+              >
+                <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
+                <MenuItem value={DateRange.CUSTOM}>Custom Date Range</MenuItem>
+                <MenuItem value={DateRange.TODAY}>Today</MenuItem>
+                <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
+                <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
+                <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
+                <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
+                <MenuItem value={DateRange.LAST_30_DAYS}>Last 30 Days</MenuItem>
+                <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
+              </Select>
+            </FormControl>
+            <KeyboardDatePicker
+              autoOk
+              variant="inline"
+              inputVariant="outlined"
+              label="Start Date"
+              format="DD/MM/yyyy"
+              value={startDate}
+              onChange={handleSetStartDate}
+              className={'date-picker'}
+            />
+            <KeyboardDatePicker
+              autoOk
+              variant="inline"
+              inputVariant="outlined"
+              label="End Date"
+              format="DD/MM/yyyy"
+              value={endDate}
+              onChange={handleSetEndDate}
+              className={'date-picker'}
+            />
+          </Box>
+        </MuiPickersUtilsProvider>
+        <Box mt={3}>
+          <Divider />
         </Box>
-      </MuiPickersUtilsProvider>
+      </div>
       {!stats ? (
-        <Loader />
+        <Box pt={2} display="flex" justifyContent="center">
+          <CircularProgress color="primary" size={24} thickness={6} />
+        </Box>
       ) : (
-        <Box>
-          <Box mt={4} />
+        <Box className="body-container">
           {/* <Typography variant="h6" gutterBottom>*/}
           {/*  Orders*/}
           {/* </Typography>*/}

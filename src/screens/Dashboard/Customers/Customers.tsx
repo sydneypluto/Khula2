@@ -1,0 +1,156 @@
+import React from 'react';
+import {
+  IRouteScreenProps,
+  ISupplierUserProfile,
+  ISupportCustomer2,
+} from 'constants/interfaces';
+import {apiGetSupportCustomers2} from 'constants/Api';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {connect} from 'react-redux';
+import {Route} from 'react-router-dom';
+import {NavigationService} from 'services/index';
+import AddIcon from '@material-ui/icons/Add';
+import {ESidePanelView} from 'constants/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  customerTableFilters,
+  customerTableHeaders,
+  customerTableRows,
+  customerTableDefaultSortField,
+} from 'screens/Dashboard/Customers/CustomerTableSetup';
+
+type CustomersProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
+
+class Customers extends React.Component<CustomersProps> {
+  state: {
+    isLoading: boolean;
+    customers: ISupportCustomer2[];
+    isRefreshing: boolean;
+    showRefreshedSnackbar: boolean;
+  } = {
+    isLoading: true,
+    customers: [],
+    isRefreshing: false,
+    showRefreshedSnackbar: false,
+  };
+
+  componentDidMount() {
+    this.setState({isLoading: true}, () => {
+      apiGetSupportCustomers2(this.props.user.userId)
+        .then((customers) => {
+          this.setState({customers, isLoading: false});
+        })
+        .catch((err) => {
+          alert('Error loading customers');
+          console.error(err);
+          this.setState({customers: [], isLoading: false});
+        });
+    });
+  }
+
+  refreshCustomers() {
+    this.setState({isRefreshing: true}, () => {
+      apiGetSupportCustomers2(this.props.user.userId)
+        .then((customers) => {
+          this.setState({
+            customers,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
+        })
+        .catch((err) => {
+          alert('Error refreshing customers orders');
+          console.error(err);
+          this.setState({customers: [], isRefreshing: false});
+        });
+    });
+  }
+
+  openAddCustomer() {
+    const type = {
+      panelType: ESidePanelView.ADD_CUSTOMER,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
+  render() {
+    const {
+      isLoading,
+      customers,
+      isRefreshing,
+      showRefreshedSnackbar,
+    } = this.state;
+
+    const mapRowToCustomer = (row: Row) =>
+      // @ts-ignore
+      customers.find((customer) => customer.farmer.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
+    return (
+      <>
+        <div className="table-screen customers-container">
+          <Typography variant="h5" className="page-title">
+            Customers
+          </Typography>
+          <Route
+            render={({history}) => (
+              <div className="customers-section">
+                <Box className="actions-row">
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={() => this.openAddCustomer()}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    Add customer
+                  </Button>
+                </Box>
+                <KhulaSupplierTable
+                  headers={customerTableHeaders(isAdmin)}
+                  rows={customerTableRows(customers, (customer) => {
+                    NavigationService.navigate(
+                      `/customers/${customer.farmer.userId}`,
+                    );
+                  })}
+                  filters={customerTableFilters}
+                  defaultSortField={customerTableDefaultSortField}
+                  defaultSortIsAscending={false}
+                  isLoading={isLoading}
+                  isRefreshing={isRefreshing}
+                  onRefresh={() => this.refreshCustomers()}
+                  onRowSelect={(row) => {
+                    const customer = mapRowToCustomer(row);
+                    if (!customer) return;
+                    NavigationService.navigate(
+                      `/customers/${customer.farmer.userId}`,
+                    );
+                  }}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Customers refreshed"
+                />
+              </div>
+            )}
+          />
+        </div>
+      </>
+    );
+  }
+}
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Customers);

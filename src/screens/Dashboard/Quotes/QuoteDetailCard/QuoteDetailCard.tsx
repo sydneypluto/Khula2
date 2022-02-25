@@ -33,7 +33,7 @@ export function QuoteDetailCard(props: {
         </Box>
       </Box>
       <Divider />
-      {user.canViewOrdersAcrossAllDepots && (
+      {user.isAdmin && (
         <>
           <Box className="row">
             <Box className="title-container">
