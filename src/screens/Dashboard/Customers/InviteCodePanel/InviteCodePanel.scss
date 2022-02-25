@@ -3,11 +3,24 @@
     border-radius: 8px;
     height: 150px;
     padding: 30px;
+    position: relative;
     .title{
         margin-bottom: 10px;
     }
     .sub-title{
         margin-bottom: 25px;
+    }
+    .customer-link{
+        text-decoration: none;
+        color: $khula-green;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 400;
+        position: absolute;
+        bottom: 25px;
+        right: 15px;
     }
 }
 .invite-code-share-box{

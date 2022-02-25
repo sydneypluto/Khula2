@@ -37,7 +37,6 @@ const ShareInviteCode = ({}) => {
     const card: any = document.getElementById('qrCard');
     if (card) {
       html2canvas(card).then((canvas: any) => {
-        document.body.appendChild(canvas);
         const data = canvas.toDataURL('image/png');
         const link = document.createElement('a');
 

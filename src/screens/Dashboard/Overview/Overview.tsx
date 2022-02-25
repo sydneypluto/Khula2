@@ -112,7 +112,7 @@ class Overview extends React.Component<UserDetails> {
     return (
       <div className="overview-container roboto">
         {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
-          <InviteCodePanel />
+          <InviteCodePanel notInCustomers />
         )}
         <Typography variant="subtitle1">Overview</Typography>
         <Typography variant="h4">{getGreeting(user.name)}</Typography>
