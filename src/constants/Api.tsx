@@ -150,7 +150,6 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         address
                         latlong
                         isActive
-                        canViewOrdersAcrossAllDepots
                         invitationCode
                         isAdmin
                         isKhulaAdmin
