@@ -86,6 +86,7 @@ export interface ISupplierUserProfile {
   latlong?: string;
   isActive: boolean;
   depot?: IDepot;
+  invitationCode?: string;
   userId: string;
   company?: ICompanyProfile;
   brand?: IMainSupplierBrand;
@@ -93,16 +94,6 @@ export interface ISupplierUserProfile {
   isAdmin: boolean;
   isKhulaAdmin: boolean;
   permissions: ISupplierUserPermissions;
-}
-
-export interface ISupplierUserProfileStats {
-  orders: number;
-  todayOrders: number;
-  yesterdayOrders: number;
-  lastMonthOrders: number;
-  ordersToFulfil: number;
-  paidOrders: number;
-  unpaidOrders: number;
 }
 
 export interface IDepot {

@@ -150,6 +150,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         address
                         latlong
                         isActive
+                        invitationCode
                         isAdmin
                         isKhulaAdmin
                         userId
