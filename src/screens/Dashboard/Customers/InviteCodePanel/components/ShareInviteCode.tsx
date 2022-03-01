@@ -3,6 +3,14 @@ import html2canvas from 'html2canvas';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 import {_GetInviteUrlRoot} from '../utils';
 import QrCodeToolTip from './QRCodeToolTip';
+import {
+  Button,
+  Divider,
+  InputAdornment,
+  TextField,
+  Typography,
+} from '@material-ui/core';
+import GetAppIcon from '@material-ui/icons/GetApp';
 
 const ShareInviteCode = ({}) => {
   const inviteCode = AuthenticatedUserService.getInvitationCode();
@@ -52,20 +60,42 @@ const ShareInviteCode = ({}) => {
   return (
     <div className="invite-code-share-box">
       <div className="k-row share-line" style={{alignItems: 'center'}}>
-        <div className="text-code">{urlToView}</div>
-        <div className="action-btn" onClick={() => handleCopyClick()}>
-          {isCopied ? 'Copied!' : 'Copy'}
-        </div>
+        <TextField
+          size="small"
+          style={{background: 'white', width: '24rem'}}
+          className="input"
+          variant="outlined"
+          value={urlToView}
+          disabled={true}
+          InputProps={{
+            endAdornment: (
+              <InputAdornment position="end">
+                <Divider
+                  style={{height: 28, marginRight: 14}}
+                  orientation="vertical"
+                />
+                <Button
+                  onClick={() => handleCopyClick()}
+                  onMouseDown={() => handleCopyClick()}
+                >
+                  {isCopied ? 'Copied!' : 'Copy'}
+                </Button>
+              </InputAdornment>
+            ),
+          }}
+        />
         <div className="mx-3">or</div>
         <div>
-          <div
-            className="action-btn"
+          <Button
+            variant="outlined"
+            onClick={() => handleDownload()}
+            startIcon={<GetAppIcon />}
             data-tip
             data-for={downloadBtnId}
-            onClick={() => handleDownload()}
+            style={{background: 'white'}}
           >
             Download QR
-          </div>
+          </Button>
           <QrCodeToolTip
             dataFor={downloadBtnId}
             url={urlToShare}
@@ -73,9 +103,9 @@ const ShareInviteCode = ({}) => {
           />
         </div>
       </div>
-      <div className="f-12">
+      <Typography variant="caption" color="textSecondary">
         This is your personal invite code. Just copy and share
-      </div>
+      </Typography>
     </div>
   );
 };

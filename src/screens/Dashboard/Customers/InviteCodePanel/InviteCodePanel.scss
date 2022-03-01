@@ -1,9 +1,9 @@
 .panel-container{
     background-color: #E9EFE9;
     border-radius: 8px;
-    height: 150px;
-    padding: 30px;
+    padding: 2rem;
     position: relative;
+    margin-bottom: 2rem;
     .title{
         margin-bottom: 10px;
     }
@@ -25,7 +25,7 @@
 }
 .invite-code-share-box{
     .share-line{
-        margin-bottom: 10px;
+        margin-bottom: 0.25rem;
         .text-code{
             height: 30px;
             background-color: white;
