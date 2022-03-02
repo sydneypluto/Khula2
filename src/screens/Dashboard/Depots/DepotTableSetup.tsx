@@ -82,6 +82,7 @@ export const formattedDepotAddress = (depot: IDepot) => {
     depot.address5,
   ]
     .filter((line) => !!line)
+    .map((line) => line.trim())
     .map((line) => _ToTitleCase(line))
     .join(', ');
 };

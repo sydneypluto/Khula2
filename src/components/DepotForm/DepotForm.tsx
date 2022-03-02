@@ -47,7 +47,9 @@ export function DepotForm(props: {
   });
 
   const onSubmit = (data: FormData) => {
-    const addressParts = data.region.address.split(',');
+    const addressParts = data.region.address
+      .split(',')
+      .map((line) => line.trim());
     const latitude = data.region.latlong.split(',')[0].substr(0, 10);
     const longitude = data.region.latlong.split(',')[1].substr(0, 10);
 
