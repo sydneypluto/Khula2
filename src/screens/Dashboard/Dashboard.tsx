@@ -69,7 +69,7 @@ class Dashboard extends React.Component<DashboardProps> {
               )}
               {(permissions.manageCompany ||
                 permissions.manageAllCompanies) && (
-                <Route path="/company" exact component={Company} />
+                <Route path="/company" component={Company} />
               )}
               {permissions.onboardSuppliers && (
                 <Route path="/onboard" exact component={Invite} />

@@ -77,7 +77,10 @@ export default function AddOrUpdateDepot(props: {
                 onClick={() => {
                   raTOGGLESIDEPANEL(false, null);
                   NavigationService.navigate('/');
-                  setTimeout(() => NavigationService.navigate('/depots'), 50);
+                  setTimeout(
+                    () => NavigationService.navigate('/company/depots'),
+                    10,
+                  );
                 }}
               >
                 View Depots

@@ -164,6 +164,7 @@ class Sidebar extends React.Component<SidebarProps> {
               <DrawerListItem
                 to={'/company'}
                 title={'Company'}
+                notExact
                 icon={<BusinessIcon />}
               />
             )}
@@ -227,12 +228,17 @@ class Sidebar extends React.Component<SidebarProps> {
   }
 }
 
-function DrawerListItem(props: {to: string; title: string; icon: ReactNode}) {
+function DrawerListItem(props: {
+  to: string;
+  title: string;
+  icon: ReactNode;
+  notExact?: boolean;
+}) {
   return (
     <NavLink
       to={props.to}
       className="drawer-list-item"
-      exact
+      exact={!props.notExact}
       activeClassName="active"
     >
       <ListItem button key={props.title} className={'drawer-list-item'}>
