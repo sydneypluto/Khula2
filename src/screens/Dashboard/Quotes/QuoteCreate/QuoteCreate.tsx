@@ -206,23 +206,11 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
           <Typography variant="h6" className="title">
             Create Quote
           </Typography>
-          <Button
-            color="inherit"
-            variant="text"
-            onClick={handleQuoteCreate}
-            disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
-          >
-            {isCreatingQuote ? (
-              <CircularProgress size={20} thickness={6} color="inherit" />
-            ) : (
-              'Create'
-            )}
-          </Button>
         </Toolbar>
       </AppBar>
       <Container className="add-quote" maxWidth="lg">
         <Box className="farmer-details-container">
-          <Typography variant="subtitle1" className="add-quote-title">
+          <Typography variant="subtitle1" gutterBottom>
             Farmer
           </Typography>
           {!selectedFarmer && (
@@ -241,18 +229,21 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
           )}
           {!!selectedFarmer && (
             <>
+              <Typography variant="subtitle1" gutterBottom>
+                Address
+              </Typography>
               <GooglePlacesLocationSearch
                 placeholder="Farmer address"
                 queryCountries={['za']}
                 stylesInput={{height: 40, marginLeft: 0}}
                 googleApiKey={GOOGLE_API_KEY}
-                value={selectedFarmer.address}
+                value={region?.address}
                 onSelect={setRegion}
               />
             </>
           )}
         </Box>
-        <Typography variant="subtitle1" className="add-quote-title">
+        <Typography variant="subtitle1" gutterBottom>
           Line Items
         </Typography>
         <QuoteProductInfo
@@ -275,6 +266,20 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
           isSubmittingQuote={isCreatingQuote}
           isCreating
         />
+        <Box display="flex" flexDirection="row" justifyContent="center" mt={4}>
+          <Button
+            color="primary"
+            variant="outlined"
+            onClick={handleQuoteCreate}
+            disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
+          >
+            {isCreatingQuote ? (
+              <CircularProgress size={20} thickness={6} color="inherit" />
+            ) : (
+              'Create Quote'
+            )}
+          </Button>
+        </Box>
       </Container>
       <Snackbar
         anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
