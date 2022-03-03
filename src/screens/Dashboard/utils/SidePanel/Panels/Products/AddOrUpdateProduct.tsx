@@ -41,7 +41,11 @@ export default function AddOrUpdateProduct(props: {
 }) {
   type Submission = IFarmInputProductInput & {};
   const {handleSubmit, control, reset, setValue} = useForm<Submission>({
-    defaultValues: props?.product,
+    defaultValues: {
+      ...props?.product,
+      mainInputSupplierId: props.user.mainSupplier?.id,
+      brandSupplierId: props.user.brand?.id,
+    },
   });
   const [isLoading, setIsLoading] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -103,6 +107,8 @@ export default function AddOrUpdateProduct(props: {
       subCategoryId: submission.subCategoryId,
       subCategoryName: submission.subCategoryName,
       isActive: submission.isActive,
+      mainInputSupplierId: submission.mainInputSupplierId,
+      brandSupplierId: submission.brandSupplierId,
     };
     new Promise((resolve) => setTimeout(resolve, 2000))
       .then(() => apiUpdateInputProduct(product))

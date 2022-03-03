@@ -410,10 +410,12 @@ export interface IFarmInputProductInput {
   activeIngredient?: string;
   tradeName?: string;
   image?: string;
-  labelLink?: string; // todo include label link doc. Set as empty string for now
+  labelLink?: string;
   subCategoryId?: string | number; // input_sub_sub_category.id
   subCategoryName?: string; // input_sub_sub_category.name
   isActive: boolean;
+  mainInputSupplierId: string | number;
+  brandSupplierId: string | number;
 }
 
 export interface IInputMessage {
