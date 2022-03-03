@@ -65,6 +65,12 @@ export function CustomerChat(props: {
 
   useEffect(scrollToBottom, [isLoading, messages]);
 
+  const compareMessageDates = (a: ISupportMessage, b: ISupportMessage) => {
+    if (a.date < b.date) return -1;
+    if (a.date > b.date) return 1;
+    return 0;
+  };
+
   return (
     <Box className="order-chat-container-2">
       <AppBar className="title-bar" elevation={0} variant="outlined">
@@ -90,22 +96,24 @@ export function CustomerChat(props: {
             </Box>
           ))}
         {!isLoading &&
-          messages.map(
-            (message, index) =>
-              (message.type === 'TEXT' ||
-                message.type === 'IMAGE' ||
-                message.type === 'FORM') && (
-                <TextMessage
-                  key={message.id}
-                  myProfileImage={myUser?.pictureUrl}
-                  farmerProfileImage={customer?.farmer.image}
-                  date={message.date}
-                  messageText={message.message}
-                  isSent={message.from.id === myUser.userId}
-                  isImage={message.type === 'IMAGE'}
-                />
-              ),
-          )}
+          messages
+            .sort(compareMessageDates)
+            .map(
+              (message, index) =>
+                (message.type === 'TEXT' ||
+                  message.type === 'IMAGE' ||
+                  message.type === 'FORM') && (
+                  <TextMessage
+                    key={message.id}
+                    myProfileImage={myUser?.pictureUrl}
+                    farmerProfileImage={customer?.farmer.image}
+                    date={message.date}
+                    messageText={message.message}
+                    isSent={message.from.id === myUser.userId}
+                    isImage={message.type === 'IMAGE'}
+                  />
+                ),
+            )}
         <div ref={(element) => setBottomOfMessagesRef(element)} />
       </Box>
       <AppBar className="response-bar" elevation={0} variant="outlined">
