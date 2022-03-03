@@ -107,6 +107,7 @@ function SupportFormDialog(props: {
                   size="small"
                   fullWidth
                   defaultValue={message.message}
+                  disabled
                 />
               )}
             </Box>
