@@ -110,7 +110,7 @@ class Overview extends React.Component<UserDetails> {
       allTimeStats,
     } = this.state;
     const {user} = this.props;
-    const showFulfillmentStats = this.props.user.isAECI;
+    const permissions = this.props.user.permissions;
 
     return (
       <div className="overview-container roboto">
@@ -122,12 +122,17 @@ class Overview extends React.Component<UserDetails> {
         <Typography
           variant="body2"
           className="page-title"
-          hidden={!showFulfillmentStats}
+          hidden={
+            !permissions.manageDepotOrders && !permissions.manageDepotQuotes
+          }
         >
           {"Here's what's happening today"}
         </Typography>
         <Box className="overview-body-container">
-          <Box className="orders-overview" hidden={!showFulfillmentStats}>
+          <Box
+            className="orders-overview"
+            hidden={!permissions.manageDepotOrders}
+          >
             <Box mb={2}>
               <Typography variant="subtitle1">Orders</Typography>
             </Box>
@@ -160,7 +165,10 @@ class Overview extends React.Component<UserDetails> {
               </Grid>
             </Grid>
           </Box>
-          <Box className="quotes-overview" hidden={!showFulfillmentStats}>
+          <Box
+            className="quotes-overview"
+            hidden={!permissions.manageDepotQuotes}
+          >
             <Box mb={2}>
               <Typography variant="subtitle1">Quotes</Typography>
             </Box>
@@ -204,7 +212,7 @@ class Overview extends React.Component<UserDetails> {
                 </Button>
               </Link>
             </Box>
-            <Box mx={2} hidden={!showFulfillmentStats}>
+            <Box mx={2} hidden={!permissions.manageDepotOrders}>
               <Link to="/orders">
                 <Button variant="outlined" startIcon={<LocalShippingIcon />}>
                   View Orders
@@ -212,7 +220,7 @@ class Overview extends React.Component<UserDetails> {
               </Link>
             </Box>
             <Box>
-              <Link to="/quotes" hidden={!showFulfillmentStats}>
+              <Link to="/quotes" hidden={!permissions.manageDepotQuotes}>
                 <Button variant="outlined" startIcon={<DescriptionIcon />}>
                   View Quotes
                 </Button>
