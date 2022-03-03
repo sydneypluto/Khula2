@@ -94,6 +94,7 @@ export interface ISupplierUserProfile {
   isAdmin: boolean;
   isKhulaAdmin: boolean;
   permissions: ISupplierUserPermissions;
+  isAECI: boolean;
 }
 
 export interface IDepot {

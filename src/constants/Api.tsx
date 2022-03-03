@@ -218,6 +218,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
       const variables = {};
       graphqlRequestHandler('farmInputSupplier', query, variables, headers)
         .then((user: ISupplierUserProfile) => {
+          user.isAECI = user.mainSupplier?.id === '1';
           if (user) {
             raSETUSER(user);
             resolve({success: true});
