@@ -54,7 +54,9 @@ class Overview extends React.Component<UserDetails> {
   } = {};
 
   componentDidMount() {
-    if (!this.props.user.isAECI) return;
+    const permissions = this.props.user.permissions;
+    if (!permissions.manageDepotOrders && !permissions.manageDepotQuotes)
+      return;
     this.setState({isLoading: true}, () => {
       const promises = [
         this.loadPeriodStats(startOfToday, endOfToday, 'todayStats'),
