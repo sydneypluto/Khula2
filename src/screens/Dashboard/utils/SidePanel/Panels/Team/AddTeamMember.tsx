@@ -2,7 +2,8 @@ import React from 'react';
 import TextField from '@material-ui/core/TextField';
 import {
   apiADDTEAMMEMBER,
-  apiGETACTIVEDEPOTS,
+  apiGetAllActiveDepots,
+  apiGetSupplierActiveDepots,
   apiUploadFile,
 } from 'constants/Api';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
@@ -49,7 +50,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
     passwordError: '',
     confirmPassword: '',
     confirmPasswordError: '',
-    canViewOrdersAcrossAllDepots: false,
+    isAdmin: false,
     depot: undefined,
     shouldShowSuccess: false,
     isLoading: false,
@@ -57,10 +58,13 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
 
   componentDidMount() {
     const {user} = this.props;
+    const callApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
     this.setState({depot: user.depot}, () => {
-      if (user.canViewOrdersAcrossAllDepots) {
+      if (user.isAdmin) {
         this.setState({isLoadingDepots: true}, () => {
-          apiGETACTIVEDEPOTS()
+          callApi()
             .then((allDepots) => {
               const user = this.props.user;
               this.setState({
@@ -147,11 +151,11 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
         latlong: this.state.depot
           ? this.depotLatLong(this.state.depot || user.depot!)
           : undefined,
-        depotId: this.state.canViewOrdersAcrossAllDepots
+        depotId: this.state.isAdmin
           ? 1
           : // @ts-ignore
             parseInt(this.state.depot?.id),
-        canViewOrdersAcrossAllDepots: this.state.canViewOrdersAcrossAllDepots,
+        isAdmin: this.state.isAdmin,
       };
       apiADDTEAMMEMBER(teamMember)
         .then((data: IGenericResponse) => {
@@ -232,12 +236,12 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
       confirmPassword,
       confirmPasswordError,
       shouldShowSuccess,
-      canViewOrdersAcrossAllDepots,
+      isAdmin,
       depot,
       isLoading,
       isLoadingDepots,
     } = this.state;
-    const isAdmin = this.props.user.canViewOrdersAcrossAllDepots;
+    const currUserIsAdmin = this.props.user.isAdmin;
 
     if (isLoadingDepots)
       return (
@@ -341,17 +345,16 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                   value={confirmPassword}
                   onChange={(e) => this.handleText(e)}
                 />
-                {isAdmin && (
+                {currUserIsAdmin && (
                   <>
                     <br />
                     <FormControlLabel
                       control={
                         <Checkbox
-                          checked={canViewOrdersAcrossAllDepots}
+                          checked={isAdmin}
                           onChange={(event) =>
                             this.setState({
-                              canViewOrdersAcrossAllDepots:
-                                event.target.checked,
+                              isAdmin: event.target.checked,
                             })
                           }
                           color="primary"
@@ -359,7 +362,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
                       }
                       label="Can manage orders across all depots"
                     />
-                    {!canViewOrdersAcrossAllDepots && (
+                    {!isAdmin && (
                       <>
                         <br />
                         <Autocomplete

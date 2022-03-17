@@ -34,6 +34,7 @@ import AddIcon from '@material-ui/icons/Add';
 import DeleteIcon from '@material-ui/icons/Delete';
 import SaveIcon from '@material-ui/icons/Save';
 import {Skeleton} from '@material-ui/lab';
+import {DiscountService} from 'screens/Dashboard/Quotes/QuoteProducts/DiscountService';
 
 export function QuoteProductInfo(props: {
   isLoading?: boolean;
@@ -73,9 +74,7 @@ function QuoteProductsTable(props: {
   isSubmittingQuote: boolean;
   isCreating?: boolean;
 }) {
-  const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>(
-    props.quote.lineItems.map((lineItem) => ({...lineItem})),
-  );
+  const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>([]);
   const [isUnsaved, setIsUnsaved] = useState<boolean>(true);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [isEditing, setIsEditing] = useState<boolean>(false);
@@ -88,9 +87,9 @@ function QuoteProductsTable(props: {
   ] = useState<boolean>(false);
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
 
-  const lineItemInputIds = lineItems.map((item) => item.product.id);
+  // const lineItemInputIds = lineItems.map((item) => item.product.id);
   const availableInputProducts = props.allInputProducts
-    .filter((input) => !lineItemInputIds.includes(input.id))
+    // .filter((input) => !lineItemInputIds.includes(input.id))
     .sort((a, b) => a.name.localeCompare(b.name));
   const canEdit =
     props.quote.state !== 'REJECTED' && props.quote.state !== 'ACCEPTED';
@@ -104,6 +103,15 @@ function QuoteProductsTable(props: {
       window.onbeforeunload = () => undefined;
     };
   }, [isUnsaved]);
+
+  useEffect(() => {
+    lineItems?.forEach((lineItem) => props.onRemove(lineItem.id));
+    const newLineItems = props.quote.lineItems.map((lineItem) => ({
+      ...lineItem,
+    }));
+    setLineItems(newLineItems);
+    newLineItems?.forEach((lineItem) => props.onAdd(lineItem));
+  }, [props.quote]);
 
   const getTotal = () => {
     return lineItems.reduce(
@@ -226,6 +234,8 @@ function QuoteProductsTable(props: {
                 <TableCell>Product</TableCell>
                 <TableCell align="right">Retail&nbsp;(R)</TableCell>
                 <TableCell align="right">Unit&nbsp;(R)</TableCell>
+                <TableCell align="right">Discount&nbsp;(R)</TableCell>
+                <TableCell align="right">Discount&nbsp;(%)</TableCell>
                 <TableCell align="right">Qty</TableCell>
                 <TableCell align="right">Total&nbsp;(R)</TableCell>
                 {/* icons*/}
@@ -258,6 +268,8 @@ function QuoteProductsTable(props: {
                   ),
               )}
               <TableRow>
+                <TableCell />
+                <TableCell />
                 <TableCell />
                 <TableCell />
                 <TableCell />
@@ -333,6 +345,11 @@ function DisplayRow(props: {
   onRemove: () => any;
 }) {
   const {lineItem, canUpdate} = props;
+
+  const discountCalculation = new DiscountService(
+    Number(lineItem.product.price),
+  ).fromDiscountedPrice(Number(lineItem.price));
+
   return (
     <TableRow className="order-product-row" key={lineItem.id}>
       <TableCell className="order-product-name">
@@ -340,7 +357,7 @@ function DisplayRow(props: {
           {lineItem.product.name}
         </Typography>
       </TableCell>
-      <TableCell align="right">
+      <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(lineItem.product.price)}
         </Typography>
@@ -348,6 +365,16 @@ function DisplayRow(props: {
       <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(lineItem.price)}
+        </Typography>
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <Typography variant="body2" color="textSecondary">
+          {_NumberWithSpaces(discountCalculation.discountAmount.toFixed(2))}
+        </Typography>
+      </TableCell>
+      <TableCell className="order-product-qty" align="right">
+        <Typography variant="body2" color="textSecondary">
+          {discountCalculation.discountPercentage.toFixed(2)}
         </Typography>
       </TableCell>
       <TableCell className="order-product-qty" align="right">
@@ -398,18 +425,26 @@ function EditRow(props: {
   );
   const [newQty, setNewQty] = useState<string>(lineItem.quantity.toString());
   const [newPrice, setNewPrice] = useState<string>(lineItem.price.toString());
+  const [discountAmount, setDiscountAmount] = useState<string>('0');
+  const [discountPercentage, setDiscountPercentage] = useState<string>('0');
+
+  const isNumber = (value?: string) => !isNaN(Number(value));
 
   const lineTotal = parseFloat(newPrice!) * parseFloat(newQty!);
   const canSave =
     !!newQty &&
-    !isNaN(Number(newQty)) &&
+    isNumber(newQty) &&
+    Number(newQty) > 0 &&
     !!newPrice &&
-    !isNaN(Number(newPrice));
+    isNumber(newPrice) &&
+    Number(newPrice) > 0;
 
   const handleProductUpdate = (product: IFarmInputProduct) => {
     setNewProduct(product);
     setNewQty('1');
     setNewPrice(product.price.toString());
+    setDiscountAmount('0');
+    setDiscountPercentage('0');
   };
 
   const handleSaveEdit = () => {
@@ -421,6 +456,59 @@ function EditRow(props: {
   useEffect(() => {
     onTotalChange(lineTotal || 0);
   }, [newQty, newPrice, lineTotal, onTotalChange]);
+
+  const rounded = (value: string | number) =>
+    Number(value).toFixed(2).toString();
+
+  const handlePriceChange = (price: string) => {
+    setNewPrice(price);
+
+    if (!isNumber(price)) {
+      setDiscountAmount('0');
+      setDiscountPercentage('0');
+      return;
+    }
+
+    const discountCalculation = new DiscountService(
+      newProduct.price,
+    ).fromDiscountedPrice(Number(price));
+
+    setDiscountAmount(rounded(discountCalculation.discountAmount));
+    setDiscountPercentage(rounded(discountCalculation.discountPercentage));
+  };
+
+  const handleDiscountPercentageChange = (discountPercentage: string) => {
+    setDiscountPercentage(discountPercentage);
+
+    if (!isNumber(discountPercentage)) {
+      setNewPrice(rounded(newProduct.price));
+      setDiscountAmount('0');
+      return;
+    }
+
+    const discountCalculation = new DiscountService(
+      newProduct.price,
+    ).fromDiscountPercentage(Number(discountPercentage));
+
+    setNewPrice(rounded(discountCalculation.discountedPrice));
+    setDiscountAmount(rounded(discountCalculation.discountAmount));
+  };
+
+  const handleDiscountAmountChange = (discountAmount: string) => {
+    setDiscountAmount(discountAmount);
+    if (!isNumber(discountAmount)) {
+      setNewPrice(rounded(newProduct.price));
+      setDiscountPercentage('0');
+      return;
+    }
+
+    const discountCalculation = new DiscountService(
+      newProduct.price,
+    ).fromDiscountAmount(Number(discountAmount));
+
+    setNewPrice(rounded(discountCalculation.discountedPrice));
+    setDiscountPercentage(rounded(discountCalculation.discountPercentage));
+  };
 
   return (
     <TableRow className="order-product-row" key={lineItem.id}>
@@ -440,12 +528,16 @@ function EditRow(props: {
             )}
           />
         ) : (
-          <Typography variant="body2" color="textSecondary">
+          <Typography
+            className="order-product-name"
+            variant="body2"
+            color="textSecondary"
+          >
             {lineItem.product.name}
           </Typography>
         )}
       </TableCell>
-      <TableCell align="right">
+      <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(newProduct.price)}
         </Typography>
@@ -457,7 +549,29 @@ function EditRow(props: {
           type="text"
           InputProps={{inputProps: {min: 1}}}
           variant="outlined"
-          onChange={(event) => setNewPrice(event.target.value)}
+          onChange={(event) => handlePriceChange(event.target.value)}
+        />
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <TextField
+          size="small"
+          value={discountAmount}
+          type="text"
+          InputProps={{inputProps: {min: 1}}}
+          variant="outlined"
+          onChange={(event) => handleDiscountAmountChange(event.target.value)}
+        />
+      </TableCell>
+      <TableCell className="order-product-qty" align="right">
+        <TextField
+          size="small"
+          value={discountPercentage}
+          type="number"
+          InputProps={{inputProps: {min: 0, step: 1}}}
+          variant="outlined"
+          onChange={(event) =>
+            handleDiscountPercentageChange(event.target.value)
+          }
         />
       </TableCell>
       <TableCell className="order-product-qty" align="right">
@@ -465,7 +579,7 @@ function EditRow(props: {
           size="small"
           value={newQty}
           type="number"
-          InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+          InputProps={{inputProps: {min: 0, step: 1}}}
           variant="outlined"
           onChange={(event) => setNewQty(event.target.value)}
         />
@@ -476,7 +590,7 @@ function EditRow(props: {
         </Typography>
       </TableCell>
       <TableCell align="right">
-        <>
+        <div className="row">
           <Tooltip title="Save" aria-label="save">
             <IconButton
               aria-label="save"
@@ -496,7 +610,7 @@ function EditRow(props: {
               <CloseIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
-        </>
+        </div>
       </TableCell>
     </TableRow>
   );

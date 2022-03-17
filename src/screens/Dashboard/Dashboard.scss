@@ -1,7 +1,11 @@
 @import "./Analytics/Analytics.scss";
+@import "./Company/Company.scss";
 @import "./Customers/Customers.scss";
+@import "./Depots/Depots.scss";
+@import "./InviteSupplier/InviteSupplier.scss";
 @import "./Orders/Orders.scss";
 @import "./Overview/Overview.scss";
+@import "./Products/Products.scss";
 @import "./Quotes/Quotes.scss";
 @import "./Team/Team.scss";
 @import "./utils/index.scss";
@@ -63,5 +67,24 @@
 .MuiListItem-root.Mui-selected{
     background-color: $khula-green !important;
     color: white;
+}
+
+.warning-button{
+    color: $error-txt-red !important;
+}
+
+.table-screen{
+    margin:2rem;
+    margin-bottom: 100px;
+
+    .page-title{
+        margin-bottom: 1rem;
+    }
+
+    .actions-row{
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 1rem;
+    }
 }
 

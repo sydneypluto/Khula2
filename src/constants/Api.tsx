@@ -8,11 +8,14 @@ import {
 import NavigationService from '../services/NavigationService';
 import {
   IAuthResponse,
+  ICompanyProfile,
   IDepot,
   IDepotStatistics,
   IFarmer,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputProductSubCategory,
+  IFarmInputProductSubSubCategory,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IGenericResponse,
@@ -24,8 +27,11 @@ import {
   ISupplierUserInput,
   ISupplierUserProfile,
   ISupportCustomer,
+  ISupportCustomer2,
+  ICompletedSupportForm,
   ISupportMessage,
   IUser,
+  IFarmInputProductInput,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -113,8 +119,7 @@ export async function apiLOGIN(
             }
           });
         } else {
-          const error = new Error(auth.message);
-          reject(error);
+          resolve(auth);
         }
       })
       .catch((error) => {
@@ -145,7 +150,9 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         address
                         latlong
                         isActive
-                        canViewOrdersAcrossAllDepots
+                        invitationCode
+                        isAdmin
+                        isKhulaAdmin
                         userId
                         depot {
                             id
@@ -163,20 +170,55 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             latitude
                             longitude
                         }
-                        statistics{
-                          orders
-                          todayOrders
-                          yesterdayOrders
-                          lastMonthOrders
-                          ordersToFulfil
-                          paidOrders
-                          unpaidOrders
+                        company{
+                            id
+                            name
+                            image
+                            location
+                            addressLine1
+                            addressLine2
+                            city
+                            province
+                            areaCode
+                        }
+                        brand{
+                            id
+                            name
+                            image
+                        }
+                        mainSupplier{
+                            id
+                            name
+                            image
+                        }
+                        permissions{
+                            onboardSuppliers
+                            viewAnalytics
+
+                            manageCompany
+                            manageAllCompanies
+                          
+                            manageCompanyProducts
+                            manageAllProducts
+                          
+                            manageDepotCustomers
+                            manageCompanyCustomers
+                            manageAllCustomers
+                          
+                            manageDepotQuotes
+                            manageCompanyQuotes
+                            manageAllQuotes
+                          
+                            manageDepotOrders
+                            manageCompanyOrders
+                            manageAllOrders
                         }
                     }
                 }`;
       const variables = {};
       graphqlRequestHandler('farmInputSupplier', query, variables, headers)
         .then((user: ISupplierUserProfile) => {
+          user.isAECI = user.mainSupplier?.id === '1';
           if (user) {
             raSETUSER(user);
             resolve({success: true});
@@ -229,6 +271,22 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
                             address5
                             latitude
                             longitude
+                        }
+                        company{
+                            id
+                            name
+                            image
+                            location
+                            addressLine1
+                            addressLine2
+                            city
+                            province
+                            areaCode
+                        }
+                        brand{
+                            id
+                            name
+                            image
                         }
                     } 
                 }`;
@@ -1085,31 +1143,142 @@ export async function apiSENDREPLACEMENTORDERMESSAGE(
   });
 }
 
-/**
- * Api to get all input products
- * @return {Promise}
- */
-export async function apiGETINPUTPRODUCTS(): Promise<IFarmInputProduct[]> {
+export async function apiGetInputProductsSummary(
+  user: ISupplierUserProfile,
+): Promise<IFarmInputProduct[]> {
+  const queryName = user.isKhulaAdmin
+    ? 'farmInputProducts'
+    : 'farmInputProductsByMainSupplier';
+  const queryVariables1 = user.isKhulaAdmin
+    ? ''
+    : 'variables($mainSupplierId: ID!)';
+  const queryVariables2 = user.isKhulaAdmin
+    ? ''
+    : '(mainSupplierId: $mainSupplierId)';
+
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
       const query = `
-                query {
-                    farmInputProducts{
+                query ${queryVariables1}{
+                    ${queryName} ${queryVariables2}{
                         id
                         name
                         category
                         stockCode
                         price
                         image
+                        isActive
                     } 
                 }`;
-      const variables = {};
-      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+      const variables = {mainSupplierId: user.mainSupplier?.id};
+      graphqlRequestHandler(queryName, query, variables, headers)
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetInputProducts(
+  user: ISupplierUserProfile,
+): Promise<IFarmInputProduct[]> {
+  const queryName = user.isKhulaAdmin
+    ? 'farmInputProducts'
+    : 'farmInputProductsByMainSupplier';
+  const queryVariables1 = user.isKhulaAdmin
+    ? ''
+    : 'variables($mainSupplierId: ID!)';
+  const queryVariables2 = user.isKhulaAdmin
+    ? ''
+    : '(mainSupplierId: $mainSupplierId)';
+
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query ${queryVariables1}{
+              ${queryName} ${queryVariables2}{
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
+                  brand{
+                    id
+                    name
+                    image
+                  }
+              } 
+          }`;
+      const variables = {mainSupplierId: user.mainSupplier?.id};
+      graphqlRequestHandler(queryName, query, variables, headers)
+        .then((products: IFarmInputProduct[]) => {
+          resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUpdateInputProduct(
+  input: IFarmInputProductInput,
+): Promise<IFarmInputProduct> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: FarmInputProductInput!){
+              farmInputProductSave(input: $input){
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
+                  brand{
+                    id
+                    name
+                    image
+                  }
+              } 
+          }`;
+      const variables = {input};
+      graphqlRequestHandler('farmInputProductSave', query, variables, headers)
+        .then((product: IFarmInputProduct) => {
+          resolve(product);
         })
         .catch((error) => {
           reject(error);
@@ -1161,7 +1330,7 @@ export async function apiUPDATEINPUTORDERSTATUS(
   });
 }
 
-export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
+export async function apiGetAllActiveDepots(): Promise<IDepot[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1171,32 +1340,81 @@ export async function apiGETACTIVEDEPOTS(): Promise<IDepot[]> {
       const query = `
         {
           depots{
-            id 
-            name
-            isActive
-            latitude
-            longitude
-            address1
-            address2
-            address3
-            address4
-            address5
+            ${depotFields}
           }
         }
       `;
       graphqlRequestHandler('depots', query, variables, headers)
-        .then((depots: IDepot[]) => {
-          depots = depots
-            .filter((depot) => depot.isActive)
-            .sort((a, b) => a.name.localeCompare(b.name));
-          depots.forEach((depot) => {
-            depot.name = _ToTitleCase(depot.name);
-          });
-          resolve(depots);
-        })
-        .catch((error) => {
-          reject(error);
-        });
+        .then((depots: IDepot[]) => resolve(mapDepotResponse(depots)))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupplierActiveDepots(
+  mainSupplierId: string | number,
+): Promise<IDepot[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {mainSupplierId};
+      const query = `
+        query variables($mainSupplierId: ID){
+          supplierDepots(mainSupplierId: $mainSupplierId){
+            ${depotFields}
+          }
+        }
+      `;
+      graphqlRequestHandler('supplierDepots', query, variables, headers)
+        .then((depots: IDepot[]) => resolve(mapDepotResponse(depots)))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+const depotFields = `
+  id 
+  name
+  contact
+  phone
+  isActive
+  latitude
+  longitude
+  address1
+  address2
+  address3
+  address4
+  address5
+`;
+
+function mapDepotResponse(depots: IDepot[]) {
+  return depots
+    .map((depot) => {
+      depot.name = _ToTitleCase(depot.name);
+      return depot;
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function apiDepotSave(input: IDepot): Promise<void> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {input};
+      const query = `
+        mutation variables($input: DepotInput!){
+          depotSave(input: $input){
+            ${depotFields}
+          }
+        }
+      `;
+      graphqlRequestHandler('supplierDepots', query, variables, headers)
+        .then((depot: IDepot) => resolve())
+        .catch((error) => reject(error));
     });
   });
 }
@@ -1592,17 +1810,121 @@ export async function apiGetSupportCustomers(
   });
 }
 
+export async function apiGetSupportCustomers2(
+  myUserId: string,
+): Promise<ISupportCustomer2[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            supplierGetLinkedFarmers{
+              id
+              userId
+              name
+              surname
+              email
+              phone
+              image
+              address
+              farm{
+                  id
+                  name
+                  sizeHectares
+                  type
+                  turnover
+                  numberOfEmployees
+                  province
+                  latLong
+              }
+            }
+          }`;
+      graphqlRequestHandler(
+        'supplierGetLinkedFarmers',
+        query,
+        variables,
+        headers,
+      )
+        .then(async (farmers: IFarmer[]) => {
+          const lastMessagePromises = farmers.map((farmer) =>
+            apiGetSupportMessages(myUserId, farmer.userId, 1, true).then(
+              (messages) => messages?.[0],
+            ),
+          );
+          const lastMessages: ISupportMessage[] = await Promise.all(
+            lastMessagePromises,
+          );
+
+          const supportContacts: ISupportCustomer2[] = farmers.map(
+            (farmer, index) => ({
+              farmer: farmer,
+              lastMessage: lastMessages[index],
+            }),
+          );
+
+          resolve(supportContacts);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupportForms(
+  farmerId: string,
+): Promise<ICompletedSupportForm[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($farmerId: ID!){
+            getSupplierFarmerFormChat(farmerId: $farmerId){
+              id
+              from{
+                id
+              }
+              to{
+                id
+              }
+              type
+              message
+              insertedOn
+            }
+          }`;
+      graphqlRequestHandler(
+        'getSupplierFarmerFormChat',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          const forms: ICompletedSupportForm[] = response.map((form: any) => {
+            const messages: ISupportMessage[] = form.map((message: any) =>
+              mapSupportMessageResponse(message),
+            );
+            return messages;
+          });
+          resolve(forms);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetSupportMessages(
   myUserId: string,
   customerUserId: string,
+  limit?: number,
+  desc?: boolean,
 ): Promise<ISupportMessage[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {userId: customerUserId};
+    const variables = {userId: customerUserId, limit, desc};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: ID!){
-            getSupplierMessages(userId: $userId){
+          query variables($userId: ID!, $limit: Int, $desc: Boolean){
+            getSupplierMessages(userId: $userId, limit: $limit, desc: $desc){
               id
               from{
                 id
@@ -1790,6 +2112,155 @@ export async function apiCheckoutQuote(
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export type OnboardSupplierInput = {
+  company: ICompanyProfile;
+  depots: IDepot[];
+  adminUser: ISupplierUserInput;
+};
+
+export async function apiOnboardSupplier(
+  input: OnboardSupplierInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: OnboardInputSupplierInput!){
+            onboardInputSupplier(input: $input){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('onboardInputSupplier', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputProductSubCategories(): Promise<
+  IFarmInputProductSubCategory[]
+> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputProductSubCategories{
+              id
+              code
+              description
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductSubCategories',
+        query,
+        variables,
+        headers,
+      )
+        .then((categories: IFarmInputProductSubCategory[]) =>
+          resolve(categories),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputProductSubSubCategories(): Promise<
+  IFarmInputProductSubSubCategory[]
+> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputProductSubSubCategories{
+              id
+              name
+              description
+              subCategoryId
+              code
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductSubSubCategories',
+        query,
+        variables,
+        headers,
+      )
+        .then((categories: IFarmInputProductSubSubCategory[]) =>
+          resolve(categories),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetCompany(
+  companyId: string,
+): Promise<ICompanyProfile> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {companyId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($companyId: ID!){
+            getCompanyDetails(companyId: $companyId){
+              id
+              name
+              image
+              location
+              addressLine1
+              addressLine2
+              city
+              province
+              areaCode
+            }
+          }`;
+      graphqlRequestHandler('getCompanyDetails', query, variables, headers)
+        .then((company: ICompanyProfile) => resolve(company))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateCompany(
+  company: ICompanyProfile,
+): Promise<ICompanyProfile> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      input: {
+        ...company,
+        id: undefined,
+        companyId: company.id,
+      },
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: OnboardInputSupplierCompanyInput!){
+            companySave(input: $input){
+              id
+              name
+              image
+              location
+              addressLine1
+              addressLine2
+              city
+              province
+              areaCode
+            }
+          }`;
+      graphqlRequestHandler('companySave', query, variables, headers)
+        .then((company: ICompanyProfile) => resolve(company))
+        .catch((error) => reject(error));
     });
   });
 }

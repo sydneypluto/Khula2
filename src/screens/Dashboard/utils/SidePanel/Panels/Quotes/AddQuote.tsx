@@ -7,6 +7,8 @@ import {
   IFarmInputQuoteLineItem,
   IInputQuoteAddress,
   IInputQuoteProductInput,
+  IRegion,
+  ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
   Box,
@@ -26,17 +28,16 @@ import {
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {
   apiCreateQuote,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGetNearestDepots,
   apiSearchFarmers,
 } from 'constants/Api';
 import SearchIcon from '@material-ui/icons/Search';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 import {GOOGLE_API_KEY} from 'constants/index';
-import Loader from 'components/Loader/Loader';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 
-export default function AddQuote() {
+export default function AddQuote(props: {user: ISupplierUserProfile}) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
@@ -52,14 +53,14 @@ export default function AddQuote() {
   const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
-  const [region, setRegion] = useState<Region>();
+  const [region, setRegion] = useState<IRegion>();
 
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
@@ -190,7 +191,11 @@ export default function AddQuote() {
           onClick={handleQuoteCreate}
           disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
         >
-          {isCreatingQuote ? <Loader secondary /> : 'Create Quote'}
+          {isCreatingQuote ? (
+            <CircularProgress color="inherit" size={24} thickness={6} />
+          ) : (
+            'Create Quote'
+          )}
         </Button>
       </div>
       <Snackbar
@@ -294,14 +299,7 @@ const emptyQuote: IFarmInputQuote = {
   isExpired: false,
 };
 
-type Region = {
-  address: string;
-  latlong: string;
-  country: string;
-  province: string;
-};
-
-async function getNearestDepot(region: Region) {
+async function getNearestDepot(region: IRegion) {
   const nearestDepots: IDepot[] = await apiGetNearestDepots(
     region.latlong.split(',')[0],
     region.latlong.split(',')[1],

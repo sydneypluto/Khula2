@@ -1,7 +1,7 @@
 @import "./Panels/Panels.scss";
 $container-height: calc(100vh - #{$header-height});
 $panel-width: 600px;
-$panel-width-wide: 1200px;
+$panel-width-wide: 800px;
 $bg-opacity: 0.2;
 
 .sidepanel-container{
@@ -255,3 +255,60 @@ $bg-opacity: 0.2;
         opacity: 0;
     }
 }
+
+.generic-form-container{
+    display: flex;
+    height: 100%;
+
+    .form-container{
+        width: 100%;
+
+        .form{
+            display: flex;
+            flex-direction: column;
+
+            .MuiFormControl-root, .MuiFormControlLabel-root{
+                margin-bottom: 1rem;
+            }
+
+            .MuiOutlinedInput-input{
+                font-size: 16px;
+                font-weight: 300;
+            }
+
+            .google-places-search-container .google-places-search-inner-container{
+                margin: 0;
+                input {
+                    border-color: rgba(0, 0, 0, 0.23) !important;
+                }
+            }
+        }
+    }
+}
+
+.side-panel-success-container{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+
+    .mid-section{
+        margin-bottom: 4rem;
+    }
+
+    .success-msg{
+        text-align: center;
+    }
+
+    .btn-container{
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 4rem;
+
+        .alt-button{
+            margin-bottom: 1rem;
+        }
+    }
+}
+
