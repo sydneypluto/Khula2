@@ -1,0 +1,184 @@
+import React, {useEffect} from 'react';
+import Stepper from '@material-ui/core/Stepper';
+import Step from '@material-ui/core/Step';
+import StepLabel from '@material-ui/core/StepLabel';
+import {Box, Button, Typography} from '@material-ui/core';
+import {
+  ICompanyProfile,
+  IDepot,
+  ISupplierUserInput,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import {CompanyForm} from 'components/CompanyForm/CompanyForm';
+import {DepotForm} from 'components/DepotForm/DepotForm';
+import {UserForm} from 'components/UserForm/UserForm';
+import CheckIcon from 'components/CheckIcon/CheckIcon';
+
+const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
+
+export type InviteSupplierFormSubmission = {
+  company: ICompanyProfile;
+  defaultDepot: IDepot;
+  adminUser: ISupplierUserInput;
+};
+
+export function InviteSupplierForm(props: {
+  user: ISupplierUserProfile;
+  isLoading: boolean;
+  onSubmit: (submission: InviteSupplierFormSubmission) => any;
+  isSuccess: boolean;
+  onReset: () => any;
+}) {
+  const [activeStep, setActiveStep] = React.useState(0);
+  const [company, setCompany] = React.useState<ICompanyProfile>();
+  const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
+  const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
+
+  useEffect(() => {
+    if (props.isSuccess) setActiveStep(-1);
+  }, [props.isSuccess]);
+
+  const handleReset = () => {
+    setActiveStep(0);
+    setCompany(undefined);
+    setDefaultDepot(undefined);
+    setAdminUser(undefined);
+    props.onReset();
+  };
+
+  const handleCompanySubmit = (company: ICompanyProfile) => {
+    setCompany(company);
+    handleNext();
+  };
+
+  const handleDepotSubmit = (depot: IDepot) => {
+    setDefaultDepot(depot);
+    handleNext();
+  };
+
+  const handleAdminUserSubmit = (user: ISupplierUserInput) => {
+    user.address = [
+      defaultDepot?.address1,
+      defaultDepot?.address2,
+      defaultDepot?.address3,
+      defaultDepot?.address4,
+      defaultDepot?.address5,
+    ]
+      .filter((i) => i)
+      .join(',');
+    user.latlong = defaultDepot?.latitude + ',' + defaultDepot?.longitude;
+    setAdminUser(user);
+    const submission = {
+      company: company!,
+      defaultDepot: defaultDepot!,
+      adminUser: user,
+    };
+    handleFinalSubmit(submission);
+  };
+
+  const handleFinalSubmit = (submission: InviteSupplierFormSubmission) => {
+    props.onSubmit(submission);
+  };
+
+  const handleNext = () => {
+    setActiveStep((prevActiveStep) => prevActiveStep + 1);
+  };
+
+  const handleBack = () => {
+    setActiveStep((prevActiveStep) => prevActiveStep - 1);
+  };
+
+  const getStepContent = () => {
+    switch (activeStep) {
+      case -1:
+        return (
+          <SuccessForm isLoading={props.isLoading} onReset={handleReset} />
+        );
+      case 0:
+        return (
+          <CompanyForm
+            user={props.user}
+            company={company}
+            isLoading={props.isLoading}
+            submitButtonTitle={'Next'}
+            onSubmit={handleCompanySubmit}
+            cancelButtonTitle={'Reset'}
+            onCancel={handleReset}
+          />
+        );
+      case 1:
+        return (
+          <Box mt={2}>
+            <DepotForm
+              depot={defaultDepot}
+              isLoading={props.isLoading}
+              submitButtonTitle={'Next'}
+              onSubmit={handleDepotSubmit}
+              cancelButtonTitle={'Back'}
+              onCancel={handleBack}
+            />
+          </Box>
+        );
+      case 2:
+        return (
+          <UserForm
+            loggedInUser={props.user}
+            depots={[]}
+            user={adminUser}
+            isLoading={props.isLoading}
+            submitButtonTitle={'Finish'}
+            onSubmit={handleAdminUserSubmit}
+            cancelButtonTitle={'Back'}
+            onCancel={handleBack}
+            shouldCapturePassword
+            hideDepotFields
+          />
+        );
+      default:
+        throw Error('Unhandled form step: ' + activeStep);
+    }
+  };
+
+  return (
+    <Box className="invite-supplier-form-container">
+      <Stepper
+        className="stepper-container"
+        activeStep={activeStep}
+        variant="outlined"
+      >
+        {steps.map((label) => {
+          return (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          );
+        })}
+      </Stepper>
+      <Box className="step-content-container">
+        <Box className="step-content">{getStepContent()}</Box>
+      </Box>
+    </Box>
+  );
+}
+
+function SuccessForm(props: {isLoading: boolean; onReset: () => any}) {
+  return (
+    <Box display="flex" flexDirection="column" alignItems="center" p={3}>
+      <CheckIcon />
+      <Box mt={2} mb={4}>
+        <Typography variant="subtitle1">
+          Successfully created supplier
+        </Typography>
+      </Box>
+      <Button
+        className={'primary-btn'}
+        variant="outlined"
+        color="primary"
+        disabled={props.isLoading}
+        onClick={props.onReset}
+      >
+        Create Another Supplier
+      </Button>
+    </Box>
+  );
+}

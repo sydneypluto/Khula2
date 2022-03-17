@@ -1,0 +1,167 @@
+import React, {useEffect, useState} from 'react';
+import {connect} from 'react-redux';
+import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
+import {AppBar, Snackbar, Tab, Tabs} from '@material-ui/core';
+import {Team} from 'screens/Dashboard/Team/Team';
+import {Depots} from 'screens/Dashboard/Depots/Depots';
+import {apiGetCompany} from 'constants/Api';
+import NavigationService from 'services/NavigationService';
+import {Route, Switch, useRouteMatch} from 'react-router-dom';
+import {Skeleton} from '@material-ui/lab';
+import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
+import {RouteComponentProps, useLocation} from 'react-router';
+
+type CompanyProps = {
+  user: ISupplierUserProfile;
+};
+
+/**
+ * Component used to display team members
+ */
+class Company extends React.Component<CompanyProps> {
+  state: {
+    tabIndex: number;
+    isLoading: boolean;
+    company?: ICompanyProfile;
+    showUpdateCompanySuccessSnackbar: boolean;
+  } = {
+    tabIndex: 0,
+    isLoading: false,
+    company: undefined,
+    showUpdateCompanySuccessSnackbar: false,
+  };
+
+  componentDidMount() {
+    this.refreshCompany();
+  }
+
+  refreshCompany() {
+    this.setState({isLoading: true}, () => {
+      const user = this.props.user;
+      apiGetCompany(user.company?.id.toString() || '')
+        .then((company: ICompanyProfile) => {
+          this.setState({company, isLoading: false});
+        })
+        .catch((err) => {
+          alert('Error loading company. Please try again later');
+          console.error(err);
+          this.setState({company: undefined});
+        })
+        .finally(() => this.setState({isLoading: false}));
+    });
+  }
+
+  render() {
+    const user = this.props.user;
+    const {isLoading, company, showUpdateCompanySuccessSnackbar} = this.state;
+    return (
+      <div className="company-container">
+        <CompanyTabs
+          overview={() => (
+            <div className="table-screen">
+              {isLoading && (
+                <Skeleton
+                  variant="rect"
+                  height={670}
+                  width={440}
+                  style={{borderRadius: 8}}
+                />
+              )}
+              {!isLoading && (
+                <AddOrUpdateCompany
+                  user={user}
+                  company={company}
+                  onUpdate={() => {
+                    this.setState({showUpdateCompanySuccessSnackbar: true});
+                    this.refreshCompany();
+                  }}
+                />
+              )}
+            </div>
+          )}
+          depots={() => <Depots user={user} hideTitle />}
+          team={() => <Team user={user} hideTitle />}
+        />
+        <Snackbar
+          anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+          open={showUpdateCompanySuccessSnackbar}
+          onClose={() =>
+            this.setState({
+              showUpdateCompanySuccessSnackbar: false,
+            })
+          }
+          autoHideDuration={3000}
+          message="Company updated successfully"
+        />
+      </div>
+    );
+  }
+}
+
+type ReactRouterDomComponent =
+  | React.ComponentType<RouteComponentProps<any>>
+  | React.ComponentType<any>;
+
+function CompanyTabs(props: {
+  overview: ReactRouterDomComponent;
+  depots: ReactRouterDomComponent;
+  team: ReactRouterDomComponent;
+}) {
+  const {path, url} = useRouteMatch();
+  const location = useLocation();
+  const [tabIndex, setTabIndex] = useState(0);
+
+  useEffect(() => {
+    const currentTabIndex = location.pathname.includes('/team')
+      ? 2
+      : location.pathname.includes('/depots')
+      ? 1
+      : 0;
+    setTabIndex(currentTabIndex);
+  }, [location.pathname]);
+
+  return (
+    <>
+      <AppBar
+        position="relative"
+        elevation={0}
+        variant="outlined"
+        className="company-tabs"
+      >
+        <Tabs
+          value={tabIndex}
+          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) => {
+            switch (tabIndex) {
+              default:
+              case 0:
+                return NavigationService.navigate(`${url}`);
+              case 1:
+                return NavigationService.navigate(`${url}/depots`);
+              case 2:
+                return NavigationService.navigate(`${url}/team`);
+            }
+          }}
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab label="Overview" />
+          <Tab label="Depots" />
+          <Tab label="Team" />
+        </Tabs>
+      </AppBar>
+      <Switch>
+        <Route path={path} exact component={props.overview} />
+        <Route path={`${path}/depots`} component={props.depots} />
+        <Route path={`${path}/team`} component={props.team} />
+      </Switch>
+    </>
+  );
+}
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+
+export default connect(mapStateToProps)(Company);

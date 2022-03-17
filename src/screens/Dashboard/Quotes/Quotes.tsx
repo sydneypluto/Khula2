@@ -1,16 +1,30 @@
 import React from 'react';
-import {IFarmInputQuote, IRouteScreenProps} from 'constants/interfaces';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {
+  IFarmInputQuote,
+  IRouteScreenProps,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
-import {QuotesTable} from 'screens/Dashboard/Quotes/QuotesTable';
-import {Snackbar} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {Route} from 'react-router-dom';
+import AddIcon from '@material-ui/icons/Add';
+import NavigationService from 'services/NavigationService';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  quoteTableFilters,
+  quoteTableHeaders,
+  quoteTableRows,
+} from 'screens/Dashboard/Quotes/QuoteTableSetup';
+import {connect} from 'react-redux';
+
+type QuotesProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
 
 /**
  * Component displaying quotes screen
  */
-export default class Quotes extends React.Component<IRouteScreenProps> {
+class Quotes extends React.Component<QuotesProps> {
   state: {
     isLoading: boolean;
     quotes: IFarmInputQuote[];
@@ -25,9 +39,10 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTQUOTES()
+      apiGETDEPOTQUOTES(10)
         .then((quotes: IFarmInputQuote[]) => {
           this.setState({quotes, isLoading: false});
+          this.refreshQuotes();
         })
         .catch((err) => {
           alert('Error loading depot quotes');
@@ -55,42 +70,72 @@ export default class Quotes extends React.Component<IRouteScreenProps> {
     });
   }
 
-  openQuoteDetail(quote: IFarmInputQuote) {
-    const type = {
-      panelType: ESidePanelView.QUOTE_DETAIL,
-      data: quote,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
+  openCreateQuote() {
+    NavigationService.navigate('create-quote');
   }
 
   render() {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
+
+    const mapRowToQuote = (row: Row) =>
+      // @ts-ignore
+      quotes.find((quote) => quote.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
     return (
-      <div className="quotes-container page-container roboto">
-        <div className="quotes-title">Quotes</div>
-        {isLoading ? (
-          <Loader />
-        ) : quotes.length === 0 ? (
-          <div className="quotes-section">No quotes</div>
-        ) : (
-          <div className="quotes-section">
-            <QuotesTable
-              quotes={quotes}
-              onQuoteSelect={(quote) => this.openQuoteDetail(quote)}
-              onQuoteChat={(quote) => this.openQuoteDetail(quote)}
-              onRefresh={() => this.refreshQuotes()}
-              isRefreshing={isRefreshing}
-            />
-            <Snackbar
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-              open={showRefreshedSnackbar}
-              onClose={() => this.setState({showRefreshedSnackbar: false})}
-              autoHideDuration={3000}
-              message="Quotes refreshed"
-            />
-          </div>
-        )}
+      <div className="table-screen quotes-container">
+        <Typography variant="h5" className="page-title">
+          Quotes
+        </Typography>
+        <Route
+          render={({history}) => (
+            <div className="quotes-section">
+              <Box className="actions-row">
+                <Button
+                  variant="outlined"
+                  startIcon={<AddIcon />}
+                  onClick={() => this.openCreateQuote()}
+                  size="small"
+                  className="teams-btn"
+                  color={'primary'}
+                >
+                  Create Quote
+                </Button>
+              </Box>
+              <KhulaSupplierTable
+                headers={quoteTableHeaders(isAdmin)}
+                rows={quoteTableRows(quotes, (quote) => {
+                  NavigationService.navigate(`/quotes/${quote.id}`);
+                })}
+                filters={quoteTableFilters}
+                isLoading={isLoading}
+                isRefreshing={isRefreshing}
+                onRefresh={() => this.refreshQuotes()}
+                onRowSelect={(row) => {
+                  const quote = mapRowToQuote(row);
+                  if (!quote) return;
+                  NavigationService.navigate(`/quotes/${quote.id}`);
+                }}
+              />
+              <Snackbar
+                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                open={showRefreshedSnackbar}
+                onClose={() => this.setState({showRefreshedSnackbar: false})}
+                autoHideDuration={3000}
+                message="Quotes refreshed"
+              />
+            </div>
+          )}
+        />
       </div>
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Quotes);

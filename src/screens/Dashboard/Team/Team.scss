@@ -1,83 +1,10 @@
-$table-font-weight: 300;
-$table-font-colour: $secondary-grey;
+$table-font-weight: 400;
+$table-font-colour: $secondary-text;
 
 .teams-container{
-    margin:2rem;
-    margin-bottom: 100px;
 
-    .teams-title{
-        font-size:1.4rem;
-        color: $khula-charcoal;
-        margin-bottom: 2rem;
-    }
-    .teams-section{
-        background-color: $white;
-        width:100%;
-        height: 30%;
-        border-radius: 8px;
-    }
-    .teams-btn{
-        background-color: $white;
-        color: $charcoal;
-        margin-bottom: 1rem;
-    }
-
-    .team-table{
-
-        .team-row{
-            font-weight: $table-font-weight;
-        }
-
-        .MuiTableCell-head{
-            color: $khula-charcoal;
-        }
-
-        .MuiTableCell-body{
-            color: $table-font-colour;
-            font-weight: $table-font-weight;
-        }
-
-        .MuiInput-root {
-            padding: 0 !important;
-            width: 100%;
-        }
-
-        .MuiInputBase-input{
-            font-weight: $table-font-weight;
-            font-size: 0.875rem;
-            color: $table-font-colour;
-        }
-
-        .MuiInput-underline:before {
-            border: none !important;
-        }
-
-        .team-row:hover{
-            background-color: $hover-background;
-        }
-
-        .index-col{
-            max-width: 1rem;
-        }
-
-        .hidden{
-            visibility: hidden;
-        }
-
-        .profile-col{
-            .img-holder{
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                .img{
-                    width: 25px;
-                    height: 25px;
-                    border-radius: 50%;
-                }
-            }
-        }
-    }
 }
+
 .add-member-container{
     .header{
         font-size: 1.5rem;
@@ -90,10 +17,9 @@ $table-font-colour: $secondary-grey;
     }
     .img-holder{
         margin: 0 1.5rem 0 1rem;
-        .img{
+        .avatar{
             width: 50px;
             height: 50px;
-            border-radius: 50%;
         }
     }
     .member-info-holder{
@@ -115,7 +41,18 @@ $table-font-colour: $secondary-grey;
     }
     .sub-header{
         font-weight: 300;
-        margin: 0.5rem 3rem 0 1.5rem;
+        margin: 1.5rem 3rem 0 1.5rem;
+    }
+    .profile-picture-container{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        .profile-picture-upload-button{
+            .avatar-container, .avatar{
+                width: 100px;
+                height: 100px;
+            }
+        }
     }
     .next-btn{
         width: 100%;
@@ -153,6 +90,7 @@ $table-font-colour: $secondary-grey;
         margin: 0 auto;
     }
 }
+
 .teams-section{
     .teams-line-item{
         background-color: white;

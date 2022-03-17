@@ -1,7 +1,7 @@
 @import "./Panels/Panels.scss";
 $container-height: calc(100vh - #{$header-height});
-$panel-width: 520px;
-$panel-width-wide: 1200px;
+$panel-width: 600px;
+$panel-width-wide: 800px;
 $bg-opacity: 0.2;
 
 .sidepanel-container{
@@ -17,6 +17,14 @@ $bg-opacity: 0.2;
     -o-transition: all 0.3s ease-in-out;
     transition: all 0.3s ease-in-out;
 
+    .sidepanel-title-bar{
+        position: relative;
+        .title{
+            flex: 1;
+            margin-left: 1rem;
+        }
+    }
+
     .form{
         margin: 1.5rem;
         margin-bottom: 100px;
@@ -26,15 +34,19 @@ $bg-opacity: 0.2;
             width: 100%;
             margin-top: 0.5rem;
 
-            .MuiOutlinedInput-root{
-                background-color: $bg-color;
-            }
+            //.MuiOutlinedInput-root{
+            //    background-color: $bg-color;
+            //}
+        }
+
+        .MuiAutocomplete-root{
+            margin-top: 0.5rem;
         }
 
         .MuiAutocomplete-inputRoot {
             padding: 1rem !important;
             margin-top: 0.5rem;
-            background-color: $bg-color;
+            //background-color: $bg-color;
             font-size: 12px;
         }
 
@@ -43,14 +55,10 @@ $bg-opacity: 0.2;
             justify-content: flex-end;
 
             .secondary-btn{
-                background-color: $white;
-                color: $charcoal;
                 margin-right: 1rem;
             }
 
             .primary-btn{
-                background-color: $khula-green;
-                color: $white;
             }
         }
     }
@@ -247,3 +255,60 @@ $bg-opacity: 0.2;
         opacity: 0;
     }
 }
+
+.generic-form-container{
+    display: flex;
+    height: 100%;
+
+    .form-container{
+        width: 100%;
+
+        .form{
+            display: flex;
+            flex-direction: column;
+
+            .MuiFormControl-root, .MuiFormControlLabel-root{
+                margin-bottom: 1rem;
+            }
+
+            .MuiOutlinedInput-input{
+                font-size: 16px;
+                font-weight: 300;
+            }
+
+            .google-places-search-container .google-places-search-inner-container{
+                margin: 0;
+                input {
+                    border-color: rgba(0, 0, 0, 0.23) !important;
+                }
+            }
+        }
+    }
+}
+
+.side-panel-success-container{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+
+    .mid-section{
+        margin-bottom: 4rem;
+    }
+
+    .success-msg{
+        text-align: center;
+    }
+
+    .btn-container{
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 4rem;
+
+        .alt-button{
+            margin-bottom: 1rem;
+        }
+    }
+}
+

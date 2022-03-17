@@ -1,138 +1,20 @@
-$table-font-weight: 300;
-$table-font-colour: $secondary-grey;
+@import "OrderDetailDialog/OrderDetailDialog";
+@import "OrderChat/OrderChat";
+@import "FarmerDetailCard/FarmDetailCard";
+@import "OrderProducts/OrderProducts";
+@import "OrderDetail/OrderDetail";
 
 .orders-container {
-  margin:2rem;
-  margin-bottom: 100px;
 
-  .hidden{
-    visibility: hidden;
-  }
-
-  .orders-title{
-    font-size:1.4rem;
-    margin-bottom: 2rem;
-    color: $khula-charcoal;
-  }
-
-  .orders-section{
-
-    .MuiInput-underline:before{
-      border-width: 0 !important;
-    }
-
-    .orders-table-header-container{
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
-      margin-bottom: 1rem;
-
-      .unselected-filter{
-        background-color: $white;
-      }
-
-      .selected-filter{
-        background-color: $khula-green;
-        color: $white;
-      }
-
-      .orders-table-search-container{
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        width: 500px;
-        padding: 0.25rem;
-        flex: 1;
-        margin-left: 0.5rem;
-        margin-right: 0.5rem;
-
-        .orders-table-search-input{
-          color: $charcoal;
-          font-weight: 300;
-          font-size: 0.875rem;
-          flex: 1;
-        }
-
-        .orders-table-search-icon{
-          margin: 0 0.25rem;
-        }
-
-      }
-
-    }
-
-    .orders-table{
-
-      .orders-table-col-heading{
-        width: 100%;
-        justify-content: flex-start;
-        text-transform: none;
-        margin-left: -4px;
-      }
-
-      .order-row{
-        font-weight: $table-font-weight;
-      }
-
-      .MuiTableCell-head{
-        color: $khula-charcoal;
-      }
-
-      .MuiTableCell-body{
-        color: $table-font-colour;
-        font-weight: $table-font-weight;
-      }
-
-      .MuiInput-root {
-        padding: 0 !important;
-        width: 100%;
-      }
-
-      .MuiInputBase-input{
-        font-weight: $table-font-weight;
-        font-size: 0.875rem;
-        color: $table-font-colour;
-      }
-
-      .MuiInput-underline:before {
-        border: none !important;
-      }
-
-    .order-row:hover{
-      background-color: $hover-background;
-    }
-
-      .farmer-col{
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-
-        img{
-          height: 25px;
-          width: 25px;
-          border-radius: 25px;
-          margin-right: 0.5rem;
-        }
-      }
-    }
+  .farmer-avatar{
+    height: 25px;
+    width: 25px;
+    margin-right: -0.5rem;
   }
 }
 
 .order-confirmation-dialog{
 
-  .heading h2{
-    font-size:1.2rem;
-    color: $khula-charcoal;
-    font-weight: 300;
-  }
-
-  .body{
-    color: $khula-charcoal;
-  }
-
-  .accept-button{
-    color: $khula-green;
-  }
 }
 
 .order-detail-container{

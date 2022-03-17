@@ -4,6 +4,7 @@ import {
   ISupplierUserProfile,
   IPanelTypeInformation,
 } from 'constants/interfaces';
+import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 /**
  * Redux - Set user action
@@ -11,6 +12,7 @@ import {
  * @return {any}
  */
 export function raSETUSER(payload?: ISupplierUserProfile | any) {
+  AuthenticatedUserService.setUser(payload);
   return STORE.dispatch({
     type: SET_USER,
     payload: payload ? payload : {},

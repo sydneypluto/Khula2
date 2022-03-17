@@ -1,7 +1,10 @@
 {
-    "development": {
+    "local": {
         "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
         "graphApi": "http://localhost:5000/graphql",
+        "nodeApi": "http://localhost:5000",
+        "fileApi": "http://localhost:5000/fileUpload",
+        "farmerSiteUrl": "https://farmer.khuladev.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
@@ -12,9 +15,28 @@
             "measurementId": "G-SY3CJ10S0W"
         }
     },
-    "staging": {
+    "development": {
         "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
         "graphApi": "https://graph.khuladev.co.za/graphql",
+        "nodeApi": "https://graph.khuladev.co.za",
+        "fileApi": "https://graph.khuladev.co.za/fileUpload",
+        "farmerSiteUrl": "https://farmer.khuladev.co.za",
+        "firebaseConfig": {
+            "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
+            "authDomain": "khula-supplier.firebaseapp.com",
+            "projectId": "khula-supplier",
+            "storageBucket": "khula-supplier.appspot.com",
+            "messagingSenderId": "11696230516",
+            "appId": "1:11696230516:web:69a17be0167ec436d98121",
+            "measurementId": "G-SY3CJ10S0W"
+        }
+    },
+    "qa": {
+        "imageApiRoot": "https://www.khulademo.co.za/ProducePic/",
+        "graphApi": "https://graph.khulademo.co.za/graphql",
+        "nodeApi": "https://graph.khulademo.co.za",
+        "fileApi": "https://graph.khulademo.co.za/fileUpload",
+        "farmerSiteUrl": "https://farmer.khulademo.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
@@ -41,6 +63,9 @@
     "production": {
         "imageApiRoot": "https://www.khula.co.za/ProducePic/",
         "graphApi": "https://graph.khula.co.za/graphql",
+        "nodeApi": "https://graph.khula.co.za",
+        "fileApi": "https://graph.khula.co.za/fileUpload",
+        "farmerSiteUrl": "https://farmer.khula.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",

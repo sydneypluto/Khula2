@@ -1,13 +1,26 @@
 import React from 'react';
-import {IFarmInputInvoice, IRouteScreenProps} from 'constants/interfaces';
-import {OrdersTable} from 'screens/Dashboard/Orders/OrdersTable';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {
+  IFarmInputInvoice,
+  IRouteScreenProps,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {apiGETDEPOTORDERS} from 'constants/Api';
-import Loader from 'components/Loader/Loader';
-import {Snackbar} from '@material-ui/core';
+import {Snackbar, Typography} from '@material-ui/core';
+import {connect} from 'react-redux';
+import {Route} from 'react-router-dom';
+import NavigationService from 'services/NavigationService';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  orderTableFilters,
+  orderTableHeaders,
+  orderTableRows,
+} from 'screens/Dashboard/Orders/OrderTableSetup';
 
-export default class Orders extends React.Component<IRouteScreenProps> {
+type OrdersProps = IRouteScreenProps & {
+  user: ISupplierUserProfile;
+};
+
+class Orders extends React.Component<OrdersProps> {
   state: {
     isLoading: boolean;
     invoices: IFarmInputInvoice[];
@@ -22,9 +35,10 @@ export default class Orders extends React.Component<IRouteScreenProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS()
+      apiGETDEPOTORDERS(10)
         .then((invoices: IFarmInputInvoice[]) => {
           this.setState({invoices, isLoading: false});
+          this.refreshOrders();
         })
         .catch((err) => {
           alert('Error loading depot orders');
@@ -52,14 +66,6 @@ export default class Orders extends React.Component<IRouteScreenProps> {
     });
   }
 
-  openOrderDetail(invoice: IFarmInputInvoice) {
-    const type = {
-      panelType: ESidePanelView.ORDER_DETAIL,
-      data: invoice,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
   render() {
     const {
       isLoading,
@@ -67,32 +73,56 @@ export default class Orders extends React.Component<IRouteScreenProps> {
       isRefreshing,
       showRefreshedSnackbar,
     } = this.state;
+
+    const mapRowToInvoice = (row: Row) =>
+      // @ts-ignore
+      invoices.find((invoice) => invoice.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
     return (
-      <div className="orders-container page-container roboto">
-        <div className="orders-title">Orders</div>
-        {isLoading ? (
-          <Loader />
-        ) : invoices.length === 0 ? (
-          <div className="orders-section">No orders</div>
-        ) : (
-          <div className="orders-section">
-            <OrdersTable
-              invoices={invoices}
-              onInvoiceSelect={(invoice) => this.openOrderDetail(invoice)}
-              onInvoiceChat={(invoice) => this.openOrderDetail(invoice)}
-              onRefresh={() => this.refreshOrders()}
-              isRefreshing={isRefreshing}
-            />
-            <Snackbar
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-              open={showRefreshedSnackbar}
-              onClose={() => this.setState({showRefreshedSnackbar: false})}
-              autoHideDuration={3000}
-              message="Orders refreshed"
-            />
-          </div>
-        )}
-      </div>
+      <>
+        <div className="table-screen orders-container">
+          <Typography variant="h5" className="page-title">
+            Orders
+          </Typography>
+          <Route
+            render={({history}) => (
+              <div className="orders-section">
+                <KhulaSupplierTable
+                  headers={orderTableHeaders(isAdmin)}
+                  rows={orderTableRows(invoices, (invoice) => {
+                    NavigationService.navigate(`/orders/${invoice.id}`);
+                  })}
+                  filters={orderTableFilters}
+                  isLoading={isLoading}
+                  isRefreshing={isRefreshing}
+                  onRefresh={() => this.refreshOrders()}
+                  onRowSelect={(row) => {
+                    const invoice = mapRowToInvoice(row);
+                    if (!invoice) return;
+                    NavigationService.navigate(`/orders/${invoice.id}`);
+                  }}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Orders refreshed"
+                />
+              </div>
+            )}
+          />
+        </div>
+      </>
     );
   }
 }
+
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
+export default connect(mapStateToProps)(Orders);

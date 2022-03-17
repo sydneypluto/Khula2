@@ -1,3 +1,42 @@
 .analytics-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 
+  .header-container{
+    margin: 2rem;
+    margin-bottom: 0;
+
+    .filter-row{
+      display: flex;
+      flex-direction: row;
+      align-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .date-range-select{
+      width: 16rem;
+      background-color: white;
+      .MuiOutlinedInput-notchedOutline{
+        border-color: #e0e0e0;
+      }
+      margin-right: 0.5rem;
+    }
+
+    .date-picker{
+      background-color: white;
+      .MuiOutlinedInput-notchedOutline{
+        border-color: #e0e0e0;
+      }
+      margin-right: 0.5rem;
+    }
+  }
+
+  .body-container{
+    overflow-y: scroll;
+    overflow-x: hidden;
+    padding: 2rem;
+    padding-bottom: 10rem;
+  }
 }

@@ -1,0 +1,71 @@
+.panel-container{
+    background-color: #E9EFE9;
+    border-radius: 8px;
+    padding: 2rem;
+    position: relative;
+    margin-bottom: 2rem;
+    .title{
+        margin-bottom: 10px;
+    }
+    .sub-title{
+        margin-bottom: 25px;
+    }
+    .customer-link{
+        text-decoration: none;
+        color: $khula-green;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 400;
+        position: absolute;
+        bottom: 25px;
+        right: 15px;
+    }
+}
+.invite-code-share-box{
+    .share-line{
+        margin-bottom: 0.25rem;
+        .text-code{
+            height: 30px;
+            background-color: white;
+            border-radius: 5px;
+            color: $khula-green;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 14px;
+            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            margin-right: 10px;
+        }
+        .action-btn{
+            height: 30px;
+            background-color: white;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 12px;
+            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+        }
+    }
+}
+.qr-card-container{
+    background-color: white;
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #043333;
+    .invite-code{
+        margin: 10px 0;
+        font-size: 50px;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 600;
+    }
+}

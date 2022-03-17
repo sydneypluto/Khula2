@@ -4,13 +4,25 @@ import {Switch, Route, useHistory} from 'react-router-dom';
 import dotenv from 'dotenv';
 import 'App.css';
 import 'assets/styles/index.css';
-import NavigationService from 'constants/NavigationService';
-import {Loader} from './components';
+import NavigationService from 'services/NavigationService';
 import Dashboard from 'screens/Dashboard/Dashboard';
-import Login from 'screens/Auth/Login/Login';
-import {lshGETAUTH} from 'constants/LocalStorageService';
+import LogIn from 'screens/Auth/Login/Login';
+import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
+import {
+  Box,
+  CircularProgress,
+  createMuiTheme,
+  ThemeProvider,
+  Typography,
+} from '@material-ui/core';
+import logo from 'assets/images/khula-logo-badge-green.svg';
+import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
+import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
+import SocketService from 'services/SocketService';
+import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
+import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 
 type AppProps = {
   user: any;
@@ -37,6 +49,7 @@ class App extends React.Component<AppProps> {
         lshGETAUTH()
           .then((token) => {
             if (token) {
+              SocketService.setOnline(token);
               apiSAVEMYPROFILE()
                 .then(() => {
                   const pathName = history.location
@@ -44,7 +57,7 @@ class App extends React.Component<AppProps> {
                       ? history.location.pathname
                       : ''
                     : '';
-                  this.setState({loading: false});
+                  setTimeout(() => this.setState({loading: false}), 1000);
                   if (pathName.indexOf('login') > -1) {
                     NavigationService.navigate('/');
                   }
@@ -75,13 +88,54 @@ class App extends React.Component<AppProps> {
           flexDirection: 'column',
         }}
       >
-        <Loader size={80} />
-        <div style={{marginTop: '1rem'}}>Loading</div>
+        <img
+          src={logo}
+          alt={'Khula! Supplier Dashboard'}
+          style={{width: 400}}
+        />
+        <CircularProgress size={40} thickness={4} />
+        <Box mt={1} />
+        <Typography variant="subtitle1">Loading</Typography>
       </div>
     ) : (
       <Switch>
         <Route path="/token-expired" exact component={TokenExpiredScreen} />
-        <Route path="/login" exact component={Login} />
+        <Route path="/login" exact component={LogIn} />
+        <Route
+          path="/orders/:id"
+          exact
+          render={(props) => (
+            <OrderDetail
+              user={this.props.user}
+              invoiceId={(props.match.params.id as unknown) as number}
+            />
+          )}
+        />
+        <Route
+          path="/quotes/:id"
+          exact
+          render={(props) => (
+            <QuoteDetail
+              user={this.props.user}
+              quoteId={(props.match.params.id as unknown) as number}
+            />
+          )}
+        />
+        <Route
+          path="/customers/:id"
+          exact
+          render={(props) => (
+            <CustomerDetail
+              myUser={this.props.user}
+              customerUserId={props.match.params.id}
+            />
+          )}
+        />
+        <Route
+          path="/create-quote"
+          exact
+          render={(props) => <QuoteCreate user={this.props.user} />}
+        />
         <Route path="/" component={Dashboard} />
       </Switch>
     );
@@ -94,9 +148,21 @@ const mapStateToProps = (state: any) => {
   };
 };
 
+const theme = createMuiTheme({
+  palette: {
+    primary: {
+      main: '#387C3F', // Khula green
+    },
+  },
+});
+
 const MainApp = (...props: any) => {
   const history = useHistory();
-  return <App history={history} {...props[0]} />;
+  return (
+    <ThemeProvider theme={theme}>
+      <App history={history} {...props[0]} />
+    </ThemeProvider>
+  );
 };
 
 export default connect(mapStateToProps)(MainApp);
