@@ -14,6 +14,8 @@ import {connect} from 'react-redux';
 import {apiGetDepotStatistics} from 'constants/Api';
 import moment from 'moment';
 import {Skeleton} from '@material-ui/lab';
+import InviteCodePanel from '../Customers/InviteCodePanel/InviteCodePanel';
+import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 const startOfToday = moment().startOf('day').toDate();
 const endOfToday = moment().endOf('day').toDate();
@@ -52,6 +54,9 @@ class Overview extends React.Component<UserDetails> {
   } = {};
 
   componentDidMount() {
+    const permissions = this.props.user.permissions;
+    if (!permissions?.manageDepotOrders && !permissions?.manageDepotQuotes)
+      return;
     this.setState({isLoading: true}, () => {
       const promises = [
         this.loadPeriodStats(startOfToday, endOfToday, 'todayStats'),
@@ -107,76 +112,97 @@ class Overview extends React.Component<UserDetails> {
       allTimeStats,
     } = this.state;
     const {user} = this.props;
+    const permissions = this.props.user.permissions;
+
     return (
       <div className="overview-container roboto">
+        {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
+          <InviteCodePanel notInCustomers />
+        )}
         <Typography variant="subtitle1">Overview</Typography>
         <Typography variant="h4">{getGreeting(user.name)}</Typography>
-        <Typography variant="body2" className="page-title">
+        <Typography
+          variant="body2"
+          className="page-title"
+          hidden={
+            !permissions?.manageDepotOrders && !permissions?.manageDepotQuotes
+          }
+        >
           {"Here's what's happening today"}
         </Typography>
-        <Box className="overview-body-container ">
-          <Box mb={2}>
-            <Typography variant="subtitle1">Orders</Typography>
+        <Box className="overview-body-container">
+          <Box
+            className="orders-overview"
+            hidden={!permissions?.manageDepotOrders}
+          >
+            <Box mb={2}>
+              <Typography variant="subtitle1">Orders</Typography>
+            </Box>
+            <Grid container spacing={2} className="summary-stats">
+              <Grid item xs={6}>
+                {isLoading ? (
+                  <StyledSkeleton height={145} />
+                ) : (
+                  <OrderStatsCard
+                    link={'/orders'}
+                    today={todayStats?.invoicesCount || 0}
+                    yesterday={yesterdayStats?.invoicesCount || 0}
+                    thisWeek={thisWeekStats?.invoicesCount || 0}
+                    lastWeek={lastWeekStats?.invoicesCount || 0}
+                    thisMonth={thisMonthStats?.invoicesCount || 0}
+                    lastMonth={lastMonthStats?.invoicesCount || 0}
+                  />
+                )}
+              </Grid>
+              <Grid item xs={6}>
+                {isLoading ? (
+                  <StyledSkeleton height={125} />
+                ) : (
+                  <OrderCountCard
+                    numToFulfil={allTimeStats?.incompleteInvoicesCount || 0}
+                    numPaid={todayStats?.paidInvoicesCount || 0}
+                    numUnpaid={todayStats?.unpaidInvoicesCount || 0}
+                  />
+                )}
+              </Grid>
+            </Grid>
           </Box>
-          <Grid container spacing={2} className="summary-stats">
-            <Grid item xs={6}>
-              {isLoading ? (
-                <StyledSkeleton height={145} />
-              ) : (
-                <OrderStatsCard
-                  link={'/orders'}
-                  today={todayStats?.invoicesCount || 0}
-                  yesterday={yesterdayStats?.invoicesCount || 0}
-                  thisWeek={thisWeekStats?.invoicesCount || 0}
-                  lastWeek={lastWeekStats?.invoicesCount || 0}
-                  thisMonth={thisMonthStats?.invoicesCount || 0}
-                  lastMonth={lastMonthStats?.invoicesCount || 0}
-                />
-              )}
+          <Box
+            className="quotes-overview"
+            hidden={!permissions?.manageDepotQuotes}
+          >
+            <Box mb={2}>
+              <Typography variant="subtitle1">Quotes</Typography>
+            </Box>
+            <Grid container spacing={2} className="summary-stats">
+              <Grid item xs={6}>
+                {isLoading ? (
+                  <StyledSkeleton height={145} />
+                ) : (
+                  <OrderStatsCard
+                    link={'/quotes'}
+                    today={todayStats?.quotesCount || 0}
+                    yesterday={yesterdayStats?.quotesCount || 0}
+                    thisWeek={thisWeekStats?.quotesCount || 0}
+                    lastWeek={lastWeekStats?.quotesCount || 0}
+                    thisMonth={thisMonthStats?.quotesCount || 0}
+                    lastMonth={lastMonthStats?.quotesCount || 0}
+                  />
+                )}
+              </Grid>
+              <Grid item xs={6}>
+                {isLoading ? (
+                  <StyledSkeleton height={125} />
+                ) : (
+                  <QuoteCountCard
+                    numPending={allTimeStats?.activePendingQuotesCount || 0}
+                    numRejected={todayStats?.rejectedQuotesCount || 0}
+                    numAccepted={todayStats?.completeQuotesCount || 0}
+                  />
+                )}
+              </Grid>
             </Grid>
-            <Grid item xs={6}>
-              {isLoading ? (
-                <StyledSkeleton height={125} />
-              ) : (
-                <OrderCountCard
-                  numToFulfil={allTimeStats?.incompleteInvoicesCount || 0}
-                  numPaid={todayStats?.paidInvoicesCount || 0}
-                  numUnpaid={todayStats?.unpaidInvoicesCount || 0}
-                />
-              )}
-            </Grid>
-          </Grid>
-          <Box mb={2}>
-            <Typography variant="subtitle1">Quotes</Typography>
           </Box>
-          <Grid container spacing={2} className="summary-stats">
-            <Grid item xs={6}>
-              {isLoading ? (
-                <StyledSkeleton height={145} />
-              ) : (
-                <OrderStatsCard
-                  link={'/quotes'}
-                  today={todayStats?.quotesCount || 0}
-                  yesterday={yesterdayStats?.quotesCount || 0}
-                  thisWeek={thisWeekStats?.quotesCount || 0}
-                  lastWeek={lastWeekStats?.quotesCount || 0}
-                  thisMonth={thisMonthStats?.quotesCount || 0}
-                  lastMonth={lastMonthStats?.quotesCount || 0}
-                />
-              )}
-            </Grid>
-            <Grid item xs={6}>
-              {isLoading ? (
-                <StyledSkeleton height={125} />
-              ) : (
-                <QuoteCountCard
-                  numPending={allTimeStats?.activePendingQuotesCount || 0}
-                  numRejected={todayStats?.rejectedQuotesCount || 0}
-                  numAccepted={todayStats?.completeQuotesCount || 0}
-                />
-              )}
-            </Grid>
-          </Grid>
           <Box mb={2} mt={4}>
             <Typography variant="subtitle1">Quick Links</Typography>
           </Box>
@@ -188,7 +214,7 @@ class Overview extends React.Component<UserDetails> {
                 </Button>
               </Link>
             </Box>
-            <Box mx={2}>
+            <Box mx={2} hidden={!permissions?.manageDepotOrders}>
               <Link to="/orders">
                 <Button variant="outlined" startIcon={<LocalShippingIcon />}>
                   View Orders
@@ -196,7 +222,7 @@ class Overview extends React.Component<UserDetails> {
               </Link>
             </Box>
             <Box>
-              <Link to="/quotes">
+              <Link to="/quotes" hidden={!permissions?.manageDepotQuotes}>
                 <Button variant="outlined" startIcon={<DescriptionIcon />}>
                   View Quotes
                 </Button>

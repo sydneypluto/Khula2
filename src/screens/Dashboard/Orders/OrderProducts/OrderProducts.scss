@@ -22,16 +22,16 @@
     }
 
     .order-product-name{
-      width: 30%;
+      min-width: 10%;
     }
 
     .order-product-price{
-      width: 25%;
+      //min-width: 10%;
     }
 
     .order-product-qty{
-      width: 25%;
-      min-width: 50px;
+      //width: 10%;
+      min-width: 20px;
     }
 
     .MuiInputBase-input{

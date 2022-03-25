@@ -4,14 +4,17 @@ import {
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {OrdersTable} from 'screens/Dashboard/Orders/OrdersTable';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
 import NavigationService from 'services/NavigationService';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  orderTableFilters,
+  orderTableHeaders,
+  orderTableRows,
+} from 'screens/Dashboard/Orders/OrderTableSetup';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -63,14 +66,6 @@ class Orders extends React.Component<OrdersProps> {
     });
   }
 
-  openOrderDetail(invoice: IFarmInputInvoice) {
-    const type = {
-      panelType: ESidePanelView.ORDER_DETAIL,
-      data: invoice,
-    };
-    raTOGGLESIDEPANEL(true, type, false);
-  }
-
   render() {
     const {
       isLoading,
@@ -79,43 +74,46 @@ class Orders extends React.Component<OrdersProps> {
       showRefreshedSnackbar,
     } = this.state;
 
+    const mapRowToInvoice = (row: Row) =>
+      // @ts-ignore
+      invoices.find((invoice) => invoice.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
     return (
       <>
-        <div className="orders-container page-container roboto">
+        <div className="table-screen orders-container">
           <Typography variant="h5" className="page-title">
             Orders
           </Typography>
-          {!isLoading && invoices.length === 0 ? (
-            <div className="orders-section">No orders</div>
-          ) : (
-            <Route
-              render={({history}) => (
-                <div className="orders-section">
-                  <OrdersTable
-                    isLoading={isLoading}
-                    invoices={invoices}
-                    onInvoiceSelect={(invoice) =>
-                      NavigationService.navigate(`/orders/${invoice.id}`)
-                    }
-                    onInvoiceChat={(invoice) =>
-                      NavigationService.navigate(`/orders/${invoice.id}`)
-                    }
-                    onRefresh={() => this.refreshOrders()}
-                    isRefreshing={isRefreshing}
-                  />
-                  <Snackbar
-                    anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-                    open={showRefreshedSnackbar}
-                    onClose={() =>
-                      this.setState({showRefreshedSnackbar: false})
-                    }
-                    autoHideDuration={3000}
-                    message="Orders refreshed"
-                  />
-                </div>
-              )}
-            />
-          )}
+          <Route
+            render={({history}) => (
+              <div className="orders-section">
+                <KhulaSupplierTable
+                  headers={orderTableHeaders(isAdmin)}
+                  rows={orderTableRows(invoices, (invoice) => {
+                    NavigationService.navigate(`/orders/${invoice.id}`);
+                  })}
+                  filters={orderTableFilters}
+                  isLoading={isLoading}
+                  isRefreshing={isRefreshing}
+                  onRefresh={() => this.refreshOrders()}
+                  onRowSelect={(row) => {
+                    const invoice = mapRowToInvoice(row);
+                    if (!invoice) return;
+                    NavigationService.navigate(`/orders/${invoice.id}`);
+                  }}
+                />
+                <Snackbar
+                  anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                  open={showRefreshedSnackbar}
+                  onClose={() => this.setState({showRefreshedSnackbar: false})}
+                  autoHideDuration={3000}
+                  message="Orders refreshed"
+                />
+              </div>
+            )}
+          />
         </div>
       </>
     );

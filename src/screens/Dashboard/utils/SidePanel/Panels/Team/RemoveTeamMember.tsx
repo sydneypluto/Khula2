@@ -2,10 +2,9 @@ import React from 'react';
 import {apiDELETETEAMMEMBER} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import Loader from 'components/Loader/Loader';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
-import {Avatar, Button} from '@material-ui/core';
+import {Avatar, Button, CircularProgress} from '@material-ui/core';
 
 type RemoveMemberProp = {
   user: ISupplierUserProfile;
@@ -81,7 +80,11 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
                   color="primary"
                   onClick={() => this.submit()}
                 >
-                  {isLoading ? <Loader secondary /> : 'Remove'}
+                  {isLoading ? (
+                    <CircularProgress color="inherit" size={24} thickness={6} />
+                  ) : (
+                    'Remove'
+                  )}
                 </Button>
               </div>
             </div>

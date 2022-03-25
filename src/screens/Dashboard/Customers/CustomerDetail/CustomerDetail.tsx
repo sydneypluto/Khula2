@@ -1,4 +1,5 @@
 import {
+  ICompletedSupportForm,
   ISupplierUserProfile,
   ISupportMessage,
   IUser,
@@ -10,6 +11,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import {Box, Grid, Paper, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
+  apiGetSupportForms,
   apiGetSupportMessages,
   apiGetUser,
   apiSendSupportMessage,
@@ -18,6 +20,7 @@ import {
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {Route} from 'react-router-dom';
 import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
+import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/CustomerFormsCard';
 
 export function CustomerDetail(props: {
   myUser: ISupplierUserProfile;
@@ -33,6 +36,8 @@ export function CustomerDetail(props: {
     false,
   );
   const [messages, setMessages] = useState<ISupportMessage[]>([]);
+  const [isLoadingForms, setIsLoadingForms] = useState<boolean>(false);
+  const [forms, setForms] = useState<ICompletedSupportForm[]>([]);
 
   const customerFullName = customer?.farmer
     ? customer.farmer.name + ' ' + customer.farmer.surname
@@ -118,6 +123,22 @@ export function CustomerDetail(props: {
     loadMessages(customerUserId);
   }, [customerUserId, loadMessages]);
 
+  const loadForms = useCallback((farmerId: string) => {
+    setIsLoadingForms(true);
+    apiGetSupportForms(farmerId)
+      .then(setForms)
+      .catch((error) => {
+        alert('Error loading forms. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingForms(false));
+  }, []);
+
+  useEffect(() => {
+    if (!customer || !customer.farmer?.id) return;
+    loadForms(customer.farmer.id.toString());
+  }, [customer, loadForms]);
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -149,6 +170,16 @@ export function CustomerDetail(props: {
               <FarmDetailCard
                 isLoading={isLoadingCustomer}
                 farmer={customer?.farmer}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Completed forms</Typography>
+              </Box>
+              <CustomerFormsCard
+                customerUserId={customerUserId}
+                isLoading={isLoadingForms}
+                forms={forms}
               />
             </Box>
           </Paper>

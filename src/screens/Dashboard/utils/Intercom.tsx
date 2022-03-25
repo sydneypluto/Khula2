@@ -44,7 +44,8 @@ function Intercom(props: {user: ISupplierUserProfile; sidepanel?: ISidePanel}) {
   useEffect(() => {
     const isDetailScreen =
       location.pathname.includes('/orders/') ||
-      location.pathname.includes('/quotes/');
+      location.pathname.includes('/quotes/') ||
+      location.pathname.includes('/customers/');
 
     const intercom = document
       .getElementsByClassName('intercom-lightweight-app')

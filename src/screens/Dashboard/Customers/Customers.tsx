@@ -2,17 +2,25 @@ import React from 'react';
 import {
   IRouteScreenProps,
   ISupplierUserProfile,
-  ISupportCustomer,
+  ISupportCustomer2,
 } from 'constants/interfaces';
-import {apiGetSupportCustomers} from 'constants/Api';
+import {apiGetSupportCustomers2} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
-import {CustomersTable} from 'screens/Dashboard/Customers/CustomersTable';
 import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  customerTableFilters,
+  customerTableHeaders,
+  customerTableRows,
+  customerTableDefaultSortField,
+} from 'screens/Dashboard/Customers/CustomerTableSetup';
+import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
+import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -21,7 +29,7 @@ type CustomersProps = IRouteScreenProps & {
 class Customers extends React.Component<CustomersProps> {
   state: {
     isLoading: boolean;
-    customers: ISupportCustomer[];
+    customers: ISupportCustomer2[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
@@ -33,7 +41,7 @@ class Customers extends React.Component<CustomersProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers2(this.props.user.userId)
         .then((customers) => {
           this.setState({customers, isLoading: false});
         })
@@ -45,9 +53,9 @@ class Customers extends React.Component<CustomersProps> {
     });
   }
 
-  refreshOrders() {
+  refreshCustomers() {
     this.setState({isRefreshing: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers2(this.props.user.userId)
         .then((customers) => {
           this.setState({
             customers,
@@ -78,14 +86,23 @@ class Customers extends React.Component<CustomersProps> {
       showRefreshedSnackbar,
     } = this.state;
 
+    const mapRowToCustomer = (row: Row) =>
+      // @ts-ignore
+      customers.find((customer) => customer.farmer.id == row.id);
+
+    const isAdmin = this.props.user.isAdmin;
+
     return (
       <>
-        <div className="customers-container page-container roboto">
+        <div className="table-screen customers-container">
+          {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
+            <InviteCodePanel />
+          )}
           <Typography variant="h5" className="page-title">
             Customers
           </Typography>
           <Route
-            render={({history}) => (
+            render={({}) => (
               <div className="customers-section">
                 <Box className="actions-row">
                   <Button
@@ -99,17 +116,26 @@ class Customers extends React.Component<CustomersProps> {
                     Add customer
                   </Button>
                 </Box>
-                <CustomersTable
+                <KhulaSupplierTable
+                  headers={customerTableHeaders(isAdmin)}
+                  rows={customerTableRows(customers, (customer) => {
+                    NavigationService.navigate(
+                      `/customers/${customer.farmer.userId}`,
+                    );
+                  })}
+                  filters={customerTableFilters}
+                  defaultSortField={customerTableDefaultSortField}
+                  defaultSortIsAscending={false}
                   isLoading={isLoading}
-                  customers={customers}
-                  onCustomerSelect={(customer) =>
-                    NavigationService.navigate(`/customers/${customer.user.id}`)
-                  }
-                  onCustomerChat={(customer) =>
-                    NavigationService.navigate(`/customers/${customer.user.id}`)
-                  }
-                  onRefresh={() => this.refreshOrders()}
                   isRefreshing={isRefreshing}
+                  onRefresh={() => this.refreshCustomers()}
+                  onRowSelect={(row) => {
+                    const customer = mapRowToCustomer(row);
+                    if (!customer) return;
+                    NavigationService.navigate(
+                      `/customers/${customer.farmer.userId}`,
+                    );
+                  }}
                 />
                 <Snackbar
                   anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}

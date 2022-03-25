@@ -14,7 +14,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
   apiGETDEPOTORDER,
-  apiGETINPUTPRODUCTS,
+  apiGetInputProductsSummary,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -24,6 +24,8 @@ import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProduct
 import {Route} from 'react-router-dom';
 import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
 import GetAppIcon from '@material-ui/icons/GetApp';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
+import {NavigationService} from 'services/index';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -104,7 +106,7 @@ export function OrderDetail(props: {
 
   const loadAllProducts = useCallback(() => {
     setIsLoadingAllProducts(true);
-    apiGETINPUTPRODUCTS()
+    apiGetInputProductsSummary(props.user)
       .then(setAllProducts)
       .catch((error) => {
         alert('Error loading products. Please try again later');
@@ -150,6 +152,10 @@ export function OrderDetail(props: {
     return `${url}${appendChar}${searchParamToAvoidCache}`;
   }
 
+  const handleCopyQuote = () => {
+    NavigationService.navigate('/create-quote?invoice=' + invoiceId);
+  };
+
   return (
     <div
       // fullScreen
@@ -187,6 +193,17 @@ export function OrderDetail(props: {
               </IconButton>
             </Tooltip>
           )}
+          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+            <IconButton
+              edge="start"
+              color="inherit"
+              onClick={handleCopyQuote}
+              aria-label="copy to new quote"
+              style={{marginLeft: 4}}
+            >
+              <LibraryAddIcon />
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
       <Grid container className="container">
