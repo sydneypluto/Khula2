@@ -1,4 +1,4 @@
-import {Filter, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputInvoice} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
@@ -112,27 +112,41 @@ export const orderTableRows = (
     actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
   }));
 
-export const orderTableFilters: Filter[] = [
-  {
-    field: 'deliveryType',
-    value: 'Collection',
-    title: 'Collection',
-  },
-  {
-    field: 'deliveryType',
-    value: 'Delivery',
-    title: 'Delivery',
-  },
-  {
-    field: 'paymentStatus',
-    value: 'Paid',
-    title: 'Paid',
-  },
-  {
-    field: 'paymentStatus',
-    value: 'Unpaid',
-    title: 'Unpaid',
-  },
+const deliveryTypeFilterGroup: FilterGroup = {
+  name: 'Delivery Type',
+  filters: [
+    {
+      field: 'deliveryType',
+      value: 'Collection',
+      title: 'Collection',
+    },
+    {
+      field: 'deliveryType',
+      value: 'Delivery',
+      title: 'Delivery',
+    },
+  ],
+};
+
+const paymentStatusFilterGroup: FilterGroup = {
+  name: 'Payment Status',
+  filters: [
+    {
+      field: 'paymentStatus',
+      value: 'Paid',
+      title: 'Paid',
+    },
+    {
+      field: 'paymentStatus',
+      value: 'Unpaid',
+      title: 'Unpaid',
+    },
+  ],
+};
+
+export const orderTableFilters = [
+  deliveryTypeFilterGroup,
+  paymentStatusFilterGroup,
 ];
 
 function OrderRowIcons(props: {onSelect: () => any}) {

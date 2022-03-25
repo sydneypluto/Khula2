@@ -152,7 +152,7 @@ export class Depots extends React.Component<TeamProps> {
             headers={depotTableHeaders}
             rows={depotTableRows(depots, (depot) => this.editDepot(depot))}
             defaultSortField={'id'}
-            filters={depotTableFilters}
+            filtersGroups={depotTableFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshDepots()}

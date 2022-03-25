@@ -49,18 +49,20 @@ export type Filter = {
   title: string;
 };
 
+export type FilterGroup = {name: string; filters: Filter[]};
+
 export function KhulaSupplierTable(props: {
   headers: HeaderConfig[];
   rows: Row[];
   defaultSortField?: string;
   defaultSortIsAscending?: boolean;
-  filters: Filter[];
+  filtersGroups: FilterGroup[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: () => any;
   onRowSelect: (row: Row) => any;
 }) {
-  const {headers, rows, filters, isLoading} = props;
+  const {headers, rows, filtersGroups, isLoading} = props;
 
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
@@ -69,9 +71,10 @@ export function KhulaSupplierTable(props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(
     props.defaultSortIsAscending !== false,
   );
-  const [activeFilterIndexes, setActiveFilterIndexes] = React.useState<
-    number[]
-  >([]);
+  type ActiveFilterState = {filterGroupId: string; filterIndex: number};
+  const [activeFilters, setActiveFilters] = React.useState<ActiveFilterState[]>(
+    [],
+  );
 
   const handleChangePage = (event: any, newPage: number) => {
     setPage(newPage);
@@ -96,9 +99,38 @@ export function KhulaSupplierTable(props: {
     setPage(0);
   };
 
-  const handleFiltersUpdate = (activeFilterIndexes: number[]) => {
-    setActiveFilterIndexes(activeFilterIndexes);
+  const handleFiltersUpdate = (
+    filterGroupId: string,
+    activeIndexes: number[],
+  ) => {
+    const otherActiveFiltersGroups = activeFilters.filter(
+      (filter) => filter.filterGroupId !== filterGroupId,
+    );
+    const currActiveFilterGroup: ActiveFilterState[] = activeIndexes.map(
+      (filterIndex) => ({
+        filterGroupId,
+        filterIndex,
+      }),
+    );
+    setActiveFilters([...otherActiveFiltersGroups, ...currActiveFilterGroup]);
     setPage(0);
+  };
+
+  const getAllActiveFilters = (): Filter[] => {
+    return activeFilters.map((state) => {
+      const filterGroup = filtersGroups.find(
+        (filterGroup) => filterGroup.name === state.filterGroupId,
+      );
+      return filterGroup!.filters[state.filterIndex];
+    });
+  };
+
+  const getActiveFilterIndexesForFilterGroup = (
+    filterGroupId: string,
+  ): number[] => {
+    return activeFilters
+      .filter((state) => state.filterGroupId === filterGroupId)
+      .map((state) => state.filterIndex);
   };
 
   const getSortIcon = (field: string) => {
@@ -107,10 +139,9 @@ export function KhulaSupplierTable(props: {
     else return <ArrowDownwardIcon />;
   };
 
-  const activeFilters = activeFilterIndexes.map((index) => filters[index]);
   const filteredRows = [rows]
     .map((rows) => searchRows(headers, rows, searchTerm))
-    .map((rows) => filterRows(rows, activeFilters))
+    .map((rows) => filterRows(rows, getAllActiveFilters()))
     .map((rows) => sortRows(rows, sortField, sortIsAscending))[0];
 
   if (isLoading)
@@ -145,7 +176,7 @@ export function KhulaSupplierTable(props: {
         <Paper
           className="khula-supplier-table-search-container"
           variant="outlined"
-          style={{...(!filters?.length && {marginRight: -2})}}
+          style={{...(!filtersGroups?.length && {marginRight: -2})}}
         >
           <InputBase
             className="khula-supplier-table-search-input"
@@ -155,13 +186,20 @@ export function KhulaSupplierTable(props: {
           />
           <SearchIcon className="khula-supplier-table-search-icon" />
         </Paper>
-        {filters?.length ? (
+        {filtersGroups?.map((filterGroup, index) => (
           <FilterSelect
-            filters={filters}
-            activeFilterIndexes={activeFilterIndexes}
-            onActiveFilterIndexesChange={handleFiltersUpdate}
+            key={filterGroup.name}
+            name={filterGroup.name}
+            filters={filterGroup.filters}
+            activeFilterIndexes={getActiveFilterIndexesForFilterGroup(
+              filterGroup.name,
+            )}
+            onActiveFilterIndexesChange={(activeFilterIndices) =>
+              handleFiltersUpdate(filterGroup.name, activeFilterIndices)
+            }
+            noPadding={index === filtersGroups.length - 1}
           />
-        ) : null}
+        ))}
       </Box>
       <TableContainer
         component={(props) => (
@@ -298,18 +336,25 @@ const sortRows = (rows: Row[], field?: string, isAsc?: boolean) => {
 };
 
 function FilterSelect(props: {
+  name: string;
   filters: Filter[];
   activeFilterIndexes: number[];
   onActiveFilterIndexesChange: (activeFilterIndices: number[]) => any;
+  noPadding?: boolean;
 }) {
   return (
-    <FormControl className="select-filter" size="small" variant="outlined">
-      <InputLabel id="select-filter-label">Filters</InputLabel>
+    <FormControl
+      className="select-filter"
+      size="small"
+      variant="outlined"
+      style={!props.noPadding ? {marginRight: '0.5rem'} : undefined}
+    >
+      <InputLabel id="select-filter-label">{props.name}</InputLabel>
       <Select
         labelId="select-filter-label"
         id="select-filter"
         multiple
-        label="Status"
+        label={props.name}
         value={props.activeFilterIndexes}
         onChange={(event) => {
           const activeFilterIndexes = event.target.value as number[];

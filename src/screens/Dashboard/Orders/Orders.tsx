@@ -94,7 +94,7 @@ class Orders extends React.Component<OrdersProps> {
                   rows={orderTableRows(invoices, (invoice) => {
                     NavigationService.navigate(`/orders/${invoice.id}`);
                   })}
-                  filters={orderTableFilters}
+                  filtersGroups={orderTableFilters}
                   isLoading={isLoading}
                   isRefreshing={isRefreshing}
                   onRefresh={() => this.refreshOrders()}

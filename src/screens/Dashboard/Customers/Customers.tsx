@@ -123,7 +123,7 @@ class Customers extends React.Component<CustomersProps> {
                       `/customers/${customer.farmer.userId}`,
                     );
                   })}
-                  filters={customerTableFilters}
+                  filtersGroups={customerTableFilters}
                   defaultSortField={customerTableDefaultSortField}
                   defaultSortIsAscending={false}
                   isLoading={isLoading}
