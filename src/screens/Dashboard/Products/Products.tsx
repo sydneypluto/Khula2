@@ -46,6 +46,7 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
+    depotFilters: Filter[];
   } = {
     isLoading: true,
     products: [],
@@ -53,6 +54,7 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
+    depotFilters: [],
   };
 
   componentDidMount() {
@@ -134,7 +136,11 @@ class Products extends React.Component<ProductsProps> {
   }
 
   handleActiveFiltersChange(activeFilters: Filter[]) {
-    // todo depot filter change
+    // todo handle depot filter change
+    const depotFilters = activeFilters.filter(
+      (filter) => filter.field === 'depotId',
+    );
+    this.setState({depotFilters});
   }
 
   render() {
@@ -145,6 +151,7 @@ class Products extends React.Component<ProductsProps> {
       isRefreshing,
       showRefreshedSnackbar,
       productToRemove,
+      depotFilters,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -169,7 +176,10 @@ class Products extends React.Component<ProductsProps> {
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
-            headers={productTableHeaders}
+            headers={productTableHeaders({
+              showDepotName: depotFilters?.length > 1,
+              showDepotInfo: !!depotFilters?.length,
+            })}
             rows={productTableRows(products, (product) =>
               this.editProduct(product),
             )}

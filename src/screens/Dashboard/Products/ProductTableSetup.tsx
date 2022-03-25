@@ -7,7 +7,10 @@ import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 
-export const productTableHeaders: HeaderConfig[] = [
+export const productTableHeaders = (args: {
+  showDepotInfo: boolean;
+  showDepotName: boolean;
+}): HeaderConfig[] => [
   {
     field: 'id',
     title: 'Product',
@@ -22,50 +25,111 @@ export const productTableHeaders: HeaderConfig[] = [
     isSearchable: true,
     isRightAligned: false,
   },
-  {
-    field: 'priceFormatted',
-    title: 'Price',
-    isSortable: true,
-    sortField: 'price',
-    isSearchable: false,
-    isRightAligned: true,
-  },
-  {
-    field: 'isActiveFormatted',
-    title: 'Active',
-    isSortable: true,
-    sortField: 'isActive',
-    isSearchable: false,
-    isRightAligned: true,
-  },
-  {
-    field: 'tradeName',
-    title: 'Trade Name',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
-  {
-    field: 'subCategoryName',
-    title: 'Category',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
-  {
-    field: 'size',
-    title: 'Size',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: true,
-  },
-  {
-    field: 'measurement',
-    title: 'Meas',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
+  ...(args.showDepotName
+    ? [
+        {
+          field: 'depotName',
+          title: 'Depot',
+          isSortable: true,
+          sortField: 'depotName',
+          isSearchable: true,
+          searchField: 'depotName',
+          isRightAligned: false,
+        },
+      ]
+    : []),
+  ...(!args.showDepotInfo
+    ? [
+        {
+          field: 'priceFormatted',
+          title: 'Default Price',
+          isSortable: true,
+          sortField: 'price',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+        {
+          field: 'tradeName',
+          title: 'Trade Name',
+          isSortable: true,
+          isSearchable: true,
+          isRightAligned: false,
+        },
+        {
+          field: 'subCategoryName',
+          title: 'Category',
+          isSortable: true,
+          isSearchable: true,
+          isRightAligned: false,
+        },
+        {
+          field: 'size',
+          title: 'Size',
+          isSortable: true,
+          isSearchable: true,
+          isRightAligned: true,
+        },
+        {
+          field: 'measurement',
+          title: 'Meas',
+          isSortable: true,
+          isSearchable: true,
+          isRightAligned: false,
+        },
+        {
+          field: 'isActiveFormatted',
+          title: 'Active',
+          isSortable: true,
+          sortField: 'isActive',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+      ]
+    : []),
+  ...(args.showDepotInfo
+    ? [
+        {
+          field: 'depotPriceFormatted',
+          title: 'Depot Price',
+          isSortable: true,
+          sortField: 'depotPrice',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+        {
+          field: 'minOrderQuantity',
+          title: 'MOQ',
+          isSortable: true,
+          sortField: 'minOrderQuantity',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+        {
+          field: 'stockOnHand',
+          title: 'SOH',
+          isSortable: true,
+          sortField: 'stockOnHand',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+        {
+          field: 'minFreeShippingQuantity',
+          title: 'Free Shipping QTY',
+          isSortable: true,
+          sortField: 'minFreeShippingQuantity',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+        {
+          field: 'isDepotActiveFormatted',
+          title: 'Active',
+          isSortable: true,
+          sortField: 'isDepotActive',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+      ]
+    : []),
   {
     field: 'actions',
     title: '',
@@ -83,6 +147,7 @@ export const productTableRows = (
     ...product,
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    depotId: '1', // todo handle depot filter
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
@@ -122,8 +187,8 @@ export const productTableFilters = (depots: IDepot[]): FilterGroup[] => {
   const depotFilterGroup: FilterGroup = {
     name: 'Depots',
     filters: depots.map((depot) => ({
-      field: 'depot.id', // todo handle depot filter
-      value: depot.id,
+      field: 'depotId',
+      value: '1', // todo handle depot filter
       title: depot.name,
     })),
   };
