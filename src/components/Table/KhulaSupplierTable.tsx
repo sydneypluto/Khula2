@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useEffect} from 'react';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
@@ -61,6 +61,7 @@ export function KhulaSupplierTable(props: {
   isRefreshing: boolean;
   onRefresh: () => any;
   onRowSelect: (row: Row) => any;
+  onActiveFilterChange?: (activeFilters: Filter[]) => any;
 }) {
   const {headers, rows, filtersGroups, isLoading} = props;
 
@@ -115,6 +116,10 @@ export function KhulaSupplierTable(props: {
     setActiveFilters([...otherActiveFiltersGroups, ...currActiveFilterGroup]);
     setPage(0);
   };
+
+  useEffect(() => {
+    props.onActiveFilterChange?.(getAllActiveFilters());
+  }, [activeFilters]);
 
   const getAllActiveFilters = (): Filter[] => {
     return activeFilters.map((state) => {

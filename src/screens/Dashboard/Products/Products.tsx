@@ -1,7 +1,15 @@
 import React from 'react';
-import {apiGetInputProducts} from 'constants/Api';
+import {
+  apiGetAllActiveDepots,
+  apiGetInputProducts,
+  apiGetSupplierActiveDepots,
+} from 'constants/Api';
 import {connect} from 'react-redux';
-import {IFarmInputProduct, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IDepot,
+  IFarmInputProduct,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
@@ -10,7 +18,11 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  Filter,
+  KhulaSupplierTable,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {
   productTableFilters,
   productTableHeaders,
@@ -30,28 +42,40 @@ class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
     products: IFarmInputProduct[];
+    depots: IDepot[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
   } = {
     isLoading: true,
     products: [],
+    depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
   };
 
   componentDidMount() {
+    const user = this.props.user;
+    const depotFetchApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+
     this.setState({isLoading: true}, () => {
       apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
-          this.setState({products, isLoading: false});
+          this.setState({products});
+          return depotFetchApi();
+        })
+        .then((depots: IDepot[]) => {
+          this.setState({depots});
         })
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({products: [], isLoading: false});
-        });
+          this.setState({products: []});
+        })
+        .finally(() => this.setState({isLoading: false}));
     });
   }
 
@@ -109,9 +133,14 @@ class Products extends React.Component<ProductsProps> {
       .finally(() => this.setState({productToRemove: undefined}));
   }
 
+  handleActiveFiltersChange(activeFilters: Filter[]) {
+    // todo depot filter change
+  }
+
   render() {
     const {
       products,
+      depots,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -145,7 +174,7 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product),
             )}
             defaultSortField={'name'}
-            filtersGroups={productTableFilters}
+            filtersGroups={productTableFilters(depots)}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}
@@ -154,6 +183,9 @@ class Products extends React.Component<ProductsProps> {
               if (!product) return;
               this.editProduct(product);
             }}
+            onActiveFilterChange={(activeFilters) =>
+              this.handleActiveFiltersChange(activeFilters)
+            }
           />
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}

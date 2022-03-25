@@ -1,5 +1,5 @@
 import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
-import {IFarmInputProduct} from 'constants/interfaces';
+import {IDepot, IFarmInputProduct} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
@@ -118,4 +118,14 @@ const activeFilterGroup: FilterGroup = {
   ],
 };
 
-export const productTableFilters = [activeFilterGroup];
+export const productTableFilters = (depots: IDepot[]): FilterGroup[] => {
+  const depotFilterGroup: FilterGroup = {
+    name: 'Depots',
+    filters: depots.map((depot) => ({
+      field: 'depot.id', // todo handle depot filter
+      value: depot.id,
+      title: depot.name,
+    })),
+  };
+  return [depotFilterGroup, activeFilterGroup];
+};
