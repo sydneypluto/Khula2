@@ -145,7 +145,7 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product),
             )}
             defaultSortField={'name'}
-            filters={productTableFilters}
+            filtersGroups={productTableFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}
