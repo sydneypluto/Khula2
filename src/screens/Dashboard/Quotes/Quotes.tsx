@@ -108,7 +108,7 @@ class Quotes extends React.Component<QuotesProps> {
                 rows={quoteTableRows(quotes, (quote) => {
                   NavigationService.navigate(`/quotes/${quote.id}`);
                 })}
-                filters={quoteTableFilters}
+                filtersGroups={quoteTableFilters}
                 isLoading={isLoading}
                 isRefreshing={isRefreshing}
                 onRefresh={() => this.refreshQuotes()}

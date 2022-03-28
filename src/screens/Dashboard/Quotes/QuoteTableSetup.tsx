@@ -1,4 +1,4 @@
-import {Filter, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputQuote} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
@@ -85,43 +85,54 @@ export const quoteTableRows = (
     actions: <QuoteRowIcons onSelect={() => onSelect(quote)} />,
   }));
 
-export const quoteTableFilters: Filter[] = [
-  {
-    field: 'formattedIsExpired',
-    value: 'Active',
-    title: 'Active',
-  },
-  {
-    field: 'formattedIsExpired',
-    value: 'Expired',
-    title: 'Expired',
-  },
-  {
-    field: 'formattedState',
-    value: 'Rejected',
-    title: 'Rejected',
-  },
-  {
-    field: 'formattedState',
-    value: 'Pending',
-    title: 'Pending',
-  },
-  {
-    field: 'formattedState',
-    value: 'In Review',
-    title: 'In Review',
-  },
-  {
-    field: 'formattedState',
-    value: 'Pending Farmer Review',
-    title: 'Pending Farmer Review',
-  },
-  {
-    field: 'formattedState',
-    value: 'Accepted',
-    title: 'Accepted',
-  },
-];
+const activeFilterGroup: FilterGroup = {
+  name: 'Issued',
+  filters: [
+    {
+      field: 'formattedIsExpired',
+      value: 'Active',
+      title: 'Active',
+    },
+    {
+      field: 'formattedIsExpired',
+      value: 'Expired',
+      title: 'Expired',
+    },
+  ],
+};
+
+const stateFilterGroup: FilterGroup = {
+  name: 'Status',
+  filters: [
+    {
+      field: 'formattedState',
+      value: 'Rejected',
+      title: 'Rejected',
+    },
+    {
+      field: 'formattedState',
+      value: 'Pending',
+      title: 'Pending',
+    },
+    {
+      field: 'formattedState',
+      value: 'In Review',
+      title: 'In Review',
+    },
+    {
+      field: 'formattedState',
+      value: 'Pending Farmer Review',
+      title: 'Pending Farmer Review',
+    },
+    {
+      field: 'formattedState',
+      value: 'Accepted',
+      title: 'Accepted',
+    },
+  ],
+};
+
+export const quoteTableFilters = [activeFilterGroup, stateFilterGroup];
 
 function QuoteRowIcons(props: {onSelect: () => any}) {
   return (
