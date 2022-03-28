@@ -8,6 +8,7 @@ pipelines:
         caches:
           - node
         script:
+          - unset CI
           - yarn install
           - REACT_APP_ENV=production yarn build
     - step:
@@ -25,6 +26,7 @@ pipelines:
           caches:
             - node
           script:
+            - unset CI
             - yarn install
             - REACT_APP_ENV=production yarn build
       - step:
@@ -47,6 +49,7 @@ pipelines:
           caches:
             - node
           script:
+            - unset CI
             - yarn install
             - REACT_APP_ENV=production yarn build
       - step:
