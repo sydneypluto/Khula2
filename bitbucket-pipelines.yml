@@ -6,14 +6,14 @@ pipelines:
     - step:
         name: build
         caches:
-          - yarn
+          - node
         script:
           - yarn install
           - REACT_APP_ENV=production yarn build
     - step:
         name: unit-test
         caches:
-          - yarn
+          - node
         script:
           - echo "Unit tests should run here..."
 
@@ -23,21 +23,21 @@ pipelines:
       - step:
           name: build
           caches:
-            - yarn
+            - node
           script:
             - yarn install
             - REACT_APP_ENV=production yarn build
       - step:
           name: unit-test
           caches:
-            - yarn
+            - node
           script:
             - echo "Unit tests should run here..."
       - step:
           name: deploy:development
           deployment: development
           caches:
-            - yarn
+            - node
           script:
             - curl --fail -X POST http://localhost:17388/supplier
 
@@ -45,20 +45,21 @@ pipelines:
       - step:
           name: build
           caches:
-            - yarn
+            - node
           script:
             - yarn install
             - REACT_APP_ENV=production yarn build
       - step:
           name: unit-test
           caches:
-            - yarn
+            - node
           script:
             - echo "Unit tests should run here..."
       - step:
           name: deploy:production
           deployment: production
+          trigger: 'manual'
           caches:
-            - yarn
+            - node
           script:
             - echo "Prod deploy should run here..."
