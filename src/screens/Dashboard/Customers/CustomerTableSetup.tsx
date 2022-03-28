@@ -1,4 +1,4 @@
-import {Filter, HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
+import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
 import {ISupportCustomer2} from 'constants/interfaces';
 import moment from 'moment';
 import React from 'react';
@@ -87,7 +87,7 @@ export const customerTableRows: CustomerTableRows = (
     actions: <CustomerRowIcons onSelect={() => onSelect(customer)} />,
   }));
 
-export const customerTableFilters: Filter[] = [];
+export const customerTableFilters = [];
 
 function CustomerRowIcons(props: {onSelect: () => any}) {
   return (

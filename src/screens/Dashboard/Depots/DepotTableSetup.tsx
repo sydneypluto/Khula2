@@ -1,4 +1,4 @@
-import {Filter, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
 import {IDepot} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -99,15 +99,20 @@ function DepotRowIcons(props: {onEdit: () => any}) {
   );
 }
 
-export const depotTableFilters: Filter[] = [
-  {
-    field: 'isActive',
-    value: true,
-    title: 'Active',
-  },
-  {
-    field: 'isActive',
-    value: false,
-    title: 'Inactive',
-  },
-];
+const activeFilterGroup: FilterGroup = {
+  name: 'Status',
+  filters: [
+    {
+      field: 'isActive',
+      value: true,
+      title: 'Active',
+    },
+    {
+      field: 'isActive',
+      value: false,
+      title: 'Inactive',
+    },
+  ],
+};
+
+export const depotTableFilters = [activeFilterGroup];

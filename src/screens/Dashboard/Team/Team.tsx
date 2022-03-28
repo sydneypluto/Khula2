@@ -123,7 +123,7 @@ export class Team extends React.Component<TeamProps> {
               (teamMember) => this.removeTeamMember(teamMember),
             )}
             defaultSortField={'name'}
-            filters={[]}
+            filtersGroups={[]}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshTeamMembers()}
