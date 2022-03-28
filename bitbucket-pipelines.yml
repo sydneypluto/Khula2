@@ -1,49 +1,66 @@
-image: node:12.4.0
+image: node:14.17.4 # same as prod server
 
 pipelines:
 
   default:
     - step:
+        name: build
+        caches:
+          - yarn
+        script:
+          - yarn install
+          - REACT_APP_ENV=production yarn build
+    - step:
         name: unit-test
         caches:
-          - node
+          - yarn
         script:
-          - npm install
           - echo "Unit tests should run here..."
 
   branches:
 
     develop:
       - step:
+          name: build
+          caches:
+            - yarn
+          script:
+            - yarn install
+            - REACT_APP_ENV=production yarn build
+      - step:
           name: unit-test
           caches:
-            - node
+            - yarn
           script:
-            - npm install
             - echo "Unit tests should run here..."
       - step:
-          name: deploy:staging
-          deployment: staging
+          name: deploy:development
+          deployment: development
           caches:
-            - node
+            - yarn
           script:
-            - npm install
-            - npm run deploy:staging
+            - HTTP_CODE=$(curl -I -X POST "https://builder.khuladev.co.za/supplier" -H "Content-Type:application/x-www-form-urlencoded" -H "cache-control:no-cache"  -s | head -n 1 | cut -d$' ' -f2)
+            - if [[ $HTTP_CODE -ge 400 ]]; then echo "Server build and deploy failed" && exit 1; else echo "Server build and deploy successful" && exit 0 ; fi
 
     master:
       - step:
+          name: build
+          caches:
+            - yarn
+          script:
+            - yarn install
+            - REACT_APP_ENV=production yarn build
+      - step:
           name: unit-test
           caches:
-            - node
+            - yarn
           script:
-            - npm install
             - echo "Unit tests should run here..."
       - step:
-          name: deploy:prod
+          name: deploy:production
           deployment: production
-          trigger: 'manual'
           caches:
-            - node
+            - yarn
           script:
-            - npm install
-            - npm run deploy:prod
+            - echo "Prod deploy should run here..."
+
