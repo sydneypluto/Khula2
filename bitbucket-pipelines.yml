@@ -41,7 +41,7 @@ pipelines:
           caches:
             - node
           script:
-            - curl --fail -X POST https://builder.khuladev.co.za/supplier
+            - curl --insecure --fail -X POST https://builder.khuladev.co.za/supplier
 
     master:
       - step:
