@@ -256,6 +256,7 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
                         address
                         latlong
                         isActive
+                        isAdmin
                         depot{
                             id
                             nulandisId
@@ -307,29 +308,22 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
   });
 }
 
-/**
- * Api to add new team member
- * @param {ISupplierUserInput} teamMember
- * @return {Promise}
- */
-export async function apiADDTEAMMEMBER(
+export async function apiAddTeamMember(
   teamMember: ISupplierUserInput,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
-    const headers = {
-      Authorization: data,
-    };
+    const headers = {Authorization: data};
     return new Promise((resolve, reject) => {
       const query = `
-                    mutation variables($input: FarmInputSupplierInput!){
-                        farmInputSupplierSignUp(input: $input){
-                            message
-                            success
-                            state
-                            verified
-                        }
-                    }
-                `;
+          mutation variables($input: FarmInputSupplierInput!){
+              farmInputSupplierSignUp(input: $input){
+                  message
+                  success
+                  state
+                  verified
+              }
+          }
+      `;
       const variables = {input: teamMember};
       graphqlRequestHandler(
         'farmInputSupplierSignUp',
@@ -337,72 +331,44 @@ export async function apiADDTEAMMEMBER(
         variables,
         headers,
       )
-        .then((response: IGenericResponse) => {
-          resolve(response);
-        })
-        .catch((error) => {
-          reject(error);
-        });
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
     });
   });
 }
 
-/**
- * Api to update a team member
- * @param {ISupplierUserProfile} user
- * @param {ISupplierUserInput} teamMember
- * @return {Promise}
- */
-export async function apiUPDATETEAMMEMBER(
-  user: ISupplierUserProfile,
-  teamMember: any,
+export async function apiUpdateTeamMember(
+  teamMember: ISupplierUserInput,
 ): Promise<IGenericResponse> {
-  console.log('updateTeamMember teamMember', teamMember);
   return lshGETAUTH().then((data) => {
-    const headers = {
-      Authorization: data,
-    };
+    const headers = {Authorization: data};
     return new Promise((resolve, reject) => {
       const query = `
-                    mutation variables($input: FarmInputSupplierInput!){
-                        farmInputSupplierSave(input: $input){
-                            id
-                        }
-                    }
-                `;
+          mutation variables($input: FarmInputSupplierInput!){
+              farmInputSupplierSave(input: $input){
+                  id
+              }
+          }
+      `;
       const variables = {input: teamMember};
       graphqlRequestHandler('farmInputSupplierSave', query, variables, headers)
-        .then(() => {
-          resolve({success: true});
-        })
-        .catch((error) => {
-          console.error(error);
-          reject(error);
-        });
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
     });
   });
 }
 
-/**
- * Api to delete team member
- * @param {ISupplierUserProfile} user
- * @param {string} teamMemberId
- * @return {Promise}
- */
-export async function apiDELETETEAMMEMBER(
-  user: ISupplierUserProfile,
+export async function apiRemoveTeamMember(
   teamMemberId: string,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
-    const headers = {
-      Authorization: data,
-    };
+    const headers = {Authorization: data};
     return new Promise((resolve, reject) => {
       const query = `
-                    mutation variables($id: ID!){
-                        farmInputSupplierDelete(id: $id)
-                    }
-                `;
+          mutation variables($id: ID!){
+              farmInputSupplierDelete(id: $id)
+          }
+      `;
       const variables = {id: parseInt(teamMemberId)};
       graphqlRequestHandler(
         'farmInputSupplierDelete',
@@ -410,12 +376,8 @@ export async function apiDELETETEAMMEMBER(
         variables,
         headers,
       )
-        .then(() => {
-          resolve({success: true});
-        })
-        .catch((error) => {
-          reject(error);
-        });
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
     });
   });
 }

@@ -9,8 +9,6 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import Invoice from './Panels/Invoice/Invoice';
-import AddTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddTeamMember';
-import EditTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMember';
 import RemoveTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember';
 import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
@@ -18,6 +16,7 @@ import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
 import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddCustomer';
 import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
 import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
+import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
 
 type SidePanelProps = {
   children?: any;
@@ -91,9 +90,14 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
       case ESidePanelView.ADD_TEAM_MEMBER:
-        return <AddTeamMember />;
+        return <AddOrUpdateTeamMember loggedInUser={props.user} />;
       case ESidePanelView.EDIT_TEAM_MEMBER:
-        return <EditTeamMember teamMember={sidePanelData} />;
+        return (
+          <AddOrUpdateTeamMember
+            loggedInUser={props.user}
+            user={sidePanelData}
+          />
+        );
       case ESidePanelView.REMOVE_TEAM_MEMBER:
         return <RemoveTeamMember teamMember={sidePanelData} />;
       case ESidePanelView.CREATE_QUOTE:

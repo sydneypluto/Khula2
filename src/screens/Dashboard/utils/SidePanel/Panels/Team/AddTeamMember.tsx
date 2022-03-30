@@ -1,7 +1,7 @@
 import React from 'react';
 import TextField from '@material-ui/core/TextField';
 import {
-  apiADDTEAMMEMBER,
+  apiAddTeamMember,
   apiGetAllActiveDepots,
   apiGetSupplierActiveDepots,
   apiUploadFile,
@@ -157,7 +157,7 @@ class AddTeamMember extends React.Component<AddTeamMemberProps> {
             parseInt(this.state.depot?.id),
         isAdmin: this.state.isAdmin,
       };
-      apiADDTEAMMEMBER(teamMember)
+      apiAddTeamMember(teamMember)
         .then((data: IGenericResponse) => {
           if (data.success) {
             this.setState({shouldShowSuccess: true, isLoading: false});

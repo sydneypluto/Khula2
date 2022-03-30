@@ -1,5 +1,5 @@
 import React from 'react';
-import {apiDELETETEAMMEMBER} from 'constants/Api';
+import {apiRemoveTeamMember} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {ISupplierUserProfile} from 'constants/interfaces';
@@ -25,11 +25,11 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
   }
 
   submit() {
-    const {user, teamMember} = this.props;
+    const {teamMember} = this.props;
     this.setState({isLoading: true}, () => {
       this.setState({shouldShowSuccess: true, isLoading: false});
 
-      apiDELETETEAMMEMBER(user, teamMember.id)
+      apiRemoveTeamMember(teamMember.id)
         .then((data: any) => {
           if (data.success) {
             this.setState({shouldShowSuccess: true, isLoading: false});

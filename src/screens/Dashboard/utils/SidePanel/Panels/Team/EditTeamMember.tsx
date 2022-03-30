@@ -3,7 +3,7 @@ import TextField from '@material-ui/core/TextField';
 import {
   apiGetAllActiveDepots,
   apiGetSupplierActiveDepots,
-  apiUPDATETEAMMEMBER,
+  apiUpdateTeamMember,
   apiUploadFile,
 } from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
@@ -153,7 +153,7 @@ class EditTeamMember extends React.Component<EditTeamMemberProp> {
         isAdmin: this.state.isAdmin,
       };
 
-      apiUPDATETEAMMEMBER(user, update)
+      apiUpdateTeamMember(update)
         .then((data: IGenericResponse) => {
           if (data.success) {
             this.setState({shouldShowSuccess: true, isLoading: false});
