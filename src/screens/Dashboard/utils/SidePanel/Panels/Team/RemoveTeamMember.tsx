@@ -1,10 +1,18 @@
 import React from 'react';
-import {apiDELETETEAMMEMBER} from 'constants/Api';
+import {apiRemoveTeamMember} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
-import {Avatar, Button, CircularProgress} from '@material-ui/core';
+import {
+  Avatar,
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
+} from '@material-ui/core';
+import {Route} from 'react-router-dom';
+import {NavigationService} from 'services/index';
 
 type RemoveMemberProp = {
   user: ISupplierUserProfile;
@@ -25,11 +33,11 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
   }
 
   submit() {
-    const {user, teamMember} = this.props;
+    const {teamMember} = this.props;
     this.setState({isLoading: true}, () => {
       this.setState({shouldShowSuccess: true, isLoading: false});
 
-      apiDELETETEAMMEMBER(user, teamMember.id)
+      apiRemoveTeamMember(teamMember.id)
         .then((data: any) => {
           if (data.success) {
             this.setState({shouldShowSuccess: true, isLoading: false});
@@ -48,63 +56,86 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
     const {teamMember} = this.props;
     const {shouldShowSuccess, isLoading} = this.state;
 
-    return (
-      <div className="add-member-container roboto">
-        {!shouldShowSuccess && (
-          <div>
-            <div className="sub-header">
-              Are you sure you want to remove the following team member?
-            </div>
-            <div className="row member-info-holder" style={{marginTop: '2rem'}}>
-              <div className="img-holder">
-                <Avatar src={teamMember.pictureUrl} className={'avatar'} />
-              </div>
-              <div className="member-info">
-                <div className="member-name">
-                  {teamMember.name} {teamMember.surname}
+    if (shouldShowSuccess) {
+      return (
+        <Route
+          render={({history}) => (
+            <div className="side-panel-success-container">
+              <div className="mid-section">
+                <div className="success-gif">
+                  <CheckIcon />
+                </div>
+                <div className="success-msg">
+                  Team member removed successfully
                 </div>
               </div>
-            </div>
-            <div className="form">
-              <div className="btns row">
+              <div className="btn-container">
                 <Button
-                  className={'secondary-btn'}
-                  variant="outlined"
-                  onClick={() => this.cancel()}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className={'primary-btn'}
+                  className="primary-btn"
+                  type="submit"
                   variant="outlined"
                   color="primary"
-                  onClick={() => this.submit()}
+                  disabled={isLoading}
+                  onClick={() => {
+                    raTOGGLESIDEPANEL(false, null);
+                    NavigationService.navigate('/');
+                    setTimeout(
+                      () => NavigationService.navigate('/company/team'),
+                      50,
+                    );
+                  }}
                 >
-                  {isLoading ? (
-                    <CircularProgress color="inherit" size={24} thickness={6} />
-                  ) : (
-                    'Remove'
-                  )}
+                  View Team
                 </Button>
               </div>
             </div>
-          </div>
-        )}
-        {shouldShowSuccess && (
-          <div className="success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                Member has been successfully deleted from your team
-              </div>
+          )}
+        />
+      );
+    }
+
+    return (
+      <div className="generic-form-container">
+        <div className="form-container">
+          <div className="form">
+            <Typography variant="subtitle1" className="sub-header">
+              Are you sure you want to remove the following team member?
+            </Typography>
+            <Box
+              className="product-picture-container"
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              p={4}
+            >
+              <Avatar src={teamMember.pictureUrl} className={'avatar'} />
+              <Typography variant="subtitle1">
+                {teamMember.name} {teamMember.surname}
+              </Typography>
+            </Box>
+            <div className="btns row">
+              <Button
+                className={'secondary-btn'}
+                variant="outlined"
+                onClick={() => this.cancel()}
+              >
+                Cancel
+              </Button>
+              <Button
+                className={'primary-btn'}
+                variant="outlined"
+                color="primary"
+                onClick={() => this.submit()}
+              >
+                {isLoading ? (
+                  <CircularProgress color="inherit" size={24} thickness={6} />
+                ) : (
+                  'Remove'
+                )}
+              </Button>
             </div>
-            <div className="next-btn pointer" onClick={() => this.cancel()}>
-              Close
-            </div>
           </div>
-        )}
+        </div>
       </div>
     );
   }
