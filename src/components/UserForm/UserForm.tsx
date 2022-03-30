@@ -18,15 +18,15 @@ import {
 } from '@material-ui/core';
 import IconButton from '@material-ui/core/IconButton';
 import {Visibility, VisibilityOff} from '@material-ui/icons';
-import {Autocomplete} from '@material-ui/lab';
-
-// todo replace old user forms (team member) with this one
+import {Autocomplete, Skeleton} from '@material-ui/lab';
+import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 
 export function UserForm(props: {
   loggedInUser: ISupplierUserProfile;
+  user?: ISupplierUserInput;
+  isLoadingDepots?: boolean;
   defaultDepot?: IDepot;
   depots: IDepot[];
-  user?: ISupplierUserInput;
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (user: ISupplierUserInput) => any;
@@ -41,7 +41,12 @@ export function UserForm(props: {
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control, getValues} = useForm<Submission>({
-    defaultValues: props?.user,
+    defaultValues: {
+      depotId: props.defaultDepot?.id,
+      brandSupplierId:
+        parseInt(props.loggedInUser.brand!.id.toString()) || undefined,
+      ...props?.user,
+    },
   });
 
   const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
@@ -71,13 +76,29 @@ export function UserForm(props: {
     setShowPassword((prevState) => !prevState);
   };
 
-  const onSubmit = (user: Submission) => {
+  const onSubmit = (submission: Submission) => {
     // admin default depot
-    if (user.isAdmin) {
-      user.depotId = props.defaultDepot?.id || props.depots?.[0]?.id;
+    if (submission.isAdmin) {
+      submission.depotId = props.defaultDepot?.id || props.depots?.[0]?.id;
     }
     // @ts-ignore
-    delete user.confirmPassword;
+    delete submission.confirmPassword;
+    const depot = props.depots.find((depot) => submission.depotId == depot.id)!;
+    const user: ISupplierUserInput = {
+      id: submission.id,
+      name: submission.name,
+      surname: submission.surname,
+      email: submission.email,
+      password: submission.password,
+      phone: submission.phone,
+      pictureUrl: submission.pictureUrl,
+      isAdmin: submission.isAdmin,
+
+      depotId: parseInt(submission.depotId!.toString()),
+      latlong: depot.latitude + ',' + depot.longitude,
+      address: formattedDepotAddress(depot),
+      isActive: true,
+    };
     props.onSubmit(user);
   };
 
@@ -89,7 +110,7 @@ export function UserForm(props: {
             name="pictureUrl"
             control={control}
             render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Box className="user-picture-container">
+              <Box className="product-picture-container">
                 <IconButton
                   component="label"
                   className="user-picture-upload-button"
@@ -287,6 +308,7 @@ export function UserForm(props: {
                     control={
                       <Checkbox
                         color="primary"
+                        defaultChecked={props.user?.isAdmin}
                         checked={value}
                         onChange={(event) => {
                           const isAdmin = event.target.checked;
@@ -300,45 +322,61 @@ export function UserForm(props: {
                 )}
               />
               {showDepotSelect && (
-                <Controller
-                  name="depotId"
-                  control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
-                    <Autocomplete
-                      id="depots"
-                      disableClearable
-                      options={props.depots}
-                      getOptionLabel={(depot: IDepot) => depot.name}
-                      size="small"
-                      value={props.depots.find((depot) => depot.id === value)}
-                      onChange={(event, depot) => onChange(depot.id)}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          className="input"
-                          label="Depot"
-                          variant="outlined"
-                          error={!!error}
-                          helperText={error ? error.message : null}
-                          disabled={props.isLoading}
-                          size="medium"
+                <>
+                  {props.isLoadingDepots && (
+                    <Skeleton variant="rect" height={54} />
+                  )}
+                  {!props.isLoadingDepots && (
+                    <Controller
+                      name="depotId"
+                      control={control}
+                      render={({
+                        field: {onChange, value},
+                        fieldState: {error},
+                      }) => (
+                        <Autocomplete
+                          id="depots"
+                          disableClearable
+                          options={props.depots}
+                          getOptionLabel={(depot: IDepot) => depot.name}
+                          size="small"
+                          value={props.depots.find(
+                            (depot) => depot.id === value,
+                          )}
+                          onChange={(event, depot) => onChange(depot.id)}
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              className="input"
+                              label="Depot"
+                              variant="outlined"
+                              error={!!error}
+                              helperText={error ? error.message : null}
+                              disabled={props.isLoading}
+                              size="medium"
+                            />
+                          )}
                         />
                       )}
+                      rules={{
+                        required: 'Depot required',
+                      }}
                     />
                   )}
-                  rules={{
-                    required: 'Depot required',
-                  }}
-                />
+                </>
               )}
             </>
           )}
-          <div className="btns-row row">
+          <div className="btns row">
             {props.cancelButtonTitle && (
               <Button
                 className={'secondary-btn'}
                 variant="outlined"
-                disabled={props.isLoading}
+                disabled={
+                  props.isLoading ||
+                  props.isLoadingDepots ||
+                  isUploadingProfileImage
+                }
                 onSubmit={props.onCancel}
               >
                 {props.cancelButtonTitle}
@@ -349,7 +387,11 @@ export function UserForm(props: {
               type="submit"
               variant="outlined"
               color="primary"
-              disabled={props.isLoading}
+              disabled={
+                props.isLoading ||
+                props.isLoadingDepots ||
+                isUploadingProfileImage
+              }
             >
               {props.isLoading ? (
                 <CircularProgress color={'primary'} size={24} thickness={6} />

@@ -126,6 +126,7 @@ export interface ISupplierUserInput {
   isActive?: boolean;
   depotId?: number;
   isAdmin: boolean;
+  brandSupplierId?: number;
 }
 export interface ICompanyProfile {
   id: number;
