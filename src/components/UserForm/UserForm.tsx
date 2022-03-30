@@ -21,8 +21,6 @@ import {Visibility, VisibilityOff} from '@material-ui/icons';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 
-// todo replace old user forms (team member) with this one
-
 export function UserForm(props: {
   loggedInUser: ISupplierUserProfile;
   user?: ISupplierUserInput;
