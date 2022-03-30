@@ -117,10 +117,6 @@ export function KhulaSupplierTable(props: {
     setPage(0);
   };
 
-  useEffect(() => {
-    props.onActiveFilterChange?.(getAllActiveFilters());
-  }, [activeFilters]);
-
   const getAllActiveFilters = (): Filter[] => {
     return activeFilters.map((state) => {
       const filterGroup = filtersGroups.find(
@@ -137,6 +133,10 @@ export function KhulaSupplierTable(props: {
       .filter((state) => state.filterGroupId === filterGroupId)
       .map((state) => state.filterIndex);
   };
+
+  useEffect(() => {
+    props.onActiveFilterChange?.(getAllActiveFilters());
+  }, [activeFilters]);
 
   const getSortIcon = (field: string) => {
     if (sortField !== field) return <ImportExportIcon />;

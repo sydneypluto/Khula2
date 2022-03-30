@@ -200,6 +200,7 @@ export function ProductForm(props: {
                 label="Price"
                 variant="outlined"
                 type="number"
+                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                 value={value}
                 onChange={(value) => onChange(parseFloat(value.target.value))}
                 error={!!error}
