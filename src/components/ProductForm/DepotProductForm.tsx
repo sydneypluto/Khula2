@@ -9,11 +9,12 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   FormControlLabel,
   TextField,
 } from '@material-ui/core';
-import {Alert} from '@material-ui/lab';
+import {Alert, Autocomplete} from '@material-ui/lab';
 
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
@@ -28,7 +29,8 @@ export function DepotProductForm(props: {
   const {isLoading} = props;
 
   // todo submission should be depot info
-  type Submission = IFarmInputProductDepotInfo & {};
+  // todo handle province fetch and api send
+  type Submission = IFarmInputProductDepotInfo & {provinces: string[]};
   const {handleSubmit, control} = useForm<Submission>({
     defaultValues: props.productDepotInfo,
   });
@@ -131,7 +133,35 @@ export function DepotProductForm(props: {
               />
             )}
           />
-          {/* todo add regional restrictions*/}
+          {/* todo provinces not in form state */}
+          <Controller
+            name="provinces"
+            control={control}
+            render={({field: {onChange, value}, fieldState: {error}}) => (
+              <Autocomplete
+                multiple
+                options={PROVINCES}
+                freeSolo
+                renderTags={(value: string[], getTagProps) =>
+                  value.map((option: string, index: number) => (
+                    <Chip
+                      key={index}
+                      variant="outlined"
+                      label={option}
+                      {...getTagProps({index})}
+                    />
+                  ))
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    variant="outlined"
+                    label="Provincial Restriction (Optional)"
+                  />
+                )}
+              />
+            )}
+          />
           <div className="btns row" style={{marginTop: '1rem'}}>
             {props.cancelButtonTitle && (
               <Button
@@ -162,3 +192,13 @@ export function DepotProductForm(props: {
     </div>
   );
 }
+
+const PROVINCES = [
+  'Western Cape',
+  'Eastern Cape',
+  'Northern Cape',
+  'Limpopo',
+  'North West',
+  'Mpumalanga',
+  'Gauteng',
+];
