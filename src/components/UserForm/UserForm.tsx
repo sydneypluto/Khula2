@@ -324,7 +324,7 @@ export function UserForm(props: {
               {showDepotSelect && (
                 <>
                   {props.isLoadingDepots && (
-                    <Skeleton variant="rect" height={54} />
+                    <Skeleton variant="rect" height={54} className="input" />
                   )}
                   {!props.isLoadingDepots && (
                     <Controller
