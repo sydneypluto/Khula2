@@ -6,6 +6,7 @@ import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
@@ -17,6 +18,7 @@ import {
   apiUpdateInputProduct,
 } from 'constants/Api';
 import {ProductForm} from 'components/ProductForm/ProductForm';
+import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
@@ -33,10 +35,12 @@ export default function AddOrUpdateProduct(props: {
   >([]);
 
   const isAdding = !props.product;
+  const isDepotSpecific = !!props.product?.depotInfo?.depot;
   // const isUpdating = !isAdding;
 
   // todo should fetch product categories globally
   useEffect(() => {
+    if (isDepotSpecific) return;
     setIsLoadingCategories(true);
     apiGetInputProductSubCategories()
       .then(setSubCategories)
@@ -62,7 +66,7 @@ export default function AddOrUpdateProduct(props: {
     return a.name.localeCompare(b.name);
   };
 
-  const onSubmit = (submission: IFarmInputProductInput) => {
+  const onSubmitProduct = (submission: IFarmInputProductInput) => {
     setIsLoading(true);
     const product: IFarmInputProductInput = {
       ...(submission.id && {id: submission.id}),
@@ -92,6 +96,16 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => {
         setIsLoading(false);
       });
+  };
+
+  const onSubmitProductDepotInfo = (
+    productDepotInfo: IFarmInputProductDepotInfo,
+  ) => {
+    setIsLoading(true);
+    // todo handle product depot info submit
+    new Promise((resolve) => setTimeout(resolve, 3000))
+      .then(() => setHasSuccessfullyUpdated(true))
+      .finally(() => setIsLoading(false));
   };
 
   if (hasSuccessfullyUpdated) {
@@ -131,6 +145,20 @@ export default function AddOrUpdateProduct(props: {
     );
   }
 
+  if (isDepotSpecific)
+    return (
+      <DepotProductForm
+        user={props.user}
+        product={props.product!}
+        productDepotInfo={props.product!.depotInfo!}
+        isLoading={isLoading}
+        submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
+        onSubmit={onSubmitProductDepotInfo}
+        cancelButtonTitle={'Cancel'}
+        onCancel={() => raTOGGLESIDEPANEL(false)}
+      />
+    );
+
   return (
     <ProductForm
       user={props.user}
@@ -140,7 +168,7 @@ export default function AddOrUpdateProduct(props: {
       isLoading={isLoading}
       isLoadingCategories={isLoadingCategories}
       submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
-      onSubmit={onSubmit}
+      onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}
     />

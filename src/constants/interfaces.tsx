@@ -397,15 +397,17 @@ export interface IFarmInputProduct {
   labelLink?: string;
   subCategoryId?: string;
   subCategoryName?: string;
-  depotInfo?: {
-    depotId: string;
-    depot: IDepot;
-    price: number;
-    minOrderQuantity: number;
-    minFreeDeliveryQuantity: number;
-    stockOnHand: number;
-    active: boolean;
-  };
+  depotInfo?: IFarmInputProductDepotInfo;
+}
+
+export interface IFarmInputProductDepotInfo {
+  depotId: string;
+  depot: IDepot;
+  price: number;
+  minOrderQuantity: number;
+  minFreeDeliveryQuantity: number;
+  stockOnHand: number;
+  isActive: boolean;
 }
 
 export interface IFarmInputProductInput {

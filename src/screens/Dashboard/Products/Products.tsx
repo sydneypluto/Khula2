@@ -46,7 +46,7 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
-    depotFilters: Filter[];
+    selectedDepotIds: string[];
   } = {
     isLoading: true,
     products: [],
@@ -54,7 +54,7 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
-    depotFilters: [],
+    selectedDepotIds: [],
   };
 
   componentDidMount() {
@@ -108,9 +108,19 @@ class Products extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
+    // todo handle selected depot change
+    const mockConnectedDepot = this.state.depots.find(
+      // @ts-ignore
+      (depot) => depot.id == this.state.selectedDepotIds[0],
+    );
+    // @ts-ignore
+    const mockProduct: IFarmInputProduct = {
+      ...product,
+      ...(mockConnectedDepot && {depotInfo: {depot: mockConnectedDepot}}),
+    };
     const type = {
       panelType: ESidePanelView.EDIT_PRODUCT,
-      data: product,
+      data: mockProduct,
     };
     raTOGGLESIDEPANEL(true, type, false);
   }
@@ -136,11 +146,11 @@ class Products extends React.Component<ProductsProps> {
   }
 
   handleActiveFiltersChange(activeFilters: Filter[]) {
-    // todo handle depot filter change
-    const depotFilters = activeFilters.filter(
-      (filter) => filter.field === 'depotId',
-    );
-    this.setState({depotFilters});
+    // todo api handle selected depots change
+    const selectedDepotIds = activeFilters
+      .filter((filter) => filter.field === 'depotId')
+      .map((filter) => filter.value);
+    this.setState({selectedDepotIds});
   }
 
   render() {
@@ -151,7 +161,7 @@ class Products extends React.Component<ProductsProps> {
       isRefreshing,
       showRefreshedSnackbar,
       productToRemove,
-      depotFilters,
+      selectedDepotIds,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -177,8 +187,8 @@ class Products extends React.Component<ProductsProps> {
         <div className="products-section">
           <KhulaSupplierTable
             headers={productTableHeaders({
-              showDepotName: depotFilters?.length > 1,
-              showDepotInfo: !!depotFilters?.length,
+              showDepotName: selectedDepotIds?.length > 1,
+              showDepotInfo: !!selectedDepotIds?.length,
             })}
             rows={productTableRows(products, (product) =>
               this.editProduct(product),
