@@ -1,49 +1,68 @@
-image: node:12.4.0
+image: node:14.17.4 # same as prod server
 
 pipelines:
 
   default:
     - step:
+        name: build
+        caches:
+          - node
+        script:
+          - unset CI
+          - yarn install
+          - REACT_APP_ENV=production yarn build
+    - step:
         name: unit-test
         caches:
           - node
         script:
-          - npm install
           - echo "Unit tests should run here..."
 
   branches:
 
     develop:
       - step:
+          name: build
+          caches:
+            - node
+          script:
+            - unset CI
+            - yarn install
+            - REACT_APP_ENV=production yarn build
+      - step:
           name: unit-test
           caches:
             - node
           script:
-            - npm install
             - echo "Unit tests should run here..."
       - step:
-          name: deploy:staging
-          deployment: staging
+          name: deploy:development
+          deployment: development
           caches:
             - node
           script:
-            - npm install
-            - npm run deploy:staging
+            - curl --insecure --fail -X POST https://builder.khuladev.co.za/supplier
 
     master:
       - step:
+          name: build
+          caches:
+            - node
+          script:
+            - unset CI
+            - yarn install
+            - REACT_APP_ENV=production yarn build
+      - step:
           name: unit-test
           caches:
             - node
           script:
-            - npm install
             - echo "Unit tests should run here..."
       - step:
-          name: deploy:prod
+          name: deploy:production
           deployment: production
           trigger: 'manual'
           caches:
             - node
           script:
-            - npm install
-            - npm run deploy:prod
+            - echo "Prod deploy should run here..."

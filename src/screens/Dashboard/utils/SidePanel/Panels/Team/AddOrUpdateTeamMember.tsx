@@ -1,0 +1,123 @@
+import React, {useEffect, useState} from 'react';
+import {Button} from '@material-ui/core';
+import {NavigationService} from 'services/index';
+import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import CheckIcon from 'components/CheckIcon/CheckIcon';
+import {Route} from 'react-router-dom';
+import {
+  IDepot,
+  IGenericResponse,
+  ISupplierUserInput,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import {
+  apiAddTeamMember,
+  apiGetAllActiveDepots,
+  apiGetSupplierActiveDepots,
+  apiUpdateTeamMember,
+} from 'constants/Api';
+import {UserForm} from 'components/UserForm/UserForm';
+
+export default function AddOrUpdateTeamMember(props: {
+  loggedInUser: ISupplierUserProfile;
+  user?: ISupplierUserProfile;
+}) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
+  const [isLoadingDepots, setIsLoadingDepots] = useState(false);
+  const [depots, setDepots] = useState<IDepot[]>([]);
+
+  const isAdding = !props.user;
+
+  // todo load depots at higher level and store in async?
+  useEffect(() => {
+    const callApi = props.loggedInUser.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(props.loggedInUser.mainSupplier!.id);
+    if (!props.loggedInUser.isAdmin) return;
+    setIsLoadingDepots(true);
+    callApi()
+      .then(setDepots)
+      .catch((error) => {
+        alert('Failed to load depots at the moment. Please try again later');
+        console.error(error);
+        setDepots([]);
+      })
+      .finally(() => setIsLoadingDepots(false));
+  }, []);
+
+  const handleSubmit = (user: ISupplierUserInput) => {
+    setIsLoading(true);
+
+    const apiCall = isAdding
+      ? (user: ISupplierUserInput) => apiAddTeamMember(user)
+      : (user: ISupplierUserInput) => apiUpdateTeamMember(user);
+
+    apiCall(user)
+      .then((data: IGenericResponse) => {
+        if (data.success) setHasSuccessfullyUpdated(true);
+        else throw Error(data.message);
+      })
+      .catch((err) => {
+        alert('Failed to update team at the moment. Please try again later');
+        console.error('Failed to update team', err);
+      })
+      .finally(() => setIsLoading(false));
+  };
+
+  if (hasSuccessfullyUpdated) {
+    return (
+      <Route
+        render={({history}) => (
+          <div className="side-panel-success-container">
+            <div className="mid-section">
+              <div className="success-gif">
+                <CheckIcon />
+              </div>
+              <div className="success-msg">
+                {isAdding
+                  ? 'Team member added successfully'
+                  : 'Team member updated successfully'}
+              </div>
+            </div>
+            <div className="btn-container">
+              <Button
+                className="primary-btn"
+                type="submit"
+                variant="outlined"
+                color="primary"
+                disabled={isLoading}
+                onClick={() => {
+                  raTOGGLESIDEPANEL(false, null);
+                  NavigationService.navigate('/');
+                  setTimeout(
+                    () => NavigationService.navigate('/company/team'),
+                    50,
+                  );
+                }}
+              >
+                View Team
+              </Button>
+            </div>
+          </div>
+        )}
+      />
+    );
+  }
+
+  return (
+    <UserForm
+      loggedInUser={props.loggedInUser}
+      user={props.user}
+      isLoadingDepots={isLoadingDepots}
+      depots={depots}
+      defaultDepot={props.loggedInUser.depot}
+      isLoading={isLoading}
+      submitButtonTitle={isAdding ? 'Add Team Member' : 'Update Team Member'}
+      onSubmit={handleSubmit}
+      cancelButtonTitle={'Cancel'}
+      onCancel={() => raTOGGLESIDEPANEL(false)}
+      shouldCapturePassword={isAdding}
+    />
+  );
+}
