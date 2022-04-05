@@ -300,7 +300,9 @@ export function ProductForm(props: {
               />
             )}
           />
-          {isLoadingCategories && <Skeleton variant="rect" height={54} />}
+          {isLoadingCategories && (
+            <Skeleton variant="rect" height={54} className="input" />
+          )}
           {!isLoadingCategories && (
             <Controller
               name="subCategoryId"
