@@ -43,8 +43,9 @@ export function UserForm(props: {
   const {handleSubmit, control, getValues} = useForm<Submission>({
     defaultValues: {
       depotId: props.defaultDepot?.id,
-      brandSupplierId:
-        parseInt(props.loggedInUser.brand!.id.toString()) || undefined,
+      brandSupplierId: props.loggedInUser.brand?.id,
+      companyId: props.loggedInUser.company?.id,
+      isActive: true,
       ...props?.user,
     },
   });
@@ -93,11 +94,13 @@ export function UserForm(props: {
       phone: submission.phone,
       pictureUrl: submission.pictureUrl,
       isAdmin: submission.isAdmin,
+      brandSupplierId: submission.brandSupplierId,
+      companyId: submission.companyId,
+      isActive: submission.isActive,
 
-      depotId: parseInt(submission.depotId!.toString()),
+      depotId: submission.depotId,
       latlong: depot.latitude + ',' + depot.longitude,
       address: formattedDepotAddress(depot),
-      isActive: true,
     };
     props.onSubmit(user);
   };
