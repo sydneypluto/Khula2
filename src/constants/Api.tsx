@@ -1482,13 +1482,15 @@ export async function apiGetDepotStatistics(
               invoicesTotal
               invoicesCount
               paidInvoicesTotal
-              unpaidInvoicesTotal
               paidInvoicesCount
+              unpaidInvoicesTotal
               unpaidInvoicesCount
               completedInvoicesTotal
-              incompleteInvoicesTotal
               completedInvoicesCount
+              incompleteInvoicesTotal
               incompleteInvoicesCount
+              paidAndIncompleteInvoicesTotal
+              paidAndIncompleteInvoicesCount
               
               quotesTotal
               quotesCount

@@ -475,6 +475,8 @@ export interface IDepotStatistics {
   completedInvoicesCount: number;
   incompleteInvoicesTotal: number;
   incompleteInvoicesCount: number;
+  paidAndIncompleteInvoicesTotal: number;
+  paidAndIncompleteInvoicesCount: number;
   quotesTotal: number;
   quotesCount: number;
   activePendingQuotesTotal: number;

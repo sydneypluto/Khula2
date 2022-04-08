@@ -159,7 +159,9 @@ class Overview extends React.Component<UserDetails> {
                   <StyledSkeleton height={125} />
                 ) : (
                   <OrderCountCard
-                    numToFulfil={allTimeStats?.incompleteInvoicesCount || 0}
+                    numToFulfil={
+                      allTimeStats?.paidAndIncompleteInvoicesCount || 0
+                    }
                     numPaid={todayStats?.paidInvoicesCount || 0}
                     numUnpaid={todayStats?.unpaidInvoicesCount || 0}
                   />
