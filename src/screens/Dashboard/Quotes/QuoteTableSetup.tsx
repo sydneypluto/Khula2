@@ -2,6 +2,7 @@ import {
   ActiveFilterState,
   FilterGroup,
   HeaderConfig,
+  Row,
 } from 'components/Table/KhulaSupplierTable';
 import {IFarmInputQuote, QuotationStatus} from 'constants/interfaces';
 import moment from 'moment';
@@ -10,8 +11,7 @@ import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 
-type QuoteTableHeaders = (showDepotColumn: boolean) => HeaderConfig[];
-export const quoteTableHeaders: QuoteTableHeaders = (isAdmin) => [
+export const quoteTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
     field: 'quoteNumber',
     title: 'Quote',
@@ -75,7 +75,7 @@ export const quoteTableHeaders: QuoteTableHeaders = (isAdmin) => [
 export const quoteTableRows = (
   quotes: IFarmInputQuote[],
   onSelect: (quote: IFarmInputQuote) => any,
-) =>
+): Row[] =>
   quotes.map((quote) => ({
     ...quote,
     depotName: quote.depot?.name || '',

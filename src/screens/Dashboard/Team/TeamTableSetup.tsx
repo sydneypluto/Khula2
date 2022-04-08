@@ -1,4 +1,4 @@
-import {HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import React from 'react';
 import {Avatar, Box, IconButton, Tooltip} from '@material-ui/core';
@@ -50,7 +50,7 @@ export const teamTableRows = (
   team: ISupplierUserProfile[],
   onEdit: (teamMember: ISupplierUserProfile) => any,
   onRemove: (teamMember: ISupplierUserProfile) => any,
-) =>
+): Row[] =>
   team.map((teamMember) => ({
     ...teamMember,
     image: <Avatar src={teamMember.pictureUrl} className={'farmer-avatar'} />,

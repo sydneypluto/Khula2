@@ -1,4 +1,8 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputProduct} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -78,7 +82,7 @@ export const productTableHeaders: HeaderConfig[] = [
 export const productTableRows = (
   products: IFarmInputProduct[],
   onEdit: (product: IFarmInputProduct) => any,
-) =>
+): Row[] =>
   products.map((product) => ({
     ...product,
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
