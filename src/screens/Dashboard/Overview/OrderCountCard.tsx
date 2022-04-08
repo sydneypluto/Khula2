@@ -22,7 +22,7 @@ export function OrderCountCard(props: {
       <CardContent>
         <List dense>
           <StatLine
-            link={'/orders'}
+            link={'/orders?paid=1'}
             title={numToFulfil + ' orders to fulfil'}
           />
           <StatLine link={'/orders?paid=1'} title={numPaid + ' paid orders'} />
