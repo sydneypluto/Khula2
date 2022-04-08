@@ -46,13 +46,16 @@ export function QuoteCountCard(props: {
     <Card className="order-count-card" variant="outlined">
       <CardContent>
         <List dense>
-          <StatLine link={'/quotes'} title={numPending + ' quotes pending'} />
           <StatLine
-            link={'/quotes?rejected=1'}
+            link={'/quotes?state=PENDING'}
+            title={numPending + ' quotes pending'}
+          />
+          <StatLine
+            link={'/quotes?state=REJECTED'}
             title={numRejected + ' rejected quotes'}
           />
           <StatLine
-            link={'/quotes?accepted=1'}
+            link={'/quotes?state=ACCEPTED'}
             title={numAccepted + ' accepted quotes'}
           />
         </List>

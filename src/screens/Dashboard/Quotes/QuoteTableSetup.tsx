@@ -1,5 +1,9 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
-import {IFarmInputQuote} from 'constants/interfaces';
+import {
+  ActiveFilterState,
+  FilterGroup,
+  HeaderConfig,
+} from 'components/Table/KhulaSupplierTable';
+import {IFarmInputQuote, QuotationStatus} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
 import React from 'react';
@@ -133,6 +137,22 @@ const stateFilterGroup: FilterGroup = {
 };
 
 export const quoteTableFilters = [activeFilterGroup, stateFilterGroup];
+
+export const getDefaultStateFilter = (
+  state: QuotationStatus,
+): ActiveFilterState => {
+  const filterIndex = [
+    'REJECTED',
+    'PENDING',
+    'IN_REVIEW',
+    'PENDING_FARMER_REVIEW',
+    'ACCEPTED',
+  ].findIndex((item) => item === state);
+  return {
+    filterGroupId: stateFilterGroup.name,
+    filterIndex: filterIndex,
+  };
+};
 
 function QuoteRowIcons(props: {onSelect: () => any}) {
   return (
