@@ -210,7 +210,7 @@ class Overview extends React.Component<UserDetails> {
           </Box>
           <div className="quick-links row">
             <Box>
-              <Link to="/my-team">
+              <Link to="/company/team">
                 <Button variant="outlined" startIcon={<PeopleIcon />}>
                   Add Team Member
                 </Button>
