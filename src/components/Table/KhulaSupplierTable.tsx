@@ -261,7 +261,10 @@ export function KhulaSupplierTable(props: {
                         : null
                     }
                   >
-                    {row[header.field]}
+                    {
+                      // @ts-ignore
+                      row[header.field]
+                    }
                   </TableCell>
                 ))}
               </TableRow>
