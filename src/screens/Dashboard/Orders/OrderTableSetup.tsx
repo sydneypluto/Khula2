@@ -1,4 +1,8 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {
+  ActiveFilterState,
+  FilterGroup,
+  HeaderConfig,
+} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputInvoice} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
@@ -148,6 +152,13 @@ export const orderTableFilters = [
   deliveryTypeFilterGroup,
   paymentStatusFilterGroup,
 ];
+
+export const getDefaultPaidFilter = (isPaid: boolean): ActiveFilterState => {
+  return {
+    filterGroupId: paymentStatusFilterGroup.name,
+    filterIndex: isPaid ? 0 : 1,
+  };
+};
 
 function OrderRowIcons(props: {onSelect: () => any}) {
   return (
