@@ -84,7 +84,7 @@ export function UserForm(props: {
     }
     // @ts-ignore
     delete submission.confirmPassword;
-    const depot = props.depots.find((depot) => submission.depotId == depot.id)!;
+    const depot = props.depots.find((depot) => submission.depotId == depot.id);
     const user: ISupplierUserInput = {
       id: submission.id,
       name: submission.name,
@@ -98,9 +98,11 @@ export function UserForm(props: {
       companyId: submission.companyId,
       isActive: submission.isActive,
 
-      depotId: submission.depotId,
-      latlong: depot.latitude + ',' + depot.longitude,
-      address: formattedDepotAddress(depot),
+      ...(depot && {
+        depotId: submission.depotId,
+        latlong: depot.latitude + ',' + depot.longitude,
+        address: formattedDepotAddress(depot),
+      }),
     };
     props.onSubmit(user);
   };
