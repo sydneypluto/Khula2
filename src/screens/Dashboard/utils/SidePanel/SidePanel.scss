@@ -40,14 +40,14 @@ $bg-opacity: 0.2;
         }
 
         .MuiAutocomplete-root{
-            margin-top: 0.5rem;
+            //margin-top: 0.5rem;
         }
 
         .MuiAutocomplete-inputRoot {
-            padding: 1rem !important;
-            margin-top: 0.5rem;
+            //padding: 1rem !important;
+            //margin-top: 0.5rem;
             //background-color: $bg-color;
-            font-size: 12px;
+            //font-size: 12px;
         }
 
         .btns{
@@ -259,6 +259,7 @@ $bg-opacity: 0.2;
 .generic-form-container{
     display: flex;
     height: 100%;
+    background-color: $bg-color;
 
     .form-container{
         width: 100%;
@@ -268,7 +269,11 @@ $bg-opacity: 0.2;
             flex-direction: column;
 
             .MuiFormControl-root, .MuiFormControlLabel-root, .input{
-                margin-bottom: 1rem;
+                //margin-bottom: 1rem;
+            }
+
+            .MuiAutocomplete-inputRoot, .MuiOutlinedInput-input{
+                background-color: white;
             }
 
             .MuiOutlinedInput-input{
@@ -280,6 +285,28 @@ $bg-opacity: 0.2;
                 margin: 0;
                 input {
                     border-color: rgba(0, 0, 0, 0.23) !important;
+                }
+            }
+
+            .form-section{
+                margin-bottom: 1rem;
+            }
+
+            .photo-upload-container{
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+
+                .avatar{
+                    width: 100px;
+                    height: 100px;
+                }
+
+                .avatar-border{
+                    border-width: 2px;
+                    border-color: lightgrey;
+                    border-style: solid;
                 }
             }
         }
