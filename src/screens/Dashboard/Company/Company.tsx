@@ -63,7 +63,7 @@ class Company extends React.Component<CompanyProps> {
                 <Skeleton
                   variant="rect"
                   height={670}
-                  width={440}
+                  width={660}
                   style={{borderRadius: 8}}
                 />
               )}
