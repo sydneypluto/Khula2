@@ -132,7 +132,6 @@ export function InviteSupplierForm(props: {
             onCancel={handleBack}
             shouldCapturePassword
             hideDepotFields
-            smallWidth
           />
         );
       default:
