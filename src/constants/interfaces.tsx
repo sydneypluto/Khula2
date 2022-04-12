@@ -126,10 +126,11 @@ export interface ISupplierUserInput {
   isActive?: boolean;
   depotId?: number;
   isAdmin: boolean;
-  brandSupplierId?: number;
+  brandSupplierId?: string;
+  companyId?: string;
 }
 export interface ICompanyProfile {
-  id: number;
+  id: string;
   name: string;
   image?: string;
   location?: string;
@@ -146,7 +147,7 @@ export interface IMainSupplier {
   company?: ICompanyProfile;
 }
 export interface IMainSupplierBrand {
-  id: number;
+  id: string;
   name: string;
   image?: string;
   supplierCode?: string;
@@ -485,6 +486,8 @@ export interface IDepotStatistics {
   completedInvoicesCount: number;
   incompleteInvoicesTotal: number;
   incompleteInvoicesCount: number;
+  paidAndIncompleteInvoicesTotal: number;
+  paidAndIncompleteInvoicesCount: number;
   quotesTotal: number;
   quotesCount: number;
   activePendingQuotesTotal: number;

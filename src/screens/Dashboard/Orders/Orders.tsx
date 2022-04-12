@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   IFarmInputInvoice,
   IRouteScreenProps,
@@ -7,10 +7,15 @@ import {
 import {apiGETDEPOTORDERS} from 'constants/Api';
 import {Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
-import {Route} from 'react-router-dom';
+import {Route, useLocation} from 'react-router-dom';
 import NavigationService from 'services/NavigationService';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
+  ActiveFilterState,
+  KhulaSupplierTable,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {
+  getDefaultPaidFilter,
   orderTableFilters,
   orderTableHeaders,
   orderTableRows,
@@ -74,10 +79,6 @@ class Orders extends React.Component<OrdersProps> {
       showRefreshedSnackbar,
     } = this.state;
 
-    const mapRowToInvoice = (row: Row) =>
-      // @ts-ignore
-      invoices.find((invoice) => invoice.id == row.id);
-
     const isAdmin = this.props.user.isAdmin;
 
     return (
@@ -89,20 +90,12 @@ class Orders extends React.Component<OrdersProps> {
           <Route
             render={({history}) => (
               <div className="orders-section">
-                <KhulaSupplierTable
-                  headers={orderTableHeaders(isAdmin)}
-                  rows={orderTableRows(invoices, (invoice) => {
-                    NavigationService.navigate(`/orders/${invoice.id}`);
-                  })}
-                  filtersGroups={orderTableFilters}
+                <OrdersTable
+                  isAdmin={isAdmin}
+                  invoices={invoices}
                   isLoading={isLoading}
                   isRefreshing={isRefreshing}
                   onRefresh={() => this.refreshOrders()}
-                  onRowSelect={(row) => {
-                    const invoice = mapRowToInvoice(row);
-                    if (!invoice) return;
-                    NavigationService.navigate(`/orders/${invoice.id}`);
-                  }}
                 />
                 <Snackbar
                   anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
@@ -118,6 +111,59 @@ class Orders extends React.Component<OrdersProps> {
       </>
     );
   }
+}
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
+function OrdersTable(props: {
+  isAdmin: boolean;
+  invoices: IFarmInputInvoice[];
+  isLoading: boolean;
+  isRefreshing: boolean;
+  onRefresh: VoidFunction;
+}) {
+  const {invoices, isAdmin, isLoading, isRefreshing, onRefresh} = props;
+
+  const query = useQuery();
+  const [defaultActiveFilters, setDefaultActiveFilters] = useState<
+    ActiveFilterState[]
+  >([]);
+
+  useEffect(() => {
+    const activeFilters = [];
+    const paidString = query.get('paid');
+
+    if (paidString) {
+      activeFilters.push(getDefaultPaidFilter(paidString === '1'));
+    }
+
+    setDefaultActiveFilters(activeFilters);
+  }, [query?.get('paid')]);
+
+  const mapRowToInvoice = (row: Row) =>
+    // @ts-ignore
+    invoices.find((invoice) => invoice.id == row.id);
+
+  return (
+    <KhulaSupplierTable
+      headers={orderTableHeaders(isAdmin)}
+      rows={orderTableRows(invoices, (invoice) => {
+        NavigationService.navigate(`/orders/${invoice.id}`);
+      })}
+      filtersGroups={orderTableFilters}
+      defaultActiveFilters={defaultActiveFilters}
+      isLoading={isLoading}
+      isRefreshing={isRefreshing}
+      onRefresh={onRefresh}
+      onRowSelect={(row) => {
+        const invoice = mapRowToInvoice(row);
+        if (!invoice) return;
+        NavigationService.navigate(`/orders/${invoice.id}`);
+      }}
+    />
+  );
 }
 
 const mapStateToProps = (state: any) => {

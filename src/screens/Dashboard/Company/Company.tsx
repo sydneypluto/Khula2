@@ -69,6 +69,7 @@ class Company extends React.Component<CompanyProps> {
               )}
               {!isLoading && (
                 <AddOrUpdateCompany
+                  companyTab
                   user={user}
                   company={company}
                   onUpdate={() => {

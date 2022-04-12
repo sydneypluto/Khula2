@@ -167,7 +167,7 @@ function SuccessForm(props: {isLoading: boolean; onReset: () => any}) {
       <CheckIcon />
       <Box mt={2} mb={4}>
         <Typography variant="subtitle1">
-          Successfully created supplier
+          Successfully onboarded supplier
         </Typography>
       </Box>
       <Button
@@ -177,7 +177,7 @@ function SuccessForm(props: {isLoading: boolean; onReset: () => any}) {
         disabled={props.isLoading}
         onClick={props.onReset}
       >
-        Create Another Supplier
+        Onboard Another Supplier
       </Button>
     </Box>
   );

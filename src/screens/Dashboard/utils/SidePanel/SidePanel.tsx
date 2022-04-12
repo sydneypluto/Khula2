@@ -58,7 +58,7 @@ const SidePanel = (props: SidePanelProps) => {
         return 'Add Team Member';
       case ESidePanelView.EDIT_TEAM_MEMBER: {
         const teamMember = sidePanelData as ISupplierUserProfile;
-        return `Edit ${teamMember.name} ${teamMember.surname}`;
+        return `${teamMember.name} ${teamMember.surname}`;
       }
       case ESidePanelView.REMOVE_TEAM_MEMBER: {
         const teamMember = sidePanelData as ISupplierUserProfile;
@@ -72,13 +72,13 @@ const SidePanel = (props: SidePanelProps) => {
         return `Add Depot`;
       case ESidePanelView.EDIT_DEPOT: {
         const depot = sidePanelData as IDepot;
-        return `Update Depot: ${depot.name}`;
+        return `${depot.name}`;
       }
       case ESidePanelView.ADD_PRODUCT:
         return `Add Product`;
       case ESidePanelView.EDIT_PRODUCT: {
         const product = sidePanelData as IFarmInputProduct;
-        return `Update Product: ${product.name}`;
+        return `${product.name}`;
       }
       default:
         return null;
