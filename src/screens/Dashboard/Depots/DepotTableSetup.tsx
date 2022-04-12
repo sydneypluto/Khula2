@@ -1,4 +1,8 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {IDepot} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -64,7 +68,7 @@ export const depotTableHeaders: HeaderConfig[] = [
 export const depotTableRows = (
   depots: IDepot[],
   onEdit: (depot: IDepot) => any,
-) =>
+): Row[] =>
   depots.map((depot) => ({
     ...depot,
     formattedAddress: formattedDepotAddress(depot),

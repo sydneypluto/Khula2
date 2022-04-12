@@ -1,13 +1,17 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
-import {IFarmInputQuote} from 'constants/interfaces';
+import {
+  ActiveFilterState,
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {IFarmInputQuote, QuotationStatus} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 
-type QuoteTableHeaders = (showDepotColumn: boolean) => HeaderConfig[];
-export const quoteTableHeaders: QuoteTableHeaders = (isAdmin) => [
+export const quoteTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
     field: 'quoteNumber',
     title: 'Quote',
@@ -71,7 +75,7 @@ export const quoteTableHeaders: QuoteTableHeaders = (isAdmin) => [
 export const quoteTableRows = (
   quotes: IFarmInputQuote[],
   onSelect: (quote: IFarmInputQuote) => any,
-) =>
+): Row[] =>
   quotes.map((quote) => ({
     ...quote,
     depotName: quote.depot?.name || '',
@@ -133,6 +137,22 @@ const stateFilterGroup: FilterGroup = {
 };
 
 export const quoteTableFilters = [activeFilterGroup, stateFilterGroup];
+
+export const getDefaultStateFilter = (
+  state: QuotationStatus,
+): ActiveFilterState => {
+  const filterIndex = [
+    'REJECTED',
+    'PENDING',
+    'IN_REVIEW',
+    'PENDING_FARMER_REVIEW',
+    'ACCEPTED',
+  ].findIndex((item) => item === state);
+  return {
+    filterGroupId: stateFilterGroup.name,
+    filterIndex: filterIndex,
+  };
+};
 
 function QuoteRowIcons(props: {onSelect: () => any}) {
   return (

@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useEffect} from 'react';
 import ImportExportIcon from '@material-ui/icons/ImportExport';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
@@ -40,7 +40,7 @@ export type HeaderConfig = {
 
 export type Row = {
   id: string | number;
-  [field: string]: string | number | ReactNode;
+  [field: string]: string | number | Date | undefined | ReactNode;
 };
 
 export type Filter = {
@@ -50,6 +50,7 @@ export type Filter = {
 };
 
 export type FilterGroup = {name: string; filters: Filter[]};
+export type ActiveFilterState = {filterGroupId: string; filterIndex: number};
 
 export function KhulaSupplierTable(props: {
   headers: HeaderConfig[];
@@ -57,6 +58,7 @@ export function KhulaSupplierTable(props: {
   defaultSortField?: string;
   defaultSortIsAscending?: boolean;
   filtersGroups: FilterGroup[];
+  defaultActiveFilters?: ActiveFilterState[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: () => any;
@@ -71,10 +73,13 @@ export function KhulaSupplierTable(props: {
   const [sortIsAscending, setSortIsAscending] = React.useState(
     props.defaultSortIsAscending !== false,
   );
-  type ActiveFilterState = {filterGroupId: string; filterIndex: number};
   const [activeFilters, setActiveFilters] = React.useState<ActiveFilterState[]>(
-    [],
+    props.defaultActiveFilters || [],
   );
+
+  useEffect(() => {
+    setActiveFilters(props.defaultActiveFilters || []);
+  }, [props.defaultActiveFilters]);
 
   const handleChangePage = (event: any, newPage: number) => {
     setPage(newPage);
@@ -256,7 +261,10 @@ export function KhulaSupplierTable(props: {
                         : null
                     }
                   >
-                    {row[header.field]}
+                    {
+                      // @ts-ignore
+                      row[header.field]
+                    }
                   </TableCell>
                 ))}
               </TableRow>

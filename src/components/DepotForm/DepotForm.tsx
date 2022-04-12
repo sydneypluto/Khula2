@@ -23,7 +23,7 @@ export function DepotForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
 }) {
-  type FormData = IDepot & {
+  type Submission = IDepot & {
     region: IRegion;
   };
 
@@ -37,7 +37,7 @@ export function DepotForm(props: {
     : undefined;
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control} = useForm<FormData>({
+  const {handleSubmit, control} = useForm<Submission>({
     defaultValues: {
       ...props?.depot,
       ...(props.depot && {
@@ -46,7 +46,7 @@ export function DepotForm(props: {
     },
   });
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = (data: Submission) => {
     const addressParts = data.region.address
       .split(',')
       .map((line) => line.trim());

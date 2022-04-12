@@ -159,7 +159,9 @@ class Overview extends React.Component<UserDetails> {
                   <StyledSkeleton height={125} />
                 ) : (
                   <OrderCountCard
-                    numToFulfil={allTimeStats?.incompleteInvoicesCount || 0}
+                    numToFulfil={
+                      allTimeStats?.paidAndIncompleteInvoicesCount || 0
+                    }
                     numPaid={todayStats?.paidInvoicesCount || 0}
                     numUnpaid={todayStats?.unpaidInvoicesCount || 0}
                   />
@@ -208,7 +210,7 @@ class Overview extends React.Component<UserDetails> {
           </Box>
           <div className="quick-links row">
             <Box>
-              <Link to="/my-team">
+              <Link to="/company/team">
                 <Button variant="outlined" startIcon={<PeopleIcon />}>
                   Add Team Member
                 </Button>

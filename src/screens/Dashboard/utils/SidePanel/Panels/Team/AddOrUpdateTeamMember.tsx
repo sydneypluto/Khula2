@@ -56,7 +56,7 @@ export default function AddOrUpdateTeamMember(props: {
     apiCall(user)
       .then((data: IGenericResponse) => {
         if (data.success) setHasSuccessfullyUpdated(true);
-        else throw Error(data.message);
+        else alert(data.message);
       })
       .catch((err) => {
         alert('Failed to update team at the moment. Please try again later');

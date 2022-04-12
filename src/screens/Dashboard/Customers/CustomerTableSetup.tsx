@@ -5,8 +5,7 @@ import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 
-type CustomerTableHeaders = (showDepotColumn: boolean) => HeaderConfig[];
-export const customerTableHeaders: CustomerTableHeaders = (isAdmin) => [
+export const customerTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
     field: 'farmerFullName',
     title: 'Farmer',
@@ -62,15 +61,10 @@ export const customerTableHeaders: CustomerTableHeaders = (isAdmin) => [
 
 export const customerTableDefaultSortField = 'lastChatDate';
 
-type CustomerTableRows = (
+export const customerTableRows = (
   customers: ISupportCustomer2[],
   onSelect: (customer: ISupportCustomer2) => any,
-) => Row[];
-
-export const customerTableRows: CustomerTableRows = (
-  customers: ISupportCustomer2[],
-  onSelect: (customer: ISupportCustomer2) => any,
-) =>
+): Row[] =>
   customers.map((customer) => ({
     ...customer,
     id: customer.farmer.id,

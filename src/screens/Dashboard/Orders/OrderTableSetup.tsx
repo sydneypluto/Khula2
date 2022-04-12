@@ -1,4 +1,9 @@
-import {FilterGroup, HeaderConfig} from 'components/Table/KhulaSupplierTable';
+import {
+  ActiveFilterState,
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputInvoice} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
@@ -17,8 +22,7 @@ import {
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
 
-type OrderTableHeaders = (showDepotColumn: boolean) => HeaderConfig[];
-export const orderTableHeaders: OrderTableHeaders = (isAdmin) => [
+export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
     field: 'invoiceNumber',
     title: 'Order',
@@ -96,7 +100,7 @@ export const orderTableHeaders: OrderTableHeaders = (isAdmin) => [
 export const orderTableRows = (
   orders: IFarmInputInvoice[],
   onSelect: (order: IFarmInputInvoice) => any,
-) =>
+): Row[] =>
   orders.map((invoice) => ({
     ...invoice,
     depotName: invoice.depot?.name || '',
@@ -148,6 +152,13 @@ export const orderTableFilters = [
   deliveryTypeFilterGroup,
   paymentStatusFilterGroup,
 ];
+
+export const getDefaultPaidFilter = (isPaid: boolean): ActiveFilterState => {
+  return {
+    filterGroupId: paymentStatusFilterGroup.name,
+    filterIndex: isPaid ? 0 : 1,
+  };
+};
 
 function OrderRowIcons(props: {onSelect: () => any}) {
   return (
