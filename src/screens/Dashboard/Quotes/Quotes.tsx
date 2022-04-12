@@ -1,16 +1,22 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   IFarmInputQuote,
   IRouteScreenProps,
   ISupplierUserProfile,
+  QuotationStatus,
 } from 'constants/interfaces';
 import {apiGETDEPOTQUOTES} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
-import {Route} from 'react-router-dom';
+import {Route, useLocation} from 'react-router-dom';
 import AddIcon from '@material-ui/icons/Add';
 import NavigationService from 'services/NavigationService';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
+  ActiveFilterState,
+  KhulaSupplierTable,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {
+  getDefaultStateFilter,
   quoteTableFilters,
   quoteTableHeaders,
   quoteTableRows,
@@ -77,10 +83,6 @@ class Quotes extends React.Component<QuotesProps> {
   render() {
     const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
 
-    const mapRowToQuote = (row: Row) =>
-      // @ts-ignore
-      quotes.find((quote) => quote.id == row.id);
-
     const isAdmin = this.props.user.isAdmin;
 
     return (
@@ -103,20 +105,12 @@ class Quotes extends React.Component<QuotesProps> {
                   Create Quote
                 </Button>
               </Box>
-              <KhulaSupplierTable
-                headers={quoteTableHeaders(isAdmin)}
-                rows={quoteTableRows(quotes, (quote) => {
-                  NavigationService.navigate(`/quotes/${quote.id}`);
-                })}
-                filtersGroups={quoteTableFilters}
+              <QuotesTable
+                isAdmin={isAdmin}
+                quotes={quotes}
                 isLoading={isLoading}
                 isRefreshing={isRefreshing}
                 onRefresh={() => this.refreshQuotes()}
-                onRowSelect={(row) => {
-                  const quote = mapRowToQuote(row);
-                  if (!quote) return;
-                  NavigationService.navigate(`/quotes/${quote.id}`);
-                }}
               />
               <Snackbar
                 anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
@@ -131,6 +125,59 @@ class Quotes extends React.Component<QuotesProps> {
       </div>
     );
   }
+}
+
+function useQuery() {
+  return new URLSearchParams(useLocation().search);
+}
+
+function QuotesTable(props: {
+  isAdmin: boolean;
+  quotes: IFarmInputQuote[];
+  isLoading: boolean;
+  isRefreshing: boolean;
+  onRefresh: VoidFunction;
+}) {
+  const {quotes, isAdmin, isLoading, isRefreshing, onRefresh} = props;
+
+  const query = useQuery();
+  const [defaultActiveFilters, setDefaultActiveFilters] = useState<
+    ActiveFilterState[]
+  >([]);
+
+  useEffect(() => {
+    const activeFilters = [];
+    const state = query.get('state');
+
+    if (state) {
+      activeFilters.push(getDefaultStateFilter(state as QuotationStatus));
+    }
+
+    setDefaultActiveFilters(activeFilters);
+  }, [query?.get('state')]);
+
+  const mapRowToQuote = (row: Row) =>
+    // @ts-ignore
+    quotes.find((quote) => quote.id == row.id);
+
+  return (
+    <KhulaSupplierTable
+      headers={quoteTableHeaders(isAdmin)}
+      rows={quoteTableRows(quotes, (quote) => {
+        NavigationService.navigate(`/quotes/${quote.id}`);
+      })}
+      filtersGroups={quoteTableFilters}
+      defaultActiveFilters={defaultActiveFilters}
+      isLoading={isLoading}
+      isRefreshing={isRefreshing}
+      onRefresh={onRefresh}
+      onRowSelect={(row) => {
+        const quote = mapRowToQuote(row);
+        if (!quote) return;
+        NavigationService.navigate(`/quotes/${quote.id}`);
+      }}
+    />
+  );
 }
 
 const mapStateToProps = (state: any) => {
