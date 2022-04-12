@@ -128,12 +128,12 @@ export default function LogIn() {
             )}
           </Button>
           <Grid container spacing={1}>
+            {/* <Grid item xs>*/}
+            {/*  <Link href="#" variant="body2">*/}
+            {/*    Forgot password?*/}
+            {/*  </Link>*/}
+            {/* </Grid>*/}
             <Grid item xs>
-              <Link href="#" variant="body2">
-                Forgot password?
-              </Link>
-            </Grid>
-            <Grid item>
               <Link
                 href="mailto:support@khula.co.za?subject=Supplier%20Registration"
                 variant="body2"

@@ -18,6 +18,10 @@
       margin-bottom: 1rem;
       min-height: 16rem;
     }
+
+    form{
+      width: 40rem;
+    }
   }
 
   .generic-form-container {
@@ -41,7 +45,7 @@
 
         .google-places-search-container .google-places-search-inner-container{
           input{
-            background-color: transparent !important;
+            background-color: white !important;
           }
         }
 

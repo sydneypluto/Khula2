@@ -97,7 +97,7 @@ export default function AddOrUpdateDepot(props: {
       user={props.user}
       depot={depot}
       isLoading={isLoading}
-      submitButtonTitle={isAdding ? 'Add Depot' : 'Update Depot'}
+      submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
       cancelButtonTitle={'Cancel'}
       onCancel={handleCancel}

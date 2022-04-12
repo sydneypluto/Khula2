@@ -113,7 +113,7 @@ export default function AddOrUpdateTeamMember(props: {
       depots={depots}
       defaultDepot={props.loggedInUser.depot}
       isLoading={isLoading}
-      submitButtonTitle={isAdding ? 'Add Team Member' : 'Update Team Member'}
+      submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}

@@ -7,7 +7,9 @@ import {
   Box,
   Button,
   CircularProgress,
+  Grid,
   TextField,
+  Typography,
 } from '@material-ui/core';
 import IconButton from '@material-ui/core/IconButton';
 import Autocomplete from '@material-ui/lab/Autocomplete';
@@ -32,6 +34,7 @@ export function CompanyForm(props: {
   onSubmit: (company: ICompanyProfile) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
+  smallWidth?: boolean;
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ICompanyProfile>({
@@ -63,14 +66,14 @@ export function CompanyForm(props: {
     <div className="generic-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
-          <Controller
-            name="image"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Box className="company-picture-container">
+          <Box className="photo-upload-container form-section">
+            <Controller
+              name="image"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <IconButton
                   component="label"
-                  className="company-picture-upload-button"
+                  className="avatar"
                   size="medium"
                   disabled={isUploadingProfileImage}
                 >
@@ -91,165 +94,226 @@ export function CompanyForm(props: {
                         className={'avatar'}
                       />
                     ) : (
-                      <Avatar src={value} className={'avatar'} />
+                      <Avatar src={value} className="avatar avatar-border" />
                     )}
                   </div>
                 </IconButton>
-              </Box>
-            )}
-          />
-          <Controller
-            name="name"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                autoFocus
-                className="input"
-                label="Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Name required',
-            }}
-          />
-          <Controller
-            name="addressLine1"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 1"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Address line 1 required',
-            }}
-          />
-          <Controller
-            name="addressLine2"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Address Line 2"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Address line 2 required',
-            }}
-          />
-          <Controller
-            name="city"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="City"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'City required',
-            }}
-          />
-          <Controller
-            name="province"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Autocomplete
-                id="provinces"
-                disableClearable
-                options={provinces}
-                getOptionLabel={(province: string) => province}
-                size="small"
-                value={value}
-                onChange={(event, depot) => onChange(depot)}
-                renderInput={(params) => (
+              )}
+            />
+            <Controller
+              name="image"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <Button
+                  component="label"
+                  disabled={isUploadingProfileImage}
+                  size="small"
+                  fullWidth
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => {
+                      uploadImage(event)?.then(onChange);
+                    }}
+                  />
+                  Upload Image
+                </Button>
+              )}
+            />
+          </Box>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Contact Information
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="name"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
-                    {...params}
+                    autoFocus
                     className="input"
-                    label="Province"
+                    label="Company Name"
                     variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
                     disabled={props.isLoading}
-                    size="medium"
                   />
                 )}
+                rules={{
+                  required: 'Company name required',
+                }}
               />
-            )}
-            rules={{
-              required: 'Province required',
-            }}
-          />
-          <Controller
-            name="areaCode"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Area Code"
-                variant="outlined"
-                type="number"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Address
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="addressLine1"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Address Line 1"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Address line 1 required',
+                }}
               />
-            )}
-            rules={{
-              required: 'Area code required',
-            }}
-          />
-          <div className="btns-row row">
-            {props.cancelButtonTitle && (
-              <Button
-                className={'secondary-btn'}
-                variant="outlined"
-                disabled={props.isLoading}
-                onSubmit={props.onCancel}
-              >
-                {props.cancelButtonTitle}
-              </Button>
-            )}
-            <Button
-              className={'primary-btn'}
-              type="submit"
-              variant="outlined"
-              color="primary"
-              disabled={props.isLoading}
-            >
-              {props.isLoading ? (
-                <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
-                props.submitButtonTitle
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="addressLine2"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Address Line 2"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Address line 2 required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="city"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="City"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'City required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="province"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Autocomplete
+                    id="provinces"
+                    disableClearable
+                    options={provinces}
+                    getOptionLabel={(province: string) => province}
+                    size="small"
+                    value={value}
+                    onChange={(event, depot) => onChange(depot)}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        className="input"
+                        label="Province"
+                        variant="outlined"
+                        fullWidth
+                        error={!!error}
+                        helperText={error ? error.message : null}
+                        disabled={props.isLoading}
+                        size="medium"
+                      />
+                    )}
+                  />
+                )}
+                rules={{
+                  required: 'Province required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="areaCode"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Area Code"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Area code required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} style={{marginTop: '1rem'}}>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              {props.cancelButtonTitle && (
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
+                  fullWidth
+                  disabled={props.isLoading || isUploadingProfileImage}
+                  onClick={props.onCancel}
+                >
+                  {props.cancelButtonTitle}
+                </Button>
               )}
-            </Button>
-          </div>
+            </Grid>
+
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Button
+                className={'primary-btn'}
+                type="submit"
+                variant="contained"
+                fullWidth
+                color="primary"
+                disabled={props.isLoading || isUploadingProfileImage}
+              >
+                {props.isLoading ? (
+                  <CircularProgress color={'primary'} size={24} thickness={6} />
+                ) : (
+                  props.submitButtonTitle
+                )}
+              </Button>
+            </Grid>
+          </Grid>
         </form>
       </div>
     </div>
