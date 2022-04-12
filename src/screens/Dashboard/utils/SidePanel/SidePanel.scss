@@ -258,7 +258,7 @@ $bg-opacity: 0.2;
 
 .generic-form-container{
     display: flex;
-    height: 100%;
+    min-height: 100%;
     background-color: $bg-color;
 
     .form-container{
