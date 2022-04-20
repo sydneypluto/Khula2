@@ -1,5 +1,4 @@
 import React, {useState} from 'react';
-import {Paper} from '@material-ui/core';
 import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {apiUpdateCompany} from 'constants/Api';
@@ -8,6 +7,7 @@ export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
   company?: ICompanyProfile;
   onUpdate: () => any;
+  companyTab?: boolean;
 }) {
   const [isLoading, setIsLoading] = useState(false);
 
@@ -25,7 +25,7 @@ export function AddOrUpdateCompany(props: {
   };
 
   return (
-    <Paper variant="outlined" className="form-outer-container">
+    <div className="form-outer-container">
       <CompanyForm
         user={props.user}
         company={props.company}
@@ -33,6 +33,6 @@ export function AddOrUpdateCompany(props: {
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
       />
-    </Paper>
+    </div>
   );
 }

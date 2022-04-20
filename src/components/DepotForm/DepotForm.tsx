@@ -7,12 +7,16 @@ import {
   FormControl,
   FormControlLabel,
   FormHelperText,
+  Grid,
+  InputAdornment,
   TextField,
+  Typography,
 } from '@material-ui/core';
 import React from 'react';
 import {GOOGLE_API_KEY} from 'constants/index';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
+import PhoneIcon from '@material-ui/icons/Phone';
 
 export function DepotForm(props: {
   user?: ISupplierUserProfile;
@@ -22,6 +26,7 @@ export function DepotForm(props: {
   onSubmit: (depot: IDepot) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
+  smallWidth?: boolean;
 }) {
   type Submission = IDepot & {
     region: IRegion;
@@ -77,128 +82,168 @@ export function DepotForm(props: {
     <div className="generic-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
-          <Controller
-            name="isActive"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    color="primary"
-                    checked={value}
-                    onChange={(event) => onChange(event.target.checked)}
+          <Grid container spacing={2} className="form-section">
+            <Grid item xs={12} style={{marginTop: '-0.5rem'}}>
+              <Controller
+                name="isActive"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        color="primary"
+                        checked={value}
+                        onChange={(event) => onChange(event.target.checked)}
+                      />
+                    }
+                    label="Active"
                   />
-                }
-                label="Active"
+                )}
               />
-            )}
-          />
-          <Controller
-            name="name"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                autoFocus
-                className="input"
-                label="Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Contact Information
+              </Typography>
+            </Grid>
+            <Grid item sm={12}>
+              <Controller
+                name="name"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    autoFocus
+                    className="input"
+                    label="Depot Name"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Depot name required',
+                }}
               />
-            )}
-            rules={{
-              required: 'Name required',
-            }}
-          />
-          <Controller
-            name="contact"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Contact Full Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="contact"
+                control={control}
+                defaultValue=""
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Contact Person Full Name"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Contact person full name required',
+                }}
               />
-            )}
-            rules={{
-              required: 'Contact full name required',
-            }}
-          />
-          <Controller
-            name="phone"
-            control={control}
-            defaultValue=""
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Contact Phone"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="phone"
+                control={control}
+                defaultValue=""
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Contact Person Phone"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <PhoneIcon />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                )}
+                rules={{
+                  required: 'Contact person phone required',
+                }}
               />
-            )}
-            rules={{
-              required: 'Contact phone required',
-            }}
-          />
-          <Controller
-            name="region"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <FormControl error={!!error}>
-                <GooglePlacesLocationSearch
-                  placeholder="Address"
-                  queryCountries={['za']}
-                  stylesInput={{height: 46, marginLeft: 0}}
-                  googleApiKey={GOOGLE_API_KEY}
-                  value={value?.address}
-                  onSelect={(region: IRegion) => onChange(region)}
-                  onCleared={() => onChange(undefined)}
-                />
-                {error && <FormHelperText>{error.message}</FormHelperText>}
-              </FormControl>
-            )}
-            rules={{
-              required: 'Address required',
-            }}
-          />
-          <div className="btns row" style={{marginTop: '1rem'}}>
-            {props.cancelButtonTitle && (
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'}>Address</Typography>
+            </Grid>
+            <Grid item sm={12}>
+              <Controller
+                name="region"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControl error={!!error} fullWidth>
+                    <GooglePlacesLocationSearch
+                      placeholder="Address"
+                      queryCountries={['za']}
+                      stylesInput={{height: 46, marginLeft: 0}}
+                      googleApiKey={GOOGLE_API_KEY}
+                      value={value?.address}
+                      onSelect={(region: IRegion) => onChange(region)}
+                      onCleared={() => onChange(undefined)}
+                    />
+                    {error && <FormHelperText>{error.message}</FormHelperText>}
+                  </FormControl>
+                )}
+                rules={{
+                  required: 'Address required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} style={{marginTop: '1rem'}}>
+            <Grid item xs={12} sm={6}>
+              {props.cancelButtonTitle && (
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
+                  fullWidth
+                  disabled={props.isLoading}
+                  onClick={props.onCancel}
+                >
+                  {props.cancelButtonTitle}
+                </Button>
+              )}
+            </Grid>
+            <Grid item xs={12} sm={6}>
               <Button
-                className={'secondary-btn'}
-                variant="outlined"
-                onClick={props.onCancel}
+                className={'primary-btn'}
+                type="submit"
+                variant="contained"
+                fullWidth
+                color="primary"
                 disabled={props.isLoading}
               >
-                {props.cancelButtonTitle}
+                {props.isLoading ? (
+                  <CircularProgress color={'primary'} size={24} thickness={6} />
+                ) : (
+                  props.submitButtonTitle
+                )}
               </Button>
-            )}
-            <Button
-              className={'primary-btn'}
-              type="submit"
-              variant="outlined"
-              color="primary"
-              disabled={props.isLoading}
-            >
-              {props.isLoading ? (
-                <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
-                props.submitButtonTitle
-              )}
-            </Button>
-          </div>
+            </Grid>
+          </Grid>
         </form>
       </div>
     </div>

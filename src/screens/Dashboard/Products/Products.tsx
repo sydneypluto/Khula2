@@ -1,7 +1,14 @@
 import React from 'react';
-import {apiGetInputProducts} from 'constants/Api';
+import {
+  apiGetInputProducts,
+  apiGetInputProductSubSubCategories,
+} from 'constants/Api';
 import {connect} from 'react-redux';
-import {IFarmInputProduct, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IFarmInputProduct,
+  IFarmInputProductSubSubCategory,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
@@ -30,12 +37,14 @@ class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
     products: IFarmInputProduct[];
+    subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
   } = {
     isLoading: true,
     products: [],
+    subSubCategories: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
@@ -44,14 +53,15 @@ class Products extends React.Component<ProductsProps> {
   componentDidMount() {
     this.setState({isLoading: true}, () => {
       apiGetInputProducts(this.props.user)
-        .then((products: IFarmInputProduct[]) => {
-          this.setState({products, isLoading: false});
-        })
+        .then((products: IFarmInputProduct[]) => this.setState({products}))
+        .then(() => apiGetInputProductSubSubCategories())
+        .then((subSubCategories) => this.setState({subSubCategories}))
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({products: [], isLoading: false});
-        });
+          this.setState({products: []});
+        })
+        .finally(() => this.setState({isLoading: false}));
     });
   }
 
@@ -112,6 +122,7 @@ class Products extends React.Component<ProductsProps> {
   render() {
     const {
       products,
+      subSubCategories,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -141,7 +152,7 @@ class Products extends React.Component<ProductsProps> {
         <div className="products-section">
           <KhulaSupplierTable
             headers={productTableHeaders}
-            rows={productTableRows(products, (product) =>
+            rows={productTableRows(products, subSubCategories, (product) =>
               this.editProduct(product),
             )}
             defaultSortField={'name'}

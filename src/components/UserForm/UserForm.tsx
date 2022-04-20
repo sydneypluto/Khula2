@@ -13,13 +13,17 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
+  Grid,
   InputAdornment,
   TextField,
+  Typography,
 } from '@material-ui/core';
 import IconButton from '@material-ui/core/IconButton';
 import {Visibility, VisibilityOff} from '@material-ui/icons';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
+import PhoneIcon from '@material-ui/icons/Phone';
+import EmailIcon from '@material-ui/icons/Email';
 
 export function UserForm(props: {
   loggedInUser: ISupplierUserProfile;
@@ -34,6 +38,7 @@ export function UserForm(props: {
   onCancel?: () => any;
   shouldCapturePassword?: boolean;
   hideDepotFields?: boolean;
+  smallWidth?: boolean;
 }) {
   type Submission = ISupplierUserInput & {
     confirmPassword: string;
@@ -111,14 +116,14 @@ export function UserForm(props: {
     <div className="generic-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
-          <Controller
-            name="pictureUrl"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Box className="product-picture-container">
+          <Box className="photo-upload-container form-section">
+            <Controller
+              name="pictureUrl"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <IconButton
                   component="label"
-                  className="user-picture-upload-button"
+                  className="avatar"
                   size="medium"
                   disabled={isUploadingProfileImage}
                 >
@@ -139,195 +144,277 @@ export function UserForm(props: {
                         className={'avatar'}
                       />
                     ) : (
-                      <Avatar src={value} className={'avatar'} />
+                      <Avatar src={value} className="avatar avatar-border" />
                     )}
                   </div>
                 </IconButton>
-              </Box>
-            )}
-          />
-          <Controller
-            name="name"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                autoFocus
-                className="input"
-                label="First Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'First name required',
-            }}
-          />
-          <Controller
-            name="surname"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Surname"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Surname required',
-            }}
-          />
-          <Controller
-            name="phone"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Phone"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Phone required',
-            }}
-          />
-          <Controller
-            name="email"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Email"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={props.isLoading}
-              />
-            )}
-            rules={{
-              required: 'Email required',
-              pattern: {
-                value: /^\S+@\S+$/i,
-                message: 'Valid email address required',
-              },
-            }}
-          />
-          {props.shouldCapturePassword && (
+              )}
+            />
             <Controller
-              name="password"
+              name="pictureUrl"
               control={control}
               render={({field: {onChange, value}, fieldState: {error}}) => (
-                <TextField
-                  className="input"
-                  label="Password"
-                  variant="outlined"
-                  type={showPassword ? 'text' : 'password'}
-                  value={value}
-                  onChange={onChange}
-                  error={!!error}
-                  helperText={error ? error.message : null}
-                  disabled={props.isLoading}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="toggle password visibility"
-                          onClick={handleTogglePasswordVisibility}
-                          onMouseDown={handleTogglePasswordVisibility}
-                        >
-                          {showPassword ? <Visibility /> : <VisibilityOff />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
+                <Button
+                  component="label"
+                  disabled={isUploadingProfileImage}
+                  size="small"
+                  fullWidth
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => {
+                      uploadImage(event)?.then(onChange);
+                    }}
+                  />
+                  Upload Image
+                </Button>
               )}
-              rules={{
-                required: 'Password required',
-                minLength: {
-                  value: 8,
-                  message: 'Password should contain at least 8 characters',
-                },
-              }}
             />
-          )}
-          {props.shouldCapturePassword && (
-            <Controller
-              name="confirmPassword"
-              control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
-                <TextField
-                  className="input"
-                  label="Confirm password"
-                  variant="outlined"
-                  type={showPassword ? 'text' : 'password'}
-                  value={value}
-                  onChange={onChange}
-                  error={!!error}
-                  helperText={error ? error.message : null}
-                  disabled={props.isLoading}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="toggle password visibility"
-                          onClick={handleTogglePasswordVisibility}
-                          onMouseDown={handleTogglePasswordVisibility}
-                        >
-                          {showPassword ? <Visibility /> : <VisibilityOff />}
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              )}
-              rules={{
-                required: 'Password required',
-                validate: (value) =>
-                  value === getValues('password') || 'Passwords do not match',
-              }}
-            />
-          )}
-          {!props.hideDepotFields && (
-            <>
+          </Box>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Contact Information
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
-                name="isAdmin"
+                name="name"
                 control={control}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        color="primary"
-                        defaultChecked={props.user?.isAdmin}
-                        checked={value}
-                        onChange={(event) => {
-                          const isAdmin = event.target.checked;
-                          onChange(isAdmin);
-                          setShowDepotSelect(!isAdmin);
-                        }}
-                      />
-                    }
-                    label="Admin User (can view data across all depots)"
+                  <TextField
+                    autoFocus
+                    className="input"
+                    label="First Name"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
                   />
                 )}
+                rules={{
+                  required: 'First name required',
+                }}
               />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="surname"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Surname"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Surname required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="phone"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Phone"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <PhoneIcon />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                )}
+                rules={{
+                  required: 'Phone required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="email"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Email"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <EmailIcon />
+                        </InputAdornment>
+                      ),
+                    }}
+                  />
+                )}
+                rules={{
+                  required: 'Email required',
+                  pattern: {
+                    value: /^\S+@\S+$/i,
+                    message: 'Valid email address required',
+                  },
+                }}
+              />
+            </Grid>
+          </Grid>
+          {props.shouldCapturePassword && (
+            <Grid container spacing={2} className="form-section">
+              <Grid item xs={12}>
+                <Typography variant={'subtitle2'}>Password</Typography>
+              </Grid>
+              <Grid item xs={props.smallWidth ? 12 : 6}>
+                <Controller
+                  name="password"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <TextField
+                      className="input"
+                      label="Password"
+                      variant="outlined"
+                      fullWidth
+                      type={showPassword ? 'text' : 'password'}
+                      value={value}
+                      onChange={onChange}
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.isLoading}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleTogglePasswordVisibility}
+                              onMouseDown={handleTogglePasswordVisibility}
+                            >
+                              {showPassword ? (
+                                <Visibility />
+                              ) : (
+                                <VisibilityOff />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  )}
+                  rules={{
+                    required: 'Password required',
+                    minLength: {
+                      value: 8,
+                      message: 'Password should contain at least 8 characters',
+                    },
+                  }}
+                />
+              </Grid>
+              <Grid item xs={props.smallWidth ? 12 : 6}>
+                <Controller
+                  name="confirmPassword"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <TextField
+                      className="input"
+                      label="Confirm password"
+                      variant="outlined"
+                      fullWidth
+                      type={showPassword ? 'text' : 'password'}
+                      value={value}
+                      onChange={onChange}
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.isLoading}
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              aria-label="toggle password visibility"
+                              onClick={handleTogglePasswordVisibility}
+                              onMouseDown={handleTogglePasswordVisibility}
+                            >
+                              {showPassword ? (
+                                <Visibility />
+                              ) : (
+                                <VisibilityOff />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  )}
+                  rules={{
+                    required: 'Password required',
+                    validate: (value) =>
+                      value === getValues('password') ||
+                      'Passwords do not match',
+                  }}
+                />
+              </Grid>
+            </Grid>
+          )}
+          {!props.hideDepotFields && (
+            <Grid container spacing={2} className="form-section">
+              <Grid item xs={12}>
+                <Typography variant={'subtitle2'}>Depot Information</Typography>
+              </Grid>
+              <Grid item xs={12} style={{marginTop: '-0.5rem'}}>
+                <Controller
+                  name="isAdmin"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          color="primary"
+                          defaultChecked={props.user?.isAdmin}
+                          checked={value}
+                          onChange={(event) => {
+                            const isAdmin = event.target.checked;
+                            onChange(isAdmin);
+                            setShowDepotSelect(!isAdmin);
+                          }}
+                        />
+                      }
+                      label={
+                        <Typography variant={'body2'} color={'textSecondary'}>
+                          Admin User - Manage all depots
+                        </Typography>
+                      }
+                    />
+                  )}
+                />
+              </Grid>
               {showDepotSelect && (
-                <>
+                <Grid item xs={12}>
                   {props.isLoadingDepots && (
                     <Skeleton variant="rect" height={54} className="input" />
                   )}
@@ -345,6 +432,7 @@ export function UserForm(props: {
                           options={props.depots}
                           getOptionLabel={(depot: IDepot) => depot.name}
                           size="small"
+                          fullWidth
                           value={props.depots.find(
                             (depot) => depot.id === value,
                           )}
@@ -355,6 +443,7 @@ export function UserForm(props: {
                               className="input"
                               label="Depot"
                               variant="outlined"
+                              fullWidth
                               error={!!error}
                               helperText={error ? error.message : null}
                               disabled={props.isLoading}
@@ -368,43 +457,49 @@ export function UserForm(props: {
                       }}
                     />
                   )}
-                </>
+                </Grid>
               )}
-            </>
+            </Grid>
           )}
-          <div className="btns row">
-            {props.cancelButtonTitle && (
+          <Grid container spacing={2} style={{marginTop: '1rem'}}>
+            <Grid item xs={12} sm={6}>
+              {props.cancelButtonTitle && (
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
+                  fullWidth
+                  disabled={
+                    props.isLoading ||
+                    props.isLoadingDepots ||
+                    isUploadingProfileImage
+                  }
+                  onClick={props.onCancel}
+                >
+                  {props.cancelButtonTitle}
+                </Button>
+              )}
+            </Grid>
+            <Grid item xs={12} sm={6}>
               <Button
-                className={'secondary-btn'}
-                variant="outlined"
+                className={'primary-btn'}
+                type="submit"
+                variant="contained"
+                fullWidth
+                color="primary"
                 disabled={
                   props.isLoading ||
                   props.isLoadingDepots ||
                   isUploadingProfileImage
                 }
-                onSubmit={props.onCancel}
               >
-                {props.cancelButtonTitle}
+                {props.isLoading ? (
+                  <CircularProgress color={'primary'} size={24} thickness={6} />
+                ) : (
+                  props.submitButtonTitle
+                )}
               </Button>
-            )}
-            <Button
-              className={'primary-btn'}
-              type="submit"
-              variant="outlined"
-              color="primary"
-              disabled={
-                props.isLoading ||
-                props.isLoadingDepots ||
-                isUploadingProfileImage
-              }
-            >
-              {props.isLoading ? (
-                <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
-                props.submitButtonTitle
-              )}
-            </Button>
-          </div>
+            </Grid>
+          </Grid>
         </form>
       </div>
     </div>

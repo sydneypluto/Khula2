@@ -15,8 +15,10 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
+  Grid,
   InputAdornment,
   TextField,
+  Typography,
 } from '@material-ui/core';
 import IconButton from '@material-ui/core/IconButton';
 import Autocomplete from '@material-ui/lab/Autocomplete';
@@ -37,6 +39,7 @@ export function ProductForm(props: {
   onSubmit: (product: IFarmInputProductInput) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
+  smallWidth?: boolean;
 }) {
   const {
     isLoading,
@@ -105,14 +108,14 @@ export function ProductForm(props: {
     <div className="generic-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
-          <Controller
-            name="image"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Box className="product-picture-container">
+          <Box className="photo-upload-container form-section">
+            <Controller
+              name="image"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <IconButton
                   component="label"
-                  className="product-picture-upload-button"
+                  className="avatar"
                   size="medium"
                   disabled={isUploadingImage}
                 >
@@ -133,306 +136,399 @@ export function ProductForm(props: {
                         className={'avatar'}
                       />
                     ) : (
-                      <Avatar src={value} className={'avatar'} />
+                      <Avatar src={value} className="avatar avatar-border" />
                     )}
                   </div>
                 </IconButton>
-              </Box>
-            )}
-          />
-          <Controller
-            name="isActive"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    color="primary"
-                    checked={value}
-                    onChange={(event) => onChange(event.target.checked)}
+              )}
+            />
+            <Controller
+              name="image"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <Button
+                  component="label"
+                  disabled={isUploadingImage}
+                  size="small"
+                  fullWidth
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => {
+                      uploadImage(event)?.then(onChange);
+                    }}
                   />
-                }
-                label="Active"
-              />
-            )}
-          />
-          <Controller
-            name="name"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-            rules={{
-              required: 'Name required',
-            }}
-          />
-          <Controller
-            name="tradeName"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Trade Name"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-          />
-          <Controller
-            name="price"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Price"
-                variant="outlined"
-                type="number"
-                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-            rules={{
-              required: 'Price required',
-            }}
-          />
-          <Controller
-            name="stockCode"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Stock Code"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-            rules={{
-              required: 'Stock Code required',
-            }}
-          />
-          <Controller
-            name="size"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Size"
-                variant="outlined"
-                type="number"
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-            rules={{
-              required: 'Size required',
-            }}
-          />
-          <Controller
-            name="measurement"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <Autocomplete
-                id="measurements"
-                disableClearable
-                freeSolo
-                autoSelect
-                options={DEFAULT_MEASUREMENTS}
-                disabled={isLoading}
-                getOptionLabel={(measurement: string) => measurement}
-                size="small"
-                value={value}
-                onChange={(event, measurement) => onChange(measurement)}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    className="input"
-                    label="Measurement"
-                    variant="outlined"
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={isLoading}
-                    size="small"
+                  Upload Image
+                </Button>
+              )}
+            />
+          </Box>
+          <Grid container spacing={2} className="form-section">
+            <Grid item xs={12} style={{marginTop: '-0.5rem'}}>
+              <Controller
+                name="isActive"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        color="primary"
+                        checked={value}
+                        onChange={(event) => onChange(event.target.checked)}
+                      />
+                    }
+                    label="Active"
                   />
                 )}
               />
-            )}
-            rules={{
-              required: 'Measurement required',
-            }}
-          />
-          <Controller
-            name="activeIngredient"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Active Ingredient"
-                variant="outlined"
-                value={value}
-                onChange={onChange}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
-              />
-            )}
-          />
-          {isLoadingCategories && (
-            <Skeleton variant="rect" height={54} className="input" />
-          )}
-          {!isLoadingCategories && (
-            <Controller
-              name="subCategoryId"
-              control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
-                <Autocomplete
-                  id="categories"
-                  disableClearable
-                  options={subSubCategories || []}
-                  disabled={isLoading}
-                  getOptionLabel={(category: IFarmInputProductSubSubCategory) =>
-                    category.name
-                  }
-                  groupBy={(category) =>
-                    findSubCategory(category.subCategoryId)?.description || ''
-                  }
-                  size="small"
-                  value={findSubSubCategory(value)}
-                  onChange={(event, category) => {
-                    const categoryCode = findSubCategory(category.subCategoryId)
-                      ?.code!;
-                    setValue('category', categoryCode);
-                    setValue('subCategoryName', category.name);
-                    onChange(category.id);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      className="input"
-                      label="Category"
-                      variant="outlined"
-                      error={!!error}
-                      helperText={error ? error.message : null}
-                      disabled={isLoadingCategories || isLoading}
-                      size="small"
-                    />
-                  )}
-                />
-              )}
-              rules={{
-                required: 'Category required',
-              }}
-            />
-          )}
-          <Controller
-            name="labelLink"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Label"
-                variant="outlined"
-                value={value}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={true}
-                InputProps={{
-                  endAdornment: (
-                    <>
-                      {value && (
-                        <InputAdornment position="end">
-                          <IconButton
-                            disabled={isUploadingLabel}
-                            href={value}
-                            target="_blank"
-                            title="Open Label Document"
-                            size="small"
-                          >
-                            <OpenInNewIcon />
-                          </IconButton>
-                        </InputAdornment>
-                      )}
-                      <InputAdornment position="end">
-                        <IconButton
-                          disabled={isUploadingLabel}
-                          title="Upload Label Document"
-                          size="small"
-                          component="label" // important for input upload to work
-                        >
-                          <input
-                            type="file"
-                            accept="application/pdf"
-                            hidden
-                            onChange={(event) => {
-                              uploadLabel(event)?.then(onChange);
-                            }}
-                          />
-                          {isUploadingLabel ? (
-                            <CircularProgress
-                              color={'primary'}
-                              size={20}
-                              thickness={6}
-                              className={'avatar'}
-                            />
-                          ) : (
-                            <PublishIcon />
-                          )}
-                        </IconButton>
-                      </InputAdornment>
-                    </>
-                  ),
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Basic Information
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="name"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Name"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Name required',
                 }}
               />
-            )}
-          />
-          <div className="btns row" style={{marginTop: '1rem'}}>
-            {props.cancelButtonTitle && (
-              <Button
-                className={'secondary-btn'}
-                variant="outlined"
-                disabled={props.isLoading || props.isLoadingCategories}
-                onClick={props.onCancel}
-              >
-                {props.cancelButtonTitle}
-              </Button>
-            )}
-            <Button
-              className={'primary-btn'}
-              type="submit"
-              variant="outlined"
-              color="primary"
-              disabled={props.isLoading || props.isLoadingCategories}
-            >
-              {props.isLoading ? (
-                <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
-                props.submitButtonTitle
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="tradeName"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Trade Name"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="stockCode"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Stock Code"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Stock Code required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Price
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="price"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Price"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Price required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Variant
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="size"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Size"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Size required',
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="measurement"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Autocomplete
+                    id="measurements"
+                    disableClearable
+                    freeSolo
+                    autoSelect
+                    options={DEFAULT_MEASUREMENTS}
+                    disabled={isLoading}
+                    getOptionLabel={(measurement: string) => measurement}
+                    size="small"
+                    value={value}
+                    onChange={(event, measurement) => onChange(measurement)}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        className="input"
+                        label="Measurement"
+                        variant="outlined"
+                        fullWidth
+                        error={!!error}
+                        helperText={error ? error.message : null}
+                        disabled={isLoading}
+                        size="medium"
+                      />
+                    )}
+                  />
+                )}
+                rules={{
+                  required: 'Measurement required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Other Information
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="activeIngredient"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Active Ingredient"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              {isLoadingCategories && (
+                <Skeleton variant="rect" height={54} className="input" />
               )}
-            </Button>
-          </div>
+              {!isLoadingCategories && (
+                <Controller
+                  name="subCategoryId"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <Autocomplete
+                      id="categories"
+                      disableClearable
+                      options={subSubCategories || []}
+                      disabled={isLoading}
+                      getOptionLabel={(
+                        category: IFarmInputProductSubSubCategory,
+                      ) => category.name}
+                      groupBy={(category) =>
+                        findSubCategory(category.subCategoryId)?.description ||
+                        ''
+                      }
+                      size="small"
+                      value={findSubSubCategory(value)}
+                      onChange={(event, category) => {
+                        const categoryCode = findSubCategory(
+                          category.subCategoryId,
+                        )?.code!;
+                        setValue('category', categoryCode);
+                        setValue('subCategoryName', category.name);
+                        onChange(category.id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          className="input"
+                          label="Category"
+                          variant="outlined"
+                          fullWidth
+                          error={!!error}
+                          helperText={error ? error.message : null}
+                          disabled={isLoadingCategories || isLoading}
+                          size="medium"
+                        />
+                      )}
+                    />
+                  )}
+                  rules={{
+                    required: 'Category required',
+                  }}
+                />
+              )}
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="labelLink"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Label"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={true}
+                    InputProps={{
+                      endAdornment: (
+                        <>
+                          {value && (
+                            <InputAdornment position="end">
+                              <IconButton
+                                disabled={isUploadingLabel}
+                                href={value}
+                                target="_blank"
+                                title="Open Label Document"
+                                size="small"
+                              >
+                                <OpenInNewIcon />
+                              </IconButton>
+                            </InputAdornment>
+                          )}
+                          <InputAdornment position="end">
+                            <IconButton
+                              disabled={isUploadingLabel}
+                              title="Upload Label Document"
+                              size="small"
+                              component="label" // important for input upload to work
+                            >
+                              <input
+                                type="file"
+                                accept="application/pdf"
+                                hidden
+                                onChange={(event) => {
+                                  uploadLabel(event)?.then(onChange);
+                                }}
+                              />
+                              {isUploadingLabel ? (
+                                <CircularProgress
+                                  color={'primary'}
+                                  size={20}
+                                  thickness={6}
+                                  className={'avatar'}
+                                />
+                              ) : (
+                                <PublishIcon />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} style={{marginTop: '1rem'}}>
+            <Grid item xs={12} sm={6}>
+              {props.cancelButtonTitle && (
+                <Button
+                  className={'secondary-btn'}
+                  variant="contained"
+                  fullWidth
+                  disabled={props.isLoading || props.isLoadingCategories}
+                  onClick={props.onCancel}
+                >
+                  {props.cancelButtonTitle}
+                </Button>
+              )}
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <Button
+                className={'primary-btn'}
+                type="submit"
+                variant="contained"
+                fullWidth
+                color="primary"
+                disabled={props.isLoading || props.isLoadingCategories}
+              >
+                {props.isLoading ? (
+                  <CircularProgress color={'primary'} size={24} thickness={6} />
+                ) : (
+                  props.submitButtonTitle
+                )}
+              </Button>
+            </Grid>
+          </Grid>
         </form>
       </div>
     </div>

@@ -139,7 +139,7 @@ export default function AddOrUpdateProduct(props: {
       subSubCategories={subSubCategories}
       isLoading={isLoading}
       isLoadingCategories={isLoadingCategories}
-      submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
+      submitButtonTitle={props.product ? 'Update' : 'Add'}
       onSubmit={onSubmit}
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}
