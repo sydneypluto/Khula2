@@ -1255,7 +1255,7 @@ export async function apiUpdateInputProduct(
  * @param {number} orderStatusId
  * @return {Promise}
  */
-export async function apiUPDATEINPUTORDERSTATUS(
+export async function apiUpdateInputOrderStatus(
   invoiceId: number,
   orderStatusId: number,
 ): Promise<IGenericResponse> {
