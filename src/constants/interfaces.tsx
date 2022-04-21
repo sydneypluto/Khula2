@@ -569,6 +569,7 @@ export interface ISupplierUserPermissions {
   manageDepotOrders: boolean;
   manageCompanyOrders: boolean;
   manageAllOrders: boolean;
+  manageOrderPayments: boolean;
 }
 
 export interface IFarmInputProductSubCategory {

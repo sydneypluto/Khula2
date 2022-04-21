@@ -98,6 +98,7 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
 ];
 
 export const orderTableRows = (
+  canManageOrderPayments: boolean,
   orders: IFarmInputInvoice[],
   onSelect: (order: IFarmInputInvoice) => any,
 ): Row[] =>
@@ -111,13 +112,13 @@ export const orderTableRows = (
     ),
     formattedTotal: 'R ' + _NumberWithSpaces(invoice.total),
     currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: false ? (
+    paymentStatus: canManageOrderPayments ? (
       <PaymentStatusSelect invoice={invoice} />
     ) : invoice.isPaid ? (
       'Paid'
     ) : (
       'Unpaid'
-    ), // todo show payment select based on permissions
+    ),
     orderStatusSelect: <OrderStatusSelect invoice={invoice} />,
     actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
   }));

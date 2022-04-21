@@ -212,6 +212,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             manageDepotOrders
                             manageCompanyOrders
                             manageAllOrders
+                            manageOrderPayments
                         }
                     }
                 }`;
