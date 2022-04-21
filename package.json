@@ -10,7 +10,7 @@
     "build-css": "node-sass-chokidar src/assets/styles/ -o src/assets/styles/",
     "watch-css": "npm run build-css && node-sass-chokidar src/assets/styles/ -o src/assets/styles/ --watch",
     "start-react": "react-scripts start",
-    "build-react": "react-scripts build",
+    "build-react": "GENERATE_SOURCEMAP=false react-scripts build",
     "format": "prettier --check src/**/*.{js,ts,tsx}",
     "format:fix": "prettier --write src/**/*.{js,ts,tsx}",
     "format:fix:staged": "prettier --write",
