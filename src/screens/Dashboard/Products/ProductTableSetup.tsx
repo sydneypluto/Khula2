@@ -89,9 +89,9 @@ export const productTableRows = (
 ): Row[] =>
   products.map((product) => ({
     ...product,
-    subCategoryName: subSubCategories.find(
-      (category) => category.id === product.subCategoryId,
-    )?.name,
+    subCategoryName:
+      subSubCategories.find((category) => category.id === product.subCategoryId)
+        ?.name || '',
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
