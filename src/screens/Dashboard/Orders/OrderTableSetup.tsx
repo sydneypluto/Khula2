@@ -20,7 +20,10 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
-import {apiUPDATEINPUTORDERSTATUS} from 'constants/Api';
+import {
+  apiUpdateInputOrderPaymentStatus,
+  apiUpdateInputOrderStatus,
+} from 'constants/Api';
 
 export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
@@ -98,6 +101,7 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
 ];
 
 export const orderTableRows = (
+  canManageOrderPayments: boolean,
   orders: IFarmInputInvoice[],
   onSelect: (order: IFarmInputInvoice) => any,
 ): Row[] =>
@@ -111,7 +115,13 @@ export const orderTableRows = (
     ),
     formattedTotal: 'R ' + _NumberWithSpaces(invoice.total),
     currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+    paymentStatus: canManageOrderPayments ? (
+      <PaymentStatusSelect invoice={invoice} />
+    ) : invoice.isPaid ? (
+      'Paid'
+    ) : (
+      'Unpaid'
+    ),
     orderStatusSelect: <OrderStatusSelect invoice={invoice} />,
     actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
   }));
@@ -177,6 +187,72 @@ function OrderRowIcons(props: {onSelect: () => any}) {
 }
 
 /**
+ * Component selector for payment status
+ * @param {any} props
+ * @return {any}
+ */
+const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
+  const [isPaid, setIsPaid] = React.useState(props.invoice.isPaid);
+  const [tempIsPaid, setTempIsPaid] = React.useState(props.invoice.isPaid);
+  const [open, setOpen] = React.useState(false);
+
+  const handleChange = (event: {target: {value: any}}) => {
+    setTempIsPaid(event.target.value === '1');
+    setOpen(true);
+  };
+
+  const handleAccept = async () => {
+    try {
+      await apiUpdateInputOrderPaymentStatus(props.invoice.id, tempIsPaid);
+      setIsPaid(tempIsPaid);
+      setOpen(false);
+    } catch (error) {
+      alert('Error updating order payment status');
+      console.error('Error updating order payment status: ', error);
+      setOpen(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setOpen(false);
+  };
+
+  return (
+    <div>
+      <Select native value={isPaid ? '1' : '0'} onChange={handleChange}>
+        <option value={'0'}>Unpaid</option>
+        <option value={'1'}>Paid</option>
+      </Select>
+      <Dialog
+        className="order-confirmation-dialog"
+        disableEscapeKeyDown
+        open={open}
+        onClose={handleCancel}
+      >
+        <DialogTitle>
+          Update order payment status: {props.invoice.invoiceNumber}
+        </DialogTitle>
+        <DialogContent className="body">
+          Are you sure you want to update the order payment status?
+        </DialogContent>
+        <DialogActions>
+          <Button className="cancel-button" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button
+            className="accept-button"
+            onClick={handleAccept}
+            color={'primary'}
+          >
+            Update
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+};
+
+/**
  * Component selector for order statuses
  * @param {any} props
  * @return {any}
@@ -208,7 +284,7 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
     // noinspection UnnecessaryLocalVariableJS
     const currStatus = orderStatus;
     try {
-      await apiUPDATEINPUTORDERSTATUS(props.invoice.id, tempOrderStatus.index);
+      await apiUpdateInputOrderStatus(props.invoice.id, tempOrderStatus.index);
       setOrderStatus(tempOrderStatus);
       setOpen(false);
     } catch (error) {

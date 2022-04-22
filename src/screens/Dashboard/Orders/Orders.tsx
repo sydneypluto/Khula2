@@ -80,6 +80,8 @@ class Orders extends React.Component<OrdersProps> {
     } = this.state;
 
     const isAdmin = this.props.user.isAdmin;
+    const canManageOrderPayments = this.props.user.permissions
+      .manageOrderPayments;
 
     return (
       <>
@@ -92,6 +94,7 @@ class Orders extends React.Component<OrdersProps> {
               <div className="orders-section">
                 <OrdersTable
                   isAdmin={isAdmin}
+                  canManageOrderPayments={canManageOrderPayments}
                   invoices={invoices}
                   isLoading={isLoading}
                   isRefreshing={isRefreshing}
@@ -119,12 +122,20 @@ function useQuery() {
 
 function OrdersTable(props: {
   isAdmin: boolean;
+  canManageOrderPayments: boolean;
   invoices: IFarmInputInvoice[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
 }) {
-  const {invoices, isAdmin, isLoading, isRefreshing, onRefresh} = props;
+  const {
+    invoices,
+    isAdmin,
+    canManageOrderPayments,
+    isLoading,
+    isRefreshing,
+    onRefresh,
+  } = props;
 
   const query = useQuery();
   const [defaultActiveFilters, setDefaultActiveFilters] = useState<
@@ -149,7 +160,7 @@ function OrdersTable(props: {
   return (
     <KhulaSupplierTable
       headers={orderTableHeaders(isAdmin)}
-      rows={orderTableRows(invoices, (invoice) => {
+      rows={orderTableRows(canManageOrderPayments, invoices, (invoice) => {
         NavigationService.navigate(`/orders/${invoice.id}`);
       })}
       filtersGroups={orderTableFilters}
