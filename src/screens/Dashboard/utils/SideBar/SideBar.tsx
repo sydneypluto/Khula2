@@ -32,6 +32,7 @@ import BusinessIcon from '@material-ui/icons/Business';
 import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import {NavLink} from 'react-router-dom';
+import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 
 // const aeciLogo = require('assets/images/aeci_logo.png');
 
@@ -48,9 +49,11 @@ class Sidebar extends React.Component<SidebarProps> {
   state: {
     sidebarOpen: boolean;
     userMenuAnchorElement: any;
+    updatePasswordDialogOpen: boolean;
   } = {
     sidebarOpen: false,
     userMenuAnchorElement: null,
+    updatePasswordDialogOpen: false,
   };
   logout() {
     raSETUSER(undefined);
@@ -61,6 +64,10 @@ class Sidebar extends React.Component<SidebarProps> {
     if (this.props.toggle) {
       this.props.toggle();
     }
+  }
+  handleUpdatePassword() {
+    this.setState({updatePasswordDialogOpen: true});
+    this.handleMenuClose();
   }
   handleLogOut() {
     this.handleMenuClose();
@@ -107,8 +114,16 @@ class Sidebar extends React.Component<SidebarProps> {
               open={Boolean(this.state.userMenuAnchorElement)}
               onClose={() => this.handleMenuClose()}
             >
+              <MenuItem onClick={() => this.handleUpdatePassword()}>
+                Update Password
+              </MenuItem>
               <MenuItem onClick={() => this.handleLogOut()}>Logout</MenuItem>
             </Menu>
+            <UpdatePasswordDialog
+              user={user}
+              open={this.state.updatePasswordDialogOpen}
+              onClose={() => this.setState({updatePasswordDialogOpen: false})}
+            />
           </Box>
           <Divider />
           <List className={'drawer-list'}>
