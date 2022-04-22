@@ -3,7 +3,11 @@ import {
   HeaderConfig,
   Row,
 } from 'components/Table/KhulaSupplierTable';
-import {IDepot, IFarmInputProduct} from 'constants/interfaces';
+import {
+  IDepot,
+  IFarmInputProduct,
+  IFarmInputProductSubSubCategory,
+} from 'constants/interfaces';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
@@ -145,10 +149,14 @@ export const productTableHeaders = (args: {
 
 export const productTableRows = (
   products: IFarmInputProduct[],
+  subSubCategories: IFarmInputProductSubSubCategory[],
   onEdit: (product: IFarmInputProduct) => any,
 ): Row[] =>
   products.map((product) => ({
     ...product,
+    subCategoryName: subSubCategories.find(
+      (category) => category.id === product.subCategoryId,
+    )?.name,
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     depotId: '1', // todo handle depot filter

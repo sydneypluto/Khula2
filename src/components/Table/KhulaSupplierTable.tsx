@@ -52,6 +52,10 @@ export type Filter = {
 export type FilterGroup = {name: string; filters: Filter[]};
 export type ActiveFilterState = {filterGroupId: string; filterIndex: number};
 
+type FilterToApply = Filter & {
+  filterGroupId: string;
+};
+
 export function KhulaSupplierTable(props: {
   headers: HeaderConfig[];
   rows: Row[];
@@ -122,12 +126,15 @@ export function KhulaSupplierTable(props: {
     setPage(0);
   };
 
-  const getAllActiveFilters = (): Filter[] => {
+  const getAllActiveFilters = (): FilterToApply[] => {
     return activeFilters.map((state) => {
       const filterGroup = filtersGroups.find(
         (filterGroup) => filterGroup.name === state.filterGroupId,
       );
-      return filterGroup!.filters[state.filterIndex];
+      return {
+        filterGroupId: filterGroup!.name,
+        ...filterGroup!.filters[state.filterIndex],
+      };
     });
   };
 
@@ -320,11 +327,19 @@ const searchRows = (
   return rows.filter((row) => rowIsEligible(row, searchTerm));
 };
 
-const filterRows = (rows: Row[], activeFilters: Filter[]) => {
+const filterRows = (rows: Row[], activeFilters: FilterToApply[]) => {
   if (!activeFilters?.length) return rows;
 
-  const rowIsEligible = (row: Row, activeFilters: Filter[]) => {
-    return activeFilters.every((filter) => row[filter.field] == filter.value);
+  const rowIsEligible = (row: Row, activeFilters: FilterToApply[]) => {
+    const groupIds = activeFilters.map((filter) => filter.filterGroupId);
+    const uniqueGroupIds = Array.from(new Set(groupIds));
+
+    // row must match every active filter group
+    return uniqueGroupIds.every((groupId) => {
+      return activeFilters
+        .filter((filter) => filter.filterGroupId === groupId)
+        .some((filter) => row[filter.field] == filter.value);
+    });
   };
 
   return rows.filter((row) => rowIsEligible(row, activeFilters));

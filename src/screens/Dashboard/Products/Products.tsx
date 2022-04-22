@@ -3,11 +3,13 @@ import {
   apiGetAllActiveDepots,
   apiGetInputProducts,
   apiGetSupplierActiveDepots,
+  apiGetInputProductSubSubCategories,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
   IDepot,
   IFarmInputProduct,
+  IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
@@ -43,6 +45,7 @@ class Products extends React.Component<ProductsProps> {
     isLoading: boolean;
     products: IFarmInputProduct[];
     depots: IDepot[];
+    subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
@@ -50,6 +53,7 @@ class Products extends React.Component<ProductsProps> {
   } = {
     isLoading: true,
     products: [],
+    subSubCategories: [],
     depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
@@ -65,17 +69,15 @@ class Products extends React.Component<ProductsProps> {
 
     this.setState({isLoading: true}, () => {
       apiGetInputProducts(this.props.user)
-        .then((products: IFarmInputProduct[]) => {
-          this.setState({products});
-          return depotFetchApi();
-        })
-        .then((depots: IDepot[]) => {
-          this.setState({depots});
-        })
+        .then((products: IFarmInputProduct[]) => this.setState({products}))
+        .then(() => apiGetInputProductSubSubCategories())
+        .then((subSubCategories) => this.setState({subSubCategories}))
+        .then(() => depotFetchApi())
+        .then((depots) => this.setState({depots}))
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({products: []});
+          this.setState({products: [], subSubCategories: [], depots: []});
         })
         .finally(() => this.setState({isLoading: false}));
     });
@@ -157,6 +159,7 @@ class Products extends React.Component<ProductsProps> {
     const {
       products,
       depots,
+      subSubCategories,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -190,7 +193,7 @@ class Products extends React.Component<ProductsProps> {
               showDepotName: selectedDepotIds?.length > 1,
               showDepotInfo: !!selectedDepotIds?.length,
             })}
-            rows={productTableRows(products, (product) =>
+            rows={productTableRows(products, subSubCategories, (product) =>
               this.editProduct(product),
             )}
             defaultSortField={'name'}
