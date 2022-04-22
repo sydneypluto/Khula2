@@ -20,7 +20,10 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
-import {apiUpdateInputOrderStatus} from 'constants/Api';
+import {
+  apiUpdateInputOrderPaymentStatus,
+  apiUpdateInputOrderStatus,
+} from 'constants/Api';
 
 export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
@@ -200,12 +203,7 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
 
   const handleAccept = async () => {
     try {
-      // todo handle apiUpdateInputOrderPaymentStatus
-      console.log('apiUpdateInputOrderPaymentStatus', {
-        invoiceId: props.invoice.id,
-        isPaid: tempIsPaid,
-      });
-      // await apiUpdateInputOrderPaymentStatus(props.invoice.id, tempIsPaid);
+      await apiUpdateInputOrderPaymentStatus(props.invoice.id, tempIsPaid);
       setIsPaid(tempIsPaid);
       setOpen(false);
     } catch (error) {

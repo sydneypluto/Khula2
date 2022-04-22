@@ -1250,6 +1250,39 @@ export async function apiUpdateInputProduct(
   });
 }
 
+export async function apiUpdateInputOrderPaymentStatus(
+  invoiceId: number,
+  isPaid: boolean,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {invoiceId, isPaid};
+      const query = `
+          mutation variables($invoiceId: ID!, $isPaid: Boolean!){
+              farmInputInvoiceSaveOrderPaymentStatus(id: $invoiceId, isPaid: $isPaid){
+                  id
+                  isPaid
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSaveOrderPaymentStatus',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => {
+          resolve({success: true});
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
 /**
  * Api to update order status
  * @param {number} invoiceId
