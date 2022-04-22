@@ -2262,3 +2262,32 @@ export async function apiUpdateCompany(
     });
   });
 }
+
+export async function apiUpdatePassword(
+  oldPassword: string,
+  newPassword: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {oldPassword, newPassword};
+      const query = `
+          mutation variables($oldPassword: String!, $newPassword: String!){
+              farmInputSupplierUpdatePassword(oldPassword: $oldPassword, newPassword: $newPassword){
+                  success
+                  message
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierUpdatePassword',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
