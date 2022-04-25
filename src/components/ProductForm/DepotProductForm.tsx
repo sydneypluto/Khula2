@@ -11,7 +11,9 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
+  Grid,
   TextField,
+  Typography,
 } from '@material-ui/core';
 import {Alert} from '@material-ui/lab';
 
@@ -24,11 +26,11 @@ export function DepotProductForm(props: {
   onSubmit: (productDepotInfo: any) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
+  smallWidth?: boolean;
 }) {
   const {isLoading} = props;
 
   // todo submission should be depot info
-  // todo handle province fetch and api send
   type Submission = IFarmInputProductDepotInfo;
   const {handleSubmit, control} = useForm<Submission>({
     defaultValues: props.productDepotInfo,
@@ -44,94 +46,142 @@ export function DepotProductForm(props: {
               {props.product?.depotInfo?.depot.name}
             </Alert>
           </Box>
-          <Controller
-            name="isActive"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    color="primary"
-                    checked={value}
-                    onChange={(event) => onChange(event.target.checked)}
+          <Grid container spacing={2} className="form-section">
+            <Grid item xs={12}>
+              <Controller
+                name="isActive"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        color="primary"
+                        checked={value}
+                        onChange={(event) => onChange(event.target.checked)}
+                      />
+                    }
+                    label="Active"
                   />
-                }
-                label="Active"
+                )}
               />
-            )}
-          />
-          <Controller
-            name="price"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Price (Optional)"
-                variant="outlined"
-                type="number"
-                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Price
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="price"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Price"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Price required',
+                }}
               />
-            )}
-          />
-          <Controller
-            name="stockOnHand"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Stock On Hand (SOH) (Optional)"
-                variant="outlined"
-                type="number"
-                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Stock
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="stockOnHand"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Stock On Hand (SOH) (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
               />
-            )}
-          />
-          <Controller
-            name="minOrderQuantity"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Minimum Order Quantity (MOQ) (Optional)"
-                variant="outlined"
-                type="number"
-                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Delivery Details
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="minOrderQuantity"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Minimum Order Quantity (MOQ) (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
               />
-            )}
-          />
-          <Controller
-            name="minFreeDeliveryQuantity"
-            control={control}
-            render={({field: {onChange, value}, fieldState: {error}}) => (
-              <TextField
-                className="input"
-                label="Minimum Free Delivery Quantity (Optional)"
-                variant="outlined"
-                type="number"
-                InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                value={value}
-                onChange={(value) => onChange(parseFloat(value.target.value))}
-                error={!!error}
-                helperText={error ? error.message : null}
-                disabled={isLoading}
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="minFreeDeliveryQuantity"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Minimum Free Delivery Quantity (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
               />
-            )}
-          />
+            </Grid>
+          </Grid>
           <div className="btns row" style={{marginTop: '1rem'}}>
             {props.cancelButtonTitle && (
               <Button
