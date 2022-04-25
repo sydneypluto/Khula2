@@ -67,7 +67,6 @@ export function KhulaSupplierTable(props: {
   isRefreshing: boolean;
   onRefresh: () => any;
   onRowSelect: (row: Row) => any;
-  onActiveFilterChange?: (activeFilters: Filter[]) => any;
 }) {
   const {headers, rows, filtersGroups, isLoading} = props;
 
@@ -145,10 +144,6 @@ export function KhulaSupplierTable(props: {
       .filter((state) => state.filterGroupId === filterGroupId)
       .map((state) => state.filterIndex);
   };
-
-  useEffect(() => {
-    props.onActiveFilterChange?.(getAllActiveFilters());
-  }, [activeFilters]);
 
   const getSortIcon = (field: string) => {
     if (sortField !== field) return <ImportExportIcon />;

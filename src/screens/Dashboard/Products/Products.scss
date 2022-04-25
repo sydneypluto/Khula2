@@ -1,5 +1,17 @@
 .products-container{
 
+  .action-button-row{
+    margin-bottom: 0.5rem;
+  }
+
+  .depot-select{
+    background-color: white;
+    min-width: 240px;
+    .MuiOutlinedInput-notchedOutline{
+      border-color: rgba(0, 0, 0, 0.12);
+    }
+  }
+
 }
 
 .product-picture-container{

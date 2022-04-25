@@ -4,7 +4,6 @@ import {
   Row,
 } from 'components/Table/KhulaSupplierTable';
 import {
-  IDepot,
   IFarmInputProduct,
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
@@ -159,7 +158,6 @@ export const productTableRows = (
         ?.name || '',
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
-    depotId: '1', // todo handle depot filter
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
@@ -195,14 +193,4 @@ const activeFilterGroup: FilterGroup = {
   ],
 };
 
-export const productTableFilters = (depots: IDepot[]): FilterGroup[] => {
-  const depotFilterGroup: FilterGroup = {
-    name: 'Depots',
-    filters: depots.map((depot) => ({
-      field: 'depotId',
-      value: '1', // todo handle depot filter
-      title: depot.name,
-    })),
-  };
-  return [depotFilterGroup, activeFilterGroup];
-};
+export const productTableFilters: FilterGroup[] = [activeFilterGroup];

@@ -13,18 +13,14 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, TextField, Typography} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
-import {
-  Filter,
-  KhulaSupplierTable,
-  Row,
-} from 'components/Table/KhulaSupplierTable';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
   productTableFilters,
   productTableHeaders,
@@ -32,6 +28,7 @@ import {
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {Autocomplete} from '@material-ui/lab';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -147,12 +144,8 @@ class Products extends React.Component<ProductsProps> {
       .finally(() => this.setState({productToRemove: undefined}));
   }
 
-  handleActiveFiltersChange(activeFilters: Filter[]) {
-    // todo api handle selected depots change
-    const selectedDepotIds = activeFilters
-      .filter((filter) => filter.field === 'depotId')
-      .map((filter) => filter.value);
-    this.setState({selectedDepotIds});
+  handleSelectedDepotsChange(selectedDepots: IDepot[]) {
+    this.setState({selectedDepotIds: selectedDepots.map((depot) => depot.id)});
   }
 
   render() {
@@ -176,7 +169,7 @@ class Products extends React.Component<ProductsProps> {
         <Typography variant="h5" className="page-title">
           Products
         </Typography>
-        <Box className="actions-row">
+        <Box className="action-button-row">
           <Button
             variant="outlined"
             startIcon={<AddIcon />}
@@ -186,6 +179,28 @@ class Products extends React.Component<ProductsProps> {
           >
             Add Product
           </Button>
+        </Box>
+        <Box className="actions-row">
+          <Autocomplete
+            className="depot-select"
+            multiple
+            options={depots}
+            loading={isLoading}
+            getOptionLabel={(depot: IDepot) => depot.name}
+            filterSelectedOptions
+            size="small"
+            renderInput={(params) => (
+              <TextField
+                size="medium"
+                {...params}
+                variant="outlined"
+                label="Depots"
+              />
+            )}
+            onChange={(event, selectedDepots: IDepot[]) => {
+              this.handleSelectedDepotsChange(selectedDepots);
+            }}
+          />
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
@@ -197,7 +212,7 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product),
             )}
             defaultSortField={'name'}
-            filtersGroups={productTableFilters(depots)}
+            filtersGroups={productTableFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}
@@ -206,9 +221,6 @@ class Products extends React.Component<ProductsProps> {
               if (!product) return;
               this.editProduct(product);
             }}
-            onActiveFilterChange={(activeFilters) =>
-              this.handleActiveFiltersChange(activeFilters)
-            }
           />
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
