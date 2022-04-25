@@ -20,10 +20,15 @@ import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
+  HeaderConfig,
+  KhulaSupplierTable,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {
+  defaultProductTableHeaders,
+  depotProductTableHeaders,
   productTableFilters,
-  productTableHeaders,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
@@ -164,6 +169,10 @@ class Products extends React.Component<ProductsProps> {
       // @ts-ignore
       products.find((product) => product.id == row.id);
 
+    const headers: HeaderConfig[] = selectedDepotIds?.length
+      ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
+      : defaultProductTableHeaders;
+
     return (
       <div className="table-screen products-container">
         <Typography variant="h5" className="page-title">
@@ -204,10 +213,7 @@ class Products extends React.Component<ProductsProps> {
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
-            headers={productTableHeaders({
-              showDepotName: selectedDepotIds?.length > 1,
-              showDepotInfo: !!selectedDepotIds?.length,
-            })}
+            headers={headers}
             rows={productTableRows(products, subSubCategories, (product) =>
               this.editProduct(product),
             )}
