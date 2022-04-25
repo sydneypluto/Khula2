@@ -178,6 +178,7 @@ export function KhulaSupplierTable(props: {
           size="small"
           className="refresh-button"
           onClick={() => props.onRefresh()}
+          title="Refresh"
         >
           {props.isRefreshing ? (
             <CircularProgress size={20} thickness={6} />
