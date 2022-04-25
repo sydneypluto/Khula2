@@ -13,6 +13,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   FormControlLabel,
   Grid,
@@ -48,7 +49,8 @@ export function ProductForm(props: {
     subSubCategories,
   } = props;
 
-  type Submission = IFarmInputProductInput & {};
+  // todo handle province restrictions
+  type Submission = IFarmInputProductInput & {provinces: string[]};
   const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       ...props?.product,
@@ -285,6 +287,43 @@ export function ProductForm(props: {
                 rules={{
                   required: 'Price required',
                 }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Restrictions
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="provinces"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Autocomplete
+                    multiple
+                    options={PROVINCES}
+                    freeSolo
+                    renderTags={(value: string[], getTagProps) =>
+                      value.map((option: string, index: number) => (
+                        <Chip
+                          key={index}
+                          variant="outlined"
+                          label={option}
+                          {...getTagProps({index})}
+                        />
+                      ))
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        variant="outlined"
+                        label="Provincial Restriction (Optional)"
+                      />
+                    )}
+                  />
+                )}
               />
             </Grid>
           </Grid>
@@ -534,3 +573,13 @@ export function ProductForm(props: {
     </div>
   );
 }
+
+const PROVINCES = [
+  'Western Cape',
+  'Eastern Cape',
+  'Northern Cape',
+  'Limpopo',
+  'North West',
+  'Mpumalanga',
+  'Gauteng',
+];
