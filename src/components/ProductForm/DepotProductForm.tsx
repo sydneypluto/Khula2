@@ -9,9 +9,11 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   FormControlLabel,
   Grid,
+  Paper,
   TextField,
   Typography,
 } from '@material-ui/core';
@@ -20,7 +22,7 @@ import {Alert} from '@material-ui/lab';
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
   product: IFarmInputProduct;
-  productDepotInfo: IFarmInputProductDepotInfo;
+  productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (productDepotInfo: any) => any;
@@ -33,18 +35,27 @@ export function DepotProductForm(props: {
   // todo submission should be depot info
   type Submission = IFarmInputProductDepotInfo;
   const {handleSubmit, control} = useForm<Submission>({
-    defaultValues: props.productDepotInfo,
+    defaultValues:
+      props.productsDepotInfo?.length === 1
+        ? props.productsDepotInfo[0]
+        : undefined,
   });
 
   return (
-    <div className="generic-form-container">
+    <div className="generic-form-container depot-product-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
           <Box mb={1}>
             <Alert severity="info">
-              Editing product information for depot:{' '}
-              {props.product?.depotInfo?.depot.name}
+              Editing product information for depots: <br />
             </Alert>
+            <Paper component="ul" className="chip-row" variant="outlined">
+              {props.productsDepotInfo.map((depotInfo) => (
+                <li key={depotInfo.depotId}>
+                  <Chip label={depotInfo.depot.name} size="medium" />
+                </li>
+              ))}
+            </Paper>
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item xs={12}>

@@ -23,6 +23,7 @@ import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   product?: IFarmInputProduct;
+  productsDepotInfo?: IFarmInputProductDepotInfo[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
@@ -35,7 +36,7 @@ export default function AddOrUpdateProduct(props: {
   >([]);
 
   const isAdding = !props.product;
-  const isDepotSpecific = !!props.product?.depotInfo?.depot;
+  const isDepotSpecific = !!props.productsDepotInfo?.length;
   // const isUpdating = !isAdding;
 
   // todo should fetch product categories globally
@@ -150,7 +151,7 @@ export default function AddOrUpdateProduct(props: {
       <DepotProductForm
         user={props.user}
         product={props.product!}
-        productDepotInfo={props.product!.depotInfo!}
+        productsDepotInfo={props.productsDepotInfo!}
         isLoading={isLoading}
         submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
         onSubmit={onSubmitProductDepotInfo}

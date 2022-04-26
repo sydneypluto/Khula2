@@ -9,6 +9,7 @@ import {connect} from 'react-redux';
 import {
   IDepot,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -34,6 +35,7 @@ import {
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {Autocomplete} from '@material-ui/lab';
+import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -112,19 +114,30 @@ class Products extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
-    // todo handle selected depot change
-    const mockConnectedDepot = this.state.depots.find(
-      // @ts-ignore
-      (depot) => depot.id == this.state.selectedDepotIds[0],
-    );
-    // @ts-ignore
-    const mockProduct: IFarmInputProduct = {
-      ...product,
-      ...(mockConnectedDepot && {depotInfo: {depot: mockConnectedDepot}}),
+    // todo get productsDepotInfo from api
+    const productsDepotInfo: IFarmInputProductDepotInfo[] = this.state.selectedDepotIds
+      .map((depotId) =>
+        this.state.depots.find((depot) => depot.id.toString() === depotId),
+      )
+      .filter((depot) => !!depot)
+      .map(
+        (depot?: IDepot): IFarmInputProductDepotInfo => ({
+          depotId: depot!.id.toString(),
+          depot: depot!,
+          // price: number;
+          // minOrderQuantity: number;
+          // minFreeDeliveryQuantity: number;
+          // stockOnHand: number;
+          isActive: false,
+        }),
+      );
+    const productSidePanelData: ProductSidePanelData = {
+      product,
+      productsDepotInfo,
     };
     const type = {
       panelType: ESidePanelView.EDIT_PRODUCT,
-      data: mockProduct,
+      data: productSidePanelData,
     };
     raTOGGLESIDEPANEL(true, type, false);
   }

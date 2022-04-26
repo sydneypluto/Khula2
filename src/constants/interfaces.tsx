@@ -404,10 +404,10 @@ export interface IFarmInputProduct {
 export interface IFarmInputProductDepotInfo {
   depotId: string;
   depot: IDepot;
-  price: number;
-  minOrderQuantity: number;
-  minFreeDeliveryQuantity: number;
-  stockOnHand: number;
+  price?: number;
+  minOrderQuantity?: number;
+  minFreeDeliveryQuantity?: number;
+  stockOnHand?: number;
   isActive: boolean;
 }
 

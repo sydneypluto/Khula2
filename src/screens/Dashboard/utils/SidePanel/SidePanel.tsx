@@ -5,6 +5,7 @@ import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -22,6 +23,11 @@ type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
   user: ISupplierUserProfile;
+};
+
+export type ProductSidePanelData = {
+  product: IFarmInputProduct;
+  productsDepotInfo: IFarmInputProductDepotInfo[];
 };
 
 const SidePanel = (props: SidePanelProps) => {
@@ -77,8 +83,8 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.ADD_PRODUCT:
         return `Add Product`;
       case ESidePanelView.EDIT_PRODUCT: {
-        const product = sidePanelData as IFarmInputProduct;
-        return `${product.name}`;
+        const productData = sidePanelData as ProductSidePanelData;
+        return `${productData.product?.name}`;
       }
       default:
         return null;
@@ -110,8 +116,16 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddOrUpdateDepot user={props.user} depot={sidePanelData} />;
       case ESidePanelView.ADD_PRODUCT:
         return <AddOrUpdateProduct user={props.user} />;
-      case ESidePanelView.EDIT_PRODUCT:
-        return <AddOrUpdateProduct user={props.user} product={sidePanelData} />;
+      case ESidePanelView.EDIT_PRODUCT: {
+        const productData = sidePanelData as ProductSidePanelData;
+        return (
+          <AddOrUpdateProduct
+            user={props.user}
+            product={productData.product}
+            productsDepotInfo={productData.productsDepotInfo}
+          />
+        );
+      }
       default:
         return null;
     }
