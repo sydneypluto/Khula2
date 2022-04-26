@@ -49,12 +49,14 @@ export function DepotProductForm(props: {
             <Alert severity="info">
               Editing product information for depots: <br />
             </Alert>
-            <Paper component="ul" className="chip-row" variant="outlined">
-              {props.productsDepotInfo.map((depotInfo) => (
-                <li key={depotInfo.depotId}>
-                  <Chip label={depotInfo.depot.name} size="medium" />
-                </li>
-              ))}
+            <Paper variant="outlined" className="chip-container">
+              <Grid container spacing={1}>
+                {props.productsDepotInfo.map((depotInfo) => (
+                  <Grid item key={depotInfo.depotId}>
+                    <Chip label={depotInfo.depot.name} size="medium" />
+                  </Grid>
+                ))}
+              </Grid>
             </Paper>
           </Box>
           <Grid container spacing={2} className="form-section">

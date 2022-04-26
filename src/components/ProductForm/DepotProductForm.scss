@@ -1,13 +1,6 @@
 .depot-product-form{
-  .chip-row{
-    display: flex;
-    flex-wrap: wrap;
-    list-style: none;
+  .chip-container{
     padding: 0.5rem;
-
-    .MuiChip-root{
-      margin-right: 0.25rem;
-      margin-bottom: 0.25rem;
-    }
+    margin-top: 0.5rem;
   }
 }
