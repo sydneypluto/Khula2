@@ -1,5 +1,5 @@
 import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
-import {ISupportCustomer2} from 'constants/interfaces';
+import {ISupportCustomer} from 'constants/interfaces';
 import moment from 'moment';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
@@ -62,8 +62,8 @@ export const customerTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
 export const customerTableDefaultSortField = 'lastChatDate';
 
 export const customerTableRows = (
-  customers: ISupportCustomer2[],
-  onSelect: (customer: ISupportCustomer2) => any,
+  customers: ISupportCustomer[],
+  onSelect: (customer: ISupportCustomer) => any,
 ): Row[] =>
   customers.map((customer) => ({
     ...customer,
