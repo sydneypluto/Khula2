@@ -2,9 +2,9 @@ import React from 'react';
 import {
   IRouteScreenProps,
   ISupplierUserProfile,
-  ISupportCustomer2,
+  ISupportCustomer,
 } from 'constants/interfaces';
-import {apiGetSupportCustomers2} from 'constants/Api';
+import {apiGetSupportCustomers} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
@@ -29,7 +29,7 @@ type CustomersProps = IRouteScreenProps & {
 class Customers extends React.Component<CustomersProps> {
   state: {
     isLoading: boolean;
-    customers: ISupportCustomer2[];
+    customers: ISupportCustomer[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
@@ -41,7 +41,7 @@ class Customers extends React.Component<CustomersProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGetSupportCustomers2(this.props.user.userId)
+      apiGetSupportCustomers(this.props.user.userId)
         .then((customers) => {
           this.setState({customers, isLoading: false});
         })
@@ -55,7 +55,7 @@ class Customers extends React.Component<CustomersProps> {
 
   refreshCustomers() {
     this.setState({isRefreshing: true}, () => {
-      apiGetSupportCustomers2(this.props.user.userId)
+      apiGetSupportCustomers(this.props.user.userId)
         .then((customers) => {
           this.setState({
             customers,
