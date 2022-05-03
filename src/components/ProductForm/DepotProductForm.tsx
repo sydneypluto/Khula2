@@ -1,4 +1,6 @@
 import {
+  FarmInputProductDepotInfoInput,
+  IDepot,
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
@@ -17,55 +19,93 @@ import {
   TextField,
   Typography,
 } from '@material-ui/core';
-import {Alert, Skeleton} from '@material-ui/lab';
+import {Alert} from '@material-ui/lab';
 
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
   product: IFarmInputProduct;
-  isLoadingProductsDepotInfo: boolean;
+  depots: IDepot[];
   productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (productDepotInfo: any) => any;
+  onSubmit: (productDepotInfo: FarmInputProductDepotInfoInput[]) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
 }) {
   const {isLoading} = props;
 
-  // todo submission should be depot info
-  type Submission = IFarmInputProductDepotInfo;
-  const {handleSubmit, control} = useForm<Submission>({
-    defaultValues:
-      props.productsDepotInfo?.length === 1
-        ? props.productsDepotInfo[0]
-        : undefined,
+  const getDefaultValues = () => {
+    // if only editing for one depot, return depot values
+    if (props.depots?.length === 1) return props.productsDepotInfo[0];
+
+    // if some of the depots selected have no info, return empty form
+    if (props.depots.length !== props.productsDepotInfo.length)
+      return {isActive: true};
+
+    // else check field by field to determine default values
+
+    const allValuesEqual = (field: string, value: any) => {
+      // @ts-ignore
+      return props.productsDepotInfo.every((item) => item[field] === value);
+    };
+
+    const getDefaultValueAtField = (field: string) => {
+      const firstItem = props.productsDepotInfo?.[0];
+      // @ts-ignore
+      return allValuesEqual(field, firstItem?.[field])
+        ? // @ts-ignore
+          firstItem?.[field]
+        : undefined;
+    };
+
+    return {
+      isActive: getDefaultValueAtField('isActive'),
+      stockOnHand: getDefaultValueAtField('stockOnHand'),
+      minOrderQuantityFreeDelivery: getDefaultValueAtField(
+        'minOrderQuantityFreeDelivery',
+      ),
+      minOrderQuantity: getDefaultValueAtField('minOrderQuantity'),
+      price: getDefaultValueAtField('price'),
+    };
+  };
+
+  const {handleSubmit, control} = useForm<FarmInputProductDepotInfoInput>({
+    defaultValues: getDefaultValues(),
   });
+
+  const onSubmit = (input: FarmInputProductDepotInfoInput) => {
+    const updates: FarmInputProductDepotInfoInput[] = props.depots.map(
+      (depot) => ({
+        isActive: input.isActive,
+        stockOnHand: input.stockOnHand,
+        minOrderQuantityFreeDelivery: input.minOrderQuantityFreeDelivery,
+        minOrderQuantity: input.minOrderQuantity,
+        price: input.price,
+        depotId: depot.id.toString(),
+        productId: props.product.id.toString(),
+      }),
+    );
+    props.onSubmit(updates);
+  };
 
   return (
     <div className="generic-form-container depot-product-form">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
-          <Box mb={1}>
-            {props.isLoadingProductsDepotInfo && (
-              <Skeleton variant={'rect'} height={100} />
-            )}
-            {!props.isLoadingProductsDepotInfo && (
-              <>
-                <Alert severity="info">
-                  Editing product information for depots: <br />
-                </Alert>
-                <Paper variant="outlined" className="chip-container">
-                  <Grid container spacing={1}>
-                    {props.productsDepotInfo.map((depotInfo) => (
-                      <Grid item key={depotInfo.depotId}>
-                        <Chip label={depotInfo.depot.name} size="medium" />
-                      </Grid>
-                    ))}
+        <form className="form" onSubmit={handleSubmit(onSubmit)}>
+          <Box mb={3}>
+            <Alert severity="info">
+              Editing product information for depots: <br />
+            </Alert>
+            <Paper variant="outlined" className="chip-container">
+              <Grid container spacing={1}>
+                {props.depots.map((depot) => (
+                  <Grid item key={depot.id}>
+                    <Chip label={depot.name} size="medium" />
                   </Grid>
-                </Paper>
-              </>
-            )}
+                ))}
+              </Grid>
+            </Paper>
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item xs={12}>
@@ -181,7 +221,7 @@ export function DepotProductForm(props: {
             </Grid>
             <Grid item xs={12}>
               <Controller
-                name="minFreeDeliveryQuantity"
+                name="minOrderQuantityFreeDelivery"
                 control={control}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField

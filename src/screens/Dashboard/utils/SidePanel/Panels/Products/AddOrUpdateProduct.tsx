@@ -5,6 +5,7 @@ import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
+  FarmInputProductDepotInfoInput,
   IDepot,
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
@@ -17,11 +18,13 @@ import {
   apiGetAllActiveDepots,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
-  apiGetSupplierActiveDepots,
+  apiGetProductDepotInfo,
+  apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
 import {ProductForm} from 'components/ProductForm/ProductForm';
 import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
+import {Skeleton} from '@material-ui/lab';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
@@ -41,6 +44,7 @@ export default function AddOrUpdateProduct(props: {
   const [productDepotInfo, setProductDepotInfo] = useState<
     IFarmInputProductDepotInfo[]
   >([]);
+  const [depots, setDepots] = useState<IDepot[]>([]);
 
   const isAdding = !props.product;
   const isDepotSpecific = !!props.depotIds?.length;
@@ -65,44 +69,20 @@ export default function AddOrUpdateProduct(props: {
   }, []);
 
   useEffect(() => {
-    if (!isDepotSpecific) return;
+    if (!isDepotSpecific || !props.product) return;
     setIsLoadingDepotInfo(true);
 
-    // todo fetch real depot info
-
-    const depotFetchApi = props.user.isKhulaAdmin
-      ? () => apiGetAllActiveDepots()
-      : () => apiGetSupplierActiveDepots(props.user.mainSupplier!.id);
-
-    depotFetchApi()
-      .then((depots) => {
-        const productsDepotInfo: IFarmInputProductDepotInfo[] = (
-          props.depotIds || []
-        )
-          .map((depotId) =>
-            depots.find((depot) => depot.id.toString() === depotId),
-          )
-          .filter((depot) => !!depot)
-          .map(
-            (depot?: IDepot): IFarmInputProductDepotInfo => ({
-              depotId: depot!.id.toString(),
-              depot: depot!,
-              // price: number;
-              // minOrderQuantity: number;
-              // minFreeDeliveryQuantity: number;
-              // stockOnHand: number;
-              isActive: false,
-            }),
-          );
-        setProductDepotInfo(productsDepotInfo);
-      })
+    apiGetProductDepotInfo([props.product.id.toString()], props.depotIds!)
+      .then(setProductDepotInfo)
+      .then(() => apiGetAllActiveDepots(props.depotIds))
+      .then(setDepots)
       .catch((err) => {
-        alert('Error loading products. Please try again later');
+        alert('Error loading depot information. Please try again later');
         console.error(err);
         setProductDepotInfo([]);
       })
       .finally(() => setIsLoadingDepotInfo(false));
-  }, []);
+  }, [props.product?.id, props.depotIds]);
 
   const sortSubSubCategories = (
     a: IFarmInputProductSubSubCategory,
@@ -147,11 +127,10 @@ export default function AddOrUpdateProduct(props: {
   };
 
   const onSubmitProductDepotInfo = (
-    productDepotInfo: IFarmInputProductDepotInfo,
+    productDepotInfo: FarmInputProductDepotInfoInput[],
   ) => {
     setIsLoading(true);
-    // todo handle product depot info submit
-    new Promise((resolve) => setTimeout(resolve, 3000))
+    apiSaveProductDepotInfo(productDepotInfo)
       .then(() => setHasSuccessfullyUpdated(true))
       .finally(() => setIsLoading(false));
   };
@@ -194,11 +173,15 @@ export default function AddOrUpdateProduct(props: {
   }
 
   if (isDepotSpecific)
-    return (
+    return isLoadingDepotInfo ? (
+      <div className="form">
+        <Skeleton variant={'rect'} height={600} />
+      </div>
+    ) : (
       <DepotProductForm
         user={props.user}
         product={props.product!}
-        isLoadingProductsDepotInfo={isLoadingDepotInfo}
+        depots={depots}
         productsDepotInfo={productDepotInfo}
         isLoading={isLoading}
         submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}

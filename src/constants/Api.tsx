@@ -32,6 +32,8 @@ import {
   ISupportMessage,
   IUser,
   IFarmInputProductInput,
+  IFarmInputProductDepotInfo,
+  FarmInputProductDepotInfoInput,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1326,16 +1328,16 @@ export async function apiUpdateInputOrderStatus(
   });
 }
 
-export async function apiGetAllActiveDepots(): Promise<IDepot[]> {
+export async function apiGetAllActiveDepots(ids?: string[]): Promise<IDepot[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
-      const variables = {};
+      const variables = {ids};
       const query = `
-        {
-          depots{
+        query variables($ids: [ID!]){
+          depots(ids: $ids){
             ${depotFields}
           }
         }
@@ -2270,6 +2272,73 @@ export async function apiUpdatePassword(
         headers,
       )
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProductDepotInfo(
+  productIds: string[],
+  depotIds: string[],
+): Promise<IFarmInputProductDepotInfo[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {productIds, depotIds};
+      const query = `
+          query variables($productIds: [ID!]!, $depotIds: [ID!]!){
+              farmInputProductDepotInfo(productIds: $productIds, depotIds: $depotIds){
+                  id
+                  isActive
+                  depotId
+                  depot{
+                    id
+                    name
+                  }
+                  product{
+                    id
+                    name
+                  }
+                  stockOnHand 
+                  minOrderQuantityFreeDelivery
+                  minOrderQuantity
+                  price
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductDepotInfo',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IFarmInputProductDepotInfo[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveProductDepotInfo(
+  inputs: FarmInputProductDepotInfoInput[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {inputs};
+      const query = `
+          mutation variables($inputs: [FarmInputProductDepotInfoInput!]!){
+              farmInputProductDepotInfoBulkSave(inputs: $inputs)
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductDepotInfoBulkSave',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });
