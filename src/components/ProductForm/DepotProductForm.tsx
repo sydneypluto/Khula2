@@ -17,11 +17,12 @@ import {
   TextField,
   Typography,
 } from '@material-ui/core';
-import {Alert} from '@material-ui/lab';
+import {Alert, Skeleton} from '@material-ui/lab';
 
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
   product: IFarmInputProduct;
+  isLoadingProductsDepotInfo: boolean;
   productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
   submitButtonTitle: string;
@@ -46,18 +47,25 @@ export function DepotProductForm(props: {
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
           <Box mb={1}>
-            <Alert severity="info">
-              Editing product information for depots: <br />
-            </Alert>
-            <Paper variant="outlined" className="chip-container">
-              <Grid container spacing={1}>
-                {props.productsDepotInfo.map((depotInfo) => (
-                  <Grid item key={depotInfo.depotId}>
-                    <Chip label={depotInfo.depot.name} size="medium" />
+            {props.isLoadingProductsDepotInfo && (
+              <Skeleton variant={'rect'} height={100} />
+            )}
+            {!props.isLoadingProductsDepotInfo && (
+              <>
+                <Alert severity="info">
+                  Editing product information for depots: <br />
+                </Alert>
+                <Paper variant="outlined" className="chip-container">
+                  <Grid container spacing={1}>
+                    {props.productsDepotInfo.map((depotInfo) => (
+                      <Grid item key={depotInfo.depotId}>
+                        <Chip label={depotInfo.depot.name} size="medium" />
+                      </Grid>
+                    ))}
                   </Grid>
-                ))}
-              </Grid>
-            </Paper>
+                </Paper>
+              </>
+            )}
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item xs={12}>

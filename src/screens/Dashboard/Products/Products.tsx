@@ -9,7 +9,6 @@ import {connect} from 'react-redux';
 import {
   IDepot,
   IFarmInputProduct,
-  IFarmInputProductDepotInfo,
   IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -114,26 +113,9 @@ class Products extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
-    // todo get productsDepotInfo from api
-    const productsDepotInfo: IFarmInputProductDepotInfo[] = this.state.selectedDepotIds
-      .map((depotId) =>
-        this.state.depots.find((depot) => depot.id.toString() === depotId),
-      )
-      .filter((depot) => !!depot)
-      .map(
-        (depot?: IDepot): IFarmInputProductDepotInfo => ({
-          depotId: depot!.id.toString(),
-          depot: depot!,
-          // price: number;
-          // minOrderQuantity: number;
-          // minFreeDeliveryQuantity: number;
-          // stockOnHand: number;
-          isActive: false,
-        }),
-      );
     const productSidePanelData: ProductSidePanelData = {
       product,
-      productsDepotInfo,
+      depotIds: this.state.selectedDepotIds,
     };
     const type = {
       panelType: ESidePanelView.EDIT_PRODUCT,

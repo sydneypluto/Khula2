@@ -1,11 +1,10 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
-  IFarmInputProductDepotInfo,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -27,7 +26,7 @@ type SidePanelProps = {
 
 export type ProductSidePanelData = {
   product: IFarmInputProduct;
-  productsDepotInfo: IFarmInputProductDepotInfo[];
+  depotIds: string[];
 };
 
 const SidePanel = (props: SidePanelProps) => {
@@ -122,7 +121,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             product={productData.product}
-            productsDepotInfo={productData.productsDepotInfo}
+            depotIds={productData.depotIds}
           />
         );
       }
