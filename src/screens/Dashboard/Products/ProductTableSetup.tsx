@@ -86,8 +86,9 @@ export const depotProductTableHeaders = (args: {
   showDepotName: boolean;
 }): HeaderConfig[] => [
   {
-    field: 'id',
+    field: 'idFormatted',
     title: 'Product',
+    sortField: 'id',
     isSortable: true,
     isSearchable: false,
     isRightAligned: true,
@@ -168,11 +169,23 @@ export const productTableRows = (
 ): Row[] =>
   products.map((product) => ({
     ...product,
+    idFormatted: product.depotInfo
+      ? `${product.id}-${product.depotInfo.depotId}`
+      : product.id,
     subCategoryName:
       subSubCategories.find((category) => category.id === product.subCategoryId)
         ?.name || '',
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    depotName: product.depotInfo?.depot.name || '',
+    depotPrice: product.depotInfo?.price,
+    depotPriceFormatted: product.depotInfo
+      ? 'R ' + _NumberWithSpaces(product.depotInfo.price)
+      : '',
+    minOrderQuantity: product.depotInfo?.minOrderQuantity || '',
+    minFreeShippingQuantity:
+      product.depotInfo?.minOrderQuantityFreeDelivery || '',
+    isDepotActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 

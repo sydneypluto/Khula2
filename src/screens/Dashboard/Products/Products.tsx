@@ -4,11 +4,13 @@ import {
   apiGetInputProducts,
   apiGetSupplierActiveDepots,
   apiGetInputProductSubSubCategories,
+  apiGetProductDepotInfo,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
   IDepot,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -53,6 +55,7 @@ class Products extends React.Component<ProductsProps> {
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
     selectedDepotIds: string[];
+    productDepotInfo: IFarmInputProductDepotInfo[];
   } = {
     isLoading: true,
     products: [],
@@ -62,6 +65,7 @@ class Products extends React.Component<ProductsProps> {
     showRefreshedSnackbar: false,
     productToRemove: undefined,
     selectedDepotIds: [],
+    productDepotInfo: [],
   };
 
   componentDidMount() {
@@ -96,6 +100,7 @@ class Products extends React.Component<ProductsProps> {
             showRefreshedSnackbar: true,
           });
         })
+        .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
           console.error(err);
@@ -145,7 +150,55 @@ class Products extends React.Component<ProductsProps> {
   }
 
   handleSelectedDepotsChange(selectedDepots: IDepot[]) {
-    this.setState({selectedDepotIds: selectedDepots.map((depot) => depot.id)});
+    const selectedDepotIds = selectedDepots.map((depot) => depot.id.toString());
+    this.setState({selectedDepotIds});
+    this.fetchDepotInfo(selectedDepotIds);
+  }
+
+  fetchDepotInfo(depotIds: string[]) {
+    this.setState({isRefreshing: true});
+    apiGetProductDepotInfo([], depotIds)
+      .then((productDepotInfo) => this.setState({productDepotInfo}))
+      .catch((err) => {
+        alert('Error fetching depot information. Please try again later');
+        console.error(err);
+        this.setState({productDepotInfo: []});
+      })
+      .finally(() => this.setState({isRefreshing: false}));
+  }
+
+  getFilteredProducts(
+    products: IFarmInputProduct[],
+    productDepotInfo: IFarmInputProductDepotInfo[],
+  ) {
+    if (!productDepotInfo.length) return products;
+
+    const productDepotInfoMap: {
+      [productId: string]: IFarmInputProductDepotInfo;
+    } = {};
+    productDepotInfo.forEach(
+      (depotInfo) => (productDepotInfoMap[depotInfo.productId] = depotInfo),
+    );
+
+    const productMap: {
+      [productId: string]: IFarmInputProduct;
+    } = {};
+    products.forEach(
+      (product) => (productMap[product.id.toString()] = product),
+    );
+
+    const productsWithDepotInfo: IFarmInputProduct[] = productDepotInfo
+      .filter((depotInfo) => productMap[depotInfo.productId])
+      .map((depotInfo) => ({
+        ...productMap[depotInfo.productId],
+        depotInfo,
+      }));
+
+    const productsWithoutDepotInfo = products.filter(
+      (product) => !productDepotInfoMap[product.id],
+    );
+
+    return [...productsWithDepotInfo, ...productsWithoutDepotInfo];
   }
 
   render() {
@@ -158,6 +211,7 @@ class Products extends React.Component<ProductsProps> {
       showRefreshedSnackbar,
       productToRemove,
       selectedDepotIds,
+      productDepotInfo,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -209,8 +263,10 @@ class Products extends React.Component<ProductsProps> {
         <div className="products-section">
           <KhulaSupplierTable
             headers={headers}
-            rows={productTableRows(products, subSubCategories, (product) =>
-              this.editProduct(product),
+            rows={productTableRows(
+              this.getFilteredProducts(products, productDepotInfo),
+              subSubCategories,
+              (product) => this.editProduct(product),
             )}
             defaultSortField={'name'}
             filtersGroups={productTableFilters}

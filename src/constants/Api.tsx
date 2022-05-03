@@ -2288,7 +2288,7 @@ export async function apiGetProductDepotInfo(
     return new Promise((resolve, reject) => {
       const variables = {productIds, depotIds};
       const query = `
-          query variables($productIds: [ID!]!, $depotIds: [ID!]!){
+          query variables($productIds: [ID!], $depotIds: [ID!]){
               farmInputProductDepotInfo(productIds: $productIds, depotIds: $depotIds){
                   id
                   isActive
@@ -2297,6 +2297,7 @@ export async function apiGetProductDepotInfo(
                     id
                     name
                   }
+                  productId
                   product{
                     id
                     name

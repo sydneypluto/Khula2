@@ -253,7 +253,10 @@ export function KhulaSupplierTable(props: {
                 )
               : filteredRows
             ).map((row) => (
-              <TableRow key={row.id} className="khula-supplier-table-row">
+              <TableRow
+                key={row.idFormatted || row.id}
+                className="khula-supplier-table-row"
+              >
                 {headers.map((header) => (
                   <TableCell
                     key={header.field}
