@@ -254,7 +254,7 @@ export function KhulaSupplierTable(props: {
               : filteredRows
             ).map((row) => (
               <TableRow
-                key={row.idFormatted || row.id}
+                key={(row.idFormatted as string) || row.id}
                 className="khula-supplier-table-row"
               >
                 {headers.map((header) => (
