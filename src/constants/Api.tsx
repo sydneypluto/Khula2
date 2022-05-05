@@ -2298,10 +2298,6 @@ export async function apiGetProductDepotInfo(
                     name
                   }
                   productId
-                  product{
-                    id
-                    name
-                  }
                   stockOnHand 
                   minOrderQuantityFreeDelivery
                   minOrderQuantity
