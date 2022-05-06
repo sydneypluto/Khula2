@@ -35,7 +35,7 @@ import {
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
-import {Autocomplete} from '@material-ui/lab';
+import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type ProductsProps = {
@@ -239,26 +239,35 @@ class Products extends React.Component<ProductsProps> {
           </Button>
         </Box>
         <Box className="actions-row">
-          <Autocomplete
-            className="depot-select"
-            multiple
-            options={depots}
-            loading={isLoading}
-            getOptionLabel={(depot: IDepot) => depot.name}
-            filterSelectedOptions
-            size="small"
-            renderInput={(params) => (
-              <TextField
-                size="medium"
-                {...params}
-                variant="outlined"
-                label="Depots"
-              />
-            )}
-            onChange={(event, selectedDepots: IDepot[]) => {
-              this.handleSelectedDepotsChange(selectedDepots);
-            }}
-          />
+          {isLoading && (
+            <Skeleton
+              width={240}
+              height={40}
+              variant={'rect'}
+              style={{borderRadius: 8}}
+            />
+          )}
+          {!isLoading && (
+            <Autocomplete
+              className="depot-select"
+              multiple
+              options={depots}
+              getOptionLabel={(depot: IDepot) => depot.name}
+              filterSelectedOptions
+              size="small"
+              renderInput={(params) => (
+                <TextField
+                  size="medium"
+                  {...params}
+                  variant="outlined"
+                  label="Depots"
+                />
+              )}
+              onChange={(event, selectedDepots: IDepot[]) => {
+                this.handleSelectedDepotsChange(selectedDepots);
+              }}
+            />
+          )}
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
