@@ -12,6 +12,7 @@ import {
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
+  IProvince,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
@@ -19,6 +20,7 @@ import {
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
+  apiGetProvinces,
   apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
@@ -45,6 +47,8 @@ export default function AddOrUpdateProduct(props: {
     IFarmInputProductDepotInfo[]
   >([]);
   const [depots, setDepots] = useState<IDepot[]>([]);
+  const [isLoadingProvinces, setIsLoadingProvinces] = useState(false);
+  const [provinces, setProvinces] = useState<IProvince[]>([]);
 
   const isAdding = !props.product;
   const isDepotSpecific = !!props.depotIds?.length;
@@ -66,6 +70,19 @@ export default function AddOrUpdateProduct(props: {
         console.error('Failed to load categories', err);
       })
       .finally(() => setIsLoadingCategories(false));
+  }, []);
+
+  // todo should fetch provinces globally
+  useEffect(() => {
+    if (isDepotSpecific) return;
+    setIsLoadingProvinces(true);
+    apiGetProvinces()
+      .then(setProvinces)
+      .catch((err) => {
+        alert('Failed to load provinces at the moment. Please try again later');
+        console.error('Failed to load provinces', err);
+      })
+      .finally(() => setIsLoadingProvinces(false));
   }, []);
 
   useEffect(() => {
@@ -114,6 +131,7 @@ export default function AddOrUpdateProduct(props: {
       isActive: submission.isActive,
       mainInputSupplierId: submission.mainInputSupplierId,
       brandSupplierId: submission.brandSupplierId,
+      provincialRestrictions: submission.provincialRestrictions,
     };
     apiUpdateInputProduct(product)
       .then(() => setHasSuccessfullyUpdated(true))
@@ -199,6 +217,8 @@ export default function AddOrUpdateProduct(props: {
       subSubCategories={subSubCategories}
       isLoading={isLoading}
       isLoadingCategories={isLoadingCategories}
+      isLoadingProvinces={isLoadingProvinces}
+      provinces={provinces}
       submitButtonTitle={props.product ? 'Update' : 'Add'}
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}

@@ -34,6 +34,7 @@ import {
   IFarmInputProductInput,
   IFarmInputProductDepotInfo,
   FarmInputProductDepotInfoInput,
+  IProvince,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1192,6 +1193,10 @@ export async function apiGetInputProducts(
                     name
                     image
                   }
+                  provincialRestrictions{
+                    id
+                    name
+                  }
               } 
           }`;
       const variables = {mainSupplierId: user.mainSupplier?.id};
@@ -2336,6 +2341,25 @@ export async function apiSaveProductDepotInfo(
         headers,
       )
         .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProvinces(): Promise<IProvince[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            provinces{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler('provinces', query, variables, headers)
+        .then((provinces: IProvince[]) => resolve(provinces))
         .catch((error) => reject(error));
     });
   });
