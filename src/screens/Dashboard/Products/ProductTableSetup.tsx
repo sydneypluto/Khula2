@@ -1,4 +1,5 @@
 import {
+  ActiveFilterState,
   FilterGroup,
   HeaderConfig,
   Row,
@@ -186,6 +187,8 @@ export const productTableRows = (
     minFreeShippingQuantity:
       product.depotInfo?.minOrderQuantityFreeDelivery || '',
     isDepotActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    isInDepot: !!product.depotInfo?.price,
+    isInAllProducts: true,
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
@@ -221,4 +224,44 @@ const activeFilterGroup: FilterGroup = {
   ],
 };
 
-export const productTableFilters: FilterGroup[] = [activeFilterGroup];
+const productsViewFilterGroup: FilterGroup = {
+  name: 'View',
+  filters: [
+    {
+      field: 'isInDepot',
+      value: true,
+      title: 'Depot Products',
+    },
+    {
+      field: 'isInAllProducts',
+      value: true,
+      title: 'All Products',
+    },
+  ],
+};
+
+export const productTableFilters = (args: {
+  showProductViewFilter: boolean;
+}): FilterGroup[] => [
+  activeFilterGroup,
+  ...(args.showProductViewFilter ? [productsViewFilterGroup] : []),
+];
+
+export const getDefaultFilters = (args: {
+  showProductViewFilter: boolean;
+}): ActiveFilterState[] => {
+  return [
+    {
+      filterGroupId: activeFilterGroup.name,
+      filterIndex: 0, // is active
+    },
+    ...(args.showProductViewFilter
+      ? [
+          {
+            filterGroupId: productsViewFilterGroup.name,
+            filterIndex: 0, // is in depot
+          },
+        ]
+      : []),
+  ];
+};

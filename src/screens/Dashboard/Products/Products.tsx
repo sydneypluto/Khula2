@@ -30,6 +30,7 @@ import {
 import {
   defaultProductTableHeaders,
   depotProductTableHeaders,
+  getDefaultFilters,
   productTableFilters,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
@@ -277,8 +278,13 @@ class Products extends React.Component<ProductsProps> {
               subSubCategories,
               (product) => this.editProduct(product),
             )}
+            defaultActiveFilters={getDefaultFilters({
+              showProductViewFilter: !!selectedDepotIds?.length,
+            })}
             defaultSortField={'name'}
-            filtersGroups={productTableFilters}
+            filtersGroups={productTableFilters({
+              showProductViewFilter: !!selectedDepotIds?.length,
+            })}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}
