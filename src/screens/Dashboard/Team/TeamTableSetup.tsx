@@ -5,7 +5,7 @@ import {Avatar, Box, IconButton, Tooltip} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
 
-export const teamTableHeaders: HeaderConfig[] = [
+export const teamTableHeaders = (showDepotName: boolean): HeaderConfig[] => [
   {
     field: 'image',
     title: '',
@@ -25,6 +25,17 @@ export const teamTableHeaders: HeaderConfig[] = [
     isSortable: true,
     isSearchable: true,
   },
+  ...(showDepotName
+    ? [
+        {
+          field: 'depotName',
+          title: 'Depot',
+          isSortable: true,
+          isSearchable: true,
+          isRightAligned: false,
+        },
+      ]
+    : []),
   {
     field: 'email',
     title: 'Email',
@@ -53,6 +64,7 @@ export const teamTableRows = (
 ): Row[] =>
   team.map((teamMember) => ({
     ...teamMember,
+    depotName: teamMember.depot?.name,
     image: <Avatar src={teamMember.pictureUrl} className={'farmer-avatar'} />,
     actions: (
       <TeamMemberRowIcons
