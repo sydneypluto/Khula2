@@ -96,6 +96,10 @@ export class Team extends React.Component<TeamProps> {
       // @ts-ignore
       team.find((teamMember) => teamMember.id == row.id);
 
+    const teamDepotIds = team.map((teamMember) => teamMember.depot?.id);
+    const uniqueTeamDepots = Array.from(new Set(teamDepotIds));
+    const shouldShowDepotColumn = uniqueTeamDepots.length > 1;
+
     return (
       <div className="table-screen teams-container">
         {!this.props.hideTitle && (
@@ -116,7 +120,7 @@ export class Team extends React.Component<TeamProps> {
         </Box>
         <div className="orders-section">
           <KhulaSupplierTable
-            headers={teamTableHeaders}
+            headers={teamTableHeaders(shouldShowDepotColumn)}
             rows={teamTableRows(
               team,
               (teamMember) => this.editTeamMember(teamMember),
