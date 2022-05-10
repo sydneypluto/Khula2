@@ -1731,72 +1731,52 @@ export async function apiGetSupportCustomers(
     return new Promise((resolve, reject) => {
       const query = `
           query {
-            getSupplierContacts{
-              id
-              from{
+            supplierGetLinkedCustomers{
+              lastMessage{
+                id
+                from{
+                  id
+                  name
+                  surname
+                  image
+                }
+                to{
+                  id
+                  name
+                  surname
+                  image
+                }
+                type
+                message
+                insertedOn
+              }
+              farmer{
                 id
                 name
                 surname
                 email
                 phone
-                address
-                latLong
                 image
-                farmer{
-                  id
-                  name
-                  surname
-                  email
-                  phone
-                  image
-                  address
-                  farm{
-                      id
-                      name
-                      sizeHectares
-                      type
-                      turnover
-                      numberOfEmployees
-                      province
-                      latLong
-                  }
+                address
+                farm{
+                    id
+                    name
+                    sizeHectares
+                    type
+                    turnover
+                    numberOfEmployees
+                    province
+                    latLong
                 }
               }
-              to{
-                id
-                name
-                surname
-                email
-                phone
-                address
-                latLong
-                image
-                farmer{
-                  id
-                  name
-                  surname
-                  email
-                  phone
-                  image
-                  address
-                  farm{
-                      id
-                      name
-                      sizeHectares
-                      type
-                      turnover
-                      numberOfEmployees
-                      province
-                      latLong
-                  }
-                }
-              }
-              type
-              message
-              insertedOn
             }
           }`;
-      graphqlRequestHandler('getSupplierContacts', query, variables, headers)
+      graphqlRequestHandler(
+        'supplierGetLinkedCustomers',
+        query,
+        variables,
+        headers,
+      )
         .then((response: any) => {
           const customers: ISupportCustomer[] = response
             .map((message: any) => mapSupportMessageResponse(message))
@@ -1948,22 +1928,25 @@ export async function apiGetSupportMessages(
 }
 
 function mapSupportChatResponse(
-  lastMessage: ISupportMessage,
+  lastMessage: ISupportMessage & {farmer: IFarmer},
   myUserId: string,
 ): ISupportCustomer {
   const user =
     lastMessage.from.id === myUserId ? lastMessage.to : lastMessage.from;
   return {
     user,
-    farmer: user.farmer,
+    farmer: lastMessage.farmer,
     lastMessage,
   };
 }
 
-function mapSupportMessageResponse(response: any): ISupportMessage {
+function mapSupportMessageResponse(
+  response: any,
+): ISupportMessage & {farmer: IFarmer} {
   return {
     ...response,
-    date: new Date(parseInt(response.insertedOn)),
+    ...response?.lastMessage,
+    date: new Date(parseInt(response?.lastMessage.insertedOn)),
   };
 }
 
