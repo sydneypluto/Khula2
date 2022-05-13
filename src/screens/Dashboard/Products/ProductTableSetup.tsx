@@ -187,7 +187,11 @@ export const productTableRows = (
     minOrderQuantity: product.depotInfo?.minOrderQuantity || '',
     minFreeShippingQuantity:
       product.depotInfo?.minOrderQuantityFreeDelivery || '',
-    isDepotActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    isDepotActiveFormatted: product.depotInfo?.isActive ? (
+      <CheckIcon />
+    ) : (
+      <CloseIcon />
+    ),
     isInDepot: !!product.depotInfo?.price,
     isInAllProducts: true,
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
