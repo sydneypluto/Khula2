@@ -157,6 +157,10 @@ class Products extends React.Component<ProductsProps> {
   }
 
   fetchDepotInfo(depotIds: string[]) {
+    if (!depotIds?.length) {
+      this.setState({productDepotInfo: []});
+      return;
+    }
     this.setState({isRefreshing: true});
     apiGetProductDepotInfo([], depotIds)
       .then((productDepotInfo) => this.setState({productDepotInfo}))
