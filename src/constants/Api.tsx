@@ -1188,6 +1188,48 @@ export async function apiGetInputProducts(
                   subCategoryName
                   isActive
                   grade
+              } 
+          }`;
+      const variables = {mainSupplierId: user.mainSupplier?.id};
+      graphqlRequestHandler(queryName, query, variables, headers)
+        .then((products: IFarmInputProduct[]) => {
+          resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetInputProduct(
+  id: string,
+): Promise<IFarmInputProduct> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: ID!){
+              farmInputProduct (id: $id){
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
                   brand{
                     id
                     name
@@ -1199,14 +1241,9 @@ export async function apiGetInputProducts(
                   }
               } 
           }`;
-      const variables = {mainSupplierId: user.mainSupplier?.id};
-      graphqlRequestHandler(queryName, query, variables, headers)
-        .then((products: IFarmInputProduct[]) => {
-          resolve(products);
-        })
-        .catch((error) => {
-          reject(error);
-        });
+      graphqlRequestHandler('farmInputProduct', query, variables, headers)
+        .then((product: IFarmInputProduct) => resolve(product))
+        .catch((error) => reject(error));
     });
   });
 }

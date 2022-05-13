@@ -17,6 +17,7 @@ import {
 } from 'constants/interfaces';
 import {
   apiGetAllActiveDepots,
+  apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
@@ -33,6 +34,9 @@ export default function AddOrUpdateProduct(props: {
   product?: IFarmInputProduct;
   depotIds?: string[];
 }) {
+  const [product, setProduct] = useState<IFarmInputProduct>();
+  const [isLoadingProductDetail, setIsLoadingProductDetail] = useState(false);
+
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
@@ -53,6 +57,19 @@ export default function AddOrUpdateProduct(props: {
   const isAdding = !props.product;
   const isDepotSpecific = !!props.depotIds?.length;
   // const isUpdating = !isAdding;
+
+  useEffect(() => {
+    if (!props.product) return;
+    if (isDepotSpecific) return;
+    setIsLoadingProductDetail(true);
+    apiGetInputProduct(props.product.id.toString())
+      .then(setProduct)
+      .catch((err) => {
+        alert('Failed to load product at the moment. Please try again later');
+        console.error('Failed to load product detail', err);
+      })
+      .finally(() => setIsLoadingProductDetail(false));
+  }, [props.product?.id]);
 
   // todo should fetch product categories globally
   useEffect(() => {
@@ -190,15 +207,21 @@ export default function AddOrUpdateProduct(props: {
     );
   }
 
+  const LoadingForm = () => (
+    <div className="form">
+      <Skeleton variant={'rect'} height={600} />
+    </div>
+  );
+
+  if (isLoadingProductDetail) return <LoadingForm />;
+
   if (isDepotSpecific)
     return isLoadingDepotInfo ? (
-      <div className="form">
-        <Skeleton variant={'rect'} height={600} />
-      </div>
+      <LoadingForm />
     ) : (
       <DepotProductForm
         user={props.user}
-        product={props.product!}
+        productId={props.product!.id.toString()}
         depots={depots}
         productsDepotInfo={productDepotInfo}
         isLoading={isLoading}
@@ -212,7 +235,7 @@ export default function AddOrUpdateProduct(props: {
   return (
     <ProductForm
       user={props.user}
-      product={props.product}
+      product={product}
       subCategories={subCategories}
       subSubCategories={subSubCategories}
       isLoading={isLoading}

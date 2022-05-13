@@ -1,7 +1,6 @@
 import {
   FarmInputProductDepotInfoInput,
   IDepot,
-  IFarmInputProduct,
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -23,7 +22,7 @@ import {Alert} from '@material-ui/lab';
 
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
-  product: IFarmInputProduct;
+  productId: string;
   depots: IDepot[];
   productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
@@ -83,7 +82,7 @@ export function DepotProductForm(props: {
         minOrderQuantity: input.minOrderQuantity,
         price: input.price,
         depotId: depot.id.toString(),
-        productId: props.product.id.toString(),
+        productId: props.productId,
       }),
     );
     props.onSubmit(updates);
