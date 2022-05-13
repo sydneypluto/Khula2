@@ -183,6 +183,7 @@ export const productTableRows = (
     depotPriceFormatted: product.depotInfo
       ? 'R ' + _NumberWithSpaces(product.depotInfo.price)
       : '',
+    stockOnHand: product.depotInfo?.stockOnHand || '',
     minOrderQuantity: product.depotInfo?.minOrderQuantity || '',
     minFreeShippingQuantity:
       product.depotInfo?.minOrderQuantityFreeDelivery || '',
