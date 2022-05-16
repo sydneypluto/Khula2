@@ -64,7 +64,7 @@ export const teamTableRows = (
 ): Row[] =>
   team.map((teamMember) => ({
     ...teamMember,
-    depotName: teamMember.depot?.name,
+    depotName: teamMember.isAdmin ? 'Admin' : teamMember.depot?.name,
     image: <Avatar src={teamMember.pictureUrl} className={'farmer-avatar'} />,
     actions: (
       <TeamMemberRowIcons
