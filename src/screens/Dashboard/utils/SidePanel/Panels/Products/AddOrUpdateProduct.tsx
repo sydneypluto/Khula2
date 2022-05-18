@@ -1,6 +1,10 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL, reduxUpdateProduct} from 'appredux/actions';
+import {
+  raTOGGLESIDEPANEL,
+  reduxUpdateProduct,
+  reduxUpdateProductDepotInfo,
+} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
@@ -105,7 +109,10 @@ export default function AddOrUpdateProduct(props: {
     if (!isDepotSpecific || !props.product) return;
     setIsLoadingDepotInfo(true);
 
-    apiGetProductDepotInfo([props.product.id.toString()], props.depotIds!)
+    apiGetProductDepotInfo({
+      productIds: [props.product.id.toString()],
+      depotIds: props.depotIds,
+    })
       .then(setProductDepotInfo)
       .then(() => apiGetAllActiveDepots(props.depotIds))
       .then(setDepots)
@@ -164,10 +171,15 @@ export default function AddOrUpdateProduct(props: {
   };
 
   const onSubmitProductDepotInfo = (
-    productDepotInfo: FarmInputProductDepotInfoInput[],
+    productDepotInfoInput: FarmInputProductDepotInfoInput[],
   ) => {
     setIsLoading(true);
-    apiSaveProductDepotInfo(productDepotInfo)
+    apiSaveProductDepotInfo(productDepotInfoInput)
+      .then(async () => {
+        const ids = productDepotInfo.map((item) => item.id);
+        const updates = await apiGetProductDepotInfo({ids});
+        reduxUpdateProductDepotInfo(updates);
+      })
       .then(() => setHasSuccessfullyUpdated(true))
       .finally(() => setIsLoading(false));
   };

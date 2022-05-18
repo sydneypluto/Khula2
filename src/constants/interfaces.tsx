@@ -403,6 +403,7 @@ export interface IFarmInputProduct {
 }
 
 export interface IFarmInputProductDepotInfo {
+  id: string;
   depotId: string;
   depot: IDepot;
   productId: string;
@@ -415,6 +416,7 @@ export interface IFarmInputProductDepotInfo {
 }
 
 export interface FarmInputProductDepotInfoInput {
+  id?: string;
   isActive: boolean;
   depotId: string;
   productId: string;

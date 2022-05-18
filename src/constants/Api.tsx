@@ -2321,16 +2321,17 @@ export async function apiUpdatePassword(
   });
 }
 
-export async function apiGetProductDepotInfo(
-  productIds: string[],
-  depotIds: string[],
-): Promise<IFarmInputProductDepotInfo[]> {
+export async function apiGetProductDepotInfo(args: {
+  ids?: string[];
+  productIds?: string[];
+  depotIds?: string[];
+}): Promise<IFarmInputProductDepotInfo[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
-      const variables = {productIds, depotIds};
+      const variables = args;
       const query = `
           query variables($productIds: [ID!], $depotIds: [ID!]){
               farmInputProductDepotInfo(productIds: $productIds, depotIds: $depotIds){

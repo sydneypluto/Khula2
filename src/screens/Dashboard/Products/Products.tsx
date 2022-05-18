@@ -37,11 +37,16 @@ import {
 import {ESidePanelView} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
-import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
+import {
+  raTOGGLESIDEPANEL,
+  reduxSetProductDepotInfos,
+  reduxSetProducts,
+} from 'appredux/actions';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
   products: IFarmInputProduct[];
+  productDepotInfo: IFarmInputProductDepotInfo[];
 };
 
 /**
@@ -56,7 +61,6 @@ class Products extends React.Component<ProductsProps> {
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
     selectedDepotIds: string[];
-    productDepotInfo: IFarmInputProductDepotInfo[];
   } = {
     isLoading: true,
     subSubCategories: [],
@@ -65,7 +69,6 @@ class Products extends React.Component<ProductsProps> {
     showRefreshedSnackbar: false,
     productToRemove: undefined,
     selectedDepotIds: [],
-    productDepotInfo: [],
   };
 
   componentDidMount() {
@@ -162,16 +165,16 @@ class Products extends React.Component<ProductsProps> {
 
   fetchDepotInfo(depotIds: string[]) {
     if (!depotIds?.length) {
-      this.setState({productDepotInfo: []});
+      reduxSetProductDepotInfos([]);
       return;
     }
     this.setState({isRefreshing: true});
-    apiGetProductDepotInfo([], depotIds)
-      .then((productDepotInfo) => this.setState({productDepotInfo}))
+    apiGetProductDepotInfo({depotIds})
+      .then((productDepotInfo) => reduxSetProductDepotInfos(productDepotInfo))
       .catch((err) => {
         alert('Error fetching depot information. Please try again later');
         console.error(err);
-        this.setState({productDepotInfo: []});
+        reduxSetProductDepotInfos([]);
       })
       .finally(() => this.setState({isRefreshing: false}));
   }
@@ -211,7 +214,7 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {products} = this.props;
+    const {products, productDepotInfo} = this.props;
     const {
       depots,
       subSubCategories,
@@ -220,7 +223,6 @@ class Products extends React.Component<ProductsProps> {
       showRefreshedSnackbar,
       productToRemove,
       selectedDepotIds,
-      productDepotInfo,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -350,6 +352,7 @@ const mapStateToProps = (state: any) => {
   return {
     user: state.user,
     products: state.products,
+    productDepotInfo: state.productDepotInfos,
   };
 };
 

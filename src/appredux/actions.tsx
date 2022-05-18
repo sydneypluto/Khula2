@@ -3,12 +3,15 @@ import {
   SET_PANEL_OPEN,
   SET_PRODUCTS,
   UPDATE_PRODUCT,
+  UPDATE_PRODUCT_DEPOT_INFOS,
+  SET_PRODUCT_DEPOT_INFOS,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -60,5 +63,23 @@ export function reduxUpdateProduct(product: IFarmInputProduct) {
   return STORE.dispatch({
     type: UPDATE_PRODUCT,
     payload: product,
+  });
+}
+
+export function reduxSetProductDepotInfos(
+  productDepotInfos: IFarmInputProductDepotInfo[],
+) {
+  return STORE.dispatch({
+    type: SET_PRODUCT_DEPOT_INFOS,
+    payload: productDepotInfos,
+  });
+}
+
+export function reduxUpdateProductDepotInfo(
+  productDepotInfos: IFarmInputProductDepotInfo[],
+) {
+  return STORE.dispatch({
+    type: UPDATE_PRODUCT_DEPOT_INFOS,
+    payload: productDepotInfos,
   });
 }
