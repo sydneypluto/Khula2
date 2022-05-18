@@ -1,8 +1,14 @@
-import {SET_USER, SET_PANEL_OPEN} from './actionTypes';
+import {
+  SET_USER,
+  SET_PANEL_OPEN,
+  SET_PRODUCTS,
+  UPDATE_PRODUCT,
+} from './actionTypes';
 import {STORE} from 'appredux';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,
+  IFarmInputProduct,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -11,6 +17,7 @@ import AuthenticatedUserService from 'services/AuthenticatedUserService';
  * @param {any} payload
  * @return {any}
  */
+// todo rename raSETUSER
 export function raSETUSER(payload?: ISupplierUserProfile | any) {
   AuthenticatedUserService.setUser(payload);
   return STORE.dispatch({
@@ -26,6 +33,7 @@ export function raSETUSER(payload?: ISupplierUserProfile | any) {
  * @param {boolean} withoutOverlay
  * @return {any}
  */
+// todo rename raTOGGLESIDEPANEL
 export function raTOGGLESIDEPANEL(
   open: boolean,
   panelInfo?: IPanelTypeInformation | null,
@@ -38,5 +46,19 @@ export function raTOGGLESIDEPANEL(
       panelInfo,
       withoutOverlay,
     },
+  });
+}
+
+export function reduxSetProducts(products: IFarmInputProduct[]) {
+  return STORE.dispatch({
+    type: SET_PRODUCTS,
+    payload: products,
+  });
+}
+
+export function reduxUpdateProduct(product: IFarmInputProduct) {
+  return STORE.dispatch({
+    type: UPDATE_PRODUCT,
+    payload: product,
   });
 }

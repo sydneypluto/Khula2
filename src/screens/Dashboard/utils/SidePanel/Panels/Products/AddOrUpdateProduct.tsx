@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
-import {NavigationService} from 'services/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxUpdateProduct} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
@@ -84,7 +83,10 @@ export default function AddOrUpdateProduct(props: {
       brandSupplierId: submission.brandSupplierId,
     };
     apiUpdateInputProduct(product)
-      .then(() => setHasSuccessfullyUpdated(true))
+      .then((productUpdate) => {
+        reduxUpdateProduct(productUpdate);
+        setHasSuccessfullyUpdated(true);
+      })
       .catch((err) => {
         alert('Failed to update product at the moment. Please try again later');
         console.error('Failed to update product', err);
@@ -116,11 +118,7 @@ export default function AddOrUpdateProduct(props: {
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => {
-                  raTOGGLESIDEPANEL(false, null);
-                  NavigationService.navigate('/');
-                  setTimeout(() => NavigationService.navigate('/products'), 50);
-                }}
+                onClick={() => raTOGGLESIDEPANEL(false, null)}
               >
                 View Products
               </Button>

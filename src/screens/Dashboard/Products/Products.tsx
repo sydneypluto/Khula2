@@ -24,10 +24,11 @@ import {
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
+  products: IFarmInputProduct[];
 };
 
 /**
@@ -36,14 +37,12 @@ type ProductsProps = {
 class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
-    products: IFarmInputProduct[];
     subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
   } = {
     isLoading: true,
-    products: [],
     subSubCategories: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
@@ -51,9 +50,13 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
+    const fetchProductsFromReduxElseApi = () =>
+      this.props.products?.length
+        ? Promise.resolve(this.props.products)
+        : apiGetInputProducts(this.props.user);
     this.setState({isLoading: true}, () => {
-      apiGetInputProducts(this.props.user)
-        .then((products: IFarmInputProduct[]) => this.setState({products}))
+      fetchProductsFromReduxElseApi()
+        .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
         .then(() => apiGetInputProductSubSubCategories())
         .then((subSubCategories) => this.setState({subSubCategories}))
         .catch((err) => {
@@ -69,12 +72,14 @@ class Products extends React.Component<ProductsProps> {
     this.setState({isRefreshing: true}, () => {
       apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
+          reduxSetProducts(products);
           this.setState({
-            products,
             isRefreshing: false,
             showRefreshedSnackbar: true,
           });
         })
+        .then(() => apiGetInputProductSubSubCategories())
+        .then((subSubCategories) => this.setState({subSubCategories}))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
           console.error(err);
@@ -120,8 +125,8 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
+    const {products} = this.props;
     const {
-      products,
       subSubCategories,
       isLoading,
       isRefreshing,
@@ -213,6 +218,7 @@ function RemoveProductDialog(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    products: state.products,
   };
 };
 
