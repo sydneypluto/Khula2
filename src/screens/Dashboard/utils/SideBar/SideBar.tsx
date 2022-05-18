@@ -33,6 +33,7 @@ import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
+import {PERSISTOR} from 'appredux/index';
 
 // const aeciLogo = require('assets/images/aeci_logo.png');
 
@@ -58,6 +59,7 @@ class Sidebar extends React.Component<SidebarProps> {
   logout() {
     raSETUSER(undefined);
     lshREMOVEAUTH();
+    PERSISTOR.purge();
     NavigationService.navigate('/login');
   }
   toggle() {

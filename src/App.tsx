@@ -10,19 +10,13 @@ import LogIn from 'screens/Auth/Login/Login';
 import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
-import {
-  Box,
-  CircularProgress,
-  createMuiTheme,
-  ThemeProvider,
-  Typography,
-} from '@material-ui/core';
-import logo from 'assets/images/khula-logo-badge-green.svg';
+import {createMuiTheme, ThemeProvider} from '@material-ui/core';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
 import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import {AppLoader} from './AppLoader';
 
 type AppProps = {
   user: any;
@@ -78,25 +72,7 @@ class App extends React.Component<AppProps> {
   render() {
     const {loading} = this.state;
     return loading ? (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          width: '100vw',
-          height: '100vh',
-          flexDirection: 'column',
-        }}
-      >
-        <img
-          src={logo}
-          alt={'Khula! Supplier Dashboard'}
-          style={{width: 400}}
-        />
-        <CircularProgress size={40} thickness={4} />
-        <Box mt={1} />
-        <Typography variant="subtitle1">Loading</Typography>
-      </div>
+      <AppLoader />
     ) : (
       <Switch>
         <Route path="/token-expired" exact component={TokenExpiredScreen} />
