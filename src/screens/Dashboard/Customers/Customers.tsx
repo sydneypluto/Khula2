@@ -120,7 +120,7 @@ class Customers extends React.Component<CustomersProps> {
                   headers={customerTableHeaders(isAdmin)}
                   rows={customerTableRows(customers, (customer) => {
                     NavigationService.navigate(
-                      `/customers/${customer.farmer.userId}`,
+                      `/customers/${customer?.user?.id}`,
                     );
                   })}
                   filtersGroups={customerTableFilters}

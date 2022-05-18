@@ -63,26 +63,26 @@ export function CustomerDetail(props: {
   const loadMessages = useCallback(
     (customerUserId: string) => {
       setIsLoadingMessages(true);
-      apiGetSupportMessages(myUser.userId, customerUserId)
-        .then(setMessages)
-        .catch((error) => {
-          alert('Error loading messages. Please try again later');
-          console.error(error);
-        })
-        .then(() => setIsLoadingMessages(false));
+      getMessages();
     },
     [myUser],
   );
 
   const refreshMessages = (customerUserId: string) => {
     setIsRefreshingMessages(true);
+    getMessages();
+  };
+  const getMessages = () => {
     apiGetSupportMessages(myUser.userId, customerUserId)
       .then(setMessages)
       .catch((error) => {
         alert('Error loading messages. Please try again later');
         console.error(error);
       })
-      .then(() => setIsRefreshingMessages(false));
+      .then(() => {
+        setIsLoadingMessages(false);
+        setIsRefreshingMessages(false);
+      });
   };
 
   const handleTextMessageSend = (customerUserId: string, text: string) => {
