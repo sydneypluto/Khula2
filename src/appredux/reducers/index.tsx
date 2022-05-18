@@ -1,10 +1,10 @@
 import {combineReducers} from 'redux';
 import user from './reducer-user';
 import sidepanel from './reducer-sidepanel';
-import cart from './reducer-cart';
+import products from './reducer-products';
 
 export default combineReducers({
   user,
   sidepanel,
-  cart,
+  products,
 });

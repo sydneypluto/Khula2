@@ -35,12 +35,13 @@ import {
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
+import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
+  products: IFarmInputProduct[];
 };
 
 /**
@@ -49,7 +50,6 @@ type ProductsProps = {
 class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
-    products: IFarmInputProduct[];
     depots: IDepot[];
     subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
@@ -59,7 +59,6 @@ class Products extends React.Component<ProductsProps> {
     productDepotInfo: IFarmInputProductDepotInfo[];
   } = {
     isLoading: true,
-    products: [],
     subSubCategories: [],
     depots: [],
     isRefreshing: false,
@@ -74,10 +73,13 @@ class Products extends React.Component<ProductsProps> {
     const depotFetchApi = user.isKhulaAdmin
       ? () => apiGetAllActiveDepots()
       : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
-
+    const fetchProductsFromReduxElseApi = () =>
+      this.props.products?.length
+        ? Promise.resolve(this.props.products)
+        : apiGetInputProducts(this.props.user);
     this.setState({isLoading: true}, () => {
-      apiGetInputProducts(this.props.user)
-        .then((products: IFarmInputProduct[]) => this.setState({products}))
+      fetchProductsFromReduxElseApi()
+        .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
         .then(() => apiGetInputProductSubSubCategories())
         .then((subSubCategories) => this.setState({subSubCategories}))
         .then(() => depotFetchApi())
@@ -85,7 +87,7 @@ class Products extends React.Component<ProductsProps> {
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({products: [], subSubCategories: [], depots: []});
+          this.setState({subSubCategories: [], depots: []});
         })
         .finally(() => this.setState({isLoading: false}));
     });
@@ -95,12 +97,14 @@ class Products extends React.Component<ProductsProps> {
     this.setState({isRefreshing: true}, () => {
       apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
+          reduxSetProducts(products);
           this.setState({
-            products,
             isRefreshing: false,
             showRefreshedSnackbar: true,
           });
         })
+        .then(() => apiGetInputProductSubSubCategories())
+        .then((subSubCategories) => this.setState({subSubCategories}))
         .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
@@ -207,8 +211,8 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
+    const {products} = this.props;
     const {
-      products,
       depots,
       subSubCategories,
       isLoading,
@@ -345,6 +349,7 @@ function RemoveProductDialog(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    products: state.products,
   };
 };
 

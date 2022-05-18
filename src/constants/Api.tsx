@@ -1990,7 +1990,9 @@ function mapSupportMessageResponse(
   return {
     ...response,
     ...response?.lastMessage,
-    date: new Date(parseInt(response?.lastMessage.insertedOn)),
+    date: new Date(
+      parseInt(response?.lastMessage?.insertedOn ?? response?.insertedOn),
+    ),
   };
 }
 
