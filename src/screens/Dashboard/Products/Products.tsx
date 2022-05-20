@@ -238,7 +238,7 @@ class Products extends React.Component<ProductsProps> {
         <Typography variant="h5" className="page-title">
           Products
         </Typography>
-        <Box className="action-button-row">
+        <Box className="actions-row">
           <Button
             variant="outlined"
             startIcon={<AddIcon />}
@@ -248,14 +248,12 @@ class Products extends React.Component<ProductsProps> {
           >
             Add Product
           </Button>
-        </Box>
-        <Box className="actions-row">
           {isLoading && (
             <Skeleton
               width={240}
               height={40}
               variant={'rect'}
-              style={{borderRadius: 8}}
+              style={{borderRadius: 8, marginLeft: '0.5rem'}}
             />
           )}
           {!isLoading && (
