@@ -88,7 +88,10 @@ class Products extends React.Component<ProductsProps> {
     const noProducts = !products?.length;
     const fetchProductsFromReduxElseApi = () =>
       productsAreExpired || noProducts
-        ? apiGetInputProducts(user)
+        ? apiGetInputProducts(user).then((products) => {
+            reduxSetProducts(products);
+            return products;
+          })
         : Promise.resolve(products);
 
     const categoriesAreExpired = moment(categoriesLastUpdate).isBefore(
@@ -97,7 +100,10 @@ class Products extends React.Component<ProductsProps> {
     const noCategories = !products?.length;
     const fetchSubSubCategoriesFromReduxElseApi = () =>
       categoriesAreExpired || noCategories
-        ? apiGetInputProductSubSubCategories()
+        ? apiGetInputProductSubSubCategories().then((categories) => {
+            reduxSetSubSubCategories(categories);
+            return categories;
+          })
         : Promise.resolve(subSubCategories);
 
     const depotsAreExpired = moment(depotsLastUpdate).isBefore(
@@ -106,16 +112,16 @@ class Products extends React.Component<ProductsProps> {
     const noDepots = !depots?.length;
     const fetchDepotsFromReduxElseApi = () =>
       depotsAreExpired || noDepots
-        ? apiGetDepots(user)
+        ? apiGetDepots(user).then((depots) => {
+            reduxSetDepots(depots);
+            return depots;
+          })
         : Promise.resolve(depots);
 
     this.setState({isLoading: true}, () => {
       fetchProductsFromReduxElseApi()
-        .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
         .then(() => fetchSubSubCategoriesFromReduxElseApi())
-        .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
         .then(() => fetchDepotsFromReduxElseApi())
-        .then((depots) => reduxSetDepots(depots))
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
