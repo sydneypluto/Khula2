@@ -11,7 +11,6 @@ import {
   IDepot,
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
-  IFarmInputProductSubSubCategory,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
@@ -41,14 +40,17 @@ import {
   raTOGGLESIDEPANEL,
   reduxSetProductDepotInfos,
   reduxSetProducts,
+  reduxSetSubSubCategories,
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
+import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
   productState: ProductState;
   productDepotInfo: IFarmInputProductDepotInfo[];
+  subSubCategoriesState: SubSubCategoryState;
 };
 
 /**
@@ -58,14 +60,12 @@ class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
     depots: IDepot[];
-    subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
     selectedDepotIds: string[];
   } = {
     isLoading: true,
-    subSubCategories: [],
     depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
@@ -74,28 +74,40 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
-    const {user, productState} = this.props;
-    const {lastUpdate, products} = productState;
+    const {user, productState, subSubCategoriesState} = this.props;
+    const {lastUpdate: productsLastUpdate, products} = productState;
+    const {
+      lastUpdate: categoriesLastUpdate,
+      subSubCategories,
+    } = subSubCategoriesState;
 
-    const depotFetchApi = user.isKhulaAdmin
-      ? () => apiGetAllActiveDepots()
-      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
-
-    const productsAreExpired = moment(lastUpdate).isBefore(
+    const productsAreExpired = moment(productsLastUpdate).isBefore(
       moment().subtract(24, 'hours'),
     );
     const noProducts = !products?.length;
-
     const fetchProductsFromReduxElseApi = () =>
       productsAreExpired || noProducts
         ? apiGetInputProducts(user)
         : Promise.resolve(products);
 
+    const categoriesAreExpired = moment(categoriesLastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noCategories = !products?.length;
+    const fetchSubSubCategoriesFromReduxElseApi = () =>
+      categoriesAreExpired || noCategories
+        ? apiGetInputProductSubSubCategories()
+        : Promise.resolve(subSubCategories);
+
+    const depotFetchApi = user.isKhulaAdmin
+      ? () => apiGetAllActiveDepots()
+      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+
     this.setState({isLoading: true}, () => {
       fetchProductsFromReduxElseApi()
         .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
-        .then(() => apiGetInputProductSubSubCategories())
-        .then((subSubCategories) => this.setState({subSubCategories}))
+        .then(() => fetchSubSubCategoriesFromReduxElseApi())
+        .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
         .then(() => depotFetchApi())
         .then((depots) => this.setState({depots}))
         .catch((err) => {
@@ -118,7 +130,7 @@ class Products extends React.Component<ProductsProps> {
           });
         })
         .then(() => apiGetInputProductSubSubCategories())
-        .then((subSubCategories) => this.setState({subSubCategories}))
+        .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
         .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
@@ -225,11 +237,11 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {productState, productDepotInfo} = this.props;
+    const {productState, productDepotInfo, subSubCategoriesState} = this.props;
     const {products, lastUpdate} = productState;
+    const {subSubCategories} = subSubCategoriesState;
     const {
       depots,
-      subSubCategories,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -368,6 +380,7 @@ const mapStateToProps = (state: any) => {
     user: state.user,
     productState: state.products,
     productDepotInfo: state.productDepotInfos,
+    subSubCategoriesState: state.subSubCategories,
   };
 };
 

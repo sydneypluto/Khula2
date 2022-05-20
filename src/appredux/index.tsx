@@ -8,7 +8,7 @@ import {encryptTransform} from 'redux-persist-transform-encrypt';
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['products'],
+  whitelist: ['products', 'subSubCategories'],
   transforms: [
     createCompressor(),
     encryptTransform({
