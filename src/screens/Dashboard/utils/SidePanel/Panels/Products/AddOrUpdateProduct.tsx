@@ -19,7 +19,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
-  apiGetAllActiveDepots,
+  apiGetAdminAllDepots,
   apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
@@ -114,7 +114,7 @@ export default function AddOrUpdateProduct(props: {
       depotIds: props.depotIds,
     })
       .then(setProductDepotInfo)
-      .then(() => apiGetAllActiveDepots(props.depotIds))
+      .then(() => apiGetAdminAllDepots(props.depotIds))
       .then(setDepots)
       .catch((err) => {
         alert('Error loading depot information. Please try again later');

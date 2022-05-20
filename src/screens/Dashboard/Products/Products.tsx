@@ -1,10 +1,9 @@
 import React from 'react';
 import {
-  apiGetAllActiveDepots,
   apiGetInputProducts,
-  apiGetSupplierActiveDepots,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
+  apiGetDepots,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
@@ -38,6 +37,7 @@ import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
   raTOGGLESIDEPANEL,
+  reduxSetDepots,
   reduxSetProductDepotInfos,
   reduxSetProducts,
   reduxSetSubSubCategories,
@@ -45,12 +45,14 @@ import {
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
   productState: ProductState;
   productDepotInfo: IFarmInputProductDepotInfo[];
   subSubCategoriesState: SubSubCategoryState;
+  depotState: DepotState;
 };
 
 /**
@@ -59,14 +61,12 @@ type ProductsProps = {
 class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
-    depots: IDepot[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
     selectedDepotIds: string[];
   } = {
     isLoading: true,
-    depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
@@ -74,12 +74,13 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
-    const {user, productState, subSubCategoriesState} = this.props;
+    const {user, productState, subSubCategoriesState, depotState} = this.props;
     const {lastUpdate: productsLastUpdate, products} = productState;
     const {
       lastUpdate: categoriesLastUpdate,
       subSubCategories,
     } = subSubCategoriesState;
+    const {lastUpdate: depotsLastUpdate, depots} = depotState;
 
     const productsAreExpired = moment(productsLastUpdate).isBefore(
       moment().subtract(24, 'hours'),
@@ -99,27 +100,33 @@ class Products extends React.Component<ProductsProps> {
         ? apiGetInputProductSubSubCategories()
         : Promise.resolve(subSubCategories);
 
-    const depotFetchApi = user.isKhulaAdmin
-      ? () => apiGetAllActiveDepots()
-      : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+    const depotsAreExpired = moment(depotsLastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+    const fetchDepotsFromReduxElseApi = () =>
+      depotsAreExpired || noDepots
+        ? apiGetDepots(user)
+        : Promise.resolve(depots);
 
     this.setState({isLoading: true}, () => {
       fetchProductsFromReduxElseApi()
         .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
         .then(() => fetchSubSubCategoriesFromReduxElseApi())
         .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
-        .then(() => depotFetchApi())
-        .then((depots) => this.setState({depots}))
+        .then(() => fetchDepotsFromReduxElseApi())
+        .then((depots) => reduxSetDepots(depots))
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({subSubCategories: [], depots: []});
         })
         .finally(() => this.setState({isLoading: false}));
     });
   }
 
   refreshInputProducts() {
+    const {user} = this.props;
+
     this.setState({isRefreshing: true}, () => {
       apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
@@ -131,12 +138,14 @@ class Products extends React.Component<ProductsProps> {
         })
         .then(() => apiGetInputProductSubSubCategories())
         .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
+        .then(() => apiGetDepots(user))
+        .then((depots) => reduxSetDepots(depots))
         .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
           console.error(err);
-          this.setState({products: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isRefreshing: false}));
     });
   }
 
@@ -237,11 +246,16 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {productState, productDepotInfo, subSubCategoriesState} = this.props;
+    const {
+      productState,
+      productDepotInfo,
+      subSubCategoriesState,
+      depotState,
+    } = this.props;
     const {products, lastUpdate} = productState;
     const {subSubCategories} = subSubCategoriesState;
+    const {depots} = depotState;
     const {
-      depots,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -381,6 +395,7 @@ const mapStateToProps = (state: any) => {
     productState: state.products,
     productDepotInfo: state.productDepotInfos,
     subSubCategoriesState: state.subSubCategories,
+    depotState: state.depots,
   };
 };
 

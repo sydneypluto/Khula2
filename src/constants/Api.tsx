@@ -1370,7 +1370,13 @@ export async function apiUpdateInputOrderStatus(
   });
 }
 
-export async function apiGetAllActiveDepots(ids?: string[]): Promise<IDepot[]> {
+export function apiGetDepots(user: ISupplierUserProfile): Promise<IDepot[]> {
+  return user.isKhulaAdmin
+    ? apiGetAdminAllDepots()
+    : apiGetSupplierActiveDepots(user.mainSupplier!.id);
+}
+
+export async function apiGetAdminAllDepots(ids?: string[]): Promise<IDepot[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1438,7 +1444,7 @@ function mapDepotResponse(depots: IDepot[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function apiDepotSave(input: IDepot): Promise<void> {
+export async function apiDepotSave(input: IDepot): Promise<IDepot> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1452,8 +1458,8 @@ export async function apiDepotSave(input: IDepot): Promise<void> {
           }
         }
       `;
-      graphqlRequestHandler('supplierDepots', query, variables, headers)
-        .then((depot: IDepot) => resolve())
+      graphqlRequestHandler('depotSave', query, variables, headers)
+        .then((depot: IDepot) => resolve(depot))
         .catch((error) => reject(error));
     });
   });

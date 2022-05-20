@@ -1,11 +1,11 @@
 import React from 'react';
-import {apiGetAllActiveDepots, apiGetSupplierActiveDepots} from 'constants/Api';
+import {apiGetDepots} from 'constants/Api';
 import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxSetDepots} from 'appredux/actions';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -18,67 +18,57 @@ import {
   depotTableHeaders,
   depotTableRows,
 } from 'screens/Dashboard/Depots/DepotTableSetup';
+import moment from 'moment';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
-type TeamProps = {
+type DepotProps = {
   user: ISupplierUserProfile;
   hideTitle?: boolean;
+  depotState: DepotState;
 };
 
 /**
  * Component used to display depots
  */
-export class Depots extends React.Component<TeamProps> {
+export class Depots extends React.Component<DepotProps> {
   state: {
     isLoading: boolean;
-    depots: IDepot[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     depotToRemove?: IDepot;
   } = {
     isLoading: true,
-    depots: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     depotToRemove: undefined,
   };
 
   componentDidMount() {
+    const {user} = this.props;
     this.setState({isLoading: true}, () => {
-      const user = this.props.user;
-      const callApi = user.isKhulaAdmin
-        ? () => apiGetAllActiveDepots()
-        : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
-      callApi()
-        .then((depots: IDepot[]) => {
-          this.setState({depots, isLoading: false});
-        })
+      apiGetDepots(user)
+        .then((depots: IDepot[]) => reduxSetDepots(depots))
         .catch((err) => {
           alert('Error loading depots. Please try again later');
           console.error(err);
-          this.setState({depots: [], isLoading: false});
-        });
+        })
+        .finally(() => this.setState({isLoading: false}));
     });
   }
 
   refreshDepots() {
+    const {user} = this.props;
     this.setState({isRefreshing: true}, () => {
-      const user = this.props.user;
-      const callApi = user.isKhulaAdmin
-        ? () => apiGetAllActiveDepots()
-        : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
-      callApi()
+      apiGetDepots(user)
         .then((depots: IDepot[]) => {
-          this.setState({
-            depots,
-            isRefreshing: false,
-            showRefreshedSnackbar: true,
-          });
+          reduxSetDepots(depots);
+          this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
           alert('Error refreshing depots. Please try again later');
           console.error(err);
-          this.setState({depots: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isRefreshing: false}));
     });
   }
 
@@ -117,8 +107,9 @@ export class Depots extends React.Component<TeamProps> {
   }
 
   render() {
+    const {depotState} = this.props;
+    const {lastUpdate, depots} = depotState;
     const {
-      depots,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
@@ -162,6 +153,11 @@ export class Depots extends React.Component<TeamProps> {
               this.editDepot(depot);
             }}
           />
+          <Box mt={1}>
+            <Typography variant={'caption'}>
+              Last Updated: {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+            </Typography>
+          </Box>
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
             open={showRefreshedSnackbar}
@@ -209,6 +205,7 @@ function RemoveDepotDialog(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    depotState: state.depots,
   };
 };
 

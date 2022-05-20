@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
 import {NavigationService} from 'services/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxUpdateDepot} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
@@ -24,7 +24,10 @@ export default function AddOrUpdateDepot(props: {
   const handleSubmit = (depot: IDepot) => {
     setIsLoading(true);
     apiDepotSave(depot)
-      .then(() => setHasSuccessfullyCreatedDepot(true))
+      .then((depotUpdate) => {
+        reduxUpdateDepot(depotUpdate);
+        setHasSuccessfullyCreatedDepot(true);
+      })
       .catch((err) => {
         alert('Failed to update depot at the moment. Please try again later');
         console.error('Failed to add depot', err);

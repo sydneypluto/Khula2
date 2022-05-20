@@ -12,8 +12,7 @@ import {
 } from 'constants/interfaces';
 import {
   apiAddTeamMember,
-  apiGetAllActiveDepots,
-  apiGetSupplierActiveDepots,
+  apiGetDepots,
   apiUpdateTeamMember,
 } from 'constants/Api';
 import {UserForm} from 'components/UserForm/UserForm';
@@ -31,12 +30,9 @@ export default function AddOrUpdateTeamMember(props: {
 
   // todo load depots at higher level and store in async?
   useEffect(() => {
-    const callApi = props.loggedInUser.isKhulaAdmin
-      ? () => apiGetAllActiveDepots()
-      : () => apiGetSupplierActiveDepots(props.loggedInUser.mainSupplier!.id);
     if (!props.loggedInUser.isAdmin) return;
     setIsLoadingDepots(true);
-    callApi()
+    apiGetDepots(props.loggedInUser)
       .then(setDepots)
       .catch((error) => {
         alert('Failed to load depots at the moment. Please try again later');

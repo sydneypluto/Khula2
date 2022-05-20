@@ -6,6 +6,8 @@ import {
   UPDATE_PRODUCT_DEPOT_INFOS,
   SET_PRODUCT_DEPOT_INFOS,
   SET_SUB_SUB_CATEGORIES,
+  SET_DEPOTS,
+  UPDATE_DEPOT,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -14,6 +16,7 @@ import {
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
   IFarmInputProductSubSubCategory,
+  IDepot,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -92,5 +95,19 @@ export function reduxSetSubSubCategories(
   return STORE.dispatch({
     type: SET_SUB_SUB_CATEGORIES,
     payload: subSubCategories,
+  });
+}
+
+export function reduxSetDepots(depots: IDepot[]) {
+  return STORE.dispatch({
+    type: SET_DEPOTS,
+    payload: depots,
+  });
+}
+
+export function reduxUpdateDepot(depot: IDepot) {
+  return STORE.dispatch({
+    type: UPDATE_DEPOT,
+    payload: depot,
   });
 }

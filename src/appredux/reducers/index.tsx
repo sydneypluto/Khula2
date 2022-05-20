@@ -4,6 +4,7 @@ import sidepanel from './reducer-sidepanel';
 import products from './reducer-products';
 import productDepotInfos from './reducer-product-depot-info';
 import subSubCategories from './reducer-sub-sub-categories';
+import depots from './reducer-depots';
 
 export default combineReducers({
   user,
@@ -11,4 +12,5 @@ export default combineReducers({
   products,
   productDepotInfos,
   subSubCategories,
+  depots,
 });
