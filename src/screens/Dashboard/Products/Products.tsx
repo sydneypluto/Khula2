@@ -42,10 +42,12 @@ import {
   reduxSetProductDepotInfos,
   reduxSetProducts,
 } from 'appredux/actions';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import moment from 'moment';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
-  products: IFarmInputProduct[];
+  productState: ProductState;
   productDepotInfo: IFarmInputProductDepotInfo[];
 };
 
@@ -72,14 +74,23 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
-    const user = this.props.user;
+    const {user, productState} = this.props;
+    const {lastUpdate, products} = productState;
+
     const depotFetchApi = user.isKhulaAdmin
       ? () => apiGetAllActiveDepots()
       : () => apiGetSupplierActiveDepots(user.mainSupplier!.id);
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
     const fetchProductsFromReduxElseApi = () =>
-      this.props.products?.length
-        ? Promise.resolve(this.props.products)
-        : apiGetInputProducts(this.props.user);
+      productsAreExpired || noProducts
+        ? apiGetInputProducts(user)
+        : Promise.resolve(products);
+
     this.setState({isLoading: true}, () => {
       fetchProductsFromReduxElseApi()
         .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
@@ -214,7 +225,8 @@ class Products extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {products, productDepotInfo} = this.props;
+    const {productState, productDepotInfo} = this.props;
+    const {products, lastUpdate} = productState;
     const {
       depots,
       subSubCategories,
@@ -282,7 +294,7 @@ class Products extends React.Component<ProductsProps> {
           <KhulaSupplierTable
             headers={headers}
             rows={productTableRows(
-              this.getFilteredProducts(products, productDepotInfo),
+              this.getFilteredProducts(products || [], productDepotInfo),
               subSubCategories,
               (product) => this.editProduct(product),
             )}
@@ -302,6 +314,11 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product);
             }}
           />
+          <Box mt={1}>
+            <Typography variant={'caption'}>
+              Last Updated: {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+            </Typography>
+          </Box>
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
             open={showRefreshedSnackbar}
@@ -349,7 +366,7 @@ function RemoveProductDialog(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
-    products: state.products,
+    productState: state.products,
     productDepotInfo: state.productDepotInfos,
   };
 };
