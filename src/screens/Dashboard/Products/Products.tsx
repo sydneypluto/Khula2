@@ -74,60 +74,67 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
-    const {user, productState, subSubCategoriesState, depotState} = this.props;
-    const {lastUpdate: productsLastUpdate, products} = productState;
-    const {
-      lastUpdate: categoriesLastUpdate,
-      subSubCategories,
-    } = subSubCategoriesState;
-    const {lastUpdate: depotsLastUpdate, depots} = depotState;
-
-    const productsAreExpired = moment(productsLastUpdate).isBefore(
-      moment().subtract(24, 'hours'),
-    );
-    const noProducts = !products?.length;
-    const fetchProductsFromReduxElseApi = () =>
-      productsAreExpired || noProducts
-        ? apiGetInputProducts(user).then((products) => {
-            reduxSetProducts(products);
-            return products;
-          })
-        : Promise.resolve(products);
-
-    const categoriesAreExpired = moment(categoriesLastUpdate).isBefore(
-      moment().subtract(24, 'hours'),
-    );
-    const noCategories = !products?.length;
-    const fetchSubSubCategoriesFromReduxElseApi = () =>
-      categoriesAreExpired || noCategories
-        ? apiGetInputProductSubSubCategories().then((categories) => {
-            reduxSetSubSubCategories(categories);
-            return categories;
-          })
-        : Promise.resolve(subSubCategories);
-
-    const depotsAreExpired = moment(depotsLastUpdate).isBefore(
-      moment().subtract(24, 'hours'),
-    );
-    const noDepots = !depots?.length;
-    const fetchDepotsFromReduxElseApi = () =>
-      depotsAreExpired || noDepots
-        ? apiGetDepots(user).then((depots) => {
-            reduxSetDepots(depots);
-            return depots;
-          })
-        : Promise.resolve(depots);
-
     this.setState({isLoading: true}, () => {
-      fetchProductsFromReduxElseApi()
-        .then(() => fetchSubSubCategoriesFromReduxElseApi())
-        .then(() => fetchDepotsFromReduxElseApi())
+      this.loadProducts()
+        .then(() => this.loadSubSubCategories())
+        .then(() => this.loadDepots())
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
         })
         .finally(() => this.setState({isLoading: false}));
     });
+  }
+
+  loadProducts(): Promise<void> {
+    const {user, productState} = this.props;
+    const {lastUpdate, products} = productState;
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
+    if (productsAreExpired || noProducts)
+      return apiGetInputProducts(user)
+        .then((products) => reduxSetProducts(products))
+        .then(() => {});
+
+    return Promise.resolve();
+  }
+
+  loadSubSubCategories(): Promise<void> {
+    const {subSubCategoriesState} = this.props;
+    const {lastUpdate, subSubCategories} = subSubCategoriesState;
+
+    const categoriesAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noCategories = !subSubCategories?.length;
+
+    if (categoriesAreExpired || noCategories)
+      return apiGetInputProductSubSubCategories()
+        .then((categories) => reduxSetSubSubCategories(categories))
+        .then(() => {});
+
+    return Promise.resolve();
+  }
+
+  loadDepots(): Promise<void> {
+    const {user, depotState} = this.props;
+    const {lastUpdate, depots} = depotState;
+
+    const depotsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+
+    if (depotsAreExpired || noDepots)
+      return apiGetDepots(user)
+        .then((depots) => reduxSetDepots(depots))
+        .then(() => {});
+
+    return Promise.resolve();
   }
 
   refreshInputProducts() {
