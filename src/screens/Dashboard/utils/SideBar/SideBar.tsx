@@ -1,5 +1,5 @@
 import React, {ReactNode} from 'react';
-import {raSETUSER} from 'appredux/actions';
+import {reduxClearAll} from 'appredux/actions';
 import {lshREMOVEAUTH} from 'services/LocalStorageService';
 import NavigationService from 'services/NavigationService';
 import {
@@ -35,8 +35,6 @@ import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
 
-// const aeciLogo = require('assets/images/aeci_logo.png');
-
 type SidebarProps = {
   user: ISupplierUserProfile;
   open?: boolean;
@@ -57,7 +55,7 @@ class Sidebar extends React.Component<SidebarProps> {
     updatePasswordDialogOpen: false,
   };
   logout() {
-    raSETUSER(undefined);
+    reduxClearAll();
     lshREMOVEAUTH();
     PERSISTOR.purge();
     NavigationService.navigate('/login');

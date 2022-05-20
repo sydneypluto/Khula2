@@ -20,6 +20,14 @@ import {
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
+export function reduxClearAll() {
+  raSETUSER(undefined);
+  reduxSetProducts([]);
+  reduxSetProductDepotInfos([]);
+  reduxSetSubSubCategories([]);
+  reduxSetDepots([]);
+}
+
 /**
  * Redux - Set user action
  * @param {any} payload
