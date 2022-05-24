@@ -1,3 +1,6 @@
+$table-font-weight: 400;
+$table-font-colour: rgba(0, 0, 0, 0.5);
+
 .khula-supplier-table-container{
 
   .khula-supplier-table-header-container{
@@ -35,7 +38,7 @@
 
       .khula-supplier-table-search-input{
         color: $charcoal;
-        font-weight: 300;
+        font-weight: 400;
         font-size: 0.875rem;
         flex: 1;
         padding-left: 0.5rem;
