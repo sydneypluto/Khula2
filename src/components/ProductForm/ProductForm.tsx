@@ -57,6 +57,7 @@ export function ProductForm(props: {
   type Submission = IFarmInputProductInput;
   const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
+      category: '',
       ...props?.product,
       mainInputSupplierId: props.user.mainSupplier?.id,
       brandSupplierId: props.user.brand?.id,
@@ -453,7 +454,6 @@ export function ProductForm(props: {
                   render={({field: {onChange, value}, fieldState: {error}}) => (
                     <Autocomplete
                       id="categories"
-                      disableClearable
                       options={subSubCategories || []}
                       disabled={isLoading}
                       getOptionLabel={(
@@ -466,12 +466,11 @@ export function ProductForm(props: {
                       size="small"
                       value={findSubSubCategory(value)}
                       onChange={(event, category) => {
-                        const categoryCode = findSubCategory(
-                          category.subCategoryId,
-                        )?.code!;
+                        const categoryCode =
+                          findSubCategory(category?.subCategoryId)?.code || '';
                         setValue('category', categoryCode);
-                        setValue('subCategoryName', category.name);
-                        onChange(category.id);
+                        setValue('subCategoryName', category?.name);
+                        onChange(category?.id);
                       }}
                       renderInput={(params) => (
                         <TextField
@@ -488,9 +487,6 @@ export function ProductForm(props: {
                       )}
                     />
                   )}
-                  rules={{
-                    required: 'Category required',
-                  }}
                 />
               )}
             </Grid>
