@@ -14,6 +14,7 @@ import Company from 'screens/Dashboard/Company/Company';
 import Products from 'screens/Dashboard/Products/Products';
 import Invite from 'screens/Dashboard/InviteSupplier/InviteSupplier';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
+import Team from './Team/Team';
 
 type DashboardProps = {
   history?: any;
@@ -67,6 +68,10 @@ class Dashboard extends React.Component<DashboardProps> {
                 permissions.manageAllOrders) && (
                 <Route path="/orders" exact component={Orders} />
               )}
+              {!permissions.manageCompany &&
+                !permissions.manageAllCompanies && (
+                  <Route path="/team" component={Team} />
+                )}
               {(permissions.manageCompany ||
                 permissions.manageAllCompanies) && (
                 <Route path="/company" component={Company} />

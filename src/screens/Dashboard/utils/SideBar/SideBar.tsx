@@ -175,6 +175,14 @@ class Sidebar extends React.Component<SidebarProps> {
                 icon={<LocalShippingIcon />}
               />
             )}
+            {!permissions.manageCompany && !permissions.manageAllCompanies && (
+              <DrawerListItem
+                to={'/team'}
+                title={'Team'}
+                notExact
+                icon={<BusinessIcon />}
+              />
+            )}
             {(permissions.manageCompany || permissions.manageAllCompanies) && (
               <DrawerListItem
                 to={'/company'}
