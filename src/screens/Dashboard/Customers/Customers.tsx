@@ -41,7 +41,7 @@ class Customers extends React.Component<CustomersProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers()
         .then((customers) => {
           this.setState({customers, isLoading: false});
         })
@@ -55,7 +55,7 @@ class Customers extends React.Component<CustomersProps> {
 
   refreshCustomers() {
     this.setState({isRefreshing: true}, () => {
-      apiGetSupportCustomers(this.props.user.userId)
+      apiGetSupportCustomers()
         .then((customers) => {
           this.setState({
             customers,
@@ -120,7 +120,7 @@ class Customers extends React.Component<CustomersProps> {
                   headers={customerTableHeaders(isAdmin)}
                   rows={customerTableRows(customers, (customer) => {
                     NavigationService.navigate(
-                      `/customers/${customer?.user?.id}`,
+                      `/customers/${customer?.farmer?.userId}`,
                     );
                   })}
                   filtersGroups={customerTableFilters}
