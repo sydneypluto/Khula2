@@ -14,6 +14,7 @@ type HeaderProps = {
  */
 class Header extends React.Component<HeaderProps> {
   render() {
+    const companyImage = this.props.user.company?.image;
     const companyName = this.props.user.brand?.name;
     return (
       <AppBar position="static" className={'header'} elevation={0}>
@@ -30,9 +31,16 @@ class Header extends React.Component<HeaderProps> {
               Supplier Dashboard
             </Typography>
           </Box>
-          <Typography variant="subtitle1" color={'textPrimary'}>
-            {companyName}
-          </Typography>
+          {companyImage && (
+            <Box className="company-logo-container" title={companyName}>
+              <img src={companyImage} alt="" />
+            </Box>
+          )}
+          {!companyImage && (
+            <Typography variant="subtitle1" color={'textPrimary'}>
+              {companyName}
+            </Typography>
+          )}
         </Toolbar>
       </AppBar>
     );
