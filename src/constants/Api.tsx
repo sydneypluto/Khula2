@@ -27,7 +27,6 @@ import {
   ISupplierUserInput,
   ISupplierUserProfile,
   ISupportCustomer,
-  ISupportCustomer2,
   ICompletedSupportForm,
   ISupportMessage,
   IUser,
@@ -1722,9 +1721,7 @@ export async function apiDeleteQuote(quoteId: number): Promise<boolean> {
   });
 }
 
-export async function apiGetSupportCustomers(
-  myUserId: string,
-): Promise<ISupportCustomer[]> {
+export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {};
@@ -1758,6 +1755,7 @@ export async function apiGetSupportCustomers(
                 phone
                 image
                 address
+                userId
                 farm{
                     id
                     name
@@ -1777,72 +1775,7 @@ export async function apiGetSupportCustomers(
         variables,
         headers,
       )
-        .then((response: any) => {
-          const customers: ISupportCustomer[] = response
-            .map((message: any) => mapSupportMessageResponse(message))
-            .map((message: any) => mapSupportChatResponse(message, myUserId));
-          resolve(customers);
-        })
-        .catch((error) => reject(error));
-    });
-  });
-}
-
-export async function apiGetSupportCustomers2(
-  myUserId: string,
-): Promise<ISupportCustomer2[]> {
-  return lshGETAUTH().then((data) => {
-    const headers = {Authorization: data};
-    const variables = {};
-    return new Promise((resolve, reject) => {
-      const query = `
-          query {
-            supplierGetLinkedFarmers{
-              id
-              userId
-              name
-              surname
-              email
-              phone
-              image
-              address
-              farm{
-                  id
-                  name
-                  sizeHectares
-                  type
-                  turnover
-                  numberOfEmployees
-                  province
-                  latLong
-              }
-            }
-          }`;
-      graphqlRequestHandler(
-        'supplierGetLinkedFarmers',
-        query,
-        variables,
-        headers,
-      )
-        .then(async (farmers: IFarmer[]) => {
-          const lastMessagePromises = farmers.map((farmer) =>
-            apiGetSupportMessages(myUserId, farmer.userId, 1, true).then(
-              (messages) => messages?.[0],
-            ),
-          );
-          const lastMessages: ISupportMessage[] = await Promise.all(
-            lastMessagePromises,
-          );
-
-          const supportContacts: ISupportCustomer2[] = farmers.map(
-            (farmer, index) => ({
-              farmer: farmer,
-              lastMessage: lastMessages[index],
-            }),
-          );
-
-          resolve(supportContacts);
-        })
+        .then((customers: ISupportCustomer[]) => resolve(customers))
         .catch((error) => reject(error));
     });
   });
@@ -1925,19 +1858,6 @@ export async function apiGetSupportMessages(
         .catch((error) => reject(error));
     });
   });
-}
-
-function mapSupportChatResponse(
-  lastMessage: ISupportMessage & {farmer: IFarmer},
-  myUserId: string,
-): ISupportCustomer {
-  const user =
-    lastMessage.from.id === myUserId ? lastMessage.to : lastMessage.from;
-  return {
-    user,
-    farmer: lastMessage.farmer,
-    lastMessage,
-  };
 }
 
 function mapSupportMessageResponse(
