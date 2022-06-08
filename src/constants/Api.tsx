@@ -237,6 +237,48 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
   });
 }
 
+export async function apiSendResetPasswordEmail(
+  email: string,
+): Promise<IGenericResponse> {
+  return new Promise((resolve, reject) => {
+    const variables = {username: email};
+    const query = `
+        query variables($username: String!){
+            forgotPassword(username: $username){
+                success
+                message
+            }
+        }`;
+    graphqlRequestHandler('forgotPassword', query, variables, {})
+      .then((response: IGenericResponse) => resolve(response))
+      .catch((error) => reject(error));
+  });
+}
+
+export async function apiResetPassword(
+  email: string,
+  resetPasswordToken: string,
+  newPassword: string,
+): Promise<IGenericResponse> {
+  return new Promise((resolve, reject) => {
+    const variables = {
+      username: email,
+      token: resetPasswordToken,
+      newPassword: newPassword,
+    };
+    const query = `
+        mutation variables($username: String!, $newPassword: String!, $token: String!){
+            resetPassword(username: $username, newPassword: $newPassword, token: $token){
+                success
+                message
+            }
+        }`;
+    graphqlRequestHandler('resetPassword', query, variables, {})
+      .then((response: IGenericResponse) => resolve(response))
+      .catch((error) => reject(error));
+  });
+}
+
 /**
  * Api to get user's team and save in redux
  * @return {Promise}

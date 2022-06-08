@@ -12,7 +12,6 @@ import {
   Container,
   CssBaseline,
   FormControlLabel,
-  Grid,
   Link,
   makeStyles,
   Paper,
@@ -127,21 +126,26 @@ export default function LogIn() {
               'Sign In'
             )}
           </Button>
-          <Grid container spacing={1}>
-            {/* <Grid item xs>*/}
-            {/*  <Link href="#" variant="body2">*/}
-            {/*    Forgot password?*/}
-            {/*  </Link>*/}
-            {/* </Grid>*/}
-            <Grid item xs>
-              <Link
-                href="mailto:support@khula.co.za?subject=Supplier%20Registration"
-                variant="body2"
-              >
-                {"Don't have an account? Email support@khula.co.za"}
-              </Link>
-            </Grid>
-          </Grid>
+          <Box
+            display={'flex'}
+            alignItems={'center'}
+            justifyContent={'center'}
+            mb={1}
+            onClick={(event) => {
+              NavigationService.navigate('forgot-password');
+              event.stopPropagation();
+            }}
+          >
+            <Link variant="body2">Forgot password?</Link>
+          </Box>
+          <Box display={'flex'} alignItems={'center'} justifyContent={'center'}>
+            <Link
+              href="mailto:support@khula.co.za?subject=Supplier%20Registration"
+              variant="body2"
+            >
+              {"Don't have an account? Email support@khula.co.za"}
+            </Link>
+          </Box>
         </form>
       </Paper>
       <Box mt={8}>
@@ -151,7 +155,7 @@ export default function LogIn() {
   );
 }
 
-function Copyright() {
+export function Copyright() {
   return (
     <Typography variant="body2" color="textSecondary" align="center">
       {'Copyright © '}

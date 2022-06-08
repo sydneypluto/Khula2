@@ -16,6 +16,7 @@ import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
 import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
 
 type AppProps = {
@@ -75,6 +76,7 @@ class App extends React.Component<AppProps> {
       <AppLoader />
     ) : (
       <Switch>
+        <Route path="/forgot-password" exact component={ForgotPassword} />
         <Route path="/token-expired" exact component={TokenExpiredScreen} />
         <Route path="/login" exact component={LogIn} />
         <Route
