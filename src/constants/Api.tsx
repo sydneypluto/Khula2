@@ -1817,7 +1817,16 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
         variables,
         headers,
       )
-        .then((customers: ISupportCustomer[]) => resolve(customers))
+        .then((customers: ISupportCustomer[]) => {
+          customers.forEach((customer) => {
+            if (!customer.lastMessage) return;
+            customer.lastMessage.date = new Date(
+              // @ts-ignore
+              parseInt(customer.lastMessage.insertedOn),
+            );
+          });
+          resolve(customers);
+        })
         .catch((error) => reject(error));
     });
   });
