@@ -118,6 +118,7 @@ export default function AddOrUpdateTeamMember(props: {
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}
       shouldCapturePassword={isAdding}
+      hideDepotFields={!props.loggedInUser.isAdmin}
     />
   );
 }
