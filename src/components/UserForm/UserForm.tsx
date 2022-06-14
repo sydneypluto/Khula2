@@ -47,7 +47,12 @@ export function UserForm(props: {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control, getValues} = useForm<Submission>({
     defaultValues: {
-      depotId: props.defaultDepot?.id,
+      ...(props.defaultDepot && {
+        depotId: props.defaultDepot.id,
+        latlong:
+          props.defaultDepot.latitude + ',' + props.defaultDepot.longitude,
+        address: formattedDepotAddress(props.defaultDepot),
+      }),
       brandSupplierId: props.loggedInUser.brand?.id,
       companyId: props.loggedInUser.company?.id,
       isActive: true,
@@ -102,7 +107,9 @@ export function UserForm(props: {
       brandSupplierId: submission.brandSupplierId,
       companyId: submission.companyId,
       isActive: submission.isActive,
-
+      depotId: submission.depotId,
+      latlong: submission.latlong,
+      address: submission.address,
       ...(depot && {
         depotId: submission.depotId,
         latlong: depot.latitude + ',' + depot.longitude,

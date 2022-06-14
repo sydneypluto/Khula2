@@ -55,6 +55,7 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
   render() {
     const {teamMember} = this.props;
     const {shouldShowSuccess, isLoading} = this.state;
+    const teamLink = this.props.user.isAdmin ? '/company/team' : '/team';
 
     if (shouldShowSuccess) {
       return (
@@ -79,10 +80,7 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
                   onClick={() => {
                     raTOGGLESIDEPANEL(false, null);
                     NavigationService.navigate('/');
-                    setTimeout(
-                      () => NavigationService.navigate('/company/team'),
-                      50,
-                    );
+                    setTimeout(() => NavigationService.navigate(teamLink), 50);
                   }}
                 >
                   View Team

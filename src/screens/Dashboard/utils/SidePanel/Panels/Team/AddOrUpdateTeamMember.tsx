@@ -61,6 +61,8 @@ export default function AddOrUpdateTeamMember(props: {
       .finally(() => setIsLoading(false));
   };
 
+  const teamLink = props.loggedInUser.isAdmin ? '/company/team' : '/team';
+
   if (hasSuccessfullyUpdated) {
     return (
       <Route
@@ -86,10 +88,7 @@ export default function AddOrUpdateTeamMember(props: {
                 onClick={() => {
                   raTOGGLESIDEPANEL(false, null);
                   NavigationService.navigate('/');
-                  setTimeout(
-                    () => NavigationService.navigate('/company/team'),
-                    50,
-                  );
+                  setTimeout(() => NavigationService.navigate(teamLink), 50);
                 }}
               >
                 View Team
@@ -114,6 +113,7 @@ export default function AddOrUpdateTeamMember(props: {
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}
       shouldCapturePassword={isAdding}
+      hideDepotFields={!props.loggedInUser.isAdmin}
     />
   );
 }

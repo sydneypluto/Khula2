@@ -113,6 +113,7 @@ class Overview extends React.Component<UserDetails> {
     } = this.state;
     const {user} = this.props;
     const permissions = this.props.user.permissions;
+    const teamLink = this.props.user.isAdmin ? '/company/team' : '/team';
 
     return (
       <div className="overview-container roboto">
@@ -210,7 +211,7 @@ class Overview extends React.Component<UserDetails> {
           </Box>
           <div className="quick-links row">
             <Box>
-              <Link to="/company/team">
+              <Link to={teamLink}>
                 <Button variant="outlined" startIcon={<PeopleIcon />}>
                   Add Team Member
                 </Button>
