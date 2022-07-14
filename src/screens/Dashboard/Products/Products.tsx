@@ -355,7 +355,7 @@ class Products extends React.Component<ProductsProps> {
           />
           <Box mt={1}>
             <Typography variant={'caption'}>
-              Last Updated: {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+              Last Updated: {moment(lastUpdate).format('DD MMM YYYY HH:mm')}
             </Typography>
           </Box>
           <Snackbar
