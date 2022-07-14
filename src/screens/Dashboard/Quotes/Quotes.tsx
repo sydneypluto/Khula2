@@ -133,8 +133,7 @@ class Quotes extends React.Component<QuotesProps> {
               />
               <Box mt={1}>
                 <Typography variant={'caption'}>
-                  Last updated:{' '}
-                  {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+                  Last updated: {moment(lastUpdate).fromNow()}
                 </Typography>
               </Box>
               <Snackbar
