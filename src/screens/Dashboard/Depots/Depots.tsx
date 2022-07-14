@@ -44,7 +44,9 @@ export class Depots extends React.Component<DepotProps> {
   };
 
   componentDidMount() {
-    this.setState({isLoading: true}, () => {
+    const {depotState} = this.props;
+    const noDepots = !depotState.depots?.length;
+    this.setState({isLoading: noDepots}, () => {
       this.loadDepots()
         .catch((err) => {
           alert('Error loading depots. Please try again later');

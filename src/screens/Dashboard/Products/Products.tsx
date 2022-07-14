@@ -74,7 +74,9 @@ class Products extends React.Component<ProductsProps> {
   };
 
   componentDidMount() {
-    this.setState({isLoading: true}, () => {
+    const {productState} = this.props;
+    const noProducts = !productState.products?.length;
+    this.setState({isLoading: noProducts}, () => {
       this.loadProducts()
         .then(() => this.loadSubSubCategories())
         .then(() => this.loadDepots())

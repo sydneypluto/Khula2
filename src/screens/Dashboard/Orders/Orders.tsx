@@ -41,7 +41,9 @@ class Orders extends React.Component<OrdersProps> {
   };
 
   componentDidMount() {
-    this.setState({isLoading: true}, () => {
+    const {invoiceState} = this.props;
+    const noInvoices = !invoiceState.invoices?.length;
+    this.setState({isLoading: noInvoices}, () => {
       this.loadOrders()
         .catch((err) => {
           alert('Failed to load orders. Please try again later');

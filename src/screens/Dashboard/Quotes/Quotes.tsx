@@ -46,7 +46,9 @@ class Quotes extends React.Component<QuotesProps> {
   };
 
   componentDidMount() {
-    this.setState({isLoading: true}, () => {
+    const {quoteState} = this.props;
+    const noQuotes = !quoteState.quotes?.length;
+    this.setState({isLoading: noQuotes}, () => {
       this.loadQuotes()
         .catch((err) => {
           alert('Failed to load quotes. Please try again later');
