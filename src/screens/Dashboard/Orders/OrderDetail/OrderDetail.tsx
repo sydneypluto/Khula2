@@ -13,7 +13,7 @@ import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
-  apiGETDEPOTORDER,
+  apiGetDepotOrder,
   apiGetInputProductsSummary,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
@@ -49,7 +49,7 @@ export function OrderDetail(props: {
 
   const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingInvoice(true);
-    apiGETDEPOTORDER(invoiceId)
+    apiGetDepotOrder(invoiceId)
       .then(setInvoice)
       .catch((error) => {
         alert('Error loading invoice. Please try again later');

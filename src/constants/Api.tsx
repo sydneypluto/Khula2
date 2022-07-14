@@ -427,12 +427,7 @@ export async function apiRemoveTeamMember(
   });
 }
 
-/**
- * Api to get depot orders
- * @param {number} limit
- * @return {Promise}
- */
-export async function apiGETDEPOTORDERS(
+export async function apiGetDepotOrders(
   limit?: number,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
@@ -529,12 +524,7 @@ export async function apiGETDEPOTORDERS(
   });
 }
 
-/**
- * Api to get depot order
- * @param {number} id
- * @return {Promise}
- */
-export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
+export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,

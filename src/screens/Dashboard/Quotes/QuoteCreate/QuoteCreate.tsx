@@ -33,7 +33,7 @@ import {
 } from 'constants/interfaces';
 import {
   apiCreateQuote,
-  apiGETDEPOTORDER,
+  apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGetNearestDepots,
@@ -126,7 +126,7 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
 
   const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingQuote(true);
-    apiGETDEPOTORDER(invoiceId)
+    apiGetDepotOrder(invoiceId)
       .then(mapInvoiceToQuote)
       .then(setQuote)
       .catch((error) => {

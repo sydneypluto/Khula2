@@ -11,6 +11,8 @@ import {
   SET_QUOTES,
   UPDATE_QUOTE,
   REMOVE_QUOTE,
+  UPDATE_INVOICE,
+  SET_INVOICES,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -21,6 +23,7 @@ import {
   IFarmInputProductSubSubCategory,
   IDepot,
   IFarmInputQuote,
+  IFarmInputInvoice,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -142,5 +145,19 @@ export function reduxRemoveQuote(quoteId: string) {
   return STORE.dispatch({
     type: REMOVE_QUOTE,
     payload: quoteId,
+  });
+}
+
+export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
+  return STORE.dispatch({
+    type: SET_INVOICES,
+    payload: invoices,
+  });
+}
+
+export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
+  return STORE.dispatch({
+    type: UPDATE_INVOICE,
+    payload: invoice,
   });
 }

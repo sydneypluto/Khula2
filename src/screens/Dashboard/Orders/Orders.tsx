@@ -4,8 +4,8 @@ import {
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {apiGETDEPOTORDERS} from 'constants/Api';
-import {Snackbar, Typography} from '@material-ui/core';
+import {apiGetDepotOrders} from 'constants/Api';
+import {Box, Snackbar, Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route, useLocation} from 'react-router-dom';
 import NavigationService from 'services/NavigationService';
@@ -20,64 +20,76 @@ import {
   orderTableHeaders,
   orderTableRows,
 } from 'screens/Dashboard/Orders/OrderTableSetup';
+import {InvoiceState} from 'appredux/reducers/reducer-invoices';
+import moment from 'moment';
+import {reduxSetInvoices} from 'appredux/actions';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
+  invoiceState: InvoiceState;
 };
 
 class Orders extends React.Component<OrdersProps> {
   state: {
     isLoading: boolean;
-    invoices: IFarmInputInvoice[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
-    invoices: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS(10)
+      this.loadOrders()
+        .catch((err) => {
+          alert('Failed to load orders. Please try again later');
+          console.error(err);
+        })
+        .finally(() => this.setState({isLoading: false}));
+    });
+  }
+
+  loadOrders(): Promise<void> {
+    const {invoiceState} = this.props;
+    const {lastUpdate, invoices} = invoiceState;
+
+    const invoicesAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(30, 'minutes'),
+    );
+    const noInvoices = !invoices?.length;
+
+    if (invoicesAreExpired || noInvoices)
+      return apiGetDepotOrders(10)
         .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({invoices, isLoading: false});
+          reduxSetInvoices(invoices);
           this.refreshOrders();
         })
-        .catch((err) => {
-          alert('Error loading depot orders');
-          console.error(err);
-          this.setState({invoices: [], isLoading: false});
-        });
-    });
+        .then(() => {});
+
+    return Promise.resolve();
   }
 
   refreshOrders() {
     this.setState({isRefreshing: true}, () => {
-      apiGETDEPOTORDERS()
+      apiGetDepotOrders()
         .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({
-            invoices,
-            isRefreshing: false,
-            showRefreshedSnackbar: true,
-          });
+          reduxSetInvoices(invoices);
+          this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
-          alert('Error refreshing depot orders');
+          alert('Failed to load orders. Please try again later');
           console.error(err);
-          this.setState({invoices: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isRefreshing: false}));
     });
   }
 
   render() {
-    const {
-      isLoading,
-      invoices,
-      isRefreshing,
-      showRefreshedSnackbar,
-    } = this.state;
+    const {invoiceState} = this.props;
+    const {lastUpdate, invoices} = invoiceState;
+    const {isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
 
     const isAdmin = this.props.user.isAdmin;
     const canManageOrderPayments = this.props.user.permissions
@@ -100,6 +112,12 @@ class Orders extends React.Component<OrdersProps> {
                   isRefreshing={isRefreshing}
                   onRefresh={() => this.refreshOrders()}
                 />
+                <Box mt={1}>
+                  <Typography variant={'caption'}>
+                    Last updated:{' '}
+                    {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+                  </Typography>
+                </Box>
                 <Snackbar
                   anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
                   open={showRefreshedSnackbar}
@@ -180,6 +198,7 @@ function OrdersTable(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    invoiceState: state.invoices,
   };
 };
 export default connect(mapStateToProps)(Orders);
