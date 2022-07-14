@@ -33,7 +33,7 @@ import {
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
-  apiGETDEPOTQUOTE,
+  apiGetDepotQuote,
   apiGetInputProductsSummary,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
@@ -47,6 +47,7 @@ import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {NavigationService} from 'services/index';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
+import {reduxRemoveQuote, reduxUpdateQuote} from 'appredux/actions';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -92,8 +93,11 @@ export function QuoteDetail(props: {
 
   const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
-    apiGETDEPOTQUOTE(quoteId)
-      .then(setQuote)
+    apiGetDepotQuote(quoteId)
+      .then((quote) => {
+        setQuote(quote);
+        reduxUpdateQuote(quote);
+      })
       .catch((error) => {
         alert('Error loading quote. Please try again later');
         console.error(error);
@@ -276,11 +280,13 @@ export function QuoteDetail(props: {
 
   const handleDelete = () => {
     setShowDeleteConfirmation(false);
-    return apiDeleteQuote(quoteId).catch((err) => {
-      alert('Failed to delete quote. Please try again later');
-      console.error('Failed to delete quote', err);
-      throw err;
-    });
+    return apiDeleteQuote(quoteId)
+      .then(() => reduxRemoveQuote(quoteId.toString()))
+      .catch((err) => {
+        alert('Failed to delete quote. Please try again later');
+        console.error('Failed to delete quote', err);
+        throw err;
+      });
   };
 
   return (

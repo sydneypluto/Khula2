@@ -34,7 +34,7 @@ import {
 import {
   apiCreateQuote,
   apiGETDEPOTORDER,
-  apiGETDEPOTQUOTE,
+  apiGetDepotQuote,
   apiGetInputProducts,
   apiGetNearestDepots,
   apiSearchFarmers,
@@ -110,7 +110,7 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
 
   const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
-    apiGETDEPOTQUOTE(quoteId)
+    apiGetDepotQuote(quoteId)
       .then(setQuote)
       .catch((error) => {
         alert('Error loading quote. Please try again later');

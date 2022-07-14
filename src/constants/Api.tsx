@@ -622,7 +622,7 @@ export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
   });
 }
 
-export async function apiGETDEPOTQUOTES(
+export async function apiGetDepotQuotes(
   limit?: number,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
@@ -706,7 +706,7 @@ export async function apiGETDEPOTQUOTES(
   });
 }
 
-export async function apiGETDEPOTQUOTE(
+export async function apiGetDepotQuote(
   quoteId: number,
 ): Promise<IFarmInputQuote> {
   return lshGETAUTH().then((data) => {

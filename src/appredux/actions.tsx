@@ -8,6 +8,9 @@ import {
   SET_SUB_SUB_CATEGORIES,
   SET_DEPOTS,
   UPDATE_DEPOT,
+  SET_QUOTES,
+  UPDATE_QUOTE,
+  REMOVE_QUOTE,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -17,6 +20,7 @@ import {
   IFarmInputProductDepotInfo,
   IFarmInputProductSubSubCategory,
   IDepot,
+  IFarmInputQuote,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -117,5 +121,26 @@ export function reduxUpdateDepot(depot: IDepot) {
   return STORE.dispatch({
     type: UPDATE_DEPOT,
     payload: depot,
+  });
+}
+
+export function reduxSetQuotes(quotes: IFarmInputQuote[]) {
+  return STORE.dispatch({
+    type: SET_QUOTES,
+    payload: quotes,
+  });
+}
+
+export function reduxUpdateQuote(quote: IFarmInputQuote) {
+  return STORE.dispatch({
+    type: UPDATE_QUOTE,
+    payload: quote,
+  });
+}
+
+export function reduxRemoveQuote(quoteId: string) {
+  return STORE.dispatch({
+    type: REMOVE_QUOTE,
+    payload: quoteId,
   });
 }

@@ -5,6 +5,7 @@ import products from './reducer-products';
 import productDepotInfos from './reducer-product-depot-info';
 import subSubCategories from './reducer-sub-sub-categories';
 import depots from './reducer-depots';
+import quotes from './reducer-quotes';
 
 export default combineReducers({
   user,
@@ -13,4 +14,5 @@ export default combineReducers({
   productDepotInfos,
   subSubCategories,
   depots,
+  quotes,
 });

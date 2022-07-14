@@ -5,7 +5,7 @@ import {
   ISupplierUserProfile,
   QuotationStatus,
 } from 'constants/interfaces';
-import {apiGETDEPOTQUOTES} from 'constants/Api';
+import {apiGetDepotQuotes} from 'constants/Api';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {Route, useLocation} from 'react-router-dom';
 import AddIcon from '@material-ui/icons/Add';
@@ -22,9 +22,13 @@ import {
   quoteTableRows,
 } from 'screens/Dashboard/Quotes/QuoteTableSetup';
 import {connect} from 'react-redux';
+import {QuoteState} from 'appredux/reducers/reducer-quotes';
+import moment from 'moment';
+import {reduxSetQuotes} from 'appredux/actions';
 
 type QuotesProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
+  quoteState: QuoteState;
 };
 
 /**
@@ -33,46 +37,57 @@ type QuotesProps = IRouteScreenProps & {
 class Quotes extends React.Component<QuotesProps> {
   state: {
     isLoading: boolean;
-    quotes: IFarmInputQuote[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
   } = {
     isLoading: true,
-    quotes: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
   };
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETDEPOTQUOTES(10)
+      this.loadQuotes()
+        .catch((err) => {
+          alert('Failed to load quotes. Please try again later');
+          console.error(err);
+        })
+        .finally(() => this.setState({isLoading: false}));
+    });
+  }
+
+  loadQuotes(): Promise<void> {
+    const {quoteState} = this.props;
+    const {lastUpdate, quotes} = quoteState;
+
+    const quotesAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(30, 'minutes'),
+    );
+    const noQuotes = !quotes?.length;
+
+    if (quotesAreExpired || noQuotes)
+      return apiGetDepotQuotes(10)
         .then((quotes: IFarmInputQuote[]) => {
-          this.setState({quotes, isLoading: false});
+          reduxSetQuotes(quotes);
           this.refreshQuotes();
         })
-        .catch((err) => {
-          alert('Error loading depot quotes');
-          console.error(err);
-          this.setState({quotes: [], isLoading: false});
-        });
-    });
+        .then(() => {});
+
+    return Promise.resolve();
   }
 
   refreshQuotes() {
     this.setState({isRefreshing: true}, () => {
-      apiGETDEPOTQUOTES()
+      apiGetDepotQuotes()
         .then((quotes: IFarmInputQuote[]) => {
-          this.setState({
-            quotes,
-            isRefreshing: false,
-            showRefreshedSnackbar: true,
-          });
+          reduxSetQuotes(quotes);
+          this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
-          alert('Error refreshing depot quotes');
+          alert('Failed to load quotes. Please try again later');
           console.error(err);
-          this.setState({quotes: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isRefreshing: false}));
     });
   }
 
@@ -81,7 +96,9 @@ class Quotes extends React.Component<QuotesProps> {
   }
 
   render() {
-    const {isLoading, quotes, isRefreshing, showRefreshedSnackbar} = this.state;
+    const {quoteState} = this.props;
+    const {lastUpdate, quotes} = quoteState;
+    const {isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
 
     const isAdmin = this.props.user.isAdmin;
 
@@ -112,6 +129,12 @@ class Quotes extends React.Component<QuotesProps> {
                 isRefreshing={isRefreshing}
                 onRefresh={() => this.refreshQuotes()}
               />
+              <Box mt={1}>
+                <Typography variant={'caption'}>
+                  Last updated:{' '}
+                  {moment(lastUpdate).format('DD MMM YYYY hh:mm a')}
+                </Typography>
+              </Box>
               <Snackbar
                 anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
                 open={showRefreshedSnackbar}
@@ -183,6 +206,7 @@ function QuotesTable(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    quoteState: state.quotes,
   };
 };
 export default connect(mapStateToProps)(Quotes);
