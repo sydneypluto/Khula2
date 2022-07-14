@@ -44,16 +44,31 @@ export class Depots extends React.Component<DepotProps> {
   };
 
   componentDidMount() {
-    const {user} = this.props;
     this.setState({isLoading: true}, () => {
-      apiGetDepots(user)
-        .then((depots: IDepot[]) => reduxSetDepots(depots))
+      this.loadDepots()
         .catch((err) => {
           alert('Error loading depots. Please try again later');
           console.error(err);
         })
         .finally(() => this.setState({isLoading: false}));
     });
+  }
+
+  loadDepots(): Promise<void> {
+    const {user, depotState} = this.props;
+    const {lastUpdate, depots} = depotState;
+
+    const depotsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+
+    if (depotsAreExpired || noDepots)
+      return apiGetDepots(user)
+        .then((depots) => reduxSetDepots(depots))
+        .then(() => {});
+
+    return Promise.resolve();
   }
 
   refreshDepots() {

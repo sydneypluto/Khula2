@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {NavigationService} from 'services/index';
 import {raTOGGLESIDEPANEL, reduxUpdateDepot} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
@@ -79,11 +78,6 @@ export default function AddOrUpdateDepot(props: {
                 disabled={isLoading}
                 onClick={() => {
                   raTOGGLESIDEPANEL(false, null);
-                  NavigationService.navigate('/');
-                  setTimeout(
-                    () => NavigationService.navigate('/company/depots'),
-                    10,
-                  );
                 }}
               >
                 View Depots
