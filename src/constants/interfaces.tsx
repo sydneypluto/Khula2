@@ -398,6 +398,32 @@ export interface IFarmInputProduct {
   labelLink?: string;
   subCategoryId?: string;
   subCategoryName?: string;
+  depotInfo?: IFarmInputProductDepotInfo;
+  provincialRestrictions: IProvince[];
+}
+
+export interface IFarmInputProductDepotInfo {
+  id: string;
+  depotId: string;
+  depot: IDepot;
+  productId: string;
+  product: IFarmInputProduct;
+  price?: number;
+  minOrderQuantity?: number;
+  minOrderQuantityFreeDelivery?: number;
+  stockOnHand?: number;
+  isActive: boolean;
+}
+
+export interface FarmInputProductDepotInfoInput {
+  id?: string;
+  isActive: boolean;
+  depotId: string;
+  productId: string;
+  stockOnHand?: number;
+  minOrderQuantityFreeDelivery?: number;
+  minOrderQuantity?: number;
+  price?: number;
 }
 
 export interface IFarmInputProductInput {
@@ -418,6 +444,7 @@ export interface IFarmInputProductInput {
   isActive: boolean;
   mainInputSupplierId: string | number;
   brandSupplierId: string | number;
+  provincialRestrictions: string[];
 }
 
 export interface IInputMessage {
@@ -583,4 +610,9 @@ export interface IFarmInputProductSubSubCategory {
   description: string;
   subCategoryId: string;
   code: string;
+}
+
+export interface IProvince {
+  id: string;
+  name: string;
 }

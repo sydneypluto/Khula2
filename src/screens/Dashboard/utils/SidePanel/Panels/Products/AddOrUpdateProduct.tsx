@@ -1,26 +1,45 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL, reduxUpdateProduct} from 'appredux/actions';
+import {
+  raTOGGLESIDEPANEL,
+  reduxUpdateProduct,
+  reduxUpdateProductDepotInfo,
+} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
+  FarmInputProductDepotInfoInput,
+  IDepot,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
+  IProvince,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
+  apiGetAdminAllDepots,
+  apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
+  apiGetProductDepotInfo,
+  apiGetProvinces,
+  apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
 import {ProductForm} from 'components/ProductForm/ProductForm';
+import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
+import {Skeleton} from '@material-ui/lab';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   product?: IFarmInputProduct;
+  depotIds?: string[];
 }) {
+  const [product, setProduct] = useState<IFarmInputProduct>();
+  const [isLoadingProductDetail, setIsLoadingProductDetail] = useState(false);
+
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
   const [isLoadingCategories, setIsLoadingCategories] = useState(false);
@@ -30,12 +49,34 @@ export default function AddOrUpdateProduct(props: {
   const [subSubCategories, setSubSubCategories] = useState<
     IFarmInputProductSubSubCategory[]
   >([]);
+  const [isLoadingDepotInfo, setIsLoadingDepotInfo] = useState(false);
+  const [productDepotInfo, setProductDepotInfo] = useState<
+    IFarmInputProductDepotInfo[]
+  >([]);
+  const [depots, setDepots] = useState<IDepot[]>([]);
+  const [isLoadingProvinces, setIsLoadingProvinces] = useState(false);
+  const [provinces, setProvinces] = useState<IProvince[]>([]);
 
   const isAdding = !props.product;
+  const isDepotSpecific = !!props.depotIds?.length;
   // const isUpdating = !isAdding;
+
+  useEffect(() => {
+    if (!props.product) return;
+    if (isDepotSpecific) return;
+    setIsLoadingProductDetail(true);
+    apiGetInputProduct(props.product.id.toString())
+      .then(setProduct)
+      .catch((err) => {
+        alert('Failed to load product at the moment. Please try again later');
+        console.error('Failed to load product detail', err);
+      })
+      .finally(() => setIsLoadingProductDetail(false));
+  }, [props.product?.id]);
 
   // todo should fetch product categories globally
   useEffect(() => {
+    if (isDepotSpecific) return;
     setIsLoadingCategories(true);
     apiGetInputProductSubCategories()
       .then(setSubCategories)
@@ -51,6 +92,38 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => setIsLoadingCategories(false));
   }, []);
 
+  // todo should fetch provinces globally
+  useEffect(() => {
+    if (isDepotSpecific) return;
+    setIsLoadingProvinces(true);
+    apiGetProvinces()
+      .then(setProvinces)
+      .catch((err) => {
+        alert('Failed to load provinces at the moment. Please try again later');
+        console.error('Failed to load provinces', err);
+      })
+      .finally(() => setIsLoadingProvinces(false));
+  }, []);
+
+  useEffect(() => {
+    if (!isDepotSpecific || !props.product) return;
+    setIsLoadingDepotInfo(true);
+
+    apiGetProductDepotInfo({
+      productIds: [props.product.id.toString()],
+      depotIds: props.depotIds,
+    })
+      .then(setProductDepotInfo)
+      .then(() => apiGetAdminAllDepots(props.depotIds))
+      .then(setDepots)
+      .catch((err) => {
+        alert('Error loading depot information. Please try again later');
+        console.error(err);
+        setProductDepotInfo([]);
+      })
+      .finally(() => setIsLoadingDepotInfo(false));
+  }, [props.product?.id, props.depotIds]);
+
   const sortSubSubCategories = (
     a: IFarmInputProductSubSubCategory,
     b: IFarmInputProductSubSubCategory,
@@ -61,7 +134,7 @@ export default function AddOrUpdateProduct(props: {
     return a.name.localeCompare(b.name);
   };
 
-  const onSubmit = (submission: IFarmInputProductInput) => {
+  const onSubmitProduct = (submission: IFarmInputProductInput) => {
     setIsLoading(true);
     const product: IFarmInputProductInput = {
       ...(submission.id && {id: submission.id}),
@@ -81,6 +154,7 @@ export default function AddOrUpdateProduct(props: {
       isActive: submission.isActive,
       mainInputSupplierId: submission.mainInputSupplierId,
       brandSupplierId: submission.brandSupplierId,
+      provincialRestrictions: submission.provincialRestrictions,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
@@ -94,6 +168,20 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => {
         setIsLoading(false);
       });
+  };
+
+  const onSubmitProductDepotInfo = (
+    productDepotInfoInput: FarmInputProductDepotInfoInput[],
+  ) => {
+    setIsLoading(true);
+    apiSaveProductDepotInfo(productDepotInfoInput)
+      .then(async () => {
+        const ids = productDepotInfo.map((item) => item.id);
+        const updates = await apiGetProductDepotInfo({ids});
+        reduxUpdateProductDepotInfo(updates);
+      })
+      .then(() => setHasSuccessfullyUpdated(true))
+      .finally(() => setIsLoading(false));
   };
 
   if (hasSuccessfullyUpdated) {
@@ -129,16 +217,43 @@ export default function AddOrUpdateProduct(props: {
     );
   }
 
+  const LoadingForm = () => (
+    <div className="form">
+      <Skeleton variant={'rect'} height={600} />
+    </div>
+  );
+
+  if (isLoadingProductDetail) return <LoadingForm />;
+
+  if (isDepotSpecific)
+    return isLoadingDepotInfo ? (
+      <LoadingForm />
+    ) : (
+      <DepotProductForm
+        user={props.user}
+        productId={props.product!.id.toString()}
+        depots={depots}
+        productsDepotInfo={productDepotInfo}
+        isLoading={isLoading}
+        submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
+        onSubmit={onSubmitProductDepotInfo}
+        cancelButtonTitle={'Cancel'}
+        onCancel={() => raTOGGLESIDEPANEL(false)}
+      />
+    );
+
   return (
     <ProductForm
       user={props.user}
-      product={props.product}
+      product={product}
       subCategories={subCategories}
       subSubCategories={subSubCategories}
       isLoading={isLoading}
       isLoadingCategories={isLoadingCategories}
+      isLoadingProvinces={isLoadingProvinces}
+      provinces={provinces}
       submitButtonTitle={props.product ? 'Update' : 'Add'}
-      onSubmit={onSubmit}
+      onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
       onCancel={() => raTOGGLESIDEPANEL(false)}
     />

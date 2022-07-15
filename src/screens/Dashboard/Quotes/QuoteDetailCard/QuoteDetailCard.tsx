@@ -41,7 +41,7 @@ export function QuoteDetailCard(props: {
             </Box>
             <Box className="value-container">
               <Typography variant="body2" color="textSecondary">
-                {quote?.depot.name}
+                {quote?.depot?.name}
               </Typography>
             </Box>
           </Box>

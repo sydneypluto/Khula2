@@ -5,12 +5,14 @@ import {BrowserRouter} from 'react-router-dom';
 import './index.css';
 import App from './App';
 import * as serviceWorker from './serviceWorker';
-import {STORE} from 'appredux';
+import {PERSISTOR, STORE} from 'appredux';
 import {FirebaseAppProvider, useAnalytics} from 'reactfire';
 import {FIREBASE_CONFIG} from 'constants/index';
 import firebase from 'firebase';
 import {useLocation} from 'react-router';
 import SocketProvider from './appsockets';
+import {PersistGate} from 'redux-persist/integration/react';
+import {AppLoader} from './AppLoader';
 
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
@@ -18,12 +20,14 @@ firebase.analytics();
 ReactDOM.render(
   <SocketProvider>
     <Provider store={STORE}>
-      <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
-        <BrowserRouter>
-          <App />
-          <PageViewLogger />
-        </BrowserRouter>
-      </FirebaseAppProvider>
+      <PersistGate loading={<AppLoader />} persistor={PERSISTOR}>
+        <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
+          <BrowserRouter>
+            <App />
+            <PageViewLogger />
+          </BrowserRouter>
+        </FirebaseAppProvider>
+      </PersistGate>
     </Provider>
   </SocketProvider>,
   document.getElementById('root'),

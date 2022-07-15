@@ -10,9 +10,11 @@ import {Route, Switch, useRouteMatch} from 'react-router-dom';
 import {Skeleton} from '@material-ui/lab';
 import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
 import {RouteComponentProps, useLocation} from 'react-router';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type CompanyProps = {
   user: ISupplierUserProfile;
+  depotState: DepotState;
 };
 
 /**
@@ -80,7 +82,9 @@ class Company extends React.Component<CompanyProps> {
               )}
             </div>
           )}
-          depots={() => <Depots user={user} hideTitle />}
+          depots={() => (
+            <Depots user={user} depotState={this.props.depotState} hideTitle />
+          )}
           team={() => <Team user={user} hideTitle />}
         />
         <Snackbar
@@ -162,6 +166,7 @@ function CompanyTabs(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    depotState: state.depots,
   };
 };
 

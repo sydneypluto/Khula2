@@ -85,6 +85,10 @@
         display: flex;
         flex-direction: row;
         margin-bottom: 1rem;
+
+        .MuiButtonGroup-groupedTextHorizontal:not(:last-child){
+            border: none;
+        }
     }
 }
 

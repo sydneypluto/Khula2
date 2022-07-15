@@ -33,8 +33,8 @@ import {
 } from 'constants/interfaces';
 import {
   apiCreateQuote,
-  apiGETDEPOTORDER,
-  apiGETDEPOTQUOTE,
+  apiGetDepotOrder,
+  apiGetDepotQuote,
   apiGetInputProducts,
   apiGetNearestDepots,
   apiSearchFarmers,
@@ -110,7 +110,7 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
 
   const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
-    apiGETDEPOTQUOTE(quoteId)
+    apiGetDepotQuote(quoteId)
       .then(setQuote)
       .catch((error) => {
         alert('Error loading quote. Please try again later');
@@ -126,7 +126,7 @@ export function QuoteCreate(props: {user: ISupplierUserProfile}) {
 
   const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingQuote(true);
-    apiGETDEPOTORDER(invoiceId)
+    apiGetDepotOrder(invoiceId)
       .then(mapInvoiceToQuote)
       .then(setQuote)
       .catch((error) => {

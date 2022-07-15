@@ -21,9 +21,11 @@ import {
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import {
+  apiGetDepotOrder,
   apiUpdateInputOrderPaymentStatus,
   apiUpdateInputOrderStatus,
 } from 'constants/Api';
+import {reduxUpdateInvoice} from 'appredux/actions';
 
 export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
@@ -204,6 +206,9 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   const handleAccept = async () => {
     try {
       await apiUpdateInputOrderPaymentStatus(props.invoice.id, tempIsPaid);
+      await apiGetDepotOrder(props.invoice.id).then((invoice) =>
+        reduxUpdateInvoice(invoice),
+      );
       setIsPaid(tempIsPaid);
       setOpen(false);
     } catch (error) {
@@ -285,6 +290,9 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
     const currStatus = orderStatus;
     try {
       await apiUpdateInputOrderStatus(props.invoice.id, tempOrderStatus.index);
+      await apiGetDepotOrder(props.invoice.id).then((invoice) =>
+        reduxUpdateInvoice(invoice),
+      );
       setOrderStatus(tempOrderStatus);
       setOpen(false);
     } catch (error) {

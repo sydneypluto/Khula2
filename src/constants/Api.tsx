@@ -31,6 +31,9 @@ import {
   ISupportMessage,
   IUser,
   IFarmInputProductInput,
+  IFarmInputProductDepotInfo,
+  FarmInputProductDepotInfoInput,
+  IProvince,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -424,12 +427,7 @@ export async function apiRemoveTeamMember(
   });
 }
 
-/**
- * Api to get depot orders
- * @param {number} limit
- * @return {Promise}
- */
-export async function apiGETDEPOTORDERS(
+export async function apiGetDepotOrders(
   limit?: number,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
@@ -526,12 +524,7 @@ export async function apiGETDEPOTORDERS(
   });
 }
 
-/**
- * Api to get depot order
- * @param {number} id
- * @return {Promise}
- */
-export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
+export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -619,7 +612,7 @@ export async function apiGETDEPOTORDER(id: number): Promise<IFarmInputInvoice> {
   });
 }
 
-export async function apiGETDEPOTQUOTES(
+export async function apiGetDepotQuotes(
   limit?: number,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
@@ -703,7 +696,7 @@ export async function apiGETDEPOTQUOTES(
   });
 }
 
-export async function apiGETDEPOTQUOTE(
+export async function apiGetDepotQuote(
   quoteId: number,
 ): Promise<IFarmInputQuote> {
   return lshGETAUTH().then((data) => {
@@ -1226,11 +1219,6 @@ export async function apiGetInputProducts(
                   subCategoryName
                   isActive
                   grade
-                  brand{
-                    id
-                    name
-                    image
-                  }
               } 
           }`;
       const variables = {mainSupplierId: user.mainSupplier?.id};
@@ -1241,6 +1229,52 @@ export async function apiGetInputProducts(
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export async function apiGetInputProduct(
+  id: string,
+): Promise<IFarmInputProduct> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: ID!){
+              farmInputProduct (id: $id){
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
+                  brand{
+                    id
+                    name
+                    image
+                  }
+                  provincialRestrictions{
+                    id
+                    name
+                  }
+              } 
+          }`;
+      graphqlRequestHandler('farmInputProduct', query, variables, headers)
+        .then((product: IFarmInputProduct) => resolve(product))
+        .catch((error) => reject(error));
     });
   });
 }
@@ -1367,16 +1401,22 @@ export async function apiUpdateInputOrderStatus(
   });
 }
 
-export async function apiGetAllActiveDepots(): Promise<IDepot[]> {
+export function apiGetDepots(user: ISupplierUserProfile): Promise<IDepot[]> {
+  return user.isKhulaAdmin
+    ? apiGetAdminAllDepots()
+    : apiGetSupplierActiveDepots(user.mainSupplier!.id);
+}
+
+export async function apiGetAdminAllDepots(ids?: string[]): Promise<IDepot[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
-      const variables = {};
+      const variables = {ids};
       const query = `
-        {
-          depots{
+        query variables($ids: [ID!]){
+          depots(ids: $ids){
             ${depotFields}
           }
         }
@@ -1435,7 +1475,7 @@ function mapDepotResponse(depots: IDepot[]) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function apiDepotSave(input: IDepot): Promise<void> {
+export async function apiDepotSave(input: IDepot): Promise<IDepot> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1449,8 +1489,8 @@ export async function apiDepotSave(input: IDepot): Promise<void> {
           }
         }
       `;
-      graphqlRequestHandler('supplierDepots', query, variables, headers)
-        .then((depot: IDepot) => resolve())
+      graphqlRequestHandler('depotSave', query, variables, headers)
+        .then((depot: IDepot) => resolve(depot))
         .catch((error) => reject(error));
     });
   });
@@ -2243,6 +2283,90 @@ export async function apiUpdatePassword(
         headers,
       )
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProductDepotInfo(args: {
+  ids?: string[];
+  productIds?: string[];
+  depotIds?: string[];
+}): Promise<IFarmInputProductDepotInfo[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = args;
+      const query = `
+          query variables($productIds: [ID!], $depotIds: [ID!]){
+              farmInputProductDepotInfo(productIds: $productIds, depotIds: $depotIds){
+                  id
+                  isActive
+                  depotId
+                  depot{
+                    id
+                    name
+                  }
+                  productId
+                  stockOnHand 
+                  minOrderQuantityFreeDelivery
+                  minOrderQuantity
+                  price
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductDepotInfo',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IFarmInputProductDepotInfo[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveProductDepotInfo(
+  inputs: FarmInputProductDepotInfoInput[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const variables = {inputs};
+      const query = `
+          mutation variables($inputs: [FarmInputProductDepotInfoInput!]!){
+              farmInputProductDepotInfoBulkSave(inputs: $inputs)
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductDepotInfoBulkSave',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProvinces(): Promise<IProvince[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            provinces{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler('provinces', query, variables, headers)
+        .then((provinces: IProvince[]) => resolve(provinces))
         .catch((error) => reject(error));
     });
   });
