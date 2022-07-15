@@ -3,6 +3,7 @@ import {
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
+  IProvince,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
@@ -13,6 +14,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   FormControlLabel,
   Grid,
@@ -35,6 +37,8 @@ export function ProductForm(props: {
   subSubCategories: IFarmInputProductSubSubCategory[];
   isLoading: boolean;
   isLoadingCategories: boolean;
+  isLoadingProvinces: boolean;
+  provinces: IProvince[];
   submitButtonTitle: string;
   onSubmit: (product: IFarmInputProductInput) => any;
   cancelButtonTitle?: string;
@@ -46,15 +50,20 @@ export function ProductForm(props: {
     isLoadingCategories,
     subCategories,
     subSubCategories,
+    isLoadingProvinces,
+    provinces,
   } = props;
 
-  type Submission = IFarmInputProductInput & {};
+  type Submission = IFarmInputProductInput;
   const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       category: '',
       ...props?.product,
       mainInputSupplierId: props.user.mainSupplier?.id,
       brandSupplierId: props.user.brand?.id,
+      provincialRestrictions:
+        props?.product?.provincialRestrictions.map((province) => province.id) ||
+        [],
     },
   });
 
@@ -103,6 +112,12 @@ export function ProductForm(props: {
 
   const findSubSubCategory = (id: any) => {
     return subSubCategories?.find((category) => category.id === id);
+  };
+
+  const findProvincesByIds = (ids: string[]): IProvince[] => {
+    return ids
+      .map((id) => provinces.find((province) => province.id === id))
+      .filter((province) => !!province) as IProvince[];
   };
 
   return (
@@ -287,6 +302,52 @@ export function ProductForm(props: {
                   required: 'Price required',
                 }}
               />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Restrictions
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              {isLoadingProvinces && (
+                <Skeleton variant="rect" height={54} className="input" />
+              )}
+              {!isLoadingProvinces && (
+                <Controller
+                  name="provincialRestrictions"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <Autocomplete
+                      multiple
+                      value={findProvincesByIds(value)}
+                      options={provinces}
+                      getOptionLabel={(province: IProvince) => province.name}
+                      renderTags={(value: IProvince[], getTagProps) =>
+                        value.map((province: IProvince, index: number) => (
+                          <Chip
+                            key={province.id}
+                            variant="outlined"
+                            label={province.name}
+                            {...getTagProps({index})}
+                          />
+                        ))
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          variant="outlined"
+                          label="Provincial Restriction (Optional)"
+                        />
+                      )}
+                      onChange={(event, provinces: IProvince[]) => {
+                        onChange(provinces.map((province) => province.id));
+                      }}
+                    />
+                  )}
+                />
+              )}
             </Grid>
           </Grid>
           <Grid container spacing={2} className="form-section">

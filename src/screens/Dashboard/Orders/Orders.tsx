@@ -4,8 +4,14 @@ import {
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {apiGETDEPOTORDERS} from 'constants/Api';
-import {Snackbar, Typography} from '@material-ui/core';
+import {apiGetDepotOrders} from 'constants/Api';
+import {
+  Box,
+  Button,
+  ButtonGroup,
+  Snackbar,
+  Typography,
+} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {Route, useLocation} from 'react-router-dom';
 import NavigationService from 'services/NavigationService';
@@ -20,63 +26,77 @@ import {
   orderTableHeaders,
   orderTableRows,
 } from 'screens/Dashboard/Orders/OrderTableSetup';
+import {InvoiceState} from 'appredux/reducers/reducer-invoices';
+import moment from 'moment';
+import {reduxSetInvoices} from 'appredux/actions';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
+  invoiceState: InvoiceState;
 };
 
 class Orders extends React.Component<OrdersProps> {
   state: {
     isLoading: boolean;
-    invoices: IFarmInputInvoice[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
+    fetchSize: number;
   } = {
     isLoading: true,
-    invoices: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
+    fetchSize: 20,
   };
 
   componentDidMount() {
-    this.setState({isLoading: true}, () => {
-      apiGETDEPOTORDERS(10)
-        .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({invoices, isLoading: false});
-          this.refreshOrders();
-        })
-        .catch((err) => {
-          alert('Error loading depot orders');
-          console.error(err);
-          this.setState({invoices: [], isLoading: false});
-        });
+    const {invoiceState} = this.props;
+    const noInvoices = !invoiceState.invoices?.length;
+    this.setState({isLoading: noInvoices}, () => {
+      this.loadOrders();
     });
+  }
+
+  loadOrders() {
+    const {invoiceState} = this.props;
+    const {lastUpdate, invoices} = invoiceState;
+
+    const invoicesAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(30, 'minutes'),
+    );
+    const noInvoices = !invoices?.length;
+
+    if (invoicesAreExpired || noInvoices) this.refreshOrders();
   }
 
   refreshOrders() {
     this.setState({isRefreshing: true}, () => {
-      apiGETDEPOTORDERS()
+      apiGetDepotOrders(this.state.fetchSize)
         .then((invoices: IFarmInputInvoice[]) => {
-          this.setState({
-            invoices,
-            isRefreshing: false,
-            showRefreshedSnackbar: true,
-          });
+          reduxSetInvoices(invoices);
+          this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
-          alert('Error refreshing depot orders');
+          alert('Failed to load orders. Please try again later');
           console.error(err);
-          this.setState({invoices: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isLoading: false, isRefreshing: false}));
+    });
+  }
+
+  handleFetchSizeUpdate(size?: number) {
+    this.setState({fetchSize: size}, () => {
+      this.refreshOrders();
     });
   }
 
   render() {
+    const {invoiceState} = this.props;
+    const {lastUpdate, invoices} = invoiceState;
     const {
       isLoading,
-      invoices,
       isRefreshing,
       showRefreshedSnackbar,
+      fetchSize,
     } = this.state;
 
     const isAdmin = this.props.user.isAdmin;
@@ -92,6 +112,23 @@ class Orders extends React.Component<OrdersProps> {
           <Route
             render={({history}) => (
               <div className="orders-section">
+                <Box className="actions-row">
+                  <div style={{flex: 1}} />
+                  <ButtonGroup variant="text">
+                    {[20, 50, undefined].map((size, index) => (
+                      <Button
+                        key={index}
+                        variant={fetchSize === size ? 'contained' : 'text'}
+                        disabled={isLoading || isRefreshing}
+                        disableElevation
+                        onClick={() => this.handleFetchSizeUpdate(size)}
+                        size={'small'}
+                      >
+                        {size || 'All'}
+                      </Button>
+                    ))}
+                  </ButtonGroup>
+                </Box>
                 <OrdersTable
                   isAdmin={isAdmin}
                   canManageOrderPayments={canManageOrderPayments}
@@ -100,6 +137,11 @@ class Orders extends React.Component<OrdersProps> {
                   isRefreshing={isRefreshing}
                   onRefresh={() => this.refreshOrders()}
                 />
+                <Box mt={1}>
+                  <Typography variant={'caption'}>
+                    Last updated: {moment(lastUpdate).fromNow()}
+                  </Typography>
+                </Box>
                 <Snackbar
                   anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
                   open={showRefreshedSnackbar}
@@ -180,6 +222,7 @@ function OrdersTable(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    invoiceState: state.invoices,
   };
 };
 export default connect(mapStateToProps)(Orders);

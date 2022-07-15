@@ -126,15 +126,18 @@ export function KhulaSupplierTable(props: {
   };
 
   const getAllActiveFilters = (): FilterToApply[] => {
-    return activeFilters.map((state) => {
-      const filterGroup = filtersGroups.find(
-        (filterGroup) => filterGroup.name === state.filterGroupId,
-      );
-      return {
-        filterGroupId: filterGroup!.name,
-        ...filterGroup!.filters[state.filterIndex],
-      };
-    });
+    return activeFilters
+      .map((state) => {
+        const filterGroup = filtersGroups.find(
+          (filterGroup) => filterGroup.name === state.filterGroupId,
+        );
+        if (!filterGroup) return undefined;
+        return {
+          filterGroupId: filterGroup!.name,
+          ...filterGroup.filters[state.filterIndex],
+        };
+      })
+      .filter((filter) => !!filter) as FilterToApply[];
   };
 
   const getActiveFilterIndexesForFilterGroup = (
@@ -253,7 +256,10 @@ export function KhulaSupplierTable(props: {
                 )
               : filteredRows
             ).map((row) => (
-              <TableRow key={row.id} className="khula-supplier-table-row">
+              <TableRow
+                key={(row.idFormatted as string) || row.id}
+                className="khula-supplier-table-row"
+              >
                 {headers.map((header) => (
                   <TableCell
                     key={header.field}

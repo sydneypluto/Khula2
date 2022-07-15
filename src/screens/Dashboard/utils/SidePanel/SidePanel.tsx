@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {raTOGGLESIDEPANEL} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
@@ -22,6 +22,11 @@ type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
   user: ISupplierUserProfile;
+};
+
+export type ProductSidePanelData = {
+  product: IFarmInputProduct;
+  depotIds: string[];
 };
 
 const SidePanel = (props: SidePanelProps) => {
@@ -77,8 +82,8 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.ADD_PRODUCT:
         return `Add Product`;
       case ESidePanelView.EDIT_PRODUCT: {
-        const product = sidePanelData as IFarmInputProduct;
-        return `${product.name}`;
+        const productData = sidePanelData as ProductSidePanelData;
+        return `${productData.product?.name}`;
       }
       default:
         return null;
@@ -110,8 +115,16 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddOrUpdateDepot user={props.user} depot={sidePanelData} />;
       case ESidePanelView.ADD_PRODUCT:
         return <AddOrUpdateProduct user={props.user} />;
-      case ESidePanelView.EDIT_PRODUCT:
-        return <AddOrUpdateProduct user={props.user} product={sidePanelData} />;
+      case ESidePanelView.EDIT_PRODUCT: {
+        const productData = sidePanelData as ProductSidePanelData;
+        return (
+          <AddOrUpdateProduct
+            user={props.user}
+            product={productData.product}
+            depotIds={productData.depotIds}
+          />
+        );
+      }
       default:
         return null;
     }

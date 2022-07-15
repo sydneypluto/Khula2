@@ -1,7 +1,8 @@
 import {SET_PRODUCTS, UPDATE_PRODUCT} from '../actionTypes';
 import {IFarmInputProduct} from 'constants/interfaces';
 
-const initialState: IFarmInputProduct[] = [];
+export type ProductState = {lastUpdate: number; products: IFarmInputProduct[]};
+const initialState: ProductState = {lastUpdate: 0, products: []};
 
 export default function (
   state = initialState,
@@ -10,16 +11,25 @@ export default function (
   switch (action.type) {
     case SET_PRODUCTS: {
       const products: IFarmInputProduct[] = action.payload || [];
-      return products.map((product) => ({...product}));
+      const stateUpdate: ProductState = {
+        lastUpdate: new Date().getTime(),
+        products: products.map((product) => ({...product})),
+      };
+      return stateUpdate;
     }
 
     case UPDATE_PRODUCT: {
       const productUpdate: IFarmInputProduct = action.payload;
       if (!productUpdate) return state;
-      return state.map((product) => {
-        if (product.id === productUpdate.id) return {...productUpdate};
-        return product;
-      });
+
+      const stateUpdate: ProductState = {
+        lastUpdate: state.lastUpdate,
+        products: state.products.map((product) => {
+          if (product.id === productUpdate.id) return {...productUpdate};
+          return product;
+        }),
+      };
+      return stateUpdate;
     }
 
     default:

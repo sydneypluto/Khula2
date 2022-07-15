@@ -3,14 +3,37 @@ import {
   SET_PANEL_OPEN,
   SET_PRODUCTS,
   UPDATE_PRODUCT,
+  UPDATE_PRODUCT_DEPOT_INFOS,
+  SET_PRODUCT_DEPOT_INFOS,
+  SET_SUB_SUB_CATEGORIES,
+  SET_DEPOTS,
+  UPDATE_DEPOT,
+  SET_QUOTES,
+  UPDATE_QUOTE,
+  REMOVE_QUOTE,
+  UPDATE_INVOICE,
+  SET_INVOICES,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
+  IFarmInputProductSubSubCategory,
+  IDepot,
+  IFarmInputQuote,
+  IFarmInputInvoice,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
+
+export function reduxClearAll() {
+  raSETUSER(undefined);
+  reduxSetProducts([]);
+  reduxSetProductDepotInfos([]);
+  reduxSetSubSubCategories([]);
+  reduxSetDepots([]);
+}
 
 /**
  * Redux - Set user action
@@ -60,5 +83,81 @@ export function reduxUpdateProduct(product: IFarmInputProduct) {
   return STORE.dispatch({
     type: UPDATE_PRODUCT,
     payload: product,
+  });
+}
+
+export function reduxSetProductDepotInfos(
+  productDepotInfos: IFarmInputProductDepotInfo[],
+) {
+  return STORE.dispatch({
+    type: SET_PRODUCT_DEPOT_INFOS,
+    payload: productDepotInfos,
+  });
+}
+
+export function reduxUpdateProductDepotInfo(
+  productDepotInfos: IFarmInputProductDepotInfo[],
+) {
+  return STORE.dispatch({
+    type: UPDATE_PRODUCT_DEPOT_INFOS,
+    payload: productDepotInfos,
+  });
+}
+
+export function reduxSetSubSubCategories(
+  subSubCategories: IFarmInputProductSubSubCategory[],
+) {
+  return STORE.dispatch({
+    type: SET_SUB_SUB_CATEGORIES,
+    payload: subSubCategories,
+  });
+}
+
+export function reduxSetDepots(depots: IDepot[]) {
+  return STORE.dispatch({
+    type: SET_DEPOTS,
+    payload: depots,
+  });
+}
+
+export function reduxUpdateDepot(depot: IDepot) {
+  return STORE.dispatch({
+    type: UPDATE_DEPOT,
+    payload: depot,
+  });
+}
+
+export function reduxSetQuotes(quotes: IFarmInputQuote[]) {
+  return STORE.dispatch({
+    type: SET_QUOTES,
+    payload: quotes,
+  });
+}
+
+export function reduxUpdateQuote(quote: IFarmInputQuote) {
+  return STORE.dispatch({
+    type: UPDATE_QUOTE,
+    payload: quote,
+  });
+}
+
+export function reduxRemoveQuote(quoteId: string) {
+  return STORE.dispatch({
+    type: REMOVE_QUOTE,
+    payload: quoteId,
+  });
+}
+
+export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
+  return STORE.dispatch({
+    type: SET_INVOICES,
+    payload: invoices,
+  });
+}
+
+export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
+  return STORE.dispatch({
+    type: UPDATE_INVOICE,
+    payload: invoice,
   });
 }

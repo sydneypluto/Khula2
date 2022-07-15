@@ -2,33 +2,57 @@ import React from 'react';
 import {
   apiGetInputProducts,
   apiGetInputProductSubSubCategories,
+  apiGetProductDepotInfo,
+  apiGetDepots,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
+  IDepot,
   IFarmInputProduct,
-  IFarmInputProductSubSubCategory,
+  IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {Box, Button, Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, TextField, Typography} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
 import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import {NavigationService} from 'services/index';
-import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
+  HeaderConfig,
+  KhulaSupplierTable,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {
+  defaultProductTableHeaders,
+  depotProductTableHeaders,
+  getDefaultFilters,
   productTableFilters,
-  productTableHeaders,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
+import {Autocomplete, Skeleton} from '@material-ui/lab';
+import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
+import {
+  raTOGGLESIDEPANEL,
+  reduxSetDepots,
+  reduxSetProductDepotInfos,
+  reduxSetProducts,
+  reduxSetSubSubCategories,
+} from 'appredux/actions';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import moment from 'moment';
+import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
-  products: IFarmInputProduct[];
+  productState: ProductState;
+  productDepotInfo: IFarmInputProductDepotInfo[];
+  subSubCategoriesState: SubSubCategoryState;
+  depotState: DepotState;
 };
 
 /**
@@ -37,38 +61,87 @@ type ProductsProps = {
 class Products extends React.Component<ProductsProps> {
   state: {
     isLoading: boolean;
-    subSubCategories: IFarmInputProductSubSubCategory[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
+    selectedDepotIds: string[];
   } = {
     isLoading: true,
-    subSubCategories: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
+    selectedDepotIds: [],
   };
 
   componentDidMount() {
-    const fetchProductsFromReduxElseApi = () =>
-      this.props.products?.length
-        ? Promise.resolve(this.props.products)
-        : apiGetInputProducts(this.props.user);
-    this.setState({isLoading: true}, () => {
-      fetchProductsFromReduxElseApi()
-        .then((products: IFarmInputProduct[]) => reduxSetProducts(products))
-        .then(() => apiGetInputProductSubSubCategories())
-        .then((subSubCategories) => this.setState({subSubCategories}))
+    const {productState} = this.props;
+    const noProducts = !productState.products?.length;
+    this.setState({isLoading: noProducts}, () => {
+      this.loadProducts()
+        .then(() => this.loadSubSubCategories())
+        .then(() => this.loadDepots())
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
-          this.setState({products: []});
         })
         .finally(() => this.setState({isLoading: false}));
     });
   }
 
+  loadProducts(): Promise<void> {
+    const {user, productState} = this.props;
+    const {lastUpdate, products} = productState;
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
+    if (productsAreExpired || noProducts)
+      return apiGetInputProducts(user)
+        .then((products) => reduxSetProducts(products))
+        .then(() => {});
+
+    return Promise.resolve();
+  }
+
+  loadSubSubCategories(): Promise<void> {
+    const {subSubCategoriesState} = this.props;
+    const {lastUpdate, subSubCategories} = subSubCategoriesState;
+
+    const categoriesAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noCategories = !subSubCategories?.length;
+
+    if (categoriesAreExpired || noCategories)
+      return apiGetInputProductSubSubCategories()
+        .then((categories) => reduxSetSubSubCategories(categories))
+        .then(() => {});
+
+    return Promise.resolve();
+  }
+
+  loadDepots(): Promise<void> {
+    const {user, depotState} = this.props;
+    const {lastUpdate, depots} = depotState;
+
+    const depotsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+
+    if (depotsAreExpired || noDepots)
+      return apiGetDepots(user)
+        .then((depots) => reduxSetDepots(depots))
+        .then(() => {});
+
+    return Promise.resolve();
+  }
+
   refreshInputProducts() {
+    const {user} = this.props;
+
     this.setState({isRefreshing: true}, () => {
       apiGetInputProducts(this.props.user)
         .then((products: IFarmInputProduct[]) => {
@@ -79,12 +152,15 @@ class Products extends React.Component<ProductsProps> {
           });
         })
         .then(() => apiGetInputProductSubSubCategories())
-        .then((subSubCategories) => this.setState({subSubCategories}))
+        .then((subSubCategories) => reduxSetSubSubCategories(subSubCategories))
+        .then(() => apiGetDepots(user))
+        .then((depots) => reduxSetDepots(depots))
+        .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error refreshing products. Please try again later');
           console.error(err);
-          this.setState({products: [], isRefreshing: false});
-        });
+        })
+        .finally(() => this.setState({isRefreshing: false}));
     });
   }
 
@@ -97,9 +173,13 @@ class Products extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
+    const productSidePanelData: ProductSidePanelData = {
+      product,
+      depotIds: this.state.selectedDepotIds,
+    };
     const type = {
       panelType: ESidePanelView.EDIT_PRODUCT,
-      data: product,
+      data: productSidePanelData,
     };
     raTOGGLESIDEPANEL(true, type, false);
   }
@@ -124,19 +204,87 @@ class Products extends React.Component<ProductsProps> {
       .finally(() => this.setState({productToRemove: undefined}));
   }
 
+  handleSelectedDepotsChange(selectedDepots: IDepot[]) {
+    const selectedDepotIds = selectedDepots.map((depot) => depot.id.toString());
+    this.setState({selectedDepotIds});
+    this.fetchDepotInfo(selectedDepotIds);
+  }
+
+  fetchDepotInfo(depotIds: string[]) {
+    if (!depotIds?.length) {
+      reduxSetProductDepotInfos([]);
+      return;
+    }
+    this.setState({isRefreshing: true});
+    apiGetProductDepotInfo({depotIds})
+      .then((productDepotInfo) => reduxSetProductDepotInfos(productDepotInfo))
+      .catch((err) => {
+        alert('Error fetching depot information. Please try again later');
+        console.error(err);
+        reduxSetProductDepotInfos([]);
+      })
+      .finally(() => this.setState({isRefreshing: false}));
+  }
+
+  getFilteredProducts(
+    products: IFarmInputProduct[],
+    productDepotInfo: IFarmInputProductDepotInfo[],
+  ) {
+    if (!productDepotInfo.length) return products;
+
+    const productDepotInfoMap: {
+      [productId: string]: IFarmInputProductDepotInfo;
+    } = {};
+    productDepotInfo.forEach(
+      (depotInfo) => (productDepotInfoMap[depotInfo.productId] = depotInfo),
+    );
+
+    const productMap: {
+      [productId: string]: IFarmInputProduct;
+    } = {};
+    products.forEach(
+      (product) => (productMap[product.id.toString()] = product),
+    );
+
+    const productsWithDepotInfo: IFarmInputProduct[] = productDepotInfo
+      .filter((depotInfo) => productMap[depotInfo.productId])
+      .map((depotInfo) => ({
+        ...productMap[depotInfo.productId],
+        depotInfo,
+      }));
+
+    const productsWithoutDepotInfo = products.filter(
+      (product) => !productDepotInfoMap[product.id],
+    );
+
+    return [...productsWithDepotInfo, ...productsWithoutDepotInfo];
+  }
+
   render() {
-    const {products} = this.props;
     const {
-      subSubCategories,
+      productState,
+      productDepotInfo,
+      subSubCategoriesState,
+      depotState,
+    } = this.props;
+    const {products, lastUpdate} = productState;
+    const {subSubCategories} = subSubCategoriesState;
+    const {depots} = depotState;
+    const {
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
       productToRemove,
+      selectedDepotIds,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
       // @ts-ignore
       products.find((product) => product.id == row.id);
+
+    const headers: HeaderConfig[] = selectedDepotIds?.length
+      ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
+      : defaultProductTableHeaders;
 
     return (
       <div className="table-screen products-container">
@@ -153,15 +301,51 @@ class Products extends React.Component<ProductsProps> {
           >
             Add Product
           </Button>
+          {isLoading && (
+            <Skeleton
+              width={240}
+              height={40}
+              variant={'rect'}
+              style={{borderRadius: 8, marginLeft: '0.5rem'}}
+            />
+          )}
+          {!isLoading && (
+            <Autocomplete
+              className="depot-select"
+              multiple
+              options={depots}
+              getOptionLabel={(depot: IDepot) => depot.name}
+              filterSelectedOptions
+              size="small"
+              renderInput={(params) => (
+                <TextField
+                  size="medium"
+                  {...params}
+                  variant="outlined"
+                  label="Depots"
+                />
+              )}
+              onChange={(event, selectedDepots: IDepot[]) => {
+                this.handleSelectedDepotsChange(selectedDepots);
+              }}
+            />
+          )}
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
-            headers={productTableHeaders}
-            rows={productTableRows(products, subSubCategories, (product) =>
-              this.editProduct(product),
+            headers={headers}
+            rows={productTableRows(
+              this.getFilteredProducts(products || [], productDepotInfo),
+              subSubCategories,
+              (product) => this.editProduct(product),
             )}
+            defaultActiveFilters={getDefaultFilters({
+              showProductViewFilter: !!selectedDepotIds?.length,
+            })}
             defaultSortField={'name'}
-            filtersGroups={productTableFilters}
+            filtersGroups={productTableFilters({
+              showProductViewFilter: !!selectedDepotIds?.length,
+            })}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshInputProducts()}
@@ -171,6 +355,11 @@ class Products extends React.Component<ProductsProps> {
               this.editProduct(product);
             }}
           />
+          <Box mt={1}>
+            <Typography variant={'caption'}>
+              Last updated: {moment(lastUpdate).fromNow()}
+            </Typography>
+          </Box>
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
             open={showRefreshedSnackbar}
@@ -218,7 +407,10 @@ function RemoveProductDialog(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
-    products: state.products,
+    productState: state.products,
+    productDepotInfo: state.productDepotInfos,
+    subSubCategoriesState: state.subSubCategories,
+    depotState: state.depots,
   };
 };
 
