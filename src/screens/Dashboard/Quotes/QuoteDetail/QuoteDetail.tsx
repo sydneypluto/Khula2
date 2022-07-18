@@ -1,5 +1,4 @@
 import {
-  IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IQuoteMessage,
@@ -34,7 +33,7 @@ import {
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
   apiGetDepotQuote,
-  apiGetInputProductsSummary,
+  apiGetInputProducts,
   apiGETQUOTEMESSAGES,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
@@ -47,11 +46,18 @@ import {QuoteChat} from 'screens/Dashboard/Quotes/QuoteChat/QuoteChat';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {NavigationService} from 'services/index';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
-import {reduxRemoveQuote, reduxUpdateQuote} from 'appredux/actions';
+import {
+  reduxRemoveQuote,
+  reduxSetProducts,
+  reduxUpdateQuote,
+} from 'appredux/actions';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import moment from 'moment';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
   quoteId: number;
+  productState: ProductState;
 }) {
   const {user, quoteId} = props;
 
@@ -67,7 +73,6 @@ export function QuoteDetail(props: {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
     false,
   );
-  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
   const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
     IFarmInputQuoteLineItem[]
@@ -137,15 +142,27 @@ export function QuoteDetail(props: {
   }, [quoteId, loadMessages]);
 
   const loadAllProducts = useCallback(() => {
-    setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary(props.user)
-      .then(setAllProducts)
-      .catch((error) => {
-        alert('Error loading products. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingAllProducts(false));
+    const {user, productState} = props;
+    const {lastUpdate, products} = productState;
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
+    if (productsAreExpired || noProducts) {
+      setIsLoadingAllProducts(true);
+      apiGetInputProducts(user)
+        .then((products) => reduxSetProducts(products))
+        .catch((error) => {
+          alert('Error loading products. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoadingAllProducts(false));
+    }
   }, []);
+
+  useEffect(loadAllProducts, [loadAllProducts]);
 
   const handleQuoteSubmit = (quoteId: number) => {
     const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
@@ -236,10 +253,6 @@ export function QuoteDetail(props: {
         throw error;
       });
   };
-
-  useEffect(() => {
-    if (!allProducts?.length) loadAllProducts();
-  }, [allProducts, loadAllProducts]);
 
   const handleDownload = () => {
     setIsDownloadingQuote(true);
@@ -398,7 +411,7 @@ export function QuoteDetail(props: {
               <QuoteProductInfo
                 isLoading={isLoadingAllProducts}
                 quote={quote}
-                allInputProducts={allProducts}
+                allInputProducts={props.productState.products}
                 onLineItemAdd={(newLineItem) => {
                   setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
                 }}
