@@ -1,7 +1,6 @@
 import {
   IFarmInputInvoice,
   IFarmInputOrder,
-  IFarmInputProduct,
   IInputMessage,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -14,7 +13,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
   apiGetDepotOrder,
-  apiGetInputProductsSummary,
+  apiGetInputProducts,
   apiGETORDERMESSAGES,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -26,10 +25,14 @@ import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDet
 import GetAppIcon from '@material-ui/icons/GetApp';
 import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {NavigationService} from 'services/index';
+import moment from 'moment';
+import {reduxSetProducts} from 'appredux/actions';
+import {ProductState} from 'appredux/reducers/reducer-products';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
+  productState: ProductState;
 }) {
   const {user, invoiceId} = props;
 
@@ -45,7 +48,6 @@ export function OrderDetail(props: {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
     false,
   );
-  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
   const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingInvoice(true);
@@ -105,15 +107,27 @@ export function OrderDetail(props: {
   }, [invoiceId, loadMessages]);
 
   const loadAllProducts = useCallback(() => {
-    setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary(props.user)
-      .then(setAllProducts)
-      .catch((error) => {
-        alert('Error loading products. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingAllProducts(false));
+    const {user, productState} = props;
+    const {lastUpdate, products} = productState;
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
+    if (productsAreExpired || noProducts) {
+      setIsLoadingAllProducts(true);
+      apiGetInputProducts(user)
+        .then((products) => reduxSetProducts(products))
+        .catch((error) => {
+          alert('Error loading products. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoadingAllProducts(false));
+    }
   }, []);
+
+  useEffect(loadAllProducts, [loadAllProducts]);
 
   const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
     const promises = updatedOrders
@@ -136,10 +150,6 @@ export function OrderDetail(props: {
       });
   };
 
-  useEffect(() => {
-    if (!allProducts?.length) loadAllProducts();
-  }, [allProducts, loadAllProducts]);
-
   const handleDownload = () => {
     const url = createCacheAvoidingUrl(invoice!.documentUrl || ''); // todo pdf cache should be fixed on BE for all apps
     const newWindow = window.open(url, '_blank');
@@ -155,6 +165,10 @@ export function OrderDetail(props: {
   const handleCopyQuote = () => {
     NavigationService.navigate('/create-quote?invoice=' + invoiceId);
   };
+
+  const activeProducts = props.productState.products.filter(
+    (product) => product.isActive,
+  );
 
   return (
     <div
@@ -235,7 +249,7 @@ export function OrderDetail(props: {
               <OrderProducts
                 isLoading={isLoadingInvoice || isLoadingAllProducts}
                 invoice={invoice}
-                allInputProducts={allProducts}
+                allInputProducts={activeProducts}
                 onOrderUpdate={handleOrderUpdates}
               />
             </Box>

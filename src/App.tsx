@@ -18,11 +18,13 @@ import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/Custome
 import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
+import {ProductState} from 'appredux/reducers/reducer-products';
 
 type AppProps = {
   user: any;
   history: any;
   location: any;
+  productState: ProductState;
 };
 
 /**
@@ -86,6 +88,7 @@ class App extends React.Component<AppProps> {
             <OrderDetail
               user={this.props.user}
               invoiceId={(props.match.params.id as unknown) as number}
+              productState={this.props.productState}
             />
           )}
         />
@@ -96,6 +99,7 @@ class App extends React.Component<AppProps> {
             <QuoteDetail
               user={this.props.user}
               quoteId={(props.match.params.id as unknown) as number}
+              productState={this.props.productState}
             />
           )}
         />
@@ -112,7 +116,12 @@ class App extends React.Component<AppProps> {
         <Route
           path="/create-quote"
           exact
-          render={(props) => <QuoteCreate user={this.props.user} />}
+          render={(props) => (
+            <QuoteCreate
+              user={this.props.user}
+              productState={this.props.productState}
+            />
+          )}
         />
         <Route path="/" component={Dashboard} />
       </Switch>
@@ -123,6 +132,7 @@ class App extends React.Component<AppProps> {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    productState: state.products,
   };
 };
 

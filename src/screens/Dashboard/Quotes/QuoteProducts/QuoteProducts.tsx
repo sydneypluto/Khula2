@@ -111,7 +111,7 @@ function QuoteProductsTable(props: {
     }));
     setLineItems(newLineItems);
     newLineItems?.forEach((lineItem) => props.onAdd(lineItem));
-  }, [props.quote]);
+  }, [props.quote.id]);
 
   const getTotal = () => {
     return lineItems.reduce(
@@ -247,6 +247,7 @@ function QuoteProductsTable(props: {
                 (lineItem: IFarmInputQuoteLineItem, index: number) =>
                   editIndex !== index ? (
                     <DisplayRow
+                      key={index}
                       canUpdate={canEdit && !isEditing}
                       lineItem={lineItem}
                       onEdit={() => handleEditLineItem(index)}
@@ -254,6 +255,7 @@ function QuoteProductsTable(props: {
                     />
                   ) : (
                     <EditRow
+                      key={index}
                       lineItem={lineItem}
                       canChangeProduct={isAdding}
                       productOptions={availableInputProducts}
