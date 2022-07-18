@@ -17,11 +17,13 @@ import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddC
 import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
 import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
 import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
+import {ProductState} from 'appredux/reducers/reducer-products';
 
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
   user: ISupplierUserProfile;
+  productState: ProductState;
 };
 
 export type ProductSidePanelData = {
@@ -106,7 +108,7 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.REMOVE_TEAM_MEMBER:
         return <RemoveTeamMember teamMember={sidePanelData} />;
       case ESidePanelView.CREATE_QUOTE:
-        return <AddQuote user={props.user} />;
+        return <AddQuote user={props.user} productState={props.productState} />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
       case ESidePanelView.ADD_DEPOT:
@@ -172,6 +174,7 @@ const mapStateToProps = (state: any) => {
   return {
     sidepanel: state.sidepanel,
     user: state.user,
+    productState: state.products,
   };
 };
 export default connect(mapStateToProps)(SidePanel);

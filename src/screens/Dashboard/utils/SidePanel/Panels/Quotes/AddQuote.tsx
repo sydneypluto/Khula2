@@ -2,7 +2,6 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {
   IDepot,
   IFarmer,
-  IFarmInputProduct,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IInputQuoteAddress,
@@ -28,18 +27,22 @@ import {
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import {
   apiCreateQuote,
-  apiGetInputProductsSummary,
+  apiGetInputProducts,
   apiGetNearestDepots,
   apiSearchFarmers,
 } from 'constants/Api';
 import SearchIcon from '@material-ui/icons/Search';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 import {GOOGLE_API_KEY} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
+import moment from 'moment';
+import {ProductState} from 'appredux/reducers/reducer-products';
 
-export default function AddQuote(props: {user: ISupplierUserProfile}) {
+export default function AddQuote(props: {
+  user: ISupplierUserProfile;
+  productState: ProductState;
+}) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
-  const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
   const [lineItemsToAdd, setLineItemsToAdd] = useState<
     IFarmInputQuoteLineItem[]
@@ -59,19 +62,27 @@ export default function AddQuote(props: {user: ISupplierUserProfile}) {
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
 
   const loadAllProducts = useCallback(() => {
-    setIsLoadingAllProducts(true);
-    apiGetInputProductsSummary(props.user)
-      .then(setAllProducts)
-      .catch((error) => {
-        alert('Error loading products. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingAllProducts(false));
+    const {user, productState} = props;
+    const {lastUpdate, products} = productState;
+
+    const productsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noProducts = !products?.length;
+
+    if (productsAreExpired || noProducts) {
+      setIsLoadingAllProducts(true);
+      apiGetInputProducts(user)
+        .then((products) => reduxSetProducts(products))
+        .catch((error) => {
+          alert('Error loading products. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoadingAllProducts(false));
+    }
   }, []);
 
-  useEffect(() => {
-    if (!allProducts?.length) loadAllProducts();
-  }, [allProducts, loadAllProducts]);
+  useEffect(loadAllProducts, [loadAllProducts]);
 
   const loadFarmers = useCallback(() => {
     setIsLoadingFarmers(true);
@@ -138,6 +149,10 @@ export default function AddQuote(props: {user: ISupplierUserProfile}) {
       });
   };
 
+  const activeProducts = props.productState.products.filter(
+    (product) => product.isActive,
+  );
+
   return (
     <Box className="add-quote">
       {!selectedFarmer && (
@@ -169,7 +184,7 @@ export default function AddQuote(props: {user: ISupplierUserProfile}) {
       <QuoteProductInfo
         isLoading={isLoadingAllProducts}
         quote={emptyQuote}
-        allInputProducts={allProducts}
+        allInputProducts={activeProducts}
         onLineItemAdd={(newLineItem) => {
           setLineItemsToAdd([newLineItem, ...lineItemsToAdd]);
         }}
