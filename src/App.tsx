@@ -15,7 +15,7 @@ import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
 import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
-import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import QuoteCreate from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
 
@@ -109,11 +109,7 @@ class App extends React.Component<AppProps> {
             />
           )}
         />
-        <Route
-          path="/create-quote"
-          exact
-          render={(props) => <QuoteCreate user={this.props.user} />}
-        />
+        <Route path="/create-quote" exact component={QuoteCreate} />
         <Route path="/" component={Dashboard} />
       </Switch>
     );
