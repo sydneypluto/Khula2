@@ -274,7 +274,7 @@ function QuoteCreate(props: {
         </Typography>
         <QuoteProductInfo
           isLoading={isLoadingAllProducts || isLoadingQuote}
-          quote={quote || emptyQuote}
+          quote={{...(quote || emptyQuote), state: 'PENDING'}}
           allInputProducts={activeProducts}
           onLineItemAdd={(newLineItem) => {
             setLineItemsToAdd((prevValues) => [newLineItem, ...prevValues]);
