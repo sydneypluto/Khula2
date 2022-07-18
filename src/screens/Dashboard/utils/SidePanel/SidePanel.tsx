@@ -174,7 +174,7 @@ const mapStateToProps = (state: any) => {
   return {
     sidepanel: state.sidepanel,
     user: state.user,
-    productsState: state.products,
+    productState: state.products,
   };
 };
 export default connect(mapStateToProps)(SidePanel);
