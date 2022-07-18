@@ -371,7 +371,7 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          {user.isAdmin && (
+          {(user.isAdmin || user.isKhulaAdmin) && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton
                 edge="start"
