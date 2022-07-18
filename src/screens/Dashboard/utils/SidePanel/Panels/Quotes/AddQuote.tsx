@@ -149,6 +149,10 @@ export default function AddQuote(props: {
       });
   };
 
+  const activeProducts = props.productState.products.filter(
+    (product) => product.isActive,
+  );
+
   return (
     <Box className="add-quote">
       {!selectedFarmer && (
@@ -180,7 +184,7 @@ export default function AddQuote(props: {
       <QuoteProductInfo
         isLoading={isLoadingAllProducts}
         quote={emptyQuote}
-        allInputProducts={props.productState.products}
+        allInputProducts={activeProducts}
         onLineItemAdd={(newLineItem) => {
           setLineItemsToAdd([newLineItem, ...lineItemsToAdd]);
         }}
