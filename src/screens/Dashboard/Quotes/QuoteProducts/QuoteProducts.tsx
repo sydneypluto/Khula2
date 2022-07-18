@@ -111,7 +111,7 @@ function QuoteProductsTable(props: {
     }));
     setLineItems(newLineItems);
     newLineItems?.forEach((lineItem) => props.onAdd(lineItem));
-  }, [props.quote]);
+  }, [props.quote.id]);
 
   const getTotal = () => {
     return lineItems.reduce(
