@@ -247,6 +247,7 @@ function QuoteProductsTable(props: {
                 (lineItem: IFarmInputQuoteLineItem, index: number) =>
                   editIndex !== index ? (
                     <DisplayRow
+                      key={index}
                       canUpdate={canEdit && !isEditing}
                       lineItem={lineItem}
                       onEdit={() => handleEditLineItem(index)}
@@ -254,6 +255,7 @@ function QuoteProductsTable(props: {
                     />
                   ) : (
                     <EditRow
+                      key={index}
                       lineItem={lineItem}
                       canChangeProduct={isAdding}
                       productOptions={availableInputProducts}
