@@ -46,22 +46,12 @@ import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {reduxSetProducts} from 'appredux/actions';
-import {connect} from 'react-redux';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
 }
 
-const mapStateToProps = (state: any) => {
-  return {
-    user: state.user,
-    productState: state.products,
-  };
-};
-
-export default connect(mapStateToProps)(QuoteCreate);
-
-function QuoteCreate(props: {
+export function QuoteCreate(props: {
   user: ISupplierUserProfile;
   productState: ProductState;
 }) {
