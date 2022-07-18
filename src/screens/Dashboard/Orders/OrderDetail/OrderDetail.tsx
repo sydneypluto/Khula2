@@ -166,6 +166,10 @@ export function OrderDetail(props: {
     NavigationService.navigate('/create-quote?invoice=' + invoiceId);
   };
 
+  const activeProducts = props.productState.products.filter(
+    (product) => product.isActive,
+  );
+
   return (
     <div
       // fullScreen
@@ -245,7 +249,7 @@ export function OrderDetail(props: {
               <OrderProducts
                 isLoading={isLoadingInvoice || isLoadingAllProducts}
                 invoice={invoice}
-                allInputProducts={props.productState.products}
+                allInputProducts={activeProducts}
                 onOrderUpdate={handleOrderUpdates}
               />
             </Box>
