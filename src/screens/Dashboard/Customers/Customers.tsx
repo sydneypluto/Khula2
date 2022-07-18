@@ -91,6 +91,7 @@ class Customers extends React.Component<CustomersProps> {
       customers.find((customer) => customer.farmer.id == row.id);
 
     const isAdmin = this.props.user.isAdmin;
+    const isKhulaAdmin = this.props.user.isKhulaAdmin;
 
     return (
       <>
@@ -104,18 +105,20 @@ class Customers extends React.Component<CustomersProps> {
           <Route
             render={({}) => (
               <div className="customers-section">
-                <Box className="actions-row">
-                  <Button
-                    variant="outlined"
-                    startIcon={<AddIcon />}
-                    onClick={() => this.openAddCustomer()}
-                    size="small"
-                    className="teams-btn"
-                    color={'primary'}
-                  >
-                    Add customer
-                  </Button>
-                </Box>
+                {isKhulaAdmin && (
+                  <Box className="actions-row">
+                    <Button
+                      variant="outlined"
+                      startIcon={<AddIcon />}
+                      onClick={() => this.openAddCustomer()}
+                      size="small"
+                      className="teams-btn"
+                      color={'primary'}
+                    >
+                      Add customer
+                    </Button>
+                  </Box>
+                )}
                 <KhulaSupplierTable
                   headers={customerTableHeaders(isAdmin)}
                   rows={customerTableRows(customers, (customer) => {
