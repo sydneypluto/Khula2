@@ -302,6 +302,10 @@ export function QuoteDetail(props: {
       });
   };
 
+  const activeProducts = props.productState.products.filter(
+    (product) => product.isActive,
+  );
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -411,7 +415,7 @@ export function QuoteDetail(props: {
               <QuoteProductInfo
                 isLoading={isLoadingAllProducts}
                 quote={quote}
-                allInputProducts={props.productState.products}
+                allInputProducts={activeProducts}
                 onLineItemAdd={(newLineItem) => {
                   setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
                 }}
