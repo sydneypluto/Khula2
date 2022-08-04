@@ -127,7 +127,7 @@ class Quotes extends React.Component<QuotesProps> {
                   className="teams-btn"
                   color={'primary'}
                 >
-                  Create Quote
+                  New Quote
                 </Button>
                 <div style={{flex: 1}} />
                 <ButtonGroup variant="text">

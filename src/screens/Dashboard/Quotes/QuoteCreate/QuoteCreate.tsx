@@ -9,6 +9,7 @@ import {
   Checkbox,
   CircularProgress,
   Container,
+  Grid,
   InputBase,
   List,
   ListItem,
@@ -178,6 +179,7 @@ export function QuoteCreate(props: {
 
     if (!region) return;
     setIsCreatingQuote(true);
+    // todo should use users depot if not admin user
     getNearestDepot(region)
       .then((depot) => {
         const deliveryAddress: IInputQuoteAddress = {
@@ -220,46 +222,49 @@ export function QuoteCreate(props: {
             )}
           />
           <Typography variant="h6" className="title">
-            Create Quote
+            New Quote
           </Typography>
         </Toolbar>
       </AppBar>
       <Container className="add-quote" maxWidth="lg">
-        <Box className="farmer-details-container">
-          <Typography variant="subtitle1" gutterBottom>
-            Farmer
-          </Typography>
-          {!selectedFarmer && (
-            <FarmerSearch
-              onSearchTermChange={setFarmerSearchTerm}
-              isLoading={isLoadingFarmers}
-            />
-          )}
-          {!!farmerSearchTerm.length && !isLoadingFarmers && (
-            <FarmerList
-              farmers={selectedFarmer ? [selectedFarmer] : farmers}
-              isSelected={!!selectedFarmer}
-              onFarmerSelect={handleFarmerSelect}
-              onFarmerDeselect={handleFarmerDeselect}
-            />
-          )}
-          {!!selectedFarmer && (
-            <>
-              <Typography variant="subtitle1" gutterBottom>
-                Address
-              </Typography>
-              <GooglePlacesLocationSearch
-                placeholder="Farmer address"
-                queryCountries={['za']}
-                stylesInput={{height: 40, marginLeft: 0}}
-                googleApiKey={GOOGLE_API_KEY}
-                value={region?.address}
-                onSelect={setRegion}
+        <Typography variant="h5" className="add-quote-title">
+          Quote
+        </Typography>
+        <Grid container spacing={2} className="add-quote-header">
+          <Grid item sm={12} md={6}>
+            <Typography variant="subtitle1" className="add-quote-subtitle">
+              Customer
+            </Typography>
+            {!selectedFarmer && (
+              <FarmerSearch
+                onSearchTermChange={setFarmerSearchTerm}
+                isLoading={isLoadingFarmers}
               />
-            </>
-          )}
-        </Box>
-        <Typography variant="subtitle1" gutterBottom>
+            )}
+            {!!farmerSearchTerm.length && !isLoadingFarmers && (
+              <FarmerList
+                farmers={selectedFarmer ? [selectedFarmer] : farmers}
+                isSelected={!!selectedFarmer}
+                onFarmerSelect={handleFarmerSelect}
+                onFarmerDeselect={handleFarmerDeselect}
+              />
+            )}
+          </Grid>
+          <Grid item sm={12} md={6}>
+            <Typography variant="subtitle1" className="add-quote-subtitle">
+              Address
+            </Typography>
+            <GooglePlacesLocationSearch
+              placeholder="Address"
+              queryCountries={['za']}
+              stylesInput={{height: 40, marginLeft: 0}}
+              googleApiKey={GOOGLE_API_KEY}
+              value={region?.address}
+              onSelect={setRegion}
+            />
+          </Grid>
+        </Grid>
+        <Typography variant="subtitle1" className="add-quote-subtitle">
           Line Items
         </Typography>
         <QuoteProductInfo
@@ -282,7 +287,12 @@ export function QuoteCreate(props: {
           isSubmittingQuote={isCreatingQuote}
           isCreating
         />
-        <Box display="flex" flexDirection="row" justifyContent="center" mt={4}>
+        <Box
+          display="flex"
+          flexDirection="row"
+          justifyContent="center"
+          className="action-button-container"
+        >
           <Button
             color="primary"
             variant="outlined"

@@ -8,12 +8,15 @@
     flex-direction: column;
     padding: 2rem;
 
-    .farmer-details-container{
-      max-width: 500px;
+    .add-quote-title {
+      margin-bottom: 2rem;
     }
 
-    .add-quote-title{
-      margin: 0;
+    .add-quote-subtitle {
+      margin-bottom: 0.5rem;
+    }
+
+    .add-quote-header {
       margin-bottom: 1rem;
     }
 
@@ -41,20 +44,24 @@
       overflow-y: scroll;
     }
 
-    .order-products-table{
+    .order-products-table {
 
-      .order-product-name{
+      .order-product-name {
         min-width: 20%;
       }
 
-      .order-product-price{
+      .order-product-price {
         min-width: 10%;
       }
 
-      .order-product-qty{
+      .order-product-qty {
         width: 10%;
         min-width: 50px;
       }
+    }
+
+    .action-button-container{
+      margin-top: 4rem;
     }
 
   }
