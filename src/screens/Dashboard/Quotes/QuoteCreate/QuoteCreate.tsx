@@ -179,9 +179,13 @@ export function QuoteCreate(props: {
 
     if (!region) return;
     setIsCreatingQuote(true);
-    // todo should use users depot if not admin user
-    getNearestDepot(region)
-      .then((depot) => {
+
+    const getDepot =
+      props.user.isAdmin || props.user.isKhulaAdmin
+        ? () => getNearestDepot(region)
+        : () => Promise.resolve(props.user.depot!);
+    getDepot()
+      .then((depot: IDepot) => {
         const deliveryAddress: IInputQuoteAddress = {
           address: region.address,
           latitude: region.latlong.split(',')[0].substring(0, 10),
