@@ -1184,25 +1184,17 @@ export async function apiGetInputProductsSummary(
 
 export async function apiGetInputProducts(
   user: ISupplierUserProfile,
+  limit?: number,
+  offset?: number,
 ): Promise<IFarmInputProduct[]> {
-  const queryName = user.isKhulaAdmin
-    ? 'farmInputProducts'
-    : 'farmInputProductsByMainSupplier';
-  const queryVariables1 = user.isKhulaAdmin
-    ? ''
-    : 'variables($mainSupplierId: ID!)';
-  const queryVariables2 = user.isKhulaAdmin
-    ? ''
-    : '(mainSupplierId: $mainSupplierId)';
-
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query ${queryVariables1}{
-              ${queryName} ${queryVariables2}{
+          query variables($limit: Int, $offset: Int){
+              farmInputProductsForSupplier(limit: $limit, offset: $offset){
                   id
                   name
                   price
@@ -1221,8 +1213,13 @@ export async function apiGetInputProducts(
                   grade
               } 
           }`;
-      const variables = {mainSupplierId: user.mainSupplier?.id};
-      graphqlRequestHandler(queryName, query, variables, headers)
+      const variables = {limit, offset};
+      graphqlRequestHandler(
+        'farmInputProductsForSupplier',
+        query,
+        variables,
+        headers,
+      )
         .then((products: IFarmInputProduct[]) => {
           resolve(products);
         })
