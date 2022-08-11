@@ -8,7 +8,7 @@ import {
   Card,
   Checkbox,
   CircularProgress,
-  Container,
+  Grid,
   InputBase,
   List,
   ListItem,
@@ -178,8 +178,13 @@ export function QuoteCreate(props: {
 
     if (!region) return;
     setIsCreatingQuote(true);
-    getNearestDepot(region)
-      .then((depot) => {
+
+    const getDepot =
+      props.user.isAdmin || props.user.isKhulaAdmin
+        ? () => getNearestDepot(region)
+        : () => Promise.resolve(props.user.depot!);
+    getDepot()
+      .then((depot: IDepot) => {
         const deliveryAddress: IInputQuoteAddress = {
           address: region.address,
           latitude: region.latlong.split(',')[0].substring(0, 10),
@@ -220,83 +225,109 @@ export function QuoteCreate(props: {
             )}
           />
           <Typography variant="h6" className="title">
-            Create Quote
+            New Quote
           </Typography>
         </Toolbar>
       </AppBar>
-      <Container className="add-quote" maxWidth="lg">
-        <Box className="farmer-details-container">
-          <Typography variant="subtitle1" gutterBottom>
-            Farmer
-          </Typography>
-          {!selectedFarmer && (
-            <FarmerSearch
-              onSearchTermChange={setFarmerSearchTerm}
-              isLoading={isLoadingFarmers}
-            />
-          )}
-          {!!farmerSearchTerm.length && !isLoadingFarmers && (
-            <FarmerList
-              farmers={selectedFarmer ? [selectedFarmer] : farmers}
-              isSelected={!!selectedFarmer}
-              onFarmerSelect={handleFarmerSelect}
-              onFarmerDeselect={handleFarmerDeselect}
-            />
-          )}
-          {!!selectedFarmer && (
-            <>
-              <Typography variant="subtitle1" gutterBottom>
-                Address
+      <div className="add-quote">
+        <Grid container className="grid">
+          <Grid item sm={4}>
+            <Paper className="side-container" variant="outlined">
+              <div className="customer-section">
+                <Typography variant="subtitle1" className="add-quote-subtitle">
+                  Customer
+                </Typography>
+                {!selectedFarmer && (
+                  <FarmerSearch
+                    onSearchTermChange={setFarmerSearchTerm}
+                    isLoading={isLoadingFarmers}
+                  />
+                )}
+                {!!farmerSearchTerm.length && !isLoadingFarmers && (
+                  <FarmerList
+                    farmers={selectedFarmer ? [selectedFarmer] : farmers}
+                    isSelected={!!selectedFarmer}
+                    onFarmerSelect={handleFarmerSelect}
+                    onFarmerDeselect={handleFarmerDeselect}
+                  />
+                )}
+              </div>
+              <div className="address-section">
+                <Typography variant="subtitle1" className="add-quote-subtitle">
+                  Address
+                </Typography>
+                <GooglePlacesLocationSearch
+                  placeholder="Address"
+                  queryCountries={['za']}
+                  stylesInput={{height: 40, marginLeft: 0}}
+                  googleApiKey={GOOGLE_API_KEY}
+                  value={region?.address}
+                  onSelect={setRegion}
+                />
+              </div>
+              <div style={{flex: 1}} />
+              <Box
+                display="flex"
+                flexDirection="row"
+                justifyContent="center"
+                className="action-button-container"
+              >
+                <Button
+                  color="primary"
+                  variant="contained"
+                  disableElevation
+                  onClick={handleQuoteCreate}
+                  disabled={
+                    !selectedFarmer || !lineItemsToAdd.length || !region
+                  }
+                >
+                  {isCreatingQuote ? (
+                    <CircularProgress size={20} thickness={6} color="inherit" />
+                  ) : (
+                    'Create Quote'
+                  )}
+                </Button>
+              </Box>
+            </Paper>
+          </Grid>
+          <Grid item sm={8}>
+            <Paper className="line-items-container" variant="outlined">
+              <Typography
+                variant="subtitle1"
+                className="add-quote-subtitle line-items-subtitle"
+              >
+                Line Items
               </Typography>
-              <GooglePlacesLocationSearch
-                placeholder="Farmer address"
-                queryCountries={['za']}
-                stylesInput={{height: 40, marginLeft: 0}}
-                googleApiKey={GOOGLE_API_KEY}
-                value={region?.address}
-                onSelect={setRegion}
+              <QuoteProductInfo
+                isLoading={isLoadingAllProducts || isLoadingQuote}
+                quote={{...(quote || emptyQuote), state: 'PENDING'}}
+                allInputProducts={activeProducts}
+                onLineItemAdd={(newLineItem) => {
+                  setLineItemsToAdd((prevValues) => [
+                    newLineItem,
+                    ...prevValues,
+                  ]);
+                }}
+                onLineItemUpdate={(updatedLineItem) => {
+                  setLineItemsToUpdate((prevValues) => [
+                    updatedLineItem,
+                    ...prevValues,
+                  ]);
+                }}
+                onLineItemRemove={(lineItemId) => {
+                  setLineItemsToRemove((prevValues) => [
+                    lineItemId,
+                    ...prevValues,
+                  ]);
+                }}
+                onSubmitQuote={handleQuoteCreate}
+                isSubmittingQuote={isCreatingQuote}
+                isCreating
               />
-            </>
-          )}
-        </Box>
-        <Typography variant="subtitle1" gutterBottom>
-          Line Items
-        </Typography>
-        <QuoteProductInfo
-          isLoading={isLoadingAllProducts || isLoadingQuote}
-          quote={{...(quote || emptyQuote), state: 'PENDING'}}
-          allInputProducts={activeProducts}
-          onLineItemAdd={(newLineItem) => {
-            setLineItemsToAdd((prevValues) => [newLineItem, ...prevValues]);
-          }}
-          onLineItemUpdate={(updatedLineItem) => {
-            setLineItemsToUpdate((prevValues) => [
-              updatedLineItem,
-              ...prevValues,
-            ]);
-          }}
-          onLineItemRemove={(lineItemId) => {
-            setLineItemsToRemove((prevValues) => [lineItemId, ...prevValues]);
-          }}
-          onSubmitQuote={handleQuoteCreate}
-          isSubmittingQuote={isCreatingQuote}
-          isCreating
-        />
-        <Box display="flex" flexDirection="row" justifyContent="center" mt={4}>
-          <Button
-            color="primary"
-            variant="outlined"
-            onClick={handleQuoteCreate}
-            disabled={!selectedFarmer || !lineItemsToAdd.length || !region}
-          >
-            {isCreatingQuote ? (
-              <CircularProgress size={20} thickness={6} color="inherit" />
-            ) : (
-              'Create Quote'
-            )}
-          </Button>
-        </Box>
-      </Container>
+            </Paper>
+          </Grid>
+        </Grid>
+      </div>
       <Snackbar
         anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
         open={showSnackbar}

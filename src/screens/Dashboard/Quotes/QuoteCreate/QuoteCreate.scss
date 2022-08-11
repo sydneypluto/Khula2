@@ -1,19 +1,52 @@
 
 .order-detail {
-  background-color: #f7f7f7;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
 
   .add-quote {
     display: flex;
     flex-direction: column;
-    padding: 2rem;
+    flex: 1;
+    padding: 0;
 
-    .farmer-details-container{
-      max-width: 500px;
+    .grid{
+      flex: 1;
+
+      .MuiGrid-item{
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
     }
 
-    .add-quote-title{
-      margin: 0;
+    .side-container{
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 1rem;
+      padding-top: 2rem;
+    }
+
+    .line-items-container{
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 2rem;
+      background-color: $bg-color;
+    }
+
+    .customer-section{
+      margin-bottom: 0.5rem;
+    }
+
+    .add-quote-subtitle {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .line-items-subtitle {
       margin-bottom: 1rem;
     }
 
@@ -41,20 +74,24 @@
       overflow-y: scroll;
     }
 
-    .order-products-table{
+    .order-products-table {
 
-      .order-product-name{
+      .order-product-name {
         min-width: 20%;
       }
 
-      .order-product-price{
+      .order-product-price {
         min-width: 10%;
       }
 
-      .order-product-qty{
+      .order-product-qty {
         width: 10%;
         min-width: 50px;
       }
+    }
+
+    .action-button-container{
+      margin-bottom: 2rem;
     }
 
   }
