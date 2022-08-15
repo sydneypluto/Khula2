@@ -576,7 +576,7 @@ export interface IRegion {
 
 export interface ISupplierUserPermissions {
   onboardSuppliers: boolean;
-  viewAnalytics: boolean;
+  managePayments: boolean;
 
   manageCompany: boolean;
   manageAllCompanies: boolean;
@@ -595,7 +595,6 @@ export interface ISupplierUserPermissions {
   manageDepotOrders: boolean;
   manageCompanyOrders: boolean;
   manageAllOrders: boolean;
-  manageOrderPayments: boolean;
 }
 
 export interface IFarmInputProductSubCategory {

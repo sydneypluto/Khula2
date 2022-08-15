@@ -21,7 +21,6 @@ import {
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import AssessmentIcon from '@material-ui/icons/Assessment';
-import DescriptionIcon from '@material-ui/icons/Description';
 import ExitToAppIcon from '@material-ui/icons/ExitToApp';
 import PieChartIcon from '@material-ui/icons/PieChart';
 import EmailIcon from '@material-ui/icons/Email';
@@ -34,6 +33,7 @@ import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
+import {PermissionsService} from 'services/PermissionsService';
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -82,15 +82,16 @@ class Sidebar extends React.Component<SidebarProps> {
   render() {
     const {user} = this.props;
     const userFullName = user.name + ' ' + user.surname;
-    const depotName = user.isAdmin ? 'All Depots' : user.depot?.name + ' Depot';
-    const permissions = user.permissions || {};
+    const depotName = user.isKhulaAdmin
+      ? 'Khula Admin'
+      : user.isAdmin
+      ? 'All Depots'
+      : user.depot?.name + ' Depot';
+    const permissionsService = new PermissionsService(user);
     return (
       <Drawer className={'drawer'} variant="permanent">
         <Toolbar />
         <Box className={'drawer-container'}>
-          {/* <Box className={'website-name-container'}>*/}
-          {/*  <Typography variant="subtitle1">Supplier Dashboard</Typography>*/}
-          {/* </Box>*/}
           <Box className={'user-card-container'}>
             <Card className={'user-card'} variant="outlined">
               <CardActionArea onClick={(e) => this.handleMenuOpen(e)}>
@@ -133,71 +134,56 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Overview'}
               icon={<AssessmentIcon />}
             />
-            {permissions.viewAnalytics && (
-              <DrawerListItem
-                to={'/analytics'}
-                title={'Analytics'}
-                icon={<PieChartIcon />}
-              />
-            )}
-            {(permissions.manageDepotCustomers ||
-              permissions.manageCompanyCustomers ||
-              permissions.manageAllCustomers) && (
-              <DrawerListItem
-                to={'/customers'}
-                title={'Customers'}
-                icon={<AccountBoxIcon />}
-              />
-            )}
-            {(permissions.manageCompanyProducts ||
-              permissions.manageAllProducts) && (
-              <DrawerListItem
-                to={'/products'}
-                title={'Products'}
-                icon={<ShoppingCartIcon />}
-              />
-            )}
-            {(permissions.manageDepotQuotes ||
-              permissions.manageCompanyQuotes ||
-              permissions.manageAllQuotes) && (
-              <DrawerListItem
-                to={'/quotes'}
-                title={'Quotes'}
-                icon={<DescriptionIcon />}
-              />
-            )}
-            {(permissions.manageDepotOrders ||
-              permissions.manageCompanyOrders ||
-              permissions.manageAllOrders) && (
-              <DrawerListItem
-                to={'/orders'}
-                title={'Orders'}
-                icon={<LocalShippingIcon />}
-              />
-            )}
-            {!permissions.manageCompany && !permissions.manageAllCompanies && (
-              <DrawerListItem
-                to={'/team'}
-                title={'Team'}
-                notExact
-                icon={<BusinessIcon />}
-              />
-            )}
-            {(permissions.manageCompany || permissions.manageAllCompanies) && (
-              <DrawerListItem
-                to={'/company'}
-                title={'Company'}
-                notExact
-                icon={<BusinessIcon />}
-              />
-            )}
-            {permissions.onboardSuppliers && (
-              <DrawerListItem
-                to={'/onboard'}
-                title={'Onboard'}
-                icon={<PersonAddIcon />}
-              />
-            )}
+            <DrawerListItem
+              to={'/analytics'}
+              title={'Analytics'}
+              icon={<PieChartIcon />}
+              hidden={!permissionsService.shouldShowAnalytics()}
+            />
+            <DrawerListItem
+              to={'/customers'}
+              title={'Customers'}
+              icon={<AccountBoxIcon />}
+              hidden={!permissionsService.shouldShowCustomers()}
+            />
+            <DrawerListItem
+              to={'/products'}
+              title={'Products'}
+              icon={<ShoppingCartIcon />}
+              hidden={!permissionsService.shouldShowProducts()}
+            />
+            <DrawerListItem
+              to={'/quotes'}
+              title={'Quotes'}
+              icon={<ShoppingCartIcon />}
+              hidden={!permissionsService.shouldShowQuotes()}
+            />
+            <DrawerListItem
+              to={'/orders'}
+              title={'Orders'}
+              icon={<LocalShippingIcon />}
+              hidden={!permissionsService.shouldShowOrders()}
+            />
+            <DrawerListItem
+              to={'/team'}
+              title={'Team'}
+              notExact
+              icon={<BusinessIcon />}
+              hidden={permissionsService.shouldShowCompany()}
+            />
+            <DrawerListItem
+              to={'/company'}
+              title={'Company'}
+              notExact
+              icon={<BusinessIcon />}
+              hidden={!permissionsService.shouldShowCompany()}
+            />
+            <DrawerListItem
+              to={'/onboard'}
+              title={'Onboard Company'}
+              icon={<PersonAddIcon />}
+              hidden={!permissionsService.shouldShowOnboard()}
+            />
           </List>
           <Divider />
           <List className={'drawer-list'}>
@@ -230,16 +216,6 @@ class Sidebar extends React.Component<SidebarProps> {
             </Box>
           </Box>
           <Divider />
-          {/* <Box className="partnership-container">*/}
-          {/*  <Box className="aeci-logo-container">*/}
-          {/*    <img src={aeciLogo} alt={'AECI Plant Health'} />*/}
-          {/*  </Box>*/}
-          {/*  <Box>*/}
-          {/*    <Typography variant={'body2'}>In partnership with</Typography>*/}
-          {/*    <Typography variant={'body2'}>AECI Plant Health</Typography>*/}
-          {/*  </Box>*/}
-          {/* </Box>*/}
-          {/* <Divider />*/}
           <Box className="copyright-container">
             <Typography variant={'caption'}>
               Copyright © {new Date().getFullYear()} Khula!
@@ -256,6 +232,7 @@ function DrawerListItem(props: {
   title: string;
   icon: ReactNode;
   notExact?: boolean;
+  hidden?: boolean;
 }) {
   return (
     <NavLink
@@ -263,6 +240,7 @@ function DrawerListItem(props: {
       className="drawer-list-item"
       exact={!props.notExact}
       activeClassName="active"
+      hidden={props.hidden}
     >
       <ListItem button key={props.title} className={'drawer-list-item'}>
         <ListItemIcon>{props.icon}</ListItemIcon>

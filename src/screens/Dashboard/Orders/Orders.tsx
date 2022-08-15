@@ -100,8 +100,7 @@ class Orders extends React.Component<OrdersProps> {
     } = this.state;
 
     const isAdmin = this.props.user.isAdmin;
-    const canManageOrderPayments = this.props.user.permissions
-      .manageOrderPayments;
+    const canManageOrderPayments = this.props.user.permissions.managePayments;
 
     return (
       <>

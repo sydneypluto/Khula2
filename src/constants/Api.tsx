@@ -195,7 +195,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         }
                         permissions{
                             onboardSuppliers
-                            viewAnalytics
+                            managePayments
 
                             manageCompany
                             manageAllCompanies
@@ -214,7 +214,6 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             manageDepotOrders
                             manageCompanyOrders
                             manageAllOrders
-                            manageOrderPayments
                         }
                     }
                 }`;
