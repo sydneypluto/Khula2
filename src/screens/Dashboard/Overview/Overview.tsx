@@ -16,6 +16,7 @@ import moment from 'moment';
 import {Skeleton} from '@material-ui/lab';
 import InviteCodePanel from '../Customers/InviteCodePanel/InviteCodePanel';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
+import {PermissionsService} from 'services/PermissionsService';
 
 const startOfToday = moment().startOf('day').toDate();
 const endOfToday = moment().endOf('day').toDate();
@@ -54,9 +55,8 @@ class Overview extends React.Component<UserDetails> {
   } = {};
 
   componentDidMount() {
-    const permissions = this.props.user.permissions;
-    if (!permissions?.manageDepotOrders && !permissions?.manageDepotQuotes)
-      return;
+    const permissionsService = new PermissionsService(this.props.user);
+    if (!permissionsService.shouldShowAnalytics()) return;
     this.setState({isLoading: true}, () => {
       const promises = [
         this.loadPeriodStats(startOfToday, endOfToday, 'todayStats'),
@@ -112,7 +112,7 @@ class Overview extends React.Component<UserDetails> {
       allTimeStats,
     } = this.state;
     const {user} = this.props;
-    const permissions = this.props.user.permissions;
+    const permissionsService = new PermissionsService(this.props.user);
     const teamLink = this.props.user.isAdmin ? '/company/team' : '/team';
 
     return (
@@ -125,16 +125,14 @@ class Overview extends React.Component<UserDetails> {
         <Typography
           variant="body2"
           className="page-title"
-          hidden={
-            !permissions?.manageDepotOrders && !permissions?.manageDepotQuotes
-          }
+          hidden={!permissionsService.shouldShowAnalytics()}
         >
           {"Here's what's happening today"}
         </Typography>
         <Box className="overview-body-container">
           <Box
             className="orders-overview"
-            hidden={!permissions?.manageDepotOrders}
+            hidden={!permissionsService.shouldShowOrders()}
           >
             <Box mb={2}>
               <Typography variant="subtitle1">Orders</Typography>
@@ -172,7 +170,7 @@ class Overview extends React.Component<UserDetails> {
           </Box>
           <Box
             className="quotes-overview"
-            hidden={!permissions?.manageDepotQuotes}
+            hidden={!permissionsService.shouldShowQuotes()}
           >
             <Box mb={2}>
               <Typography variant="subtitle1">Quotes</Typography>
@@ -217,7 +215,7 @@ class Overview extends React.Component<UserDetails> {
                 </Button>
               </Link>
             </Box>
-            <Box mx={2} hidden={!permissions?.manageDepotOrders}>
+            <Box mx={2} hidden={!permissionsService.shouldShowOrders()}>
               <Link to="/orders">
                 <Button variant="outlined" startIcon={<LocalShippingIcon />}>
                   View Orders
@@ -225,7 +223,10 @@ class Overview extends React.Component<UserDetails> {
               </Link>
             </Box>
             <Box>
-              <Link to="/quotes" hidden={!permissions?.manageDepotQuotes}>
+              <Link
+                to="/quotes"
+                hidden={!permissionsService.shouldShowQuotes()}
+              >
                 <Button variant="outlined" startIcon={<DescriptionIcon />}>
                   View Quotes
                 </Button>
