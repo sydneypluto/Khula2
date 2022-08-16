@@ -15,6 +15,7 @@ import Products from 'screens/Dashboard/Products/Products';
 import Invite from 'screens/Dashboard/InviteSupplier/InviteSupplier';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import Team from './Team/Team';
+import {PermissionsService} from 'services/PermissionsService';
 
 type DashboardProps = {
   history?: any;
@@ -31,7 +32,7 @@ class Dashboard extends React.Component<DashboardProps> {
     open: false,
   };
   render() {
-    const permissions = this.props.user.permissions || {};
+    const permissionsService = new PermissionsService(this.props.user);
     return (
       <div className="dashboard-container roboto">
         <Intercom />
@@ -44,39 +45,29 @@ class Dashboard extends React.Component<DashboardProps> {
           </div>
           <div className={`content-section open`}>
             <Switch>
-              {/* // todo custom overview for non AECI suppliers*/}
               <Route path="/" exact component={Overview} />
-              {permissions.viewAnalytics && (
+              {permissionsService.shouldShowAnalytics() && (
                 <Route path="/analytics" exact component={Analytics} />
               )}
-              {(permissions.manageDepotCustomers ||
-                permissions.manageCompanyCustomers ||
-                permissions.manageAllCustomers) && (
+              {permissionsService.shouldShowCustomers() && (
                 <Route path="/customers" exact component={Customers} />
               )}
-              {(permissions.manageCompanyProducts ||
-                permissions.manageAllProducts) && (
+              {permissionsService.shouldShowProducts() && (
                 <Route path="/products" exact component={Products} />
               )}
-              {(permissions.manageDepotQuotes ||
-                permissions.manageCompanyQuotes ||
-                permissions.manageAllQuotes) && (
+              {permissionsService.shouldShowQuotes() && (
                 <Route path="/quotes" exact component={Quotes} />
               )}
-              {(permissions.manageDepotOrders ||
-                permissions.manageCompanyOrders ||
-                permissions.manageAllOrders) && (
+              {permissionsService.shouldShowOrders() && (
                 <Route path="/orders" exact component={Orders} />
               )}
-              {!permissions.manageCompany &&
-                !permissions.manageAllCompanies && (
-                  <Route path="/team" component={Team} />
-                )}
-              {(permissions.manageCompany ||
-                permissions.manageAllCompanies) && (
+              {!permissionsService.shouldShowCompany() && (
+                <Route path="/team" component={Team} />
+              )}
+              {permissionsService.shouldShowCompany() && (
                 <Route path="/company" component={Company} />
               )}
-              {permissions.onboardSuppliers && (
+              {permissionsService.shouldShowOnboard() && (
                 <Route path="/onboard" exact component={Invite} />
               )}
             </Switch>

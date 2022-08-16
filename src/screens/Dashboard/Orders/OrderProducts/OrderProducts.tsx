@@ -8,6 +8,7 @@ import Autocomplete from '@material-ui/lab/Autocomplete';
 import {
   Card,
   IconButton,
+  Popper,
   TextField,
   Tooltip,
   Typography,
@@ -154,6 +155,9 @@ function OrderProductsTable(props: {
                           size="small"
                           variant="outlined"
                         />
+                      )}
+                      PopperComponent={(props) => (
+                        <Popper {...props} style={{width: 'fit-content'}} />
                       )}
                     />
                   ) : (

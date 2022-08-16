@@ -16,6 +16,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Popper,
   TextField,
   Tooltip,
   Typography,
@@ -527,6 +528,9 @@ function EditRow(props: {
             onChange={(event, value) => handleProductUpdate(value)}
             renderInput={(params) => (
               <TextField {...params} size="small" variant="outlined" />
+            )}
+            PopperComponent={(props) => (
+              <Popper {...props} style={{width: 'fit-content'}} />
             )}
           />
         ) : (
