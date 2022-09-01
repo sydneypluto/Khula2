@@ -1257,6 +1257,10 @@ export async function apiGetInputProduct(
                   subCategoryName
                   isActive
                   grade
+                  lengthCm
+                  widthCm
+                  heightCm
+                  weightKg
                   brand{
                     id
                     name
