@@ -141,14 +141,14 @@ export const depotProductTableHeaders = (args: {
     isSearchable: false,
     isRightAligned: true,
   },
-  {
-    field: 'isDepotActiveFormatted',
-    title: 'Active',
-    isSortable: true,
-    sortField: 'isDepotActive',
-    isSearchable: false,
-    isRightAligned: true,
-  },
+  // {
+  //   field: 'isDepotActiveFormatted',
+  //   title: 'Active',
+  //   isSortable: true,
+  //   sortField: 'isDepotActive',
+  //   isSearchable: false,
+  //   isRightAligned: true,
+  // },
   {
     field: 'actions',
     title: '',
