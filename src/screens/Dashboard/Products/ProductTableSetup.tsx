@@ -10,7 +10,7 @@ import {
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
 import React, {useState} from 'react';
-import {Box, Checkbox, IconButton, Tooltip} from '@material-ui/core';
+import {Box, Button, Checkbox, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
@@ -68,6 +68,13 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     sortField: 'isActive',
     isSearchable: false,
     isRightAligned: true,
+  },
+  {
+    field: 'promotionActions',
+    title: '',
+    isSortable: false,
+    isSearchable: false,
+    isRightAligned: false,
   },
   {
     field: 'actions',
@@ -190,6 +197,12 @@ export const productTableRows = (
     ),
     isInDepot: !!product.depotInfo?.price,
     isInAllProducts: true,
+    promotionActions: (
+      <PromotionActions
+        onPromote={() => onEdit(product)}
+        onCancel={() => null}
+      />
+    ),
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
 
@@ -205,6 +218,24 @@ function ProductRowIcons(props: {onEdit: () => any}) {
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
+    </Box>
+  );
+}
+
+function PromotionActions(props: {
+  onPromote: VoidFunction;
+  onCancel: VoidFunction;
+}) {
+  return (
+    <Box display="flex" flexDirection="row">
+      <Button
+        className={'promote-button'}
+        size="small"
+        onClick={props.onPromote}
+        variant={'text'}
+      >
+        PROMOTE
+      </Button>
     </Box>
   );
 }
