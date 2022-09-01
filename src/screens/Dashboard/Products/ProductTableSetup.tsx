@@ -39,13 +39,6 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     isRightAligned: true,
   },
   {
-    field: 'tradeName',
-    title: 'Trade Name',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
-  },
-  {
     field: 'subCategoryName',
     title: 'Category',
     isSortable: true,
