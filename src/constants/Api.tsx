@@ -1280,7 +1280,7 @@ export async function apiGetInputProduct(
 }
 
 export async function apiUpdateInputProduct(
-  input: IFarmInputProductInput,
+  input: IFarmInputProductInput | Partial<IFarmInputProductInput>,
 ): Promise<IFarmInputProduct> {
   return lshGETAUTH().then((data) => {
     const headers = {

@@ -6,14 +6,16 @@ import {
 } from 'components/Table/KhulaSupplierTable';
 import {
   IFarmInputProduct,
+  IFarmInputProductInput,
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
-import React from 'react';
-import {Box, IconButton, Tooltip} from '@material-ui/core';
+import React, {useState} from 'react';
+import {Box, Checkbox, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
+import {apiUpdateInputProduct} from 'constants/Api';
 
 export const defaultProductTableHeaders: HeaderConfig[] = [
   {
@@ -60,7 +62,7 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     isRightAligned: false,
   },
   {
-    field: 'isActiveFormatted',
+    field: 'productIsActiveCheckbox',
     title: 'Active',
     isSortable: true,
     sortField: 'isActive',
@@ -171,6 +173,7 @@ export const productTableRows = (
         ?.name || '',
     priceFormatted: 'R ' + _NumberWithSpaces(product.price),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    productIsActiveCheckbox: <ProductIsActiveCheckbox product={product} />,
     depotName: product.depotInfo?.depot.name || '',
     depotPrice: product.depotInfo?.price,
     depotPriceFormatted: product.depotInfo
@@ -262,4 +265,35 @@ export const getDefaultFilters = (args: {
         ]
       : []),
   ];
+};
+
+const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
+  const [isActive, setIsActive] = useState(props.product.isActive);
+
+  const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const updatedIsActive = event.target.checked;
+    setIsActive(updatedIsActive);
+    const update: Partial<IFarmInputProductInput> = {
+      id: props.product.id,
+      isActive: updatedIsActive,
+    };
+    apiUpdateInputProduct(update)
+      .then((productUpdate) => {
+        // reduxUpdateProduct(productUpdate);
+        // todo ProductIsActiveCheckbox causes table to jump if update redux
+      })
+      .catch((err) => {
+        console.error('Failed to update product isActive', err);
+        alert('Failed to update product. Please try again later');
+        setIsActive(!updatedIsActive);
+      });
+  };
+
+  return (
+    <Checkbox
+      checked={isActive}
+      onChange={handleIsActiveChange}
+      color={'primary'}
+    />
+  );
 };
