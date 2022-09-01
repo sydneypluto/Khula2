@@ -184,6 +184,14 @@ class Products extends React.Component<ProductsProps> {
     raTOGGLESIDEPANEL(true, type, false);
   }
 
+  promoteProduct(product: IFarmInputProduct) {
+    const type = {
+      panelType: ESidePanelView.PROMOTE_PRODUCT,
+      data: product,
+    };
+    raTOGGLESIDEPANEL(true, type, false);
+  }
+
   removeProduct(product: IFarmInputProduct) {
     this.setState({productToRemove: product});
   }
@@ -338,6 +346,7 @@ class Products extends React.Component<ProductsProps> {
               this.getFilteredProducts(products || [], productDepotInfo),
               subSubCategories,
               (product) => this.editProduct(product),
+              (product) => this.promoteProduct(product),
             )}
             defaultActiveFilters={getDefaultFilters({
               showProductViewFilter: !!selectedDepotIds?.length,

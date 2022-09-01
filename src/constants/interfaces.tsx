@@ -455,6 +455,14 @@ export interface IFarmInputProductInput {
   weightKg?: number;
 }
 
+export interface IProductPromoteInput {
+  promotionalValue: number;
+  promotionalStartDate: Date;
+  promotionalEndDate: Date;
+  inputProductId: number;
+  depots: string[];
+}
+
 export interface IInputMessage {
   id: string;
   invoiceId: string;

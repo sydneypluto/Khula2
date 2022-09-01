@@ -18,12 +18,15 @@ import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/Ad
 import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
 import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
 import {ProductState} from 'appredux/reducers/reducer-products';
+import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/PromoteProduct';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
   user: ISupplierUserProfile;
   productState: ProductState;
+  depotState: DepotState;
 };
 
 export type ProductSidePanelData = {
@@ -87,6 +90,10 @@ const SidePanel = (props: SidePanelProps) => {
         const productData = sidePanelData as ProductSidePanelData;
         return `${productData.product?.name}`;
       }
+      case ESidePanelView.PROMOTE_PRODUCT: {
+        const product = sidePanelData as IFarmInputProduct;
+        return `Promote ${product.name}`;
+      }
       default:
         return null;
     }
@@ -124,6 +131,15 @@ const SidePanel = (props: SidePanelProps) => {
             user={props.user}
             product={productData.product}
             depotIds={productData.depotIds}
+          />
+        );
+      }
+      case ESidePanelView.PROMOTE_PRODUCT: {
+        return (
+          <PromoteProduct
+            user={props.user}
+            depots={props.depotState.depots}
+            product={sidePanelData}
           />
         );
       }
@@ -175,6 +191,7 @@ const mapStateToProps = (state: any) => {
     sidepanel: state.sidepanel,
     user: state.user,
     productState: state.products,
+    depotState: state.depots,
   };
 };
 export default connect(mapStateToProps)(SidePanel);
