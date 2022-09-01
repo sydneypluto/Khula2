@@ -32,7 +32,7 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
   },
   {
     field: 'priceFormatted',
-    title: 'Default Price',
+    title: 'Retail Price',
     isSortable: true,
     sortField: 'price',
     isSearchable: false,
