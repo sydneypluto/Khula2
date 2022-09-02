@@ -404,6 +404,7 @@ export interface IFarmInputProduct {
   widthCm?: number;
   heightCm?: number;
   weightKg?: number;
+  promotedPrice?: number;
 }
 
 export interface IFarmInputProductDepotInfo {

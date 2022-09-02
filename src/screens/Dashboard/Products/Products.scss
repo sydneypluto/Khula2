@@ -9,8 +9,17 @@
     }
   }
 
+  .discount-badge .MuiBadge-badge{
+    background-color: #3381f5;
+    color: white;
+  }
+
   .promote-button{
     color: #3381f5;
+  }
+
+  .cancel-button{
+    color: $error-txt-red;
   }
 
 }

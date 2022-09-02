@@ -1211,6 +1211,7 @@ export async function apiGetInputProducts(
                   subCategoryName
                   isActive
                   grade
+                  promotedPrice
               } 
           }`;
       const variables = {limit, offset};

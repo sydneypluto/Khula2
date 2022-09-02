@@ -10,7 +10,14 @@ import {
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
 import React, {useState} from 'react';
-import {Box, Button, Checkbox, IconButton, Tooltip} from '@material-ui/core';
+import {
+  Badge,
+  Box,
+  Button,
+  Checkbox,
+  IconButton,
+  Tooltip,
+} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
@@ -179,7 +186,12 @@ export const productTableRows = (
     subCategoryName:
       subSubCategories.find((category) => category.id === product.subCategoryId)
         ?.name || '',
-    priceFormatted: 'R ' + _NumberWithSpaces(product.price),
+    priceFormatted: (
+      <ProductPrice
+        retailPrice={product.price}
+        promotedPrice={product.promotedPrice}
+      />
+    ),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     productIsActiveCheckbox: <ProductIsActiveCheckbox product={product} />,
     depotName: product.depotInfo?.depot.name || '',
@@ -198,14 +210,35 @@ export const productTableRows = (
     ),
     isInDepot: !!product.depotInfo?.price,
     isInAllProducts: true,
+    isPromoted: !!product.promotedPrice,
     promotionActions: (
       <PromotionActions
+        isPromoted={!!product.promotedPrice}
         onPromote={() => onPromote(product)}
         onCancel={() => null}
       />
     ),
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
+
+function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
+  const discount = !props.promotedPrice
+    ? 0
+    : props.retailPrice - props.promotedPrice;
+  const discountPercentage =
+    (-(discount / props.retailPrice) * 100).toFixed(0) + '%';
+  return (
+    <div>
+      <Badge
+        className={'discount-badge'}
+        invisible={!discount}
+        badgeContent={discountPercentage}
+      >
+        R {_NumberWithSpaces(props.promotedPrice || props.retailPrice)}
+      </Badge>
+    </div>
+  );
+}
 
 function ProductRowIcons(props: {onEdit: () => any}) {
   return (
@@ -224,19 +257,32 @@ function ProductRowIcons(props: {onEdit: () => any}) {
 }
 
 function PromotionActions(props: {
+  isPromoted: boolean;
   onPromote: VoidFunction;
   onCancel: VoidFunction;
 }) {
   return (
     <Box display="flex" flexDirection="row">
-      <Button
-        className={'promote-button'}
-        size="small"
-        onClick={props.onPromote}
-        variant={'text'}
-      >
-        PROMOTE
-      </Button>
+      {!props.isPromoted && (
+        <Button
+          className={'promote-button'}
+          size="small"
+          onClick={props.onPromote}
+          variant={'text'}
+        >
+          PROMOTE
+        </Button>
+      )}
+      {props.isPromoted && (
+        <Button
+          className={'cancel-button'}
+          size="small"
+          onClick={props.onCancel}
+          variant={'text'}
+        >
+          CANCEL PROMOTION
+        </Button>
+      )}
     </Box>
   );
 }
@@ -253,6 +299,22 @@ const activeFilterGroup: FilterGroup = {
       field: 'isActive',
       value: false,
       title: 'Inactive',
+    },
+  ],
+};
+
+const promotedFilterGroup: FilterGroup = {
+  name: 'Promotions',
+  filters: [
+    {
+      field: 'isInAllProducts',
+      value: true,
+      title: 'All Products',
+    },
+    {
+      field: 'isPromoted',
+      value: true,
+      title: 'Promoted Products',
     },
   ],
 };
@@ -277,7 +339,9 @@ export const productTableFilters = (args: {
   showProductViewFilter: boolean;
 }): FilterGroup[] => [
   activeFilterGroup,
-  ...(args.showProductViewFilter ? [productsViewFilterGroup] : []),
+  ...(args.showProductViewFilter
+    ? [productsViewFilterGroup]
+    : [promotedFilterGroup]),
 ];
 
 export const getDefaultFilters = (args: {
