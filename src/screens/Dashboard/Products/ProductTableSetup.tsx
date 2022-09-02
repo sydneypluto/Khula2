@@ -177,6 +177,7 @@ export const productTableRows = (
   subSubCategories: IFarmInputProductSubSubCategory[],
   onEdit: (product: IFarmInputProduct) => any,
   onPromote: (product: IFarmInputProduct) => any,
+  onCancelPromotion: (product: IFarmInputProduct) => any,
 ): Row[] =>
   products.map((product) => ({
     ...product,
@@ -215,7 +216,7 @@ export const productTableRows = (
       <PromotionActions
         isPromoted={!!product.promotedPrice}
         onPromote={() => onPromote(product)}
-        onCancel={() => null}
+        onCancel={() => onCancelPromotion(product)}
       />
     ),
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,

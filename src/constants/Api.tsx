@@ -1263,6 +1263,7 @@ export async function apiGetInputProduct(
                   widthCm
                   heightCm
                   weightKg
+                  promotedPrice
                   brand{
                     id
                     name
@@ -2401,6 +2402,37 @@ export async function apiCreateProductPromotion(
             }
           }`;
       graphqlRequestHandler('createProductPromotion', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCancelProductPromotion(
+  productIds: number[],
+  depotsIds: number[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      inputProductId: productIds,
+      depots: depotsIds,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $inputProductId: [ID!]
+            $depots: [ID!]
+          ){
+            deactivatePromotion(
+              inputProductId: $inputProductId
+              depots: $depots
+            ){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('deactivatePromotion', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });

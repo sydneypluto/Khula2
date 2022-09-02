@@ -1,9 +1,11 @@
 import React from 'react';
 import {
+  apiCancelProductPromotion,
+  apiGetDepots,
+  apiGetInputProduct,
   apiGetInputProducts,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
-  apiGetDepots,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
@@ -13,7 +15,14 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {Box, Button, Snackbar, TextField, Typography} from '@material-ui/core';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Snackbar,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -41,6 +50,7 @@ import {
   reduxSetProductDepotInfos,
   reduxSetProducts,
   reduxSetSubSubCategories,
+  reduxUpdateProduct,
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
@@ -64,12 +74,16 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
+    promotionProductToRemove?: IFarmInputProduct;
+    isLoadingPromotionCancel: boolean;
     selectedDepotIds: string[];
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
+    promotionProductToRemove: undefined,
+    isLoadingPromotionCancel: false,
     selectedDepotIds: [],
   };
 
@@ -192,6 +206,30 @@ class Products extends React.Component<ProductsProps> {
     raTOGGLESIDEPANEL(true, type, false);
   }
 
+  cancelPromotion(product: IFarmInputProduct) {
+    this.setState({promotionProductToRemove: product});
+  }
+
+  confirmCancelPromotion(product: IFarmInputProduct) {
+    const depotIds = this.props.depotState.depots.map((depot) => depot.id);
+    this.setState({isLoadingPromotionCancel: true});
+    apiCancelProductPromotion([product.id], depotIds)
+      .then(() => apiGetInputProduct(product.id.toString()))
+      .then((productUpdate) => reduxUpdateProduct(productUpdate))
+      .catch((err) => {
+        alert(
+          'Unable to cancel promotion at the moment. Please try again later.',
+        );
+        console.error('Failed to cancel product promotion', err);
+      })
+      .finally(() => {
+        this.setState({
+          promotionProductToRemove: undefined,
+          isLoadingPromotionCancel: false,
+        });
+      });
+  }
+
   removeProduct(product: IFarmInputProduct) {
     this.setState({productToRemove: product});
   }
@@ -283,6 +321,8 @@ class Products extends React.Component<ProductsProps> {
       isRefreshing,
       showRefreshedSnackbar,
       productToRemove,
+      promotionProductToRemove,
+      isLoadingPromotionCancel,
       selectedDepotIds,
     } = this.state;
 
@@ -347,6 +387,7 @@ class Products extends React.Component<ProductsProps> {
               subSubCategories,
               (product) => this.editProduct(product),
               (product) => this.promoteProduct(product),
+              (product) => this.cancelPromotion(product),
             )}
             defaultActiveFilters={getDefaultFilters({
               showProductViewFilter: !!selectedDepotIds?.length,
@@ -382,6 +423,17 @@ class Products extends React.Component<ProductsProps> {
             onConfirm={() => this.confirmRemoveProduct(productToRemove!)}
             onCancel={() => this.setState({productToRemove: undefined})}
           />
+          <CancelPromotionDialog
+            open={!!promotionProductToRemove}
+            product={promotionProductToRemove}
+            isLoading={isLoadingPromotionCancel}
+            onConfirm={() =>
+              this.confirmCancelPromotion(promotionProductToRemove!)
+            }
+            onCancel={() =>
+              this.setState({promotionProductToRemove: undefined})
+            }
+          />
         </div>
       </div>
     );
@@ -407,6 +459,39 @@ function RemoveProductDialog(props: {
         <Button onClick={props.onCancel}>Cancel</Button>
         <Button onClick={props.onConfirm} className="warning-button" autoFocus>
           Remove
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+function CancelPromotionDialog(props: {
+  open: boolean;
+  product?: IFarmInputProduct;
+  isLoading: boolean;
+  onConfirm: () => any;
+  onCancel: () => any;
+}) {
+  return (
+    <Dialog open={props.open} onClose={props.onCancel}>
+      <DialogTitle>Confirm Cancel Promotion</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to cancel the promotion for{' '}
+          {props.product?.name}? You will not be able to undo.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={props.onCancel}>Cancel</Button>
+        <Button
+          onClick={props.onConfirm}
+          className="warning-button"
+          disabled={props.isLoading}
+        >
+          {props.isLoading && (
+            <CircularProgress size={20} thickness={6} color={'inherit'} />
+          )}
+          {!props.isLoading && 'Remove'}
         </Button>
       </DialogActions>
     </Dialog>

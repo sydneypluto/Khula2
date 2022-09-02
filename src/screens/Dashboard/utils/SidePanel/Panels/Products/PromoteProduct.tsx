@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {raTOGGLESIDEPANEL, reduxUpdateProduct} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
@@ -10,7 +10,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {PromoteProductForm} from 'components/ProductForm/PromoteProductForm';
-import {apiCreateProductPromotion} from 'constants/Api';
+import {apiCreateProductPromotion, apiGetInputProduct} from 'constants/Api';
 
 export default function PromoteProduct(props: {
   user: ISupplierUserProfile;
@@ -27,6 +27,8 @@ export default function PromoteProduct(props: {
         if (!response.success) throw Error(response.message);
         setHasSuccessfullyUpdated(true);
       })
+      .then(() => apiGetInputProduct(promotion.inputProductId.toString()))
+      .then((productUpdate) => reduxUpdateProduct(productUpdate))
       .catch((err) => {
         alert(
           'Failed to promote product at the moment. Please try again later',
