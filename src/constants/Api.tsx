@@ -34,6 +34,7 @@ import {
   IFarmInputProductDepotInfo,
   FarmInputProductDepotInfoInput,
   IProvince,
+  IProductPromoteInput,
 } from 'constants/interfaces';
 import {raSETUSER} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2367,6 +2368,39 @@ export async function apiGetProvinces(): Promise<IProvince[]> {
           }`;
       graphqlRequestHandler('provinces', query, variables, headers)
         .then((provinces: IProvince[]) => resolve(provinces))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateProductPromotion(
+  promotion: IProductPromoteInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = promotion;
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $promotionalValue: Float!
+            $promotionalStartDate: String!
+            $promotionalEndDate: String!
+            $inputProductId: ID!
+            $depots: [ID!]
+          ){
+            createProductPromotion(
+              promotionalValue: $promotionalValue
+              promotionalStartDate: $promotionalStartDate
+              promotionalEndDate: $promotionalEndDate
+              inputProductId: $inputProductId
+              depots: $depots
+            ){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('createProductPromotion', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });
   });

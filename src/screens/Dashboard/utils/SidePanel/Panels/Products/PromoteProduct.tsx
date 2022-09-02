@@ -10,6 +10,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {PromoteProductForm} from 'components/ProductForm/PromoteProductForm';
+import {apiCreateProductPromotion} from 'constants/Api';
 
 export default function PromoteProduct(props: {
   user: ISupplierUserProfile;
@@ -21,9 +22,9 @@ export default function PromoteProduct(props: {
 
   const onCreatePromotion = (promotion: IProductPromoteInput) => {
     setIsLoading(true);
-    new Promise((resolve) => setTimeout(resolve, 3000))
-      .then(() => {
-        console.log('onCreatePromotion promotion', promotion);
+    apiCreateProductPromotion(promotion)
+      .then((response) => {
+        if (!response.success) throw Error(response.message);
         setHasSuccessfullyUpdated(true);
       })
       .catch((err) => {
