@@ -460,7 +460,7 @@ export interface IProductPromoteInput {
   promotionalStartDate: Date;
   promotionalEndDate: Date;
   inputProductId: number;
-  depots: string[];
+  depots: number[];
 }
 
 export interface IInputMessage {

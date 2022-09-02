@@ -1,11 +1,14 @@
 import {IDepot, IProductPromoteInput} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
-import React from 'react';
+import React, {useState} from 'react';
 import {
   Button,
   Chip,
   CircularProgress,
+  FormControlLabel,
   Grid,
+  Radio,
+  RadioGroup,
   TextField,
   Typography,
 } from '@material-ui/core';
@@ -29,6 +32,7 @@ export function PromoteProductForm(props: {
   smallWidth?: boolean;
 }) {
   const {isLoading} = props;
+  const [isAllDepots, setIsAllDepots] = useState(true);
 
   type Submission = IProductPromoteInput;
   const {handleSubmit, control} = useForm<Submission>({
@@ -41,6 +45,13 @@ export function PromoteProductForm(props: {
     },
   });
 
+  const onSubmit = (submission: Submission) => {
+    props.onSubmit({
+      ...submission,
+      ...(isAllDepots && {depots: props.depots.map((depot) => depot.id)}),
+    });
+  };
+
   const findDepotsByIds = (ids: any[]): IDepot[] => {
     return ids
       .map((id) => props.depots.find((depot) => depot.id === id))
@@ -51,7 +62,7 @@ export function PromoteProductForm(props: {
     <MuiPickersUtilsProvider utils={MomentUtils}>
       <div className="generic-form-container">
         <div className="form-container">
-          <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
+          <form className="form" onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={2} className="form-section">
               <Grid item sm={12}>
                 <Typography variant={'subtitle2'} gutterBottom>
@@ -146,8 +157,6 @@ export function PromoteProductForm(props: {
               </Grid>
             </Grid>
 
-            {/* //todo all depots option*/}
-
             <Grid container spacing={2} className="form-section">
               <Grid item sm={12}>
                 <Typography variant={'subtitle2'} gutterBottom>
@@ -155,40 +164,72 @@ export function PromoteProductForm(props: {
                 </Typography>
               </Grid>
               <Grid item xs={12}>
-                <Controller
-                  name="depots"
-                  control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
-                    <Autocomplete
-                      multiple
-                      value={findDepotsByIds(value)}
-                      options={props.depots}
-                      getOptionLabel={(depot: IDepot) => depot.name}
-                      renderTags={(value: IDepot[], getTagProps) =>
-                        value.map((depot: IDepot, index: number) => (
-                          <Chip
-                            key={depot.id}
-                            variant="outlined"
-                            label={depot.name}
-                            {...getTagProps({index})}
-                          />
-                        ))
-                      }
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          variant="outlined"
-                          label="Depots"
-                        />
-                      )}
-                      onChange={(event, depots: IDepot[]) => {
-                        onChange(depots.map((depot) => depot.id));
-                      }}
-                    />
-                  )}
-                />
-                {/* todo validate depots */}
+                <RadioGroup
+                  row
+                  defaultValue={isAllDepots ? '1' : '0'}
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                    const isAllDepots =
+                      (event.target as HTMLInputElement).value === '1';
+                    setIsAllDepots(isAllDepots);
+                  }}
+                >
+                  <FormControlLabel
+                    value="1"
+                    control={<Radio color="primary" />}
+                    label="All Depots"
+                  />
+                  <FormControlLabel
+                    value="0"
+                    control={<Radio color="primary" />}
+                    label="Specific Depots"
+                  />
+                </RadioGroup>
               </Grid>
+              {!isAllDepots && (
+                <Grid item xs={12}>
+                  <Controller
+                    name="depots"
+                    control={control}
+                    render={({
+                      field: {onChange, value},
+                      fieldState: {error},
+                    }) => (
+                      <Autocomplete
+                        multiple
+                        value={findDepotsByIds(value)}
+                        options={props.depots}
+                        getOptionLabel={(depot: IDepot) => depot.name}
+                        renderTags={(value: IDepot[], getTagProps) =>
+                          value.map((depot: IDepot, index: number) => (
+                            <Chip
+                              key={depot.id}
+                              variant="outlined"
+                              label={depot.name}
+                              {...getTagProps({index})}
+                            />
+                          ))
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            variant="outlined"
+                            label="Depots"
+                            error={!!error}
+                            helperText={error ? error.message : null}
+                            disabled={isLoading}
+                          />
+                        )}
+                        onChange={(event, depots: IDepot[]) => {
+                          onChange(depots.map((depot) => depot.id));
+                        }}
+                      />
+                    )}
+                    rules={{
+                      required: 'Depot required',
+                    }}
+                  />
+                </Grid>
+              )}
             </Grid>
 
             <Grid container spacing={2} style={{marginTop: '1rem'}}>
