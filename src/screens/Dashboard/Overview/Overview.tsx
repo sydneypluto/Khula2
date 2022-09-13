@@ -117,9 +117,10 @@ class Overview extends React.Component<UserDetails> {
 
     return (
       <div className="overview-container roboto">
-        {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
-          <InviteCodePanel notInCustomers />
-        )}
+        {permissionsService.shouldShowCustomers() &&
+          AuthenticatedUserService.getInvitationCode()?.length > 0 && (
+            <InviteCodePanel notInCustomers />
+          )}
         <Typography variant="subtitle1">Overview</Typography>
         <Typography variant="h4">{getGreeting(user.name)}</Typography>
         <Typography
