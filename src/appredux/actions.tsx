@@ -33,6 +33,8 @@ export function reduxClearAll() {
   reduxSetProductDepotInfos([]);
   reduxSetSubSubCategories([]);
   reduxSetDepots([]);
+  reduxSetQuotes([]);
+  reduxSetInvoices([]);
 }
 
 /**
