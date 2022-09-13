@@ -33,7 +33,8 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
     title: 'Order',
     sortField: 'id',
     isSortable: true,
-    isSearchable: false,
+    isSearchable: true,
+    searchField: 'id',
     isRightAligned: true,
   },
   {
