@@ -438,7 +438,7 @@ export async function apiGetDepotOrders(
     return new Promise((resolve, reject) => {
       const query = `
                 query variables($limit: Int){
-                    farmInputInvoicesAtDepot(limit: $limit){
+                    farmInputInvoicesForSupplier(limit: $limit){
                         id
                         invoiceNumber
                         insertedDate
@@ -500,7 +500,7 @@ export async function apiGetDepotOrders(
                     } 
                 }`;
       graphqlRequestHandler(
-        'farmInputInvoicesAtDepot',
+        'farmInputInvoicesForSupplier',
         query,
         variables,
         headers,
