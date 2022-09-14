@@ -16,7 +16,7 @@ import {
 import {apiSearchFarmers} from 'constants/Api';
 import SearchIcon from '@material-ui/icons/Search';
 import {NavigationService} from 'services/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 
 export default function AddCustomer() {
   const [farmerSearchTerm, setFarmerSearchTerm] = useState<string>('');
@@ -43,7 +43,7 @@ export default function AddCustomer() {
   }, [farmerSearchTerm, loadFarmers]);
 
   const handleFarmerSelect = (farmer: IFarmer) => {
-    raTOGGLESIDEPANEL(false, null);
+    reduxToggleSidePanel(false, null);
     NavigationService.navigate(`/customers/${farmer.userId}`);
   };
 

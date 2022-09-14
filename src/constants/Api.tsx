@@ -36,7 +36,7 @@ import {
   IProvince,
   IProductPromoteInput,
 } from 'constants/interfaces';
-import {raSETUSER} from 'appredux/actions';
+import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
 
 export const graphqlRequestHandler = (
@@ -223,7 +223,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
         .then((user: ISupplierUserProfile) => {
           user.isAECI = user.mainSupplier?.id === '1';
           if (user) {
-            raSETUSER(user);
+            reduxSetUser(user);
             resolve({success: true});
           } else {
             const error = new Error('no user data');

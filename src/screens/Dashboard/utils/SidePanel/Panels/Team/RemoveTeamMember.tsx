@@ -1,7 +1,7 @@
 import React from 'react';
 import {apiRemoveTeamMember} from 'constants/Api';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
 import {
@@ -29,7 +29,7 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
   };
 
   cancel() {
-    raTOGGLESIDEPANEL(false, undefined);
+    reduxToggleSidePanel(false, undefined);
   }
 
   submit() {
@@ -78,7 +78,7 @@ class RemoveTeamMember extends React.Component<RemoveMemberProp> {
                   color="primary"
                   disabled={isLoading}
                   onClick={() => {
-                    raTOGGLESIDEPANEL(false, null);
+                    reduxToggleSidePanel(false, null);
                     NavigationService.navigate('/');
                     setTimeout(() => NavigationService.navigate(teamLink), 50);
                   }}

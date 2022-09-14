@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
 import {
-  raTOGGLESIDEPANEL,
+  reduxToggleSidePanel,
   reduxUpdateProduct,
   reduxUpdateProductDepotInfo,
 } from 'appredux/actions';
@@ -210,7 +210,7 @@ export default function AddOrUpdateProduct(props: {
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => raTOGGLESIDEPANEL(false, null)}
+                onClick={() => reduxToggleSidePanel(false, null)}
               >
                 View Products
               </Button>
@@ -242,7 +242,7 @@ export default function AddOrUpdateProduct(props: {
         submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
         onSubmit={onSubmitProductDepotInfo}
         cancelButtonTitle={'Cancel'}
-        onCancel={() => raTOGGLESIDEPANEL(false)}
+        onCancel={() => reduxToggleSidePanel(false)}
       />
     );
 
@@ -259,7 +259,7 @@ export default function AddOrUpdateProduct(props: {
       submitButtonTitle={props.product ? 'Update' : 'Add'}
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
-      onCancel={() => raTOGGLESIDEPANEL(false)}
+      onCancel={() => reduxToggleSidePanel(false)}
     />
   );
 }
