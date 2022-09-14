@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL, reduxUpdateProduct} from 'appredux/actions';
+import {reduxToggleSidePanel, reduxUpdateProduct} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
@@ -56,7 +56,7 @@ export default function PromoteProduct(props: {
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => raTOGGLESIDEPANEL(false, null)}
+                onClick={() => reduxToggleSidePanel(false, null)}
               >
                 View Products
               </Button>
@@ -75,7 +75,7 @@ export default function PromoteProduct(props: {
       submitButtonTitle={'Create'}
       onSubmit={onCreatePromotion}
       cancelButtonTitle={'Cancel'}
-      onCancel={() => raTOGGLESIDEPANEL(false)}
+      onCancel={() => reduxToggleSidePanel(false)}
     />
   );
 }

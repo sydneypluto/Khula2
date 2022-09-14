@@ -203,7 +203,7 @@ class Products extends React.Component<ProductsProps> {
       panelType: ESidePanelView.PROMOTE_PRODUCT,
       data: product,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   cancelPromotion(product: IFarmInputProduct) {
