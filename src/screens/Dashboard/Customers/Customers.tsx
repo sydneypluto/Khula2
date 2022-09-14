@@ -11,7 +11,7 @@ import {Route} from 'react-router-dom';
 import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
   customerTableFilters,
@@ -75,7 +75,7 @@ class Customers extends React.Component<CustomersProps> {
     const type = {
       panelType: ESidePanelView.ADD_CUSTOMER,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   render() {

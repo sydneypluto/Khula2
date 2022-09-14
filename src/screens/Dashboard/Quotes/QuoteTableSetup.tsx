@@ -17,7 +17,8 @@ export const quoteTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
     title: 'Quote',
     sortField: 'id',
     isSortable: true,
-    isSearchable: false,
+    isSearchable: true,
+    searchField: 'id',
     isRightAligned: true,
   },
   {

@@ -28,11 +28,13 @@ import {
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 export function reduxClearAll() {
-  raSETUSER(undefined);
+  reduxSetUser(undefined);
   reduxSetProducts([]);
   reduxSetProductDepotInfos([]);
   reduxSetSubSubCategories([]);
   reduxSetDepots([]);
+  reduxSetQuotes([]);
+  reduxSetInvoices([]);
 }
 
 /**
@@ -40,8 +42,7 @@ export function reduxClearAll() {
  * @param {any} payload
  * @return {any}
  */
-// todo rename raSETUSER
-export function raSETUSER(payload?: ISupplierUserProfile | any) {
+export function reduxSetUser(payload?: ISupplierUserProfile | any) {
   AuthenticatedUserService.setUser(payload);
   return STORE.dispatch({
     type: SET_USER,
@@ -56,8 +57,7 @@ export function raSETUSER(payload?: ISupplierUserProfile | any) {
  * @param {boolean} withoutOverlay
  * @return {any}
  */
-// todo rename raTOGGLESIDEPANEL
-export function raTOGGLESIDEPANEL(
+export function reduxToggleSidePanel(
   open: boolean,
   panelInfo?: IPanelTypeInformation | null,
   withoutOverlay?: boolean,

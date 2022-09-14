@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
 import {NavigationService} from 'services/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
@@ -86,7 +86,7 @@ export default function AddOrUpdateTeamMember(props: {
                 color="primary"
                 disabled={isLoading}
                 onClick={() => {
-                  raTOGGLESIDEPANEL(false, null);
+                  reduxToggleSidePanel(false, null);
                   NavigationService.navigate('/');
                   setTimeout(() => NavigationService.navigate(teamLink), 50);
                 }}
@@ -111,7 +111,7 @@ export default function AddOrUpdateTeamMember(props: {
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
       cancelButtonTitle={'Cancel'}
-      onCancel={() => raTOGGLESIDEPANEL(false)}
+      onCancel={() => reduxToggleSidePanel(false)}
       shouldCapturePassword={isAdding}
       hideDepotFields={!props.loggedInUser.isAdmin}
     />

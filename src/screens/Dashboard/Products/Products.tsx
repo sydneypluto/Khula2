@@ -36,7 +36,7 @@ import {ESidePanelView} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
-  raTOGGLESIDEPANEL,
+  reduxToggleSidePanel,
   reduxSetDepots,
   reduxSetProductDepotInfos,
   reduxSetProducts,
@@ -169,7 +169,7 @@ class Products extends React.Component<ProductsProps> {
       panelType: ESidePanelView.ADD_PRODUCT,
       data: {},
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   editProduct(product: IFarmInputProduct) {
@@ -181,7 +181,7 @@ class Products extends React.Component<ProductsProps> {
       panelType: ESidePanelView.EDIT_PRODUCT,
       data: productSidePanelData,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   removeProduct(product: IFarmInputProduct) {

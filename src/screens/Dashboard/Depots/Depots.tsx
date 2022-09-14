@@ -5,7 +5,7 @@ import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL, reduxSetDepots} from 'appredux/actions';
+import {reduxToggleSidePanel, reduxSetDepots} from 'appredux/actions';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -94,7 +94,7 @@ export class Depots extends React.Component<DepotProps> {
       panelType: ESidePanelView.ADD_DEPOT,
       data: {},
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   editDepot(depot: IDepot) {
@@ -102,7 +102,7 @@ export class Depots extends React.Component<DepotProps> {
       panelType: ESidePanelView.EDIT_DEPOT,
       data: depot,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   removeDepot(depot: IDepot) {
