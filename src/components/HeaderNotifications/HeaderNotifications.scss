@@ -1,0 +1,20 @@
+.notifications-container{
+    position: relative;
+    .notifications{
+        width: 280px;
+        padding: 0 10px;
+        height: 400px;
+        &.closed{
+            height: 0;
+        }
+        .content{
+            position: relative;
+            padding: 10px;
+            .notification-item-container{
+                text-decoration: none;
+                color: $grey;
+                height: 45px;
+            }
+        }
+    }
+}

@@ -13,22 +13,25 @@ import {useLocation} from 'react-router';
 import SocketProvider from './appsockets';
 import {PersistGate} from 'redux-persist/integration/react';
 import {AppLoader} from './AppLoader';
+import SnackProvider from './appsnack';
 
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
 
 ReactDOM.render(
   <SocketProvider>
-    <Provider store={STORE}>
-      <PersistGate loading={<AppLoader />} persistor={PERSISTOR}>
-        <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
-          <BrowserRouter>
-            <App />
-            <PageViewLogger />
-          </BrowserRouter>
-        </FirebaseAppProvider>
-      </PersistGate>
-    </Provider>
+    <SnackProvider>
+      <Provider store={STORE}>
+        <PersistGate loading={<AppLoader />} persistor={PERSISTOR}>
+          <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
+            <BrowserRouter>
+              <App />
+              <PageViewLogger />
+            </BrowserRouter>
+          </FirebaseAppProvider>
+        </PersistGate>
+      </Provider>
+    </SnackProvider>
   </SocketProvider>,
   document.getElementById('root'),
 );

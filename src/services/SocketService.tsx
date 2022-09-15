@@ -1,21 +1,23 @@
-import {PLATFORM_ID, NODE_API} from '../constants';
+import {NODE_API, PLATFORM_ID} from '../constants';
 import io from 'socket.io-client';
+const socket = io(NODE_API);
 
-const socketIo = io(NODE_API);
 /**
  * Class to handle the socket services
  */
 export default class SocketService {
-  private static socket: any = socketIo;
+  private static socket: any;
 
   /**
    * Set up project socket reference
    * @param {any} socketRef
    */
-  static setupSocket(socketRef: any) {
-    this.socket = socketRef;
+  static setupSocket() {
+    this.socket = socket;
   }
-
+  static getSocket() {
+    return this.socket;
+  }
   /**
    * Set a socket event listener
    * @param {string} event
@@ -23,6 +25,7 @@ export default class SocketService {
    */
   static on(event: string, callback?: (params: any) => any) {
     if (this.socket) {
+      console.log(event, callback);
       this.socket.on(event, callback);
     }
   }
@@ -56,6 +59,8 @@ export default class SocketService {
     if (this.socket) {
       this.emit('onlineUser', {token, channel: PLATFORM_ID});
       this.on('connect', () => {
+        console.log('W', 'We are connected');
+        console.log(this.socket);
         this.emit('onlineUser', {token, channel: PLATFORM_ID});
       });
     }
