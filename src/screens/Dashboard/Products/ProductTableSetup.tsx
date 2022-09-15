@@ -6,14 +6,23 @@ import {
 } from 'components/Table/KhulaSupplierTable';
 import {
   IFarmInputProduct,
+  IFarmInputProductInput,
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
-import React from 'react';
-import {Box, IconButton, Tooltip} from '@material-ui/core';
+import React, {useState} from 'react';
+import {
+  Badge,
+  Box,
+  Button,
+  Checkbox,
+  IconButton,
+  Tooltip,
+} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
+import {apiUpdateInputProduct} from 'constants/Api';
 
 export const defaultProductTableHeaders: HeaderConfig[] = [
   {
@@ -32,18 +41,11 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
   },
   {
     field: 'priceFormatted',
-    title: 'Default Price',
+    title: 'Retail Price',
     isSortable: true,
     sortField: 'price',
     isSearchable: false,
     isRightAligned: true,
-  },
-  {
-    field: 'tradeName',
-    title: 'Trade Name',
-    isSortable: true,
-    isSearchable: true,
-    isRightAligned: false,
   },
   {
     field: 'subCategoryName',
@@ -67,12 +69,19 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     isRightAligned: false,
   },
   {
-    field: 'isActiveFormatted',
+    field: 'productIsActiveCheckbox',
     title: 'Active',
     isSortable: true,
     sortField: 'isActive',
     isSearchable: false,
     isRightAligned: true,
+  },
+  {
+    field: 'promotionActions',
+    title: '',
+    isSortable: false,
+    isSearchable: false,
+    isRightAligned: false,
   },
   {
     field: 'actions',
@@ -146,14 +155,14 @@ export const depotProductTableHeaders = (args: {
     isSearchable: false,
     isRightAligned: true,
   },
-  {
-    field: 'isDepotActiveFormatted',
-    title: 'Active',
-    isSortable: true,
-    sortField: 'isDepotActive',
-    isSearchable: false,
-    isRightAligned: true,
-  },
+  // {
+  //   field: 'isDepotActiveFormatted',
+  //   title: 'Active',
+  //   isSortable: true,
+  //   sortField: 'isDepotActive',
+  //   isSearchable: false,
+  //   isRightAligned: true,
+  // },
   {
     field: 'actions',
     title: '',
@@ -167,6 +176,8 @@ export const productTableRows = (
   products: IFarmInputProduct[],
   subSubCategories: IFarmInputProductSubSubCategory[],
   onEdit: (product: IFarmInputProduct) => any,
+  onPromote: (product: IFarmInputProduct) => any,
+  onCancelPromotion: (product: IFarmInputProduct) => any,
 ): Row[] =>
   products.map((product) => ({
     ...product,
@@ -176,8 +187,14 @@ export const productTableRows = (
     subCategoryName:
       subSubCategories.find((category) => category.id === product.subCategoryId)
         ?.name || '',
-    priceFormatted: 'R ' + _NumberWithSpaces(product.price),
+    priceFormatted: (
+      <ProductPrice
+        retailPrice={product.price}
+        promotedPrice={product.promotedPrice}
+      />
+    ),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+    productIsActiveCheckbox: <ProductIsActiveCheckbox product={product} />,
     depotName: product.depotInfo?.depot.name || '',
     depotPrice: product.depotInfo?.price,
     depotPriceFormatted: product.depotInfo
@@ -194,8 +211,35 @@ export const productTableRows = (
     ),
     isInDepot: !!product.depotInfo?.price,
     isInAllProducts: true,
+    isPromoted: !!product.promotedPrice,
+    promotionActions: (
+      <PromotionActions
+        isPromoted={!!product.promotedPrice}
+        onPromote={() => onPromote(product)}
+        onCancel={() => onCancelPromotion(product)}
+      />
+    ),
     actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
   }));
+
+function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
+  const discount = !props.promotedPrice
+    ? 0
+    : props.retailPrice - props.promotedPrice;
+  const discountPercentage =
+    (-(discount / props.retailPrice) * 100).toFixed(0) + '%';
+  return (
+    <div>
+      <Badge
+        className={'discount-badge'}
+        invisible={!discount}
+        badgeContent={discountPercentage}
+      >
+        R {_NumberWithSpaces(props.promotedPrice || props.retailPrice)}
+      </Badge>
+    </div>
+  );
+}
 
 function ProductRowIcons(props: {onEdit: () => any}) {
   return (
@@ -213,6 +257,37 @@ function ProductRowIcons(props: {onEdit: () => any}) {
   );
 }
 
+function PromotionActions(props: {
+  isPromoted: boolean;
+  onPromote: VoidFunction;
+  onCancel: VoidFunction;
+}) {
+  return (
+    <Box display="flex" flexDirection="row">
+      {!props.isPromoted && (
+        <Button
+          className={'promote-button'}
+          size="small"
+          onClick={props.onPromote}
+          variant={'text'}
+        >
+          PROMOTE
+        </Button>
+      )}
+      {props.isPromoted && (
+        <Button
+          className={'cancel-button'}
+          size="small"
+          onClick={props.onCancel}
+          variant={'text'}
+        >
+          CANCEL PROMOTION
+        </Button>
+      )}
+    </Box>
+  );
+}
+
 const activeFilterGroup: FilterGroup = {
   name: 'Status',
   filters: [
@@ -225,6 +300,22 @@ const activeFilterGroup: FilterGroup = {
       field: 'isActive',
       value: false,
       title: 'Inactive',
+    },
+  ],
+};
+
+const promotedFilterGroup: FilterGroup = {
+  name: 'Promotions',
+  filters: [
+    {
+      field: 'isInAllProducts',
+      value: true,
+      title: 'All Products',
+    },
+    {
+      field: 'isPromoted',
+      value: true,
+      title: 'Promoted Products',
     },
   ],
 };
@@ -249,7 +340,9 @@ export const productTableFilters = (args: {
   showProductViewFilter: boolean;
 }): FilterGroup[] => [
   activeFilterGroup,
-  ...(args.showProductViewFilter ? [productsViewFilterGroup] : []),
+  ...(args.showProductViewFilter
+    ? [productsViewFilterGroup]
+    : [promotedFilterGroup]),
 ];
 
 export const getDefaultFilters = (args: {
@@ -269,4 +362,35 @@ export const getDefaultFilters = (args: {
         ]
       : []),
   ];
+};
+
+const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
+  const [isActive, setIsActive] = useState(props.product.isActive);
+
+  const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const updatedIsActive = event.target.checked;
+    setIsActive(updatedIsActive);
+    const update: Partial<IFarmInputProductInput> = {
+      id: props.product.id,
+      isActive: updatedIsActive,
+    };
+    apiUpdateInputProduct(update)
+      .then((productUpdate) => {
+        // reduxUpdateProduct(productUpdate);
+        // todo ProductIsActiveCheckbox causes table to jump if update redux
+      })
+      .catch((err) => {
+        console.error('Failed to update product isActive', err);
+        alert('Failed to update product. Please try again later');
+        setIsActive(!updatedIsActive);
+      });
+  };
+
+  return (
+    <Checkbox
+      checked={isActive}
+      onChange={handleIsActiveChange}
+      color={'primary'}
+    />
+  );
 };

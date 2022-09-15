@@ -55,4 +55,5 @@ export enum ESidePanelView {
   EDIT_DEPOT = 'edit_depot',
   ADD_PRODUCT = 'add_product',
   EDIT_PRODUCT = 'edit_product',
+  PROMOTE_PRODUCT = 'promote_product',
 }

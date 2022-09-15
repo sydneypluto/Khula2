@@ -274,7 +274,7 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Price
+                Retail Price
               </Typography>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
@@ -353,7 +353,7 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Variant
+                Dimensions
               </Typography>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
@@ -401,7 +401,7 @@ export function ProductForm(props: {
                       <TextField
                         {...params}
                         className="input"
-                        label="Measurement"
+                        label="Unit"
                         variant="outlined"
                         fullWidth
                         error={!!error}
@@ -415,6 +415,94 @@ export function ProductForm(props: {
                 rules={{
                   required: 'Measurement required',
                 }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="lengthCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Length (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="widthCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Width (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="heightCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Height (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="weightKg"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Weight (kg)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
               />
             </Grid>
           </Grid>

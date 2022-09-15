@@ -34,6 +34,7 @@ import {
   IFarmInputProductDepotInfo,
   FarmInputProductDepotInfoInput,
   IProvince,
+  IProductPromoteInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1210,6 +1211,7 @@ export async function apiGetInputProducts(
                   subCategoryName
                   isActive
                   grade
+                  promotedPrice
               } 
           }`;
       const variables = {limit, offset};
@@ -1257,6 +1259,11 @@ export async function apiGetInputProduct(
                   subCategoryName
                   isActive
                   grade
+                  lengthCm
+                  widthCm
+                  heightCm
+                  weightKg
+                  promotedPrice
                   brand{
                     id
                     name
@@ -1276,7 +1283,7 @@ export async function apiGetInputProduct(
 }
 
 export async function apiUpdateInputProduct(
-  input: IFarmInputProductInput,
+  input: IFarmInputProductInput | Partial<IFarmInputProductInput>,
 ): Promise<IFarmInputProduct> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -2363,6 +2370,70 @@ export async function apiGetProvinces(): Promise<IProvince[]> {
           }`;
       graphqlRequestHandler('provinces', query, variables, headers)
         .then((provinces: IProvince[]) => resolve(provinces))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateProductPromotion(
+  promotion: IProductPromoteInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = promotion;
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $promotionalValue: Float!
+            $promotionalStartDate: String!
+            $promotionalEndDate: String!
+            $inputProductId: ID!
+            $depots: [ID!]
+          ){
+            createProductPromotion(
+              promotionalValue: $promotionalValue
+              promotionalStartDate: $promotionalStartDate
+              promotionalEndDate: $promotionalEndDate
+              inputProductId: $inputProductId
+              depots: $depots
+            ){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('createProductPromotion', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCancelProductPromotion(
+  productIds: number[],
+  depotsIds: number[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      inputProductId: productIds,
+      depots: depotsIds,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $inputProductId: [ID!]
+            $depots: [ID!]
+          ){
+            deactivatePromotion(
+              inputProductId: $inputProductId
+              depots: $depots
+            ){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('deactivatePromotion', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });
   });
