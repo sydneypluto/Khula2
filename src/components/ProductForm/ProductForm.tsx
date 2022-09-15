@@ -283,7 +283,7 @@ export function ProductForm(props: {
                 control={control}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
-                    className="input"
+                    className="input--multiline"
                     label="Description"
                     variant="outlined"
                     fullWidth
