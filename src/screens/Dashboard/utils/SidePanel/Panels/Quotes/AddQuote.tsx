@@ -34,7 +34,7 @@ import {
 import SearchIcon from '@material-ui/icons/Search';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
 import {GOOGLE_API_KEY} from 'constants/index';
-import {raTOGGLESIDEPANEL, reduxSetProducts} from 'appredux/actions';
+import {reduxToggleSidePanel, reduxSetProducts} from 'appredux/actions';
 import moment from 'moment';
 import {ProductState} from 'appredux/reducers/reducer-products';
 
@@ -145,7 +145,7 @@ export default function AddQuote(props: {
       })
       .then(() => {
         setIsCreatingQuote(false);
-        setTimeout(() => raTOGGLESIDEPANEL(false, null), 1000);
+        setTimeout(() => reduxToggleSidePanel(false, null), 1000);
       });
   };
 

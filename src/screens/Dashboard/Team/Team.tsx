@@ -1,6 +1,6 @@
 import React from 'react';
 import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {apiGETTEAM} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
@@ -38,7 +38,7 @@ export class Team extends React.Component<TeamProps> {
       panelType: ESidePanelView.ADD_TEAM_MEMBER,
       data: {},
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   componentDidMount() {
@@ -78,7 +78,7 @@ export class Team extends React.Component<TeamProps> {
       panelType: ESidePanelView.EDIT_TEAM_MEMBER,
       data: teamMember,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   removeTeamMember(teamMember: ISupplierUserProfile) {
@@ -86,7 +86,7 @@ export class Team extends React.Component<TeamProps> {
       panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
       data: teamMember,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   render() {

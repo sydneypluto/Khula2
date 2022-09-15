@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
 import {
@@ -37,7 +37,7 @@ const SidePanel = (props: SidePanelProps) => {
     props.sidepanel,
   );
 
-  const closePanel = () => raTOGGLESIDEPANEL(false, null);
+  const closePanel = () => reduxToggleSidePanel(false, null);
 
   useEffect(() => {
     setSidepanel(props.sidepanel);
@@ -135,7 +135,7 @@ const SidePanel = (props: SidePanelProps) => {
   return (
     <div className={`sidepanel-container ${isOpen && 'open'} `}>
       <div
-        onClick={() => raTOGGLESIDEPANEL(false)}
+        onClick={() => reduxToggleSidePanel(false)}
         className={`sidepanel-opacity ${opacityVisible ? 'open' : 'closed'}`}
       />
       <div

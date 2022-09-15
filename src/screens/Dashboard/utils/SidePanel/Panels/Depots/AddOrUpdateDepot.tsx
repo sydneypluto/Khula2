@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL, reduxUpdateDepot} from 'appredux/actions';
+import {reduxToggleSidePanel, reduxUpdateDepot} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
@@ -37,7 +37,7 @@ export default function AddOrUpdateDepot(props: {
   };
 
   const handleCancel = () => {
-    raTOGGLESIDEPANEL(false, null);
+    reduxToggleSidePanel(false, null);
   };
 
   if (hasSuccessfullyCreatedDepot) {
@@ -77,7 +77,7 @@ export default function AddOrUpdateDepot(props: {
                 color="primary"
                 disabled={isLoading}
                 onClick={() => {
-                  raTOGGLESIDEPANEL(false, null);
+                  reduxToggleSidePanel(false, null);
                 }}
               >
                 View Depots
