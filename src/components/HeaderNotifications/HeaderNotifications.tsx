@@ -16,15 +16,14 @@ const HeaderNotifications = () => {
     [],
   );
   const [open, setOpenList] = useState<boolean>(false);
-  const {newOrderData, newInvoiceMessage} = useSocketContext();
+  const {newOrderData, newInvoiceMessage, newQuoteMessage} = useSocketContext();
 
   useEffect(() => {
     if (newOrderData) {
-      console.log(newOrderData);
       const notif: INotificationItem = {
-        heading: `You have a new order from wow`,
-        body: `For `,
-        path: `/orders/495`,
+        heading: `You have a new order from for ${newOrderData.brandSupplier.name}`,
+        body: `Order is for R${newOrderData.productTotal} `,
+        path: `/orders/${newOrderData.invoice.id}`,
       };
       handleNotification(notif);
     }
@@ -41,6 +40,18 @@ const HeaderNotifications = () => {
       handleNotification(notif);
     }
   }, [newInvoiceMessage]);
+
+  useEffect(() => {
+    if (newQuoteMessage) {
+      console.log(newQuoteMessage);
+      const notif: INotificationItem = {
+        heading: `You have a new message from ${newQuoteMessage.sender}`,
+        body: `For invoice $ Quote  # ${newQuoteMessage.quote.id}`,
+        path: `/quotes/${newQuoteMessage.quote.id}`,
+      };
+      handleNotification(notif);
+    }
+  }, [newQuoteMessage]);
 
   // useEffect(() => {
   //   if (deliveryResponseData) {

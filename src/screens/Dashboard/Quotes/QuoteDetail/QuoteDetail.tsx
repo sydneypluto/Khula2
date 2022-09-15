@@ -53,6 +53,7 @@ import {
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
+import {useSocketContext} from 'appsockets/context';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -95,6 +96,7 @@ export function QuoteDetail(props: {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
     false,
   );
+  const {refreshQuoteMessages} = useSocketContext();
 
   const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
@@ -141,6 +143,11 @@ export function QuoteDetail(props: {
     loadMessages(quoteId);
   }, [quoteId, loadMessages]);
 
+  useEffect(() => {
+    if (refreshQuoteMessages) {
+      refreshMessages(quoteId);
+    }
+  }, [refreshQuoteMessages]);
   const loadAllProducts = useCallback(() => {
     const {user, productState} = props;
     const {lastUpdate, products} = productState;

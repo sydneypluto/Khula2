@@ -6,6 +6,7 @@ import NotificationSound from 'assets/sounds/tile-game-reveal.wav';
 export enum SocketOnFunctions {
   SUPPLIER_NEW_ORDER = 'supplierNewOrder',
   INVOICE_NEW_MESSAGE = 'invoiceNewMessage',
+  QUOTE_NEW_MESSAGE = 'quoteNewMessage',
 }
 const SocketProvider = (props: {children: any}) => {
   const [value, setValue] = useState<SocketContextState>(socketState);
@@ -48,7 +49,25 @@ const SocketProvider = (props: {children: any}) => {
         }
       },
     );
+
+    SocketService.on(SocketOnFunctions.QUOTE_NEW_MESSAGE, (newQuoteMessage) => {
+      const path = `${window.location.pathname}`;
+      if (path !== `/quotes/${newQuoteMessage.quote.id}`) {
+        playSound();
+        setValue((state) => {
+          return {...state, newQuoteMessage};
+        });
+      } else {
+        setValue((state) => {
+          return {...state, refreshQuoteMessages: true};
+        });
+        setValue((state) => {
+          return {...state, refreshQuoteMessages: false};
+        });
+      }
+    });
   }, []);
+
   return (
     <SocketContext.Provider value={value}>
       {props.children}

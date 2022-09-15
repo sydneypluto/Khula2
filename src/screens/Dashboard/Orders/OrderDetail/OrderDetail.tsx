@@ -109,7 +109,6 @@ export function OrderDetail(props: {
   }, [invoiceId, loadMessages]);
 
   useEffect(() => {
-    console.log('We are here');
     if (refreshInvoiceMessages) {
       refreshMessages(invoiceId);
     }
