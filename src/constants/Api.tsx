@@ -1266,6 +1266,7 @@ export async function apiGetInputProduct(
                     id
                     name
                   }
+                  description
               } 
           }`;
       graphqlRequestHandler('farmInputProduct', query, variables, headers)
@@ -1307,6 +1308,7 @@ export async function apiUpdateInputProduct(
                     name
                     image
                   }
+                  description
               } 
           }`;
       const variables = {input};

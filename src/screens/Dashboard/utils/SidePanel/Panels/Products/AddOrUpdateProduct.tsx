@@ -155,6 +155,7 @@ export default function AddOrUpdateProduct(props: {
       mainInputSupplierId: submission.mainInputSupplierId,
       brandSupplierId: submission.brandSupplierId,
       provincialRestrictions: submission.provincialRestrictions,
+      description: submission.description,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
