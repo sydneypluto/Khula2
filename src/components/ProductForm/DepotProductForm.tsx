@@ -129,7 +129,7 @@ export function DepotProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Price
+                Depot Price
               </Typography>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
