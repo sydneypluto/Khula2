@@ -295,9 +295,6 @@ export function ProductForm(props: {
                     disabled={isLoading}
                   />
                 )}
-                rules={{
-                  required: 'Description required',
-                }}
               />
             </Grid>
           </Grid>

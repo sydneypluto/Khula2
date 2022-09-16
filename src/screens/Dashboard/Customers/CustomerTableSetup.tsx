@@ -7,6 +7,20 @@ import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 
 export const customerTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
+    field: 'id',
+    title: 'FarmerId',
+    isSortable: true,
+    isSearchable: true,
+    hidden: true,
+  },
+  {
+    field: 'id',
+    title: 'User ID',
+    isSortable: true,
+    isSearchable: true,
+    hidden: true,
+  },
+  {
     field: 'farmerFullName',
     title: 'Farmer',
     isSortable: true,
@@ -68,6 +82,8 @@ export const customerTableRows = (
   customers.map((customer) => ({
     ...customer,
     id: customer.farmer.id,
+    farmerId: customer.farmer.id,
+    userId: customer.farmer.userId,
     farmerFullName: customer.farmer.name + ' ' + customer.farmer.surname,
     farmName: customer.farmer.farm?.name || '',
     farmHectares: customer.farmer.farm?.sizeHectares || '',

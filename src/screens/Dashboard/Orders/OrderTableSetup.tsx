@@ -31,8 +31,8 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
     field: 'invoiceNumber',
     title: 'Order',
-    sortField: 'id',
     isSortable: true,
+    sortField: 'id',
     isSearchable: true,
     searchField: 'id',
     isRightAligned: true,
