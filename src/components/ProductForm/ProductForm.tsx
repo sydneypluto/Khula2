@@ -274,6 +274,36 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
+                Description
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="description"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input--multiline"
+                    label="Description"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Description required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
                 Retail Price
               </Typography>
             </Grid>

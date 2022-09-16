@@ -159,6 +159,7 @@ export default function AddOrUpdateProduct(props: {
       widthCm: submission.widthCm,
       heightCm: submission.heightCm,
       weightKg: submission.weightKg,
+      description: submission.description,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
