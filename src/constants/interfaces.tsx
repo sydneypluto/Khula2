@@ -400,6 +400,7 @@ export interface IFarmInputProduct {
   subCategoryName?: string;
   depotInfo?: IFarmInputProductDepotInfo;
   provincialRestrictions: IProvince[];
+  description: string;
 }
 
 export interface IFarmInputProductDepotInfo {
@@ -445,6 +446,7 @@ export interface IFarmInputProductInput {
   mainInputSupplierId: string | number;
   brandSupplierId: string | number;
   provincialRestrictions: string[];
+  description: string;
 }
 
 export interface IInputMessage {
