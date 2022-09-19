@@ -4,6 +4,7 @@
         width: 280px;
         padding: 0 10px;
         height: 400px;
+        background: #FFFFFF;
         &.closed{
             height: 0;
         }
@@ -16,5 +17,8 @@
                 height: 45px;
             }
         }
+    }
+    .badge-container{
+        color: #3E3E3E;
     }
 }
