@@ -1,7 +1,7 @@
 import React, {useState, useEffect, useRef} from 'react';
 import SocketContext, {SocketContextState, socketState} from './context';
 import SocketService from '../services/SocketService';
-import NotificationSound from 'assets/sounds/tile-game-reveal.wav';
+import NotificationSound from 'assets/sounds/notification.mp3';
 
 export enum SocketOnFunctions {
   SUPPLIER_NEW_ORDER = 'supplierNewOrder',
