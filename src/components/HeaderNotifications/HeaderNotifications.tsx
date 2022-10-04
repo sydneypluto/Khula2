@@ -15,6 +15,7 @@ import {useNewNotificationsListener} from 'components/HeaderNotifications/NewNot
 import {INotification} from 'constants/interfaces';
 import {reduxUpdateNotification} from 'appredux/actions';
 import {useSelector} from 'react-redux';
+import {BrowserNotificationService} from 'services/index';
 
 export function HeaderNotifications() {
   useNewNotificationsListener();
@@ -35,10 +36,9 @@ export function HeaderNotifications() {
     setNumUnread(numUnreadNotifications);
   }, [notifications]);
 
-  // todo browser notification
-  // todo sound alert?
-  //     BrowserNotificationService.addCount(1);
-  //     BrowserNotificationService.subtractCount(numUnreadNotificationos);
+  useEffect(() => {
+    BrowserNotificationService.setCount(numUnread);
+  }, [numUnread]);
 
   const handleOpenMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -51,7 +51,8 @@ export function HeaderNotifications() {
   const handleNotificationClick = (notification: INotification) => {
     handleCloseMenu();
     handleNotificationRead(notification);
-    // todo BrowserNotificationService;
+    if (!notification.isRead)
+      BrowserNotificationService.setCount(numUnread - 1);
   };
 
   const handleNotificationRead = (readNotification: INotification) => {
