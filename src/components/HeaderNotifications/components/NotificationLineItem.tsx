@@ -10,6 +10,7 @@ import {
 import {Link} from 'react-router-dom';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import {INotification} from 'constants/interfaces';
+import moment from 'moment';
 
 export default function NotificationLineItem(props: {
   notification: INotification;
@@ -28,7 +29,7 @@ export default function NotificationLineItem(props: {
           primary={<Typography variant={'body2'}>{heading}</Typography>}
           secondary={
             <Typography variant={'caption'} color={'textSecondary'}>
-              {body} {'' + notification.isRead}
+              {moment(notification.date).format('H:mm')} - {body}
             </Typography>
           }
         />

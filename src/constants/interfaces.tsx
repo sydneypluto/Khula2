@@ -635,6 +635,7 @@ export interface IProvince {
 
 export type INotification = {
   id: string;
+  date: Date;
   heading: string;
   body: string;
   link?: string;
