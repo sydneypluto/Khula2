@@ -175,12 +175,7 @@ export function ProductForm(props: {
                     type="file"
                     accept="image/*"
                     hidden
-                    onChange={(event) => {
-                      const uploadImageFunc = uploadImage(event);
-                      if (uploadImageFunc) {
-                        uploadImageFunc.then(onChange);
-                      }
-                    }}
+                    onChange={(event) => uploadImage(event)?.then(onChange)}
                   />
                   Upload Image
                 </Button>
