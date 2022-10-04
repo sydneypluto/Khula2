@@ -1,166 +1,107 @@
-import React, {useRef, useState, useEffect} from 'react';
-import NotificationItem, {
-  INotificationItem,
-} from './components/NotificationItem';
-import Lottie from 'react-lottie';
-import animationData from 'assets/animations/notification-bell.json';
-import {useSocketContext} from 'appsockets/context';
-import BrowserNotificationService from 'services/BrowserNotificationService';
-import DropDownList from 'components/DropDownList/DropDownList';
+import React, {useEffect, useState} from 'react';
+import NotificationLineItem from './components/NotificationLineItem';
+import {
+  Badge,
+  Box,
+  Divider,
+  IconButton,
+  List,
+  ListSubheader,
+  Popover,
+  Typography,
+} from '@material-ui/core';
+import NotificationsIcon from '@material-ui/icons/Notifications';
+import {useNewNotificationsListener} from 'components/HeaderNotifications/NewNotificationsListener';
+import {INotification} from 'constants/interfaces';
+import {reduxUpdateNotification} from 'appredux/actions';
+import {useSelector} from 'react-redux';
 
-const HeaderNotifications = () => {
-  const containerRef = useRef(null);
-  const dropdownRef: any = useRef(null);
-  const [newNotifications, setNewNotifications] = useState<number>(0);
-  const [notifications, setNotifications] = useState<Array<INotificationItem>>(
-    [],
+export function HeaderNotifications() {
+  useNewNotificationsListener();
+  const notifications = useSelector(
+    // @ts-ignore
+    (state) => state.notifications.notifications,
   );
-  const [open, setOpenList] = useState<boolean>(false);
-  const {newOrderData, newInvoiceMessage, newQuoteMessage} = useSocketContext();
+
+  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
+    null,
+  );
+  const [numUnread, setNumUnread] = useState(0);
 
   useEffect(() => {
-    if (newOrderData) {
-      const notif: INotificationItem = {
-        heading: `You have a new order from for ${newOrderData.brandSupplier.name}`,
-        body: `Order is for R${newOrderData.productTotal} `,
-        path: `/orders/${newOrderData.invoice.id}`,
-      };
-      handleNotification(notif);
-    }
-  }, [newOrderData]);
+    const numUnreadNotifications = notifications.filter(
+      (notification: INotification) => !notification.isRead,
+    ).length;
+    setNumUnread(numUnreadNotifications);
+  }, [notifications]);
 
-  useEffect(() => {
-    if (newInvoiceMessage) {
-      console.log(newInvoiceMessage);
-      const notif: INotificationItem = {
-        heading: `You have a new message from ${newInvoiceMessage.sender}`,
-        body: `For invoice $ Khul- ${newInvoiceMessage.invoice.id}`,
-        path: `/orders/${newInvoiceMessage.invoice.id}`,
-      };
-      handleNotification(notif);
-    }
-  }, [newInvoiceMessage]);
+  // todo browser notification
+  // todo sound alert?
+  //     BrowserNotificationService.addCount(1);
+  //     BrowserNotificationService.subtractCount(numUnreadNotificationos);
 
-  useEffect(() => {
-    if (newQuoteMessage) {
-      console.log(newQuoteMessage);
-      const notif: INotificationItem = {
-        heading: `You have a new message from ${newQuoteMessage.sender}`,
-        body: `For invoice $ Quote  # ${newQuoteMessage.quote.id}`,
-        path: `/quotes/${newQuoteMessage.quote.id}`,
-      };
-      handleNotification(notif);
-    }
-  }, [newQuoteMessage]);
-
-  // useEffect(() => {
-  //   if (deliveryResponseData) {
-  //     const farmName = deliveryResponseData?.farmName;
-  //     const orderId = deliveryResponseData?.id;
-  //     const state = deliveryResponseData?.state;
-  //     const intro = farmName
-  //       ? `${farmName} has updated order #KHULA-${orderId}`
-  //       : `Order #KHULA-${orderId} updated`;
-  //     const notif: INotificationItem = {
-  //       heading: `You have a new delivery update`,
-  //       body: `${intro}. State is now: ${state}`,
-  //       path: `/delivery/${orderId}`,
-  //     };
-  //     handleNotification(notif);
-  //   }
-  // }, [deliveryResponseData]);
-  //
-  // useEffect(() => {
-  //   if (supplierTermsData) {
-  //     const notif: INotificationItem = {
-  //       heading: supplierTermsData?.title,
-  //       body: supplierTermsData?.body,
-  //       path: `/suppliers`,
-  //     };
-  //     handleNotification(notif);
-  //   }
-  // }, [supplierTermsData]);
-  const handleNotification = (notification: INotificationItem) => {
-    let count = newNotifications;
-    let notificationsList = notifications;
-    count++;
-    BrowserNotificationService.addCount(1);
-    notificationsList.unshift(notification);
-    notificationsList = notificationsList.slice(0, 5);
-    setNewNotifications(count);
-    setNotifications(notificationsList);
+  const handleOpenMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setAnchorEl(event.currentTarget);
   };
 
-  const listener = (event: any) => {
-    const container: any = containerRef?.current;
-    if (!container || container?.contains(event.target)) {
-      return;
-    }
-    document.removeEventListener('mousedown', listener);
-    document.removeEventListener('touchstart', listener);
-    setOpenList(false);
+  const handleCloseMenu = () => {
+    setAnchorEl(null);
   };
-  const onToggleList = () => {
-    const shouldShow = !open;
-    setOpenList(shouldShow);
-    BrowserNotificationService.subtractCount(newNotifications);
-    setNewNotifications(0);
-    if (containerRef && containerRef?.current) {
-      if (shouldShow) {
-        document.addEventListener('mousedown', listener);
-        document.addEventListener('touchstart', listener);
-      }
-    }
+
+  const handleNotificationClick = (notification: INotification) => {
+    handleCloseMenu();
+    handleNotificationRead(notification);
+    // todo BrowserNotificationService;
   };
-  const defaultOptions = {
-    loop: true,
-    autoplay: true,
-    animationData,
-    rendererSettings: {
-      preserveAspectRatio: 'xMidYMid slice',
-    },
+
+  const handleNotificationRead = (readNotification: INotification) => {
+    reduxUpdateNotification({...readNotification, isRead: true});
   };
+
+  const isMenuOpen = Boolean(anchorEl);
+
   return (
-    <div className="notifications-container">
-      <span
-        className="icon fal fa-bell pointer badge-container"
-        onClick={() => dropdownRef?.current?.onToggleList?.()}
+    <div className={'header-notifications'}>
+      <IconButton onClick={handleOpenMenu} title={'Notifications'}>
+        <Badge badgeContent={numUnread} invisible={numUnread < 1} color="error">
+          <NotificationsIcon fontSize={'small'} />
+        </Badge>
+      </IconButton>
+      <Popover
+        open={isMenuOpen}
+        anchorEl={anchorEl}
+        onClose={handleCloseMenu}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
       >
-        {newNotifications > 0 && (
-          <div className="badge">{newNotifications}</div>
+        {!notifications?.length && (
+          <Box padding={2}>
+            <Typography variant={'body2'}>No new notifications</Typography>
+          </Box>
         )}
-      </span>
-      <DropDownList className="notifications" ref={dropdownRef}>
-        <div className="content col">
-          <span className="f-18 font-weight-500 my-2">Notifications</span>
-          {notifications.length === 0 ? (
-            <div className="col">
-              <Lottie
-                options={defaultOptions}
-                height={200}
-                width={200}
-                speed={0.5}
-                isClickToPauseDisabled={true}
-              />
-              <span className="f-14 font-weight-400 center-text">
-                No new notifications
-              </span>
-            </div>
-          ) : (
-            notifications.map((item, i) => (
-              <NotificationItem
-                key={i}
-                heading={item.heading}
-                body={item.body}
-                path={item.path}
-                onClick={() => onToggleList()}
-              />
-            ))
-          )}
-        </div>
-      </DropDownList>
+        {!!notifications?.length && (
+          <List dense className={'notifications-list'}>
+            <ListSubheader>{`Notifications`}</ListSubheader>
+            <Divider />
+            {notifications.map((notification: INotification) => (
+              <>
+                <NotificationLineItem
+                  key={notification.id}
+                  notification={notification}
+                  onClick={() => handleNotificationClick(notification)}
+                />
+                <Divider />
+              </>
+            ))}
+          </List>
+        )}
+      </Popover>
     </div>
   );
-};
-
-export default HeaderNotifications;
+}

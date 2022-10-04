@@ -13,6 +13,9 @@ import {
   REMOVE_QUOTE,
   UPDATE_INVOICE,
   SET_INVOICES,
+  SET_NOTIFICATIONS,
+  UPDATE_NOTIFICATION,
+  ADD_NOTIFICATION,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -24,6 +27,7 @@ import {
   IDepot,
   IFarmInputQuote,
   IFarmInputInvoice,
+  INotification,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -159,5 +163,26 @@ export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
   return STORE.dispatch({
     type: UPDATE_INVOICE,
     payload: invoice,
+  });
+}
+
+export function reduxSetNotifications(notifications: INotification[]) {
+  return STORE.dispatch({
+    type: SET_NOTIFICATIONS,
+    payload: notifications,
+  });
+}
+
+export function reduxUpdateNotification(notification: INotification) {
+  return STORE.dispatch({
+    type: UPDATE_NOTIFICATION,
+    payload: notification,
+  });
+}
+
+export function reduxAddNotification(notification: INotification) {
+  return STORE.dispatch({
+    type: ADD_NOTIFICATION,
+    payload: notification,
   });
 }

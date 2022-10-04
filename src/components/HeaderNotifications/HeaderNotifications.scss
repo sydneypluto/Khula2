@@ -1,24 +1,21 @@
-.notifications-container{
-    position: relative;
-    .notifications{
-        width: 280px;
-        padding: 0 10px;
-        height: 400px;
-        background: #FFFFFF;
-        &.closed{
-            height: 0;
+.notifications-list{
+
+    .MuiListSubheader-root{
+        background-color: white;
+    }
+
+    .notification-line-item{
+        text-decoration: none;
+        color: inherit;
+
+        & .read {
+            background-color: $bg-color;
         }
-        .content{
-            position: relative;
-            padding: 10px;
-            .notification-item-container{
-                text-decoration: none;
-                color: $grey;
-                height: 45px;
+
+        & .unread {
+            & .MuiTypography-root{
+                font-weight: 600;
             }
         }
-    }
-    .badge-container{
-        color: #3E3E3E;
     }
 }
