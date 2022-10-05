@@ -79,7 +79,7 @@ export type NewQuoteEvent = {
 export type NewQuoteMessageEvent = {
   sender: IUser;
   quote: IFarmInputQuote;
-  message: IQuoteMessage;
+  message: IQuoteMessage & {textMessage: string};
 };
 
 export type NewInvoiceEvent = {

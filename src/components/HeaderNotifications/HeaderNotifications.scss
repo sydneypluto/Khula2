@@ -2,11 +2,16 @@
 
     .MuiListSubheader-root{
         background-color: white;
+        line-height: 40px;
     }
 
     .notification-line-item{
         text-decoration: none;
         color: inherit;
+
+        .MuiListItem-container{
+            min-width: 350px;
+        }
 
         & .read {
             background-color: $bg-color;
@@ -14,7 +19,7 @@
 
         & .unread {
             & .MuiTypography-root{
-                font-weight: 600;
+                font-weight: 500;
             }
         }
     }

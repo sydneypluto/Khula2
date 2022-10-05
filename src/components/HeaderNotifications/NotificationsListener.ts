@@ -57,7 +57,7 @@ export function useNotificationListener() {
 const newQuoteNotification = (newQuote: NewQuoteEvent): INotification => ({
   id: `quote#${newQuote.quote.id}`,
   date: new Date(),
-  heading: `New quote #${newQuote.quote.id}`,
+  heading: `New Quote #${newQuote.quote.id}`,
   body: `Total R${newQuote.quote.total}`,
   link: `/quotes/${newQuote.quote.id}`,
 });
@@ -69,7 +69,7 @@ const newQuoteMessageNotification = (
   id: `quoteMessage#${newQuoteMessage.message.id}`,
   date: new Date(),
   heading: `[Quote #${newQuoteMessage.quote.id}] New message from ${newQuoteMessage.sender.name}`,
-  body: `"${newQuoteMessage.message.message}"`,
+  body: `"${newQuoteMessage.message.textMessage || ''}"`,
   link: `/quotes/${newQuoteMessage.quote.id}`,
   isRead,
 });
@@ -79,7 +79,7 @@ const newInvoiceNotification = (
 ): INotification => ({
   id: `order#${newInvoice.invoice.id}`,
   date: new Date(),
-  heading: `New order #${newInvoice.invoice.id}`,
+  heading: `New Order #${newInvoice.invoice.id}`,
   body: `Total R${newInvoice.invoice.total}`,
   link: `/orders/${newInvoice.invoice.id}`,
 });
@@ -91,7 +91,7 @@ const newInvoiceMessageNotification = (
   id: `orderMessage#${newInvoiceMessage.message.id}`,
   date: new Date(),
   heading: `[Invoice #${newInvoiceMessage.invoice.id}] New message from ${newInvoiceMessage.sender.name} `,
-  body: `"${newInvoiceMessage.message.textMessage}"`,
+  body: `"${newInvoiceMessage.message.textMessage || ''}"`,
   link: `/orders/${newInvoiceMessage.invoice.id}`,
   isRead,
 });
