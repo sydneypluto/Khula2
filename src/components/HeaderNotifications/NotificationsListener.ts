@@ -1,5 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {
+  NewInvoiceEvent,
+  NewInvoiceMessageEvent,
   NewQuoteEvent,
   NewQuoteMessageEvent,
   useSocketEvents,
@@ -7,6 +9,7 @@ import {
 import {INotification} from 'constants/interfaces';
 import {reduxAddNotification} from 'appredux/actions';
 import NotificationSound from 'assets/sounds/notification.mp3';
+import {useLocation} from 'react-router-dom';
 
 export function useNotificationListener() {
   const {
@@ -16,6 +19,7 @@ export function useNotificationListener() {
     newInvoiceMessage,
   } = useSocketEvents();
 
+  const location = useLocation();
   const audioObj = useRef(new Audio(NotificationSound));
   const playNotificationSound = () => audioObj?.current?.play();
 
@@ -26,7 +30,8 @@ export function useNotificationListener() {
 
   useEffect(() => {
     if (!newQuoteMessage) return;
-    handleNewNotification(newQuoteMessageNotification(newQuoteMessage));
+    const isRead = location.pathname === '/quotes/' + newQuoteMessage.quote.id;
+    handleNewNotification(newQuoteMessageNotification(newQuoteMessage, isRead));
   }, [newQuoteMessage]);
 
   useEffect(() => {
@@ -36,7 +41,11 @@ export function useNotificationListener() {
 
   useEffect(() => {
     if (!newInvoiceMessage) return;
-    handleNewNotification(newInvoiceMessageNotification(newInvoiceMessage));
+    const isRead =
+      location.pathname === '/orders/' + newInvoiceMessage.invoice.id;
+    handleNewNotification(
+      newInvoiceMessageNotification(newInvoiceMessage, isRead),
+    );
   }, [newInvoiceMessage]);
 
   const handleNewNotification = (notification: INotification) => {
@@ -55,28 +64,34 @@ const newQuoteNotification = (newQuote: NewQuoteEvent): INotification => ({
 
 const newQuoteMessageNotification = (
   newQuoteMessage: NewQuoteMessageEvent,
+  isRead: boolean,
 ): INotification => ({
   id: `quoteMessage#${newQuoteMessage.message.id}`,
   date: new Date(),
   heading: `New message from ${newQuoteMessage.sender.name}`,
   body: `Quote #${newQuoteMessage.quote.id}`,
   link: `/quotes/${newQuoteMessage.quote.id}`,
+  isRead,
 });
 
-const newInvoiceNotification = (newOrder: any): INotification => ({
-  id: `order#${newOrder.id}`,
+const newInvoiceNotification = (
+  newInvoice: NewInvoiceEvent,
+): INotification => ({
+  id: `order#${newInvoice.invoice.id}`,
   date: new Date(),
-  heading: `New order #${newOrder.id}`,
-  body: `Total R${newOrder.productTotal}`,
-  link: `/orders/${newOrder.invoice.id}`,
+  heading: `New order #${newInvoice.invoice.id}`,
+  body: `Total R${newInvoice.invoice.total}`,
+  link: `/orders/${newInvoice.invoice.id}`,
 });
 
 const newInvoiceMessageNotification = (
-  newInvoiceMessage: any,
+  newInvoiceMessage: NewInvoiceMessageEvent,
+  isRead: boolean,
 ): INotification => ({
   id: `orderMessage#${newInvoiceMessage.message.id}`,
   date: new Date(),
   heading: `New message from ${newInvoiceMessage.sender.name}`,
   body: `Invoice #${newInvoiceMessage.invoice.id}`,
   link: `/orders/${newInvoiceMessage.invoice.id}`,
+  isRead,
 });
