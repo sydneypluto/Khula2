@@ -11,14 +11,12 @@ import {
   Typography,
 } from '@material-ui/core';
 import NotificationsIcon from '@material-ui/icons/Notifications';
-import {useNewNotificationsListener} from 'components/HeaderNotifications/NewNotificationsListener';
 import {INotification} from 'constants/interfaces';
 import {reduxUpdateNotification} from 'appredux/actions';
 import {useSelector} from 'react-redux';
 import {BrowserNotificationService} from 'services/index';
 
 export function HeaderNotifications() {
-  useNewNotificationsListener();
   const notifications = useSelector(
     // @ts-ignore
     (state) => state.notifications.notifications,

@@ -19,6 +19,7 @@ import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
 import {ProductState} from 'appredux/reducers/reducer-products';
+import {useNotificationListener} from 'components/HeaderNotifications/NotificationsListener';
 
 type AppProps = {
   user: any;
@@ -78,56 +79,64 @@ class App extends React.Component<AppProps> {
     return loading ? (
       <AppLoader />
     ) : (
-      <Switch>
-        <Route path="/forgot-password" exact component={ForgotPassword} />
-        <Route path="/token-expired" exact component={TokenExpiredScreen} />
-        <Route path="/login" exact component={LogIn} />
-        <Route
-          path="/orders/:id"
-          exact
-          render={(props) => (
-            <OrderDetail
-              user={this.props.user}
-              invoiceId={(props.match.params.id as unknown) as number}
-              productState={this.props.productState}
-            />
-          )}
-        />
-        <Route
-          path="/quotes/:id"
-          exact
-          render={(props) => (
-            <QuoteDetail
-              user={this.props.user}
-              quoteId={(props.match.params.id as unknown) as number}
-              productState={this.props.productState}
-            />
-          )}
-        />
-        <Route
-          path="/customers/:id"
-          exact
-          render={(props) => (
-            <CustomerDetail
-              myUser={this.props.user}
-              customerUserId={props.match.params.id}
-            />
-          )}
-        />
-        <Route
-          path="/create-quote"
-          exact
-          render={(props) => (
-            <QuoteCreate
-              user={this.props.user}
-              productState={this.props.productState}
-            />
-          )}
-        />
-        <Route path="/" component={Dashboard} />
-      </Switch>
+      <>
+        <ListenForNotifications />
+        <Switch>
+          <Route path="/forgot-password" exact component={ForgotPassword} />
+          <Route path="/token-expired" exact component={TokenExpiredScreen} />
+          <Route path="/login" exact component={LogIn} />
+          <Route
+            path="/orders/:id"
+            exact
+            render={(props) => (
+              <OrderDetail
+                user={this.props.user}
+                invoiceId={(props.match.params.id as unknown) as number}
+                productState={this.props.productState}
+              />
+            )}
+          />
+          <Route
+            path="/quotes/:id"
+            exact
+            render={(props) => (
+              <QuoteDetail
+                user={this.props.user}
+                quoteId={(props.match.params.id as unknown) as number}
+                productState={this.props.productState}
+              />
+            )}
+          />
+          <Route
+            path="/customers/:id"
+            exact
+            render={(props) => (
+              <CustomerDetail
+                myUser={this.props.user}
+                customerUserId={props.match.params.id}
+              />
+            )}
+          />
+          <Route
+            path="/create-quote"
+            exact
+            render={(props) => (
+              <QuoteCreate
+                user={this.props.user}
+                productState={this.props.productState}
+              />
+            )}
+          />
+          <Route path="/" component={Dashboard} />
+        </Switch>
+      </>
     );
   }
+}
+
+function ListenForNotifications() {
+  useNotificationListener();
+  return null;
 }
 
 const mapStateToProps = (state: any) => {
