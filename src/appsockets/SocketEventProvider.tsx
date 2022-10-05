@@ -89,5 +89,5 @@ export type NewInvoiceEvent = {
 export type NewInvoiceMessageEvent = {
   sender: IUser;
   invoice: IFarmInputInvoice;
-  message: IInputMessage;
+  message: IInputMessage & {textMessage: string};
 };

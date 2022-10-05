@@ -68,8 +68,8 @@ const newQuoteMessageNotification = (
 ): INotification => ({
   id: `quoteMessage#${newQuoteMessage.message.id}`,
   date: new Date(),
-  heading: `New message from ${newQuoteMessage.sender.name}`,
-  body: `Quote #${newQuoteMessage.quote.id}`,
+  heading: `[Quote #${newQuoteMessage.quote.id}] New message from ${newQuoteMessage.sender.name}`,
+  body: `"${newQuoteMessage.message.message}"`,
   link: `/quotes/${newQuoteMessage.quote.id}`,
   isRead,
 });
@@ -90,8 +90,8 @@ const newInvoiceMessageNotification = (
 ): INotification => ({
   id: `orderMessage#${newInvoiceMessage.message.id}`,
   date: new Date(),
-  heading: `New message from ${newInvoiceMessage.sender.name}`,
-  body: `Invoice #${newInvoiceMessage.invoice.id}`,
+  heading: `[Invoice #${newInvoiceMessage.invoice.id}] New message from ${newInvoiceMessage.sender.name} `,
+  body: `"${newInvoiceMessage.message.textMessage}"`,
   link: `/orders/${newInvoiceMessage.invoice.id}`,
   isRead,
 });
