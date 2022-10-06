@@ -35,6 +35,7 @@ export function CompanyForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
+  readonly?: boolean;
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ICompanyProfile>({
@@ -75,7 +76,7 @@ export function CompanyForm(props: {
                   component="label"
                   className="avatar"
                   size="medium"
-                  disabled={isUploadingProfileImage}
+                  disabled={props.readonly || isUploadingProfileImage}
                 >
                   <input
                     type="file"
@@ -100,28 +101,30 @@ export function CompanyForm(props: {
                 </IconButton>
               )}
             />
-            <Controller
-              name="image"
-              control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
-                <Button
-                  component="label"
-                  disabled={isUploadingProfileImage}
-                  size="small"
-                  fullWidth
-                >
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
-                    }}
-                  />
-                  Upload Image
-                </Button>
-              )}
-            />
+            {!props.readonly && (
+              <Controller
+                name="image"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Button
+                    component="label"
+                    disabled={props.readonly || isUploadingProfileImage}
+                    size="small"
+                    fullWidth
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => {
+                        uploadImage(event)?.then(onChange);
+                      }}
+                    />
+                    Upload Image
+                  </Button>
+                )}
+              />
+            )}
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
@@ -144,7 +147,7 @@ export function CompanyForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -173,7 +176,7 @@ export function CompanyForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -195,7 +198,7 @@ export function CompanyForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -217,7 +220,7 @@ export function CompanyForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -237,6 +240,7 @@ export function CompanyForm(props: {
                     getOptionLabel={(province: string) => province}
                     size="small"
                     value={value}
+                    disabled={props.readonly || props.isLoading}
                     onChange={(event, depot) => onChange(depot)}
                     renderInput={(params) => (
                       <TextField
@@ -247,7 +251,7 @@ export function CompanyForm(props: {
                         fullWidth
                         error={!!error}
                         helperText={error ? error.message : null}
-                        disabled={props.isLoading}
+                        disabled={props.readonly || props.isLoading}
                         size="medium"
                       />
                     )}
@@ -273,7 +277,7 @@ export function CompanyForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -282,38 +286,44 @@ export function CompanyForm(props: {
               />
             </Grid>
           </Grid>
-          <Grid container spacing={2} style={{marginTop: '1rem'}}>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              {props.cancelButtonTitle && (
+          {!props.readonly && (
+            <Grid container spacing={2} style={{marginTop: '1rem'}}>
+              <Grid item xs={props.smallWidth ? 12 : 6}>
+                {props.cancelButtonTitle && (
+                  <Button
+                    className={'secondary-btn'}
+                    variant="contained"
+                    fullWidth
+                    disabled={props.isLoading || isUploadingProfileImage}
+                    onClick={props.onCancel}
+                  >
+                    {props.cancelButtonTitle}
+                  </Button>
+                )}
+              </Grid>
+
+              <Grid item xs={props.smallWidth ? 12 : 6}>
                 <Button
-                  className={'secondary-btn'}
+                  className={'primary-btn'}
+                  type="submit"
                   variant="contained"
                   fullWidth
+                  color="primary"
                   disabled={props.isLoading || isUploadingProfileImage}
-                  onClick={props.onCancel}
                 >
-                  {props.cancelButtonTitle}
+                  {props.isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={24}
+                      thickness={6}
+                    />
+                  ) : (
+                    props.submitButtonTitle
+                  )}
                 </Button>
-              )}
+              </Grid>
             </Grid>
-
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              <Button
-                className={'primary-btn'}
-                type="submit"
-                variant="contained"
-                fullWidth
-                color="primary"
-                disabled={props.isLoading || isUploadingProfileImage}
-              >
-                {props.isLoading ? (
-                  <CircularProgress color={'primary'} size={24} thickness={6} />
-                ) : (
-                  props.submitButtonTitle
-                )}
-              </Button>
-            </Grid>
-          </Grid>
+          )}
         </form>
       </div>
     </div>
