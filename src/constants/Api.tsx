@@ -194,27 +194,15 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             name
                             image
                         }
+                        companyPermissions{
+                            products
+                            customers
+                            quotes
+                            orders
+                        }
                         permissions{
-                            onboardSuppliers
-                            managePayments
-
-                            manageCompany
-                            manageAllCompanies
-                          
-                            manageCompanyProducts
-                            manageAllProducts
-                          
-                            manageDepotCustomers
-                            manageCompanyCustomers
-                            manageAllCustomers
-                          
-                            manageDepotQuotes
-                            manageCompanyQuotes
-                            manageAllQuotes
-                          
-                            manageDepotOrders
-                            manageCompanyOrders
-                            manageAllOrders
+                            id
+                            name
                         }
                     }
                 }`;
