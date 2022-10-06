@@ -21,6 +21,7 @@ import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDeta
 import {Route} from 'react-router-dom';
 import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
 import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/CustomerFormsCard';
+import {useSocketEvents} from 'appsockets/SocketEventProvider';
 
 export function CustomerDetail(props: {
   myUser: ISupplierUserProfile;
@@ -38,6 +39,7 @@ export function CustomerDetail(props: {
   const [messages, setMessages] = useState<ISupportMessage[]>([]);
   const [isLoadingForms, setIsLoadingForms] = useState<boolean>(false);
   const [forms, setForms] = useState<ICompletedSupportForm[]>([]);
+  const {newCustomerMessage} = useSocketEvents();
 
   const customerFullName = customer?.farmer
     ? customer.farmer.name + ' ' + customer.farmer.surname
@@ -72,6 +74,7 @@ export function CustomerDetail(props: {
     setIsRefreshingMessages(true);
     getMessages();
   };
+
   const getMessages = () => {
     apiGetSupportMessages(myUser.userId, customerUserId)
       .then(setMessages)
@@ -138,6 +141,12 @@ export function CustomerDetail(props: {
     if (!customer || !customer.farmer?.id) return;
     loadForms(customer.farmer.id.toString());
   }, [customer, loadForms]);
+
+  useEffect(() => {
+    if (newCustomerMessage?.sender.id == customerUserId) {
+      refreshMessages(customerUserId);
+    }
+  }, [newCustomerMessage]);
 
   return (
     <div className="order-detail">

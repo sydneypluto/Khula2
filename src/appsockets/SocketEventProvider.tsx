@@ -5,10 +5,12 @@ import {
   IFarmInputQuote,
   IInputMessage,
   IQuoteMessage,
+  ISupportMessage,
   IUser,
 } from 'constants/interfaces';
 
 export enum SocketEvents {
+  NEW_CUSTOMER_MESSAGE = 'supplierNewCustomerMessage',
   NEW_QUOTE = 'supplierNewQuote',
   NEW_QUOTE_MESSAGE = 'supplierNewQuoteMessage',
   NEW_INVOICE = 'supplierNewInvoice',
@@ -16,6 +18,7 @@ export enum SocketEvents {
 }
 
 export type SocketEventState = {
+  newCustomerMessage?: NewCustomerMessageEvent;
   newQuote?: NewQuoteEvent;
   newQuoteMessage?: NewQuoteMessageEvent;
   newInvoice?: NewInvoiceEvent;
@@ -32,36 +35,40 @@ const SocketEventProvider = (props: {children: any}) => {
 
   useEffect(() => {
     SocketService.setupSocket();
+    SocketService.on(
+      SocketEvents.NEW_CUSTOMER_MESSAGE,
+      handleNewCustomerMessage,
+    );
     SocketService.on(SocketEvents.NEW_QUOTE, handleNewQuote);
     SocketService.on(SocketEvents.NEW_QUOTE_MESSAGE, handleNewQuoteMessage);
     SocketService.on(SocketEvents.NEW_INVOICE, handleNewInvoice);
     SocketService.on(SocketEvents.NEW_INVOICE_MESSAGE, handleNewInvoiceMessage);
   }, []);
 
-  const handleNewQuote = (newQuote: NewQuoteEvent) => {
+  const handleNewCustomerMessage = (
+    newCustomerMessage: NewCustomerMessageEvent,
+  ) => {
     setState((state) => {
-      return {...state, newQuote};
+      return {...state, newCustomerMessage};
     });
+  };
+
+  const handleNewQuote = (newQuote: NewQuoteEvent) => {
+    setState((state) => ({...state, newQuote}));
   };
 
   const handleNewQuoteMessage = (newQuoteMessage: NewQuoteMessageEvent) => {
-    setState((state) => {
-      return {...state, newQuoteMessage};
-    });
+    setState((state) => ({...state, newQuoteMessage}));
   };
 
   const handleNewInvoice = (newInvoice: NewInvoiceEvent) => {
-    setState((state) => {
-      return {...state, newInvoice};
-    });
+    setState((state) => ({...state, newInvoice}));
   };
 
   const handleNewInvoiceMessage = (
     newInvoiceMessage: NewInvoiceMessageEvent,
   ) => {
-    setState((state) => {
-      return {...state, newInvoiceMessage};
-    });
+    setState((state) => ({...state, newInvoiceMessage}));
   };
 
   return (
@@ -71,6 +78,11 @@ const SocketEventProvider = (props: {children: any}) => {
   );
 };
 export default SocketEventProvider;
+
+export type NewCustomerMessageEvent = {
+  sender: IUser;
+  message: ISupportMessage;
+};
 
 export type NewQuoteEvent = {
   quote: IFarmInputQuote;

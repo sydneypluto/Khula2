@@ -1,5 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {
+  NewCustomerMessageEvent,
   NewInvoiceEvent,
   NewInvoiceMessageEvent,
   NewQuoteEvent,
@@ -13,6 +14,7 @@ import {useLocation} from 'react-router-dom';
 
 export function useNotificationListener() {
   const {
+    newCustomerMessage,
     newQuote,
     newQuoteMessage,
     newInvoice,
@@ -22,6 +24,15 @@ export function useNotificationListener() {
   const location = useLocation();
   const audioObj = useRef(new Audio(NotificationSound));
   const playNotificationSound = () => audioObj?.current?.play();
+
+  useEffect(() => {
+    if (!newCustomerMessage) return;
+    const isRead =
+      location.pathname === '/customers/' + newCustomerMessage.sender.id;
+    handleNewNotification(
+      newCustomerMessageNotification(newCustomerMessage, isRead),
+    );
+  }, [newCustomerMessage]);
 
   useEffect(() => {
     if (!newQuote) return;
@@ -53,6 +64,18 @@ export function useNotificationListener() {
     reduxAddNotification(notification);
   };
 }
+
+const newCustomerMessageNotification = (
+  newCustomerMessage: NewCustomerMessageEvent,
+  isRead: boolean,
+): INotification => ({
+  id: `customerMessage#${newCustomerMessage.message.id}`,
+  date: new Date(),
+  heading: `New message from ${newCustomerMessage.sender.name}`,
+  body: `"${newCustomerMessage.message.message || ''}"`,
+  link: `/customers/${newCustomerMessage.sender.id}`,
+  isRead,
+});
 
 const newQuoteNotification = (newQuote: NewQuoteEvent): INotification => ({
   id: `quote#${newQuote.quote.id}`,
