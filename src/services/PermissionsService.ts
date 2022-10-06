@@ -66,6 +66,16 @@ export class PermissionsService {
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_READ);
   }
 
+  shouldShowDepots() {
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.DEPOT_READ);
+  }
+
+  shouldShowTeam() {
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.TEAM_READ);
+  }
+
   shouldShowOnboard() {
     if (!this.companyPermissions) return false;
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_ONBOARD);
