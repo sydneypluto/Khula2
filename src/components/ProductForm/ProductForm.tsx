@@ -140,7 +140,10 @@ export function ProductForm(props: {
                     accept="image/*"
                     hidden
                     onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
+                      const uploadImageFunc = uploadImage(event);
+                      if (uploadImageFunc) {
+                        uploadImageFunc.then(onChange);
+                      }
                     }}
                   />
                   <div className="avatar-container">
@@ -172,9 +175,7 @@ export function ProductForm(props: {
                     type="file"
                     accept="image/*"
                     hidden
-                    onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
-                    }}
+                    onChange={(event) => uploadImage(event)?.then(onChange)}
                   />
                   Upload Image
                 </Button>
@@ -647,7 +648,10 @@ export function ProductForm(props: {
                                 accept="application/pdf"
                                 hidden
                                 onChange={(event) => {
-                                  uploadLabel(event)?.then(onChange);
+                                  const uploadLabelFunc = uploadLabel(event);
+                                  if (uploadLabelFunc) {
+                                    uploadLabelFunc.then(onChange);
+                                  }
                                 }}
                               />
                               {isUploadingLabel ? (

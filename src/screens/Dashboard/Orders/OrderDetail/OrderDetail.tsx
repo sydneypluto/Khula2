@@ -28,6 +28,7 @@ import {NavigationService} from 'services/index';
 import moment from 'moment';
 import {reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
+import {useSocketEvents} from 'appsockets/SocketEventProvider';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -48,6 +49,7 @@ export function OrderDetail(props: {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
     false,
   );
+  const {newInvoiceMessage} = useSocketEvents();
 
   const loadInvoice = useCallback((invoiceId: number) => {
     setIsLoadingInvoice(true);
@@ -105,6 +107,12 @@ export function OrderDetail(props: {
   useEffect(() => {
     loadMessages(invoiceId);
   }, [invoiceId, loadMessages]);
+
+  useEffect(() => {
+    if (newInvoiceMessage?.invoice.id == invoiceId) {
+      refreshMessages(invoiceId);
+    }
+  }, [newInvoiceMessage]);
 
   const loadAllProducts = useCallback(() => {
     const {user, productState} = props;

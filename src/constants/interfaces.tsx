@@ -634,3 +634,12 @@ export interface IProvince {
   id: string;
   name: string;
 }
+
+export type INotification = {
+  id: string;
+  date: Date;
+  heading: string;
+  body: string;
+  link?: string;
+  isRead?: boolean;
+};

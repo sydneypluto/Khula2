@@ -3,6 +3,7 @@ import Logo from 'assets/images/Logo.svg';
 import {connect} from 'react-redux';
 import {ICartItem, ISupplierUserProfile} from 'constants/interfaces';
 import {AppBar, Box, Toolbar, Typography} from '@material-ui/core';
+import {HeaderNotifications} from 'components/HeaderNotifications/HeaderNotifications';
 
 type HeaderProps = {
   user: ISupplierUserProfile;
@@ -30,6 +31,9 @@ class Header extends React.Component<HeaderProps> {
             <Typography variant="h6" color={'textPrimary'}>
               Supplier Dashboard
             </Typography>
+          </Box>
+          <Box mr={0.5}>
+            <HeaderNotifications />
           </Box>
           {companyImage && (
             <Box className="company-logo-container" title={companyName}>

@@ -64,7 +64,7 @@ class Customers extends React.Component<CustomersProps> {
           });
         })
         .catch((err) => {
-          alert('Error refreshing customers orders');
+          alert('Error refreshing customers');
           console.error(err);
           this.setState({customers: [], isRefreshing: false});
         });
