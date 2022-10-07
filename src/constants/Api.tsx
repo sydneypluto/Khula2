@@ -2054,6 +2054,7 @@ export async function apiUploadFile(
 
 export async function apiCheckoutQuote(
   quote: IFarmInputQuote,
+  isVatExempt?: boolean,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2075,6 +2076,7 @@ export async function apiCheckoutQuote(
       paymentType: 1,
       quoteId: quote.id,
       farmerId: quote.farmer.id,
+      vatExempted: isVatExempt,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -2083,14 +2085,16 @@ export async function apiCheckoutQuote(
             $deliveryAddress:DeliveryAddressInput,
             $paymentType:ID,
             $quoteId:ID,
-            $farmerId:ID
+            $farmerId:ID,
+            $vatExempted:Boolean,
           ){
               buyMultipleInputProducts(
                 inputs:$inputs,
                 deliveryAddress:$deliveryAddress,
                 paymentType:$paymentType,
                 quoteId:$quoteId,
-                farmerId:$farmerId
+                farmerId:$farmerId,
+                vatExempted:$vatExempted,
               ){ 
                   success
                   message
