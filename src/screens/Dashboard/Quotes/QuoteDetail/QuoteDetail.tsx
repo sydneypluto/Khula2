@@ -322,6 +322,9 @@ export function QuoteDetail(props: {
   const canWriteQuote = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_WRITE,
   );
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_READ,
+  );
 
   return (
     <div className="order-detail">
@@ -452,14 +455,16 @@ export function QuoteDetail(props: {
           </Paper>
         </Grid>
         <Grid item xs={5} className="grid-column">
-          <QuoteChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myProfilePicture={user.pictureUrl}
-            quote={quote}
-            messages={messages}
-            onMessageSend={(text) => handleMessageSend(quoteId, text)}
-          />
+          {canReadChat && (
+            <QuoteChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myProfilePicture={user.pictureUrl}
+              quote={quote}
+              messages={messages}
+              onMessageSend={(text) => handleMessageSend(quoteId, text)}
+            />
+          )}
         </Grid>
       </Grid>
       <Snackbar
