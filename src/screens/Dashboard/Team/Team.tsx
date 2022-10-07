@@ -1,5 +1,5 @@
 import React from 'react';
-import {ESidePanelView} from 'constants/index';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {apiGETTEAM} from 'constants/Api';
 import {connect} from 'react-redux';
@@ -11,6 +11,7 @@ import {
   teamTableHeaders,
   teamTableRows,
 } from 'screens/Dashboard/Team/TeamTableSetup';
+import {PermissionsService} from 'services/PermissionsService';
 
 type TeamProps = {
   user: ISupplierUserProfile;
@@ -105,6 +106,11 @@ export class Team extends React.Component<TeamProps> {
 
     const shouldShowDepotColumn = this.shouldShowDepotColumn();
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWrite = permissions.hasPermission(
+      SupplierUserPermissions.TEAM_WRITE,
+    );
+
     return (
       <div className="table-screen teams-container">
         {!this.props.hideTitle && (
@@ -113,15 +119,17 @@ export class Team extends React.Component<TeamProps> {
           </Typography>
         )}
         <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addMember()}
-            size="small"
-            color={'primary'}
-          >
-            Add Team Member
-          </Button>
+          {canWrite && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => this.addMember()}
+              size="small"
+              color={'primary'}
+            >
+              Add Team Member
+            </Button>
+          )}
         </Box>
         <div className="orders-section">
           <KhulaSupplierTable

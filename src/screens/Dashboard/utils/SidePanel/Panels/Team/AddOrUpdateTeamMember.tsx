@@ -16,6 +16,8 @@ import {
   apiUpdateTeamMember,
 } from 'constants/Api';
 import {UserForm} from 'components/UserForm/UserForm';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateTeamMember(props: {
   loggedInUser: ISupplierUserProfile;
@@ -43,6 +45,7 @@ export default function AddOrUpdateTeamMember(props: {
   }, []);
 
   const handleSubmit = (user: ISupplierUserInput) => {
+    if (!canWrite) return;
     setIsLoading(true);
 
     const apiCall = isAdding
@@ -62,6 +65,11 @@ export default function AddOrUpdateTeamMember(props: {
   };
 
   const teamLink = props.loggedInUser.isAdmin ? '/company/team' : '/team';
+
+  const permissions = new PermissionsService(props.loggedInUser);
+  const canWrite = permissions.hasPermission(
+    SupplierUserPermissions.TEAM_WRITE,
+  );
 
   if (hasSuccessfullyUpdated) {
     return (
@@ -114,6 +122,7 @@ export default function AddOrUpdateTeamMember(props: {
       onCancel={() => reduxToggleSidePanel(false)}
       shouldCapturePassword={isAdding}
       hideDepotFields={!props.loggedInUser.isAdmin}
+      readonly={!canWrite}
     />
   );
 }

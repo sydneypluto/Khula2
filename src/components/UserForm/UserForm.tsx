@@ -39,6 +39,7 @@ export function UserForm(props: {
   shouldCapturePassword?: boolean;
   hideDepotFields?: boolean;
   smallWidth?: boolean;
+  readonly?: boolean;
 }) {
   type Submission = ISupplierUserInput & {
     confirmPassword: string;
@@ -132,7 +133,7 @@ export function UserForm(props: {
                   component="label"
                   className="avatar"
                   size="medium"
-                  disabled={isUploadingProfileImage}
+                  disabled={props.readonly || isUploadingProfileImage}
                 >
                   <input
                     type="file"
@@ -157,28 +158,30 @@ export function UserForm(props: {
                 </IconButton>
               )}
             />
-            <Controller
-              name="pictureUrl"
-              control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
-                <Button
-                  component="label"
-                  disabled={isUploadingProfileImage}
-                  size="small"
-                  fullWidth
-                >
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
-                    }}
-                  />
-                  Upload Image
-                </Button>
-              )}
-            />
+            {!props.readonly && (
+              <Controller
+                name="pictureUrl"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Button
+                    component="label"
+                    disabled={isUploadingProfileImage}
+                    size="small"
+                    fullWidth
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => {
+                        uploadImage(event)?.then(onChange);
+                      }}
+                    />
+                    Upload Image
+                  </Button>
+                )}
+              />
+            )}
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
@@ -201,7 +204,7 @@ export function UserForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -223,7 +226,7 @@ export function UserForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -245,7 +248,7 @@ export function UserForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
@@ -274,7 +277,7 @@ export function UserForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
@@ -314,7 +317,7 @@ export function UserForm(props: {
                       onChange={onChange}
                       error={!!error}
                       helperText={error ? error.message : null}
-                      disabled={props.isLoading}
+                      disabled={props.readonly || props.isLoading}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">
@@ -358,7 +361,7 @@ export function UserForm(props: {
                       onChange={onChange}
                       error={!!error}
                       helperText={error ? error.message : null}
-                      disabled={props.isLoading}
+                      disabled={props.readonly || props.isLoading}
                       InputProps={{
                         endAdornment: (
                           <InputAdornment position="end">
@@ -409,6 +412,7 @@ export function UserForm(props: {
                             onChange(isAdmin);
                             setShowDepotSelect(!isAdmin);
                           }}
+                          disabled={props.readonly || props.isLoading}
                         />
                       }
                       label={
@@ -440,6 +444,7 @@ export function UserForm(props: {
                           getOptionLabel={(depot: IDepot) => depot.name}
                           size="small"
                           fullWidth
+                          disabled={props.readonly || props.isLoading}
                           value={props.depots.find(
                             (depot) => depot.id === value,
                           )}
@@ -453,7 +458,7 @@ export function UserForm(props: {
                               fullWidth
                               error={!!error}
                               helperText={error ? error.message : null}
-                              disabled={props.isLoading}
+                              disabled={props.readonly || props.isLoading}
                               size="medium"
                             />
                           )}
@@ -468,45 +473,51 @@ export function UserForm(props: {
               )}
             </Grid>
           )}
-          <Grid container spacing={2} style={{marginTop: '1rem'}}>
-            <Grid item xs={12} sm={6}>
-              {props.cancelButtonTitle && (
+          {!props.readonly && (
+            <Grid container spacing={2} style={{marginTop: '1rem'}}>
+              <Grid item xs={12} sm={6}>
+                {props.cancelButtonTitle && (
+                  <Button
+                    className={'secondary-btn'}
+                    variant="contained"
+                    fullWidth
+                    disabled={
+                      props.isLoading ||
+                      props.isLoadingDepots ||
+                      isUploadingProfileImage
+                    }
+                    onClick={props.onCancel}
+                  >
+                    {props.cancelButtonTitle}
+                  </Button>
+                )}
+              </Grid>
+              <Grid item xs={12} sm={6}>
                 <Button
-                  className={'secondary-btn'}
+                  className={'primary-btn'}
+                  type="submit"
                   variant="contained"
                   fullWidth
+                  color="primary"
                   disabled={
                     props.isLoading ||
                     props.isLoadingDepots ||
                     isUploadingProfileImage
                   }
-                  onClick={props.onCancel}
                 >
-                  {props.cancelButtonTitle}
+                  {props.isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={24}
+                      thickness={6}
+                    />
+                  ) : (
+                    props.submitButtonTitle
+                  )}
                 </Button>
-              )}
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Button
-                className={'primary-btn'}
-                type="submit"
-                variant="contained"
-                fullWidth
-                color="primary"
-                disabled={
-                  props.isLoading ||
-                  props.isLoadingDepots ||
-                  isUploadingProfileImage
-                }
-              >
-                {props.isLoading ? (
-                  <CircularProgress color={'primary'} size={24} thickness={6} />
-                ) : (
-                  props.submitButtonTitle
-                )}
-              </Button>
-            </Grid>
-          </Grid>
+          )}
         </form>
       </div>
     </div>
