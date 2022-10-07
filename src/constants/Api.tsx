@@ -1712,24 +1712,32 @@ export async function apiCreateQuote(
   farmerId: number,
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
+  isVatExempt?: boolean,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {farmerId, inputs: products, deliveryAddress};
+    const variables = {
+      farmerId,
+      inputs: products,
+      deliveryAddress,
+      vatExempted: isVatExempt,
+    };
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
             $farmerId: ID, 
             $inputs:[FarmInputQuoteLineItemInput]!, 
-            $deliveryAddress: DeliveryAddressInput
+            $deliveryAddress: DeliveryAddressInput,
+            $vatExempted: Boolean,
           ){
               createFarmInputQuote(
                 farmerId: $farmerId, 
                 inputs: $inputs, 
                 deliveryAddress: $deliveryAddress,
-                supplierIsCreating: true
+                vatExempted: $vatExempted,
+                supplierIsCreating: true,
               ){
                   success
                   message
