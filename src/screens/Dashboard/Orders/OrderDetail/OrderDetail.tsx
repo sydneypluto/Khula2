@@ -184,6 +184,9 @@ export function OrderDetail(props: {
   const canWriteQuote = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_WRITE,
   );
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_CHAT_READ,
+  );
 
   return (
     <div
@@ -273,14 +276,16 @@ export function OrderDetail(props: {
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">
-          <OrderChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myProfilePicture={user.pictureUrl}
-            invoice={invoice}
-            messages={messages}
-            onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
-          />
+          {canReadChat && (
+            <OrderChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myProfilePicture={user.pictureUrl}
+              invoice={invoice}
+              messages={messages}
+              onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
+            />
+          )}
         </Grid>
       </Grid>
     </div>
