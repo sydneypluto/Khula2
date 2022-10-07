@@ -29,6 +29,8 @@ import moment from 'moment';
 import {reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -178,6 +180,11 @@ export function OrderDetail(props: {
     (product) => product.isActive,
   );
 
+  const permissions = new PermissionsService(props.user);
+  const canWriteQuote = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_WRITE,
+  );
+
   return (
     <div
       // fullScreen
@@ -215,17 +222,19 @@ export function OrderDetail(props: {
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={handleCopyQuote}
-              aria-label="copy to new quote"
-              style={{marginLeft: 4}}
-            >
-              <LibraryAddIcon />
-            </IconButton>
-          </Tooltip>
+          {canWriteQuote && (
+            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleCopyQuote}
+                aria-label="copy to new quote"
+                style={{marginLeft: 4}}
+              >
+                <LibraryAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
       <Grid container className="container">

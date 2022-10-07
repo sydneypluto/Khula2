@@ -56,6 +56,8 @@ import {
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -316,6 +318,11 @@ export function QuoteDetail(props: {
     (product) => product.isActive,
   );
 
+  const permissions = new PermissionsService(props.user);
+  const canWriteQuote = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_WRITE,
+  );
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -349,17 +356,19 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={handleCopyQuote}
-              aria-label="copy to new quote"
-              style={{marginLeft: 4}}
-            >
-              <LibraryAddIcon />
-            </IconButton>
-          </Tooltip>
+          {canWriteQuote && (
+            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleCopyQuote}
+                aria-label="copy to new quote"
+                style={{marginLeft: 4}}
+              >
+                <LibraryAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip
             title="Create Order From Quote"
             aria-label="create order from quote"
@@ -381,7 +390,7 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          {(user.isAdmin || user.isKhulaAdmin) && (
+          {canWriteQuote && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton
                 edge="start"
@@ -437,6 +446,7 @@ export function QuoteDetail(props: {
                 }}
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
+                readonly={!canWriteQuote}
               />
             </Box>
           </Paper>

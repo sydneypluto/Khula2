@@ -47,6 +47,7 @@ export function QuoteProductInfo(props: {
   onSubmitQuote: () => any;
   isSubmittingQuote: boolean;
   isCreating?: boolean;
+  readonly?: boolean;
 }) {
   if (props.isLoading)
     return <Skeleton variant="rect" height={300} style={{borderRadius: 8}} />;
@@ -61,6 +62,7 @@ export function QuoteProductInfo(props: {
       onSubmit={() => props.onSubmitQuote()}
       isSubmittingQuote={props.isSubmittingQuote}
       isCreating={props.isCreating}
+      readonly={props.readonly}
     />
   );
 }
@@ -74,6 +76,7 @@ function QuoteProductsTable(props: {
   onSubmit: () => any;
   isSubmittingQuote: boolean;
   isCreating?: boolean;
+  readonly?: boolean;
 }) {
   const [lineItems, setLineItems] = useState<IFarmInputQuoteLineItem[]>([]);
   const [isUnsaved, setIsUnsaved] = useState<boolean>(true);
@@ -93,7 +96,9 @@ function QuoteProductsTable(props: {
     // .filter((input) => !lineItemInputIds.includes(input.id))
     .sort((a, b) => a.name.localeCompare(b.name));
   const canEdit =
-    props.quote.state !== 'REJECTED' && props.quote.state !== 'ACCEPTED';
+    !props.readonly &&
+    props.quote.state !== 'REJECTED' &&
+    props.quote.state !== 'ACCEPTED';
 
   useEffect(() => {
     window.onbeforeunload = () => {
