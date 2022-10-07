@@ -187,6 +187,9 @@ export function OrderDetail(props: {
   const canReadChat = permissions.hasPermission(
     SupplierUserPermissions.ORDER_CHAT_READ,
   );
+  const canWriteChat = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_CHAT_WRITE,
+  );
 
   return (
     <div
@@ -284,6 +287,7 @@ export function OrderDetail(props: {
               invoice={invoice}
               messages={messages}
               onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
+              readonly={canWriteChat}
             />
           )}
         </Grid>
