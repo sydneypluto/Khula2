@@ -322,6 +322,9 @@ export function QuoteDetail(props: {
   const canWriteQuote = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_WRITE,
   );
+  const canWriteOrder = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_WRITE,
+  );
   const canReadChat = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_CHAT_READ,
   );
@@ -375,27 +378,29 @@ export function QuoteDetail(props: {
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip
-            title="Create Order From Quote"
-            aria-label="create order from quote"
-          >
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={() => {
-                if (!quote || isCreatingOrder) return;
-                setShowCreateOrderConfirmation(true);
-              }}
+          {canWriteOrder && (
+            <Tooltip
+              title="Create Order From Quote"
               aria-label="create order from quote"
-              style={{marginLeft: 4}}
             >
-              {isCreatingOrder ? (
-                <CircularProgress color={'inherit'} size={20} thickness={6} />
-              ) : (
-                <LocalShippingIcon />
-              )}
-            </IconButton>
-          </Tooltip>
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => {
+                  if (!quote || isCreatingOrder) return;
+                  setShowCreateOrderConfirmation(true);
+                }}
+                aria-label="create order from quote"
+                style={{marginLeft: 4}}
+              >
+                {isCreatingOrder ? (
+                  <CircularProgress color={'inherit'} size={20} thickness={6} />
+                ) : (
+                  <LocalShippingIcon />
+                )}
+              </IconButton>
+            </Tooltip>
+          )}
           {canWriteQuote && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton

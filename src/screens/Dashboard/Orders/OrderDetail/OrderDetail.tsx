@@ -181,6 +181,9 @@ export function OrderDetail(props: {
   );
 
   const permissions = new PermissionsService(props.user);
+  const canWriteOrder = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_WRITE,
+  );
   const canWriteQuote = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_WRITE,
   );
@@ -274,6 +277,7 @@ export function OrderDetail(props: {
                 invoice={invoice}
                 allInputProducts={activeProducts}
                 onOrderUpdate={handleOrderUpdates}
+                readonly={!canWriteOrder}
               />
             </Box>
           </Paper>
