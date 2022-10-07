@@ -1712,24 +1712,32 @@ export async function apiCreateQuote(
   farmerId: number,
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
+  isVatExempt?: boolean,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {farmerId, inputs: products, deliveryAddress};
+    const variables = {
+      farmerId,
+      inputs: products,
+      deliveryAddress,
+      vatExempted: isVatExempt,
+    };
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
             $farmerId: ID, 
             $inputs:[FarmInputQuoteLineItemInput]!, 
-            $deliveryAddress: DeliveryAddressInput
+            $deliveryAddress: DeliveryAddressInput,
+            $vatExempted: Boolean,
           ){
               createFarmInputQuote(
                 farmerId: $farmerId, 
                 inputs: $inputs, 
                 deliveryAddress: $deliveryAddress,
-                supplierIsCreating: true
+                vatExempted: $vatExempted,
+                supplierIsCreating: true,
               ){
                   success
                   message
@@ -2046,6 +2054,7 @@ export async function apiUploadFile(
 
 export async function apiCheckoutQuote(
   quote: IFarmInputQuote,
+  isVatExempt?: boolean,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2067,6 +2076,7 @@ export async function apiCheckoutQuote(
       paymentType: 1,
       quoteId: quote.id,
       farmerId: quote.farmer.id,
+      vatExempted: isVatExempt,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -2075,14 +2085,16 @@ export async function apiCheckoutQuote(
             $deliveryAddress:DeliveryAddressInput,
             $paymentType:ID,
             $quoteId:ID,
-            $farmerId:ID
+            $farmerId:ID,
+            $vatExempted:Boolean,
           ){
               buyMultipleInputProducts(
                 inputs:$inputs,
                 deliveryAddress:$deliveryAddress,
                 paymentType:$paymentType,
                 quoteId:$quoteId,
-                farmerId:$farmerId
+                farmerId:$farmerId,
+                vatExempted:$vatExempted,
               ){ 
                   success
                   message
