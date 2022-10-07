@@ -12,14 +12,14 @@ export function AddOrUpdateCompany(props: {
   companyTab?: boolean;
 }) {
   const permissions = new PermissionsService(props.user);
-  const canUpdate = permissions.hasPermission(
+  const canWrite = permissions.hasPermission(
     SupplierUserPermissions.COMPANY_WRITE,
   );
 
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = (company: ICompanyProfile) => {
-    if (!canUpdate) return;
+    if (!canWrite) return;
     setIsLoading(true);
     apiUpdateCompany(company)
       .then(props.onUpdate)
@@ -40,7 +40,7 @@ export function AddOrUpdateCompany(props: {
         isLoading={isLoading}
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
-        readonly={!canUpdate}
+        readonly={!canWrite}
       />
     </div>
   );
