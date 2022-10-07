@@ -21,6 +21,7 @@ export function QuoteChat(props: {
   quote?: IFarmInputQuote;
   messages: IQuoteMessage[];
   onMessageSend: (text: string) => any;
+  readonly?: boolean;
 }) {
   const {
     isLoading,
@@ -34,6 +35,7 @@ export function QuoteChat(props: {
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
   const sendMessage = () => {
+    if (props.readonly) return;
     const trimmedMessage = messageText.trim();
     if (!trimmedMessage) return;
     onMessageSend(trimmedMessage);
@@ -106,6 +108,7 @@ export function QuoteChat(props: {
               // send message when you press enter
               e.keyCode === 13 && sendMessage();
             }}
+            disabled={props.readonly}
           />
           {isRefreshing ? (
             <CircularProgress color={'primary'} size={30} thickness={6} />
@@ -114,6 +117,7 @@ export function QuoteChat(props: {
               className="send-button"
               size="small"
               onClick={sendMessage}
+              disabled={props.readonly}
             >
               <SendIcon />
             </IconButton>

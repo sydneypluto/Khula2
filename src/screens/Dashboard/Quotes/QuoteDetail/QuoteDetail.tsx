@@ -325,6 +325,9 @@ export function QuoteDetail(props: {
   const canReadChat = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_CHAT_READ,
   );
+  const canWriteChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_WRITE,
+  );
 
   return (
     <div className="order-detail">
@@ -463,6 +466,7 @@ export function QuoteDetail(props: {
               quote={quote}
               messages={messages}
               onMessageSend={(text) => handleMessageSend(quoteId, text)}
+              readonly={canWriteChat}
             />
           )}
         </Grid>
