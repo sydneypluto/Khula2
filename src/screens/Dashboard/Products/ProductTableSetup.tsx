@@ -24,7 +24,9 @@ import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 import {apiUpdateInputProduct} from 'constants/Api';
 
-export const defaultProductTableHeaders: HeaderConfig[] = [
+export const defaultProductTableHeaders = (args: {
+  canPromote: boolean;
+}): HeaderConfig[] => [
   {
     field: 'id',
     title: 'Product',
@@ -84,13 +86,17 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     isSearchable: false,
     isRightAligned: true,
   },
-  {
-    field: 'promotionActions',
-    title: '',
-    isSortable: false,
-    isSearchable: false,
-    isRightAligned: false,
-  },
+  ...(args.canPromote
+    ? [
+        {
+          field: 'promotionActions',
+          title: '',
+          isSortable: false,
+          isSearchable: false,
+          isRightAligned: false,
+        },
+      ]
+    : []),
   {
     field: 'actions',
     title: '',

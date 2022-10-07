@@ -331,14 +331,17 @@ class Products extends React.Component<ProductsProps> {
       // @ts-ignore
       products.find((product) => product.id == row.id);
 
-    const headers: HeaderConfig[] = selectedDepotIds?.length
-      ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
-      : defaultProductTableHeaders;
-
     const permissions = new PermissionsService(this.props.user);
     const canWrite = permissions.hasPermission(
       SupplierUserPermissions.PRODUCT_WRITE,
     );
+    const canPromote = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_PROMOTE,
+    );
+
+    const headers: HeaderConfig[] = selectedDepotIds?.length
+      ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
+      : defaultProductTableHeaders({canPromote});
 
     return (
       <div className="table-screen products-container">
