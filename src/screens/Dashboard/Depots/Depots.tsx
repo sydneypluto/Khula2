@@ -4,7 +4,7 @@ import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
-import {ESidePanelView} from 'constants/index';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {reduxToggleSidePanel, reduxSetDepots} from 'appredux/actions';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
@@ -20,6 +20,7 @@ import {
 } from 'screens/Dashboard/Depots/DepotTableSetup';
 import moment from 'moment';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
 
 type DepotProps = {
   user: ISupplierUserProfile;
@@ -137,6 +138,11 @@ export class Depots extends React.Component<DepotProps> {
       // @ts-ignore
       depots.find((depot) => depot.id == row.id);
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWrite = permissions.hasPermission(
+      SupplierUserPermissions.DEPOT_WRITE,
+    );
+
     return (
       <div className="table-screen depots-container">
         {!this.props.hideTitle && (
@@ -145,15 +151,17 @@ export class Depots extends React.Component<DepotProps> {
           </Typography>
         )}
         <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addDepot()}
-            size="small"
-            color={'primary'}
-          >
-            Add Depot
-          </Button>
+          {canWrite && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => this.addDepot()}
+              size="small"
+              color={'primary'}
+            >
+              Add Depot
+            </Button>
+          )}
         </Box>
         <div className="depots-section">
           <KhulaSupplierTable

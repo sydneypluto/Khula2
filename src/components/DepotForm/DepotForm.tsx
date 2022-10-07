@@ -27,6 +27,7 @@ export function DepotForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
+  readonly?: boolean;
 }) {
   type Submission = IDepot & {
     region: IRegion;
@@ -94,6 +95,7 @@ export function DepotForm(props: {
                         color="primary"
                         checked={value}
                         onChange={(event) => onChange(event.target.checked)}
+                        disabled={props.readonly || props.isLoading}
                       />
                     }
                     label="Active"
@@ -123,7 +125,7 @@ export function DepotForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -146,7 +148,7 @@ export function DepotForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                   />
                 )}
                 rules={{
@@ -169,7 +171,7 @@ export function DepotForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={props.isLoading}
+                    disabled={props.readonly || props.isLoading}
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
@@ -201,8 +203,12 @@ export function DepotForm(props: {
                       stylesInput={{height: 46, marginLeft: 0}}
                       googleApiKey={GOOGLE_API_KEY}
                       value={value?.address}
-                      onSelect={(region: IRegion) => onChange(region)}
-                      onCleared={() => onChange(undefined)}
+                      onSelect={(region: IRegion) =>
+                        !props.readonly ? onChange(region) : null
+                      }
+                      onCleared={() =>
+                        !props.readonly ? onChange(undefined) : null
+                      }
                     />
                     {error && <FormHelperText>{error.message}</FormHelperText>}
                   </FormControl>
@@ -213,37 +219,43 @@ export function DepotForm(props: {
               />
             </Grid>
           </Grid>
-          <Grid container spacing={2} style={{marginTop: '1rem'}}>
-            <Grid item xs={12} sm={6}>
-              {props.cancelButtonTitle && (
+          {!props.readonly && (
+            <Grid container spacing={2} style={{marginTop: '1rem'}}>
+              <Grid item xs={12} sm={6}>
+                {props.cancelButtonTitle && (
+                  <Button
+                    className={'secondary-btn'}
+                    variant="contained"
+                    fullWidth
+                    disabled={props.isLoading}
+                    onClick={props.onCancel}
+                  >
+                    {props.cancelButtonTitle}
+                  </Button>
+                )}
+              </Grid>
+              <Grid item xs={12} sm={6}>
                 <Button
-                  className={'secondary-btn'}
+                  className={'primary-btn'}
+                  type="submit"
                   variant="contained"
                   fullWidth
+                  color="primary"
                   disabled={props.isLoading}
-                  onClick={props.onCancel}
                 >
-                  {props.cancelButtonTitle}
+                  {props.isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={24}
+                      thickness={6}
+                    />
+                  ) : (
+                    props.submitButtonTitle
+                  )}
                 </Button>
-              )}
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Button
-                className={'primary-btn'}
-                type="submit"
-                variant="contained"
-                fullWidth
-                color="primary"
-                disabled={props.isLoading}
-              >
-                {props.isLoading ? (
-                  <CircularProgress color={'primary'} size={24} thickness={6} />
-                ) : (
-                  props.submitButtonTitle
-                )}
-              </Button>
-            </Grid>
-          </Grid>
+          )}
         </form>
       </div>
     </div>

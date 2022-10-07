@@ -6,6 +6,8 @@ import {Route} from 'react-router-dom';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {apiDepotSave} from 'constants/Api';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateDepot(props: {
   user: ISupplierUserProfile;
@@ -21,6 +23,7 @@ export default function AddOrUpdateDepot(props: {
   const isAdding = !props.depot;
 
   const handleSubmit = (depot: IDepot) => {
+    if (!canWrite) return;
     setIsLoading(true);
     apiDepotSave(depot)
       .then((depotUpdate) => {
@@ -39,6 +42,11 @@ export default function AddOrUpdateDepot(props: {
   const handleCancel = () => {
     reduxToggleSidePanel(false, null);
   };
+
+  const permissions = new PermissionsService(props.user);
+  const canWrite = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_WRITE,
+  );
 
   if (hasSuccessfullyCreatedDepot) {
     return (
@@ -98,6 +106,7 @@ export default function AddOrUpdateDepot(props: {
       onSubmit={handleSubmit}
       cancelButtonTitle={'Cancel'}
       onCancel={handleCancel}
+      readonly={!canWrite}
     />
   );
 }
