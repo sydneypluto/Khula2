@@ -41,7 +41,7 @@ import {
   productTableFilters,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
-import {ESidePanelView} from 'constants/index';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
@@ -56,6 +56,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -334,21 +335,28 @@ class Products extends React.Component<ProductsProps> {
       ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
       : defaultProductTableHeaders;
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWrite = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_WRITE,
+    );
+
     return (
       <div className="table-screen products-container">
         <Typography variant="h5" className="page-title">
           Products
         </Typography>
         <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addProduct()}
-            size="small"
-            color={'primary'}
-          >
-            Add Product
-          </Button>
+          {canWrite && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => this.addProduct()}
+              size="small"
+              color={'primary'}
+            >
+              Add Product
+            </Button>
+          )}
           {isLoading && (
             <Skeleton
               width={240}
