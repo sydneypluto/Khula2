@@ -14,11 +14,13 @@ import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {
   Box,
   Button,
+  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   Grid,
   Paper,
   Snackbar,
@@ -287,10 +289,10 @@ export function QuoteDetail(props: {
     NavigationService.navigate('/create-quote?quote=' + quoteId);
   };
 
-  const handleCreateOrder = () => {
+  const handleCreateOrder = (isVatExempt?: boolean) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
-    return apiCheckoutQuote(quote!)
+    return apiCheckoutQuote(quote!, isVatExempt)
       .catch((err) => {
         alert('Failed to create order. Please try again later');
         console.error('Failed to create order from quote', err);
@@ -461,8 +463,8 @@ export function QuoteDetail(props: {
         <CreateOrderFromQuoteConfirmationDialog
           isOpen={showCreateOrderConfirmation}
           onClose={() => setShowCreateOrderConfirmation(false)}
-          onConfirm={() =>
-            handleCreateOrder().then(() =>
+          onConfirm={(isVatExempt) =>
+            handleCreateOrder(isVatExempt).then(() =>
               NavigationService.navigate('/orders'),
             )
           }
@@ -482,8 +484,9 @@ export function QuoteDetail(props: {
 function CreateOrderFromQuoteConfirmationDialog(props: {
   isOpen: boolean;
   onClose: () => any;
-  onConfirm: () => any;
+  onConfirm: (isVatExempt: boolean) => any;
 }) {
+  const [isVatExempt, setIsVatExempt] = useState(false);
   return (
     <Dialog
       className="quote-line-item-remove-confirmation-dialog positive-dialog"
@@ -493,7 +496,19 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
     >
       <DialogTitle className="heading">Create order from quote</DialogTitle>
       <DialogContent className="body">
-        Are you sure you want to create an order from this quote?
+        <Typography>
+          Are you sure you want to create an order from this quote?
+        </Typography>
+        <Box marginBottom={1} />
+        <FormControlLabel
+          control={
+            <Checkbox
+              color="primary"
+              onChange={(event, checked) => setIsVatExempt(checked)}
+            />
+          }
+          label={<Typography variant={'body2'}>VAT exempt</Typography>}
+        />
       </DialogContent>
       <DialogActions>
         <Button className="cancel-button" onClick={props.onClose}>
@@ -502,7 +517,7 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
         <Button
           className="accept-button"
           color="primary"
-          onClick={props.onConfirm}
+          onClick={() => props.onConfirm(isVatExempt)}
         >
           Create Order
         </Button>
