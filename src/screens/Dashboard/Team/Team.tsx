@@ -89,6 +89,13 @@ export class Team extends React.Component<TeamProps> {
     reduxToggleSidePanel(true, type, false);
   }
 
+  shouldShowDepotColumn() {
+    const {team} = this.state;
+    const teamDepotIds = team.map((teamMember) => teamMember.depot?.id);
+    const uniqueTeamDepots = Array.from(new Set(teamDepotIds));
+    return uniqueTeamDepots.length > 1;
+  }
+
   render() {
     const {team, isLoading, isRefreshing, showRefreshedSnackbar} = this.state;
 
@@ -96,9 +103,7 @@ export class Team extends React.Component<TeamProps> {
       // @ts-ignore
       team.find((teamMember) => teamMember.id == row.id);
 
-    const teamDepotIds = team.map((teamMember) => teamMember.depot?.id);
-    const uniqueTeamDepots = Array.from(new Set(teamDepotIds));
-    const shouldShowDepotColumn = uniqueTeamDepots.length > 1;
+    const shouldShowDepotColumn = this.shouldShowDepotColumn();
 
     return (
       <div className="table-screen teams-container">
