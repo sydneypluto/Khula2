@@ -196,6 +196,9 @@ export default function AddOrUpdateProduct(props: {
   const canWriteProduct = permissions.hasPermission(
     SupplierUserPermissions.PRODUCT_WRITE,
   );
+  const canWriteDepotProduct = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_PRODUCT_WRITE,
+  );
 
   if (hasSuccessfullyUpdated) {
     return (
@@ -252,6 +255,7 @@ export default function AddOrUpdateProduct(props: {
         onSubmit={onSubmitProductDepotInfo}
         cancelButtonTitle={'Cancel'}
         onCancel={() => reduxToggleSidePanel(false)}
+        readonly={!canWriteDepotProduct}
       />
     );
 
