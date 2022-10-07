@@ -332,11 +332,14 @@ class Products extends React.Component<ProductsProps> {
       products.find((product) => product.id == row.id);
 
     const permissions = new PermissionsService(this.props.user);
-    const canWrite = permissions.hasPermission(
+    const canWriteProducts = permissions.hasPermission(
       SupplierUserPermissions.PRODUCT_WRITE,
     );
     const canPromote = permissions.hasPermission(
       SupplierUserPermissions.PRODUCT_PROMOTE,
+    );
+    const canReadDepotProducts = permissions.hasPermission(
+      SupplierUserPermissions.DEPOT_PRODUCT_READ,
     );
 
     const headers: HeaderConfig[] = selectedDepotIds?.length
@@ -349,45 +352,50 @@ class Products extends React.Component<ProductsProps> {
           Products
         </Typography>
         <Box className="actions-row">
-          {canWrite && (
+          {canWriteProducts && (
             <Button
               variant="outlined"
               startIcon={<AddIcon />}
               onClick={() => this.addProduct()}
               size="small"
               color={'primary'}
+              style={{marginRight: '0.5rem'}}
             >
               Add Product
             </Button>
           )}
-          {isLoading && (
-            <Skeleton
-              width={240}
-              height={40}
-              variant={'rect'}
-              style={{borderRadius: 8, marginLeft: '0.5rem'}}
-            />
-          )}
-          {!isLoading && (
-            <Autocomplete
-              className="depot-select"
-              multiple
-              options={depots}
-              getOptionLabel={(depot: IDepot) => depot.name}
-              filterSelectedOptions
-              size="small"
-              renderInput={(params) => (
-                <TextField
-                  size="medium"
-                  {...params}
-                  variant="outlined"
-                  label="Depots"
+          {canReadDepotProducts && (
+            <>
+              {isLoading && (
+                <Skeleton
+                  width={240}
+                  height={40}
+                  variant={'rect'}
+                  style={{borderRadius: 8, marginLeft: '0.5rem'}}
                 />
               )}
-              onChange={(event, selectedDepots: IDepot[]) => {
-                this.handleSelectedDepotsChange(selectedDepots);
-              }}
-            />
+              {!isLoading && (
+                <Autocomplete
+                  className="depot-select"
+                  multiple
+                  options={depots}
+                  getOptionLabel={(depot: IDepot) => depot.name}
+                  filterSelectedOptions
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField
+                      size="medium"
+                      {...params}
+                      variant="outlined"
+                      label="Depots"
+                    />
+                  )}
+                  onChange={(event, selectedDepots: IDepot[]) => {
+                    this.handleSelectedDepotsChange(selectedDepots);
+                  }}
+                />
+              )}
+            </>
           )}
         </Box>
         <div className="products-section">
