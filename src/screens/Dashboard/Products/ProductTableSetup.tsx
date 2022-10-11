@@ -78,25 +78,25 @@ export const defaultProductTableHeaders = (args: {
     isSearchable: true,
     isRightAligned: false,
   },
+  ...(args.canPromote
+    ? [
+        {
+          field: 'promotionActions',
+          title: 'Promotion',
+          isSortable: false,
+          isSearchable: false,
+          isCenterAligned: true,
+        },
+      ]
+    : []),
   {
     field: 'productIsActiveCheckbox',
     title: 'Active',
     isSortable: true,
     sortField: 'isActive',
     isSearchable: false,
-    isRightAligned: true,
+    isCenterAligned: true,
   },
-  ...(args.canPromote
-    ? [
-        {
-          field: 'promotionActions',
-          title: '',
-          isSortable: false,
-          isSearchable: false,
-          isRightAligned: false,
-        },
-      ]
-    : []),
   {
     field: 'actions',
     title: '',
@@ -183,7 +183,7 @@ export const depotProductTableHeaders = (args: {
   //   isSortable: true,
   //   sortField: 'isDepotActive',
   //   isSearchable: false,
-  //   isRightAligned: true,
+  //   isCenterAligned: true,
   // },
   {
     field: 'actions',
@@ -285,15 +285,16 @@ function PromotionActions(props: {
   onCancel: VoidFunction;
 }) {
   return (
-    <Box display="flex" flexDirection="row">
+    <Box display="flex" flexDirection="row" justifyContent="center">
       {!props.isPromoted && (
         <Button
           className={'promote-button'}
           size="small"
           onClick={props.onPromote}
-          variant={'text'}
+          variant={'contained'}
+          disableElevation
         >
-          PROMOTE
+          Promote
         </Button>
       )}
       {props.isPromoted && (
@@ -301,9 +302,10 @@ function PromotionActions(props: {
           className={'cancel-button'}
           size="small"
           onClick={props.onCancel}
-          variant={'text'}
+          variant={'contained'}
+          disableElevation
         >
-          CANCEL PROMOTION
+          Cancel
         </Button>
       )}
     </Box>

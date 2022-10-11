@@ -14,11 +14,15 @@
   }
 
   .promote-button{
-    color: #3381f5;
+    background-color: #3381f5;
+    color: white;
+    font-size: 12px;
   }
 
   .cancel-button{
-    color: $error-txt-red;
+    background-color: $error-txt-red;
+    color: white;
+    font-size: 12px;
   }
 
 }
