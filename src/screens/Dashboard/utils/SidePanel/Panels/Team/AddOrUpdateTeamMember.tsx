@@ -71,6 +71,10 @@ export default function AddOrUpdateTeamMember(props: {
     SupplierUserPermissions.TEAM_WRITE,
   );
 
+  if (isAdding && hasSuccessfullyUpdated) {
+    // todo update permissions on team member create
+  }
+
   if (hasSuccessfullyUpdated) {
     return (
       <Route
