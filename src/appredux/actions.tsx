@@ -16,6 +16,7 @@ import {
   SET_NOTIFICATIONS,
   UPDATE_NOTIFICATION,
   ADD_NOTIFICATION,
+  ADD_PRODUCT,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -86,6 +87,12 @@ export function reduxSetProducts(products: IFarmInputProduct[]) {
 export function reduxUpdateProduct(product: IFarmInputProduct) {
   return STORE.dispatch({
     type: UPDATE_PRODUCT,
+    payload: product,
+  });
+}
+export function reduxAddProduct(product: IFarmInputProduct) {
+  return STORE.dispatch({
+    type: ADD_PRODUCT,
     payload: product,
   });
 }

@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
 import {
+  reduxAddProduct,
   reduxToggleSidePanel,
   reduxUpdateProduct,
   reduxUpdateProductDepotInfo,
@@ -166,7 +167,9 @@ export default function AddOrUpdateProduct(props: {
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
-        reduxUpdateProduct(productUpdate);
+        isAdding
+          ? reduxAddProduct(productUpdate)
+          : reduxUpdateProduct(productUpdate);
         setHasSuccessfullyUpdated(true);
       })
       .catch((err) => {
