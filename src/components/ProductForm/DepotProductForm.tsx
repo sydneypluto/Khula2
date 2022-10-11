@@ -252,6 +252,7 @@ export function DepotProductForm(props: {
                   variant="outlined"
                   disabled={props.isLoading}
                   onClick={props.onCancel}
+                  disableElevation
                 >
                   {props.cancelButtonTitle}
                 </Button>
@@ -262,6 +263,7 @@ export function DepotProductForm(props: {
                 variant="outlined"
                 color="primary"
                 disabled={props.isLoading}
+                disableElevation
               >
                 {props.isLoading ? (
                   <CircularProgress color={'primary'} size={24} thickness={6} />

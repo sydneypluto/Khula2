@@ -227,6 +227,7 @@ export function DepotForm(props: {
                     className={'secondary-btn'}
                     variant="contained"
                     fullWidth
+                    disableElevation
                     disabled={props.isLoading}
                     onClick={props.onCancel}
                   >
@@ -240,6 +241,7 @@ export function DepotForm(props: {
                   type="submit"
                   variant="contained"
                   fullWidth
+                  disableElevation
                   color="primary"
                   disabled={props.isLoading}
                 >

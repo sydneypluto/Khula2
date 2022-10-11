@@ -687,6 +687,7 @@ export function ProductForm(props: {
                     className={'secondary-btn'}
                     variant="contained"
                     fullWidth
+                    disableElevation
                     disabled={props.isLoading || props.isLoadingCategories}
                     onClick={props.onCancel}
                   >
@@ -700,6 +701,7 @@ export function ProductForm(props: {
                   type="submit"
                   variant="contained"
                   fullWidth
+                  disableElevation
                   color="primary"
                   disabled={props.isLoading || props.isLoadingCategories}
                 >

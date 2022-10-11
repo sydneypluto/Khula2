@@ -294,6 +294,7 @@ export function CompanyForm(props: {
                     className={'secondary-btn'}
                     variant="contained"
                     fullWidth
+                    disableElevation
                     disabled={props.isLoading || isUploadingProfileImage}
                     onClick={props.onCancel}
                   >
@@ -308,6 +309,7 @@ export function CompanyForm(props: {
                   type="submit"
                   variant="contained"
                   fullWidth
+                  disableElevation
                   color="primary"
                   disabled={props.isLoading || isUploadingProfileImage}
                 >

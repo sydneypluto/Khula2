@@ -481,6 +481,7 @@ export function UserForm(props: {
                     className={'secondary-btn'}
                     variant="contained"
                     fullWidth
+                    disableElevation
                     disabled={
                       props.isLoading ||
                       props.isLoadingDepots ||
@@ -498,6 +499,7 @@ export function UserForm(props: {
                   type="submit"
                   variant="contained"
                   fullWidth
+                  disableElevation
                   color="primary"
                   disabled={
                     props.isLoading ||
