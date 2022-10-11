@@ -82,6 +82,14 @@ export class Team extends React.Component<TeamProps> {
     reduxToggleSidePanel(true, type, false);
   }
 
+  editPermissions(teamMember: ISupplierUserProfile) {
+    const type = {
+      panelType: ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS,
+      data: teamMember,
+    };
+    reduxToggleSidePanel(true, type, false);
+  }
+
   removeTeamMember(teamMember: ISupplierUserProfile) {
     const type = {
       panelType: ESidePanelView.REMOVE_TEAM_MEMBER,
@@ -137,6 +145,7 @@ export class Team extends React.Component<TeamProps> {
             rows={teamTableRows(
               team,
               (teamMember) => this.editTeamMember(teamMember),
+              (teamMember) => this.editPermissions(teamMember),
               (teamMember) => this.removeTeamMember(teamMember),
             )}
             defaultSortField={'name'}

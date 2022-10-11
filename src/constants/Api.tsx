@@ -35,6 +35,7 @@ import {
   FarmInputProductDepotInfoInput,
   IProvince,
   IProductPromoteInput,
+  ISupplierUserPermission,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2436,6 +2437,71 @@ export async function apiCancelProductPromotion(
           }`;
       graphqlRequestHandler('deactivatePromotion', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupplierPermissions(
+  supplierId?: number | string,
+): Promise<ISupplierUserPermission[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {supplierId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $supplierId: ID
+            $limit: Int
+            $offset: Int
+          ){
+            farmInputSupplierPermissions(
+              supplierId: $supplierId
+              limit: $limit
+              offset: $offset
+            ){
+              id
+              name
+              description
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierPermissions',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupplierUserPermission[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateSupplierPermissions(
+  supplierId: number | string,
+  permissionIds: (number | string)[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {supplierId, permissionIds};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $supplierId: ID!
+            $permissionIds: [ID!]!
+          ){
+            FarmInputSupplierPermissionsSave(
+              supplierId: $supplierId
+              permissionIds: $permissionIds
+            )
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierPermissions',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });
