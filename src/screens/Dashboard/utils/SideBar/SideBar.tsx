@@ -30,6 +30,7 @@ import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import BusinessIcon from '@material-ui/icons/Business';
 import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
+import StoreIcon from '@material-ui/icons/Store';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
@@ -149,7 +150,7 @@ class Sidebar extends React.Component<SidebarProps> {
             <DrawerListItem
               to={'/products'}
               title={'Products'}
-              icon={<ShoppingCartIcon />}
+              icon={<StoreIcon />}
               hidden={!permissionsService.shouldShowProducts()}
             />
             <DrawerListItem
