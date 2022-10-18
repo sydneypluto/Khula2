@@ -16,6 +16,12 @@ import {
 } from '@material-ui/core';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import {SupplierUserPermissionIds} from 'constants/index';
+import {
+  ACCOUNTS_DEFAULT_VALUES,
+  ADMIN_DEFAULT_VALUES,
+  ADVISOR_DEFAULT_VALUES,
+  SALESPERSON_DEFAULT_VALUES,
+} from 'components/UserForm/UserPermissionsPresets';
 
 export function UserPermissionsForm(props: {
   supplierPermissions: ISupplierUserPermission[];
@@ -37,7 +43,7 @@ export function UserPermissionsForm(props: {
   );
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control} = useForm<Submission>({
+  const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       ...supplierDefaultValues,
     },
@@ -52,7 +58,30 @@ export function UserPermissionsForm(props: {
 
   const handleRoleUpdate = (role: Role) => {
     setRole(role);
-    // todo apply role permissions
+    const presetPermissions = getPresetPermissions(role);
+    Object.keys(presetPermissions).forEach((permissionId: string) =>
+      // @ts-ignore
+      setValue(permissionId, presetPermissions[permissionId], {
+        shouldTouch: true,
+      }),
+    );
+  };
+
+  const getPresetPermissions = (role: Role) => {
+    switch (role) {
+      case 'Admin':
+        return ADMIN_DEFAULT_VALUES;
+      case 'Salesperson':
+        return SALESPERSON_DEFAULT_VALUES;
+      case 'Accounts':
+        return ACCOUNTS_DEFAULT_VALUES;
+      case 'Advisor':
+        return ADVISOR_DEFAULT_VALUES;
+      case 'Custom':
+        return {};
+      default:
+        throw Error('Unhandled role: ' + role);
+    }
   };
 
   const allRoles: Role[] = [
