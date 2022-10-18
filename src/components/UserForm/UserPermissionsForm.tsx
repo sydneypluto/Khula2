@@ -123,7 +123,7 @@ export function UserPermissionsForm(props: {
             </Box>
           </Box>
           {allSections.map((section, index) => (
-            <Accordion key={index}>
+            <Accordion key={index} defaultExpanded={true}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography className={'accordion-title'} variant={'body1'}>
                   {section.title}
