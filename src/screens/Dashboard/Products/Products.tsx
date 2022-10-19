@@ -407,6 +407,7 @@ class Products extends React.Component<ProductsProps> {
               (product) => this.editProduct(product),
               (product) => this.promoteProduct(product),
               (product) => this.cancelPromotion(product),
+              canWriteProducts,
             )}
             defaultActiveFilters={getDefaultFilters({
               showProductViewFilter: !!selectedDepotIds?.length,

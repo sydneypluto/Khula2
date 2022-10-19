@@ -200,6 +200,7 @@ export const productTableRows = (
   onEdit: (product: IFarmInputProduct) => any,
   onPromote: (product: IFarmInputProduct) => any,
   onCancelPromotion: (product: IFarmInputProduct) => any,
+  canWrite: boolean,
 ): Row[] =>
   products.map((product) => ({
     ...product,
@@ -216,7 +217,9 @@ export const productTableRows = (
       />
     ),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
-    productIsActiveCheckbox: <ProductIsActiveCheckbox product={product} />,
+    productIsActiveCheckbox: (
+      <ProductIsActiveCheckbox product={product} disabled={!canWrite} />
+    ),
     depotName: product.depotInfo?.depot.name || '',
     depotPrice: product.depotInfo?.price,
     depotPriceFormatted: product.depotInfo
@@ -388,7 +391,10 @@ export const getDefaultFilters = (args: {
   ];
 };
 
-const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
+const ProductIsActiveCheckbox = (props: {
+  product: IFarmInputProduct;
+  disabled: boolean;
+}) => {
   const [isActive, setIsActive] = useState(props.product.isActive);
 
   const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -415,6 +421,7 @@ const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
       checked={isActive}
       onChange={handleIsActiveChange}
       color={'primary'}
+      disabled={props.disabled}
     />
   );
 };
