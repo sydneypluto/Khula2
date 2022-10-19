@@ -34,6 +34,7 @@ import {
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
+  apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
@@ -49,6 +50,7 @@ import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProd
 import {NavigationService} from 'services/index';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import {
+  reduxAddInvoice,
   reduxRemoveQuote,
   reduxSetProducts,
   reduxUpdateQuote,
@@ -295,6 +297,8 @@ export function QuoteDetail(props: {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
     return apiCheckoutQuote(quote!, isVatExempt)
+      .then((response) => apiGetDepotOrder(response.invoiceId))
+      .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
         alert('Failed to create order. Please try again later');
         console.error('Failed to create order from quote', err);

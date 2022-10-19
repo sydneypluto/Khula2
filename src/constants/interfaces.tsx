@@ -641,3 +641,10 @@ export interface ICreateQuoteResponse {
   reference?: string;
   quoteId: number;
 }
+
+export interface ICreateInvoiceResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  invoiceId: number;
+}

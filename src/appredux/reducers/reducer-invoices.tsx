@@ -1,4 +1,4 @@
-import {SET_INVOICES, UPDATE_INVOICE} from '../actionTypes';
+import {ADD_INVOICE, SET_INVOICES, UPDATE_INVOICE} from '../actionTypes';
 import {IFarmInputInvoice} from 'constants/interfaces';
 
 export type InvoiceState = {lastUpdate: number; invoices: IFarmInputInvoice[]};
@@ -28,6 +28,16 @@ export default function (
           if (invoice.id === invoiceUpdate.id) return {...invoiceUpdate};
           return invoice;
         }),
+      };
+      return stateUpdate;
+    }
+
+    case ADD_INVOICE: {
+      const invoice: IFarmInputInvoice = action.payload;
+      if (!invoice) return state;
+      const stateUpdate: InvoiceState = {
+        lastUpdate: state.lastUpdate,
+        invoices: [invoice, ...state.invoices],
       };
       return stateUpdate;
     }

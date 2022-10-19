@@ -37,6 +37,7 @@ import {
   IProductPromoteInput,
   ISupplierUserPermission,
   ICreateQuoteResponse,
+  ICreateInvoiceResponse,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2055,7 +2056,7 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   quote: IFarmInputQuote,
   isVatExempt?: boolean,
-): Promise<IGenericResponse> {
+): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const products: IInputQuoteProductInput[] = quote.lineItems.map((item) => ({
@@ -2099,6 +2100,7 @@ export async function apiCheckoutQuote(
                   success
                   message
                   reference
+                  invoiceId
               }
           }`;
       graphqlRequestHandler(
@@ -2107,7 +2109,7 @@ export async function apiCheckoutQuote(
         variables,
         headers,
       )
-        .then((response: IGenericResponse) => {
+        .then((response: ICreateInvoiceResponse) => {
           if (response?.success) return resolve(response);
           else return reject(response.message);
         })

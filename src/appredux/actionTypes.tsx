@@ -19,3 +19,4 @@ export const REMOVE_QUOTE = 'REMOVE_QUOTE';
 export const ADD_QUOTE = 'ADD_QUOTE';
 export const SET_INVOICES = 'SET_INVOICES';
 export const UPDATE_INVOICE = 'UPDATE_INVOICE';
+export const ADD_INVOICE = 'ADD_INVOICE';

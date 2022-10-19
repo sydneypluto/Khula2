@@ -18,6 +18,7 @@ import {
   ADD_NOTIFICATION,
   ADD_PRODUCT,
   ADD_QUOTE,
+  ADD_INVOICE,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -177,6 +178,13 @@ export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
 export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
   return STORE.dispatch({
     type: UPDATE_INVOICE,
+    payload: invoice,
+  });
+}
+
+export function reduxAddInvoice(invoice: IFarmInputInvoice) {
+  return STORE.dispatch({
+    type: ADD_INVOICE,
     payload: invoice,
   });
 }
