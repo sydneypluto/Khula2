@@ -36,6 +36,7 @@ import {
   IProvince,
   IProductPromoteInput,
   ISupplierUserPermission,
+  ICreateQuoteResponse,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1711,7 +1712,7 @@ export async function apiCreateQuote(
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
   isVatExempt?: boolean,
-): Promise<IGenericResponse> {
+): Promise<ICreateQuoteResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -1740,10 +1741,11 @@ export async function apiCreateQuote(
                   success
                   message
                   reference
+                  quoteId
               }
             }`;
       graphqlRequestHandler('createFarmInputQuote', query, variables, headers)
-        .then((response: IGenericResponse) => {
+        .then((response: ICreateQuoteResponse) => {
           if (response?.success) return resolve(response);
           else return reject(response.message);
         })

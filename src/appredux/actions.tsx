@@ -17,6 +17,7 @@ import {
   UPDATE_NOTIFICATION,
   ADD_NOTIFICATION,
   ADD_PRODUCT,
+  ADD_QUOTE,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -156,6 +157,13 @@ export function reduxRemoveQuote(quoteId: string) {
   return STORE.dispatch({
     type: REMOVE_QUOTE,
     payload: quoteId,
+  });
+}
+
+export function reduxAddQuote(quote: IFarmInputQuote) {
+  return STORE.dispatch({
+    type: ADD_QUOTE,
+    payload: quote,
   });
 }
 

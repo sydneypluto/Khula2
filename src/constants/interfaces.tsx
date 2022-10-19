@@ -634,3 +634,10 @@ export type INotification = {
   link?: string;
   isRead?: boolean;
 };
+
+export interface ICreateQuoteResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  quoteId: number;
+}

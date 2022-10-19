@@ -16,5 +16,6 @@ export const UPDATE_DEPOT = 'UPDATE_DEPOT';
 export const SET_QUOTES = 'SET_QUOTES';
 export const UPDATE_QUOTE = 'UPDATE_QUOTE';
 export const REMOVE_QUOTE = 'REMOVE_QUOTE';
+export const ADD_QUOTE = 'ADD_QUOTE';
 export const SET_INVOICES = 'SET_INVOICES';
 export const UPDATE_INVOICE = 'UPDATE_INVOICE';

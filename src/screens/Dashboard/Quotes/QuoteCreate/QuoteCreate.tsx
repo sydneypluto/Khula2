@@ -46,7 +46,7 @@ import SearchIcon from '@material-ui/icons/Search';
 import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
-import {reduxSetProducts} from 'appredux/actions';
+import {reduxAddQuote, reduxSetProducts} from 'appredux/actions';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
@@ -200,6 +200,8 @@ export function QuoteCreate(props: {
           isVatExempt,
         );
       })
+      .then((response) => apiGetDepotQuote(response.quoteId))
+      .then((quote) => reduxAddQuote(quote))
       .then(() => setShowSnackbar(true))
       .catch((err) => {
         alert('Failed to create quote at the moment. Please try again later.');
