@@ -418,6 +418,73 @@ export async function apiRemoveTeamMember(
   });
 }
 
+export async function apiFindTeamMember(
+  email: string,
+): Promise<ISupplierUserProfile | undefined> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {email};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($email: String!){
+              farmInputSupplierByEmail(email: $email){
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  pictureUrl
+                  address
+                  latlong
+                  isActive
+                  isAdmin
+                  depot{
+                      id
+                      nulandisId
+                      code
+                      name
+                      isActive
+                      contact
+                      phone
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
+                  }
+                  company{
+                      id
+                      name
+                      image
+                      location
+                      addressLine1
+                      addressLine2
+                      city
+                      province
+                      areaCode
+                  }
+                  brand{
+                      id
+                      name
+                      image
+                  }
+              }
+          }
+      `;
+      graphqlRequestHandler(
+        'farmInputSupplierByEmail',
+        query,
+        variables,
+        headers,
+      )
+        .then((supplier: ISupplierUserProfile | undefined) => resolve(supplier))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetDepotOrders(
   limit?: number,
 ): Promise<IFarmInputInvoice[]> {
