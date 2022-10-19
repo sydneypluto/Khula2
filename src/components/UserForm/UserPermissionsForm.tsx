@@ -38,6 +38,9 @@ export function UserPermissionsForm(props: {
 
   type Submission = {[permissionId: string]: boolean};
   const supplierDefaultValues: Submission = {};
+  Object.keys(ADVISOR_DEFAULT_VALUES).forEach(
+    (permissionId) => (supplierDefaultValues[permissionId] = false), // set all as false initially so presets work
+  );
   props.supplierPermissions.forEach(
     (permission) => (supplierDefaultValues[permission.id.toString()] = true),
   );
