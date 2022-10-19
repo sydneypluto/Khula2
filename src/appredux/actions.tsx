@@ -19,6 +19,7 @@ import {
   ADD_PRODUCT,
   ADD_QUOTE,
   ADD_INVOICE,
+  ADD_DEPOT,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -136,6 +137,13 @@ export function reduxSetDepots(depots: IDepot[]) {
 export function reduxUpdateDepot(depot: IDepot) {
   return STORE.dispatch({
     type: UPDATE_DEPOT,
+    payload: depot,
+  });
+}
+
+export function reduxAddDepot(depot: IDepot) {
+  return STORE.dispatch({
+    type: ADD_DEPOT,
     payload: depot,
   });
 }

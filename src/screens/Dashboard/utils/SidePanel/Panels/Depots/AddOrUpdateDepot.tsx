@@ -1,6 +1,10 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {reduxToggleSidePanel, reduxUpdateDepot} from 'appredux/actions';
+import {
+  reduxAddDepot,
+  reduxToggleSidePanel,
+  reduxUpdateDepot,
+} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
@@ -27,7 +31,7 @@ export default function AddOrUpdateDepot(props: {
     setIsLoading(true);
     apiDepotSave(depot)
       .then((depotUpdate) => {
-        reduxUpdateDepot(depotUpdate);
+        isAdding ? reduxAddDepot(depotUpdate) : reduxUpdateDepot(depotUpdate);
         setHasSuccessfullyCreatedDepot(true);
       })
       .catch((err) => {
