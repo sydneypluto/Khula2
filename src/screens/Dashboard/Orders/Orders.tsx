@@ -103,6 +103,9 @@ class Orders extends React.Component<OrdersProps> {
 
     const isAdmin = this.props.user.isAdmin;
     const permissionsService = new PermissionsService(this.props.user);
+    const canWriteOrders = permissionsService.hasPermission(
+      SupplierUserPermissions.ORDER_WRITE,
+    );
     const canManageOrderPayments = permissionsService.hasPermission(
       SupplierUserPermissions.ORDER_MANAGE_PAYMENTS,
     );
@@ -135,6 +138,7 @@ class Orders extends React.Component<OrdersProps> {
                 </Box>
                 <OrdersTable
                   isAdmin={isAdmin}
+                  canWriteOrders={canWriteOrders}
                   canManageOrderPayments={canManageOrderPayments}
                   invoices={invoices}
                   isLoading={isLoading}
@@ -168,6 +172,7 @@ function useQuery() {
 
 function OrdersTable(props: {
   isAdmin: boolean;
+  canWriteOrders: boolean;
   canManageOrderPayments: boolean;
   invoices: IFarmInputInvoice[];
   isLoading: boolean;
@@ -177,6 +182,7 @@ function OrdersTable(props: {
   const {
     invoices,
     isAdmin,
+    canWriteOrders,
     canManageOrderPayments,
     isLoading,
     isRefreshing,
@@ -206,9 +212,14 @@ function OrdersTable(props: {
   return (
     <KhulaSupplierTable
       headers={orderTableHeaders(isAdmin)}
-      rows={orderTableRows(canManageOrderPayments, invoices, (invoice) => {
-        NavigationService.navigate(`/orders/${invoice.id}`);
-      })}
+      rows={orderTableRows(
+        canWriteOrders,
+        canManageOrderPayments,
+        invoices,
+        (invoice) => {
+          NavigationService.navigate(`/orders/${invoice.id}`);
+        },
+      )}
       filtersGroups={orderTableFilters}
       defaultActiveFilters={defaultActiveFilters}
       isLoading={isLoading}
