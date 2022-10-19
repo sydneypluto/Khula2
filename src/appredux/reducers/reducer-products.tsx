@@ -33,9 +33,10 @@ export default function (
     }
 
     case ADD_PRODUCT: {
-      const product: IFarmInputProduct = action.payload || [];
+      const product: IFarmInputProduct = action.payload;
+      if (!product) return state;
       const stateUpdate: ProductState = {
-        ...state,
+        lastUpdate: state.lastUpdate,
         products: [...state.products, product],
       };
       return stateUpdate;
