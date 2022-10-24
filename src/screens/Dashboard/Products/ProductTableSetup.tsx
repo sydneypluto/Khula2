@@ -180,7 +180,7 @@ export const productTableRows = (
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
     depotName: product.depotInfo?.depot.name || '',
     depotPrice: product.depotInfo?.price,
-    depotPriceFormatted: product.depotInfo
+    depotPriceFormatted: product.depotInfo?.price
       ? 'R ' + _NumberWithSpaces(product.depotInfo.price)
       : '',
     stockOnHand: product.depotInfo?.stockOnHand || '',
