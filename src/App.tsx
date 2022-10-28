@@ -64,6 +64,10 @@ class App extends React.Component<AppProps> {
                 .catch((e) => {
                   console.log('App get profile error:', e);
                   this.setState({loading: false});
+                  alert(
+                    'Could not fetch user profile at the moment. Please try again later',
+                  );
+                  NavigationService.navigate('/login');
                 });
             } else {
               this.setState({loading: false});
