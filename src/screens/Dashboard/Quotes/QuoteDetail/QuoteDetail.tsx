@@ -14,11 +14,13 @@ import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {
   Box,
   Button,
+  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   Grid,
   Paper,
   Snackbar,
@@ -32,6 +34,7 @@ import {
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
+  apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
@@ -47,6 +50,7 @@ import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProd
 import {NavigationService} from 'services/index';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import {
+  reduxAddInvoice,
   reduxRemoveQuote,
   reduxSetProducts,
   reduxUpdateQuote,
@@ -54,6 +58,8 @@ import {
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -287,10 +293,12 @@ export function QuoteDetail(props: {
     NavigationService.navigate('/create-quote?quote=' + quoteId);
   };
 
-  const handleCreateOrder = () => {
+  const handleCreateOrder = (isVatExempt?: boolean) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
-    return apiCheckoutQuote(quote!)
+    return apiCheckoutQuote(quote!, isVatExempt)
+      .then((response) => apiGetDepotOrder(response.invoiceId))
+      .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
         alert('Failed to create order. Please try again later');
         console.error('Failed to create order from quote', err);
@@ -312,6 +320,20 @@ export function QuoteDetail(props: {
 
   const activeProducts = props.productState.products.filter(
     (product) => product.isActive,
+  );
+
+  const permissions = new PermissionsService(props.user);
+  const canWriteQuote = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_WRITE,
+  );
+  const canWriteOrder = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_WRITE,
+  );
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_READ,
+  );
+  const canWriteChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_WRITE,
   );
 
   return (
@@ -347,39 +369,43 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={handleCopyQuote}
-              aria-label="copy to new quote"
-              style={{marginLeft: 4}}
-            >
-              <LibraryAddIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip
-            title="Create Order From Quote"
-            aria-label="create order from quote"
-          >
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={() => {
-                if (!quote || isCreatingOrder) return;
-                setShowCreateOrderConfirmation(true);
-              }}
+          {canWriteQuote && (
+            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleCopyQuote}
+                aria-label="copy to new quote"
+                style={{marginLeft: 4}}
+              >
+                <LibraryAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          {canWriteOrder && (
+            <Tooltip
+              title="Create Order From Quote"
               aria-label="create order from quote"
-              style={{marginLeft: 4}}
             >
-              {isCreatingOrder ? (
-                <CircularProgress color={'inherit'} size={20} thickness={6} />
-              ) : (
-                <LocalShippingIcon />
-              )}
-            </IconButton>
-          </Tooltip>
-          {(user.isAdmin || user.isKhulaAdmin) && (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => {
+                  if (!quote || isCreatingOrder) return;
+                  setShowCreateOrderConfirmation(true);
+                }}
+                aria-label="create order from quote"
+                style={{marginLeft: 4}}
+              >
+                {isCreatingOrder ? (
+                  <CircularProgress color={'inherit'} size={20} thickness={6} />
+                ) : (
+                  <LocalShippingIcon />
+                )}
+              </IconButton>
+            </Tooltip>
+          )}
+          {canWriteQuote && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton
                 edge="start"
@@ -435,19 +461,23 @@ export function QuoteDetail(props: {
                 }}
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
+                readonly={!canWriteQuote}
               />
             </Box>
           </Paper>
         </Grid>
         <Grid item xs={5} className="grid-column">
-          <QuoteChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myProfilePicture={user.pictureUrl}
-            quote={quote}
-            messages={messages}
-            onMessageSend={(text) => handleMessageSend(quoteId, text)}
-          />
+          {canReadChat && (
+            <QuoteChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myProfilePicture={user.pictureUrl}
+              quote={quote}
+              messages={messages}
+              onMessageSend={(text) => handleMessageSend(quoteId, text)}
+              readonly={canWriteChat}
+            />
+          )}
         </Grid>
       </Grid>
       <Snackbar
@@ -461,8 +491,8 @@ export function QuoteDetail(props: {
         <CreateOrderFromQuoteConfirmationDialog
           isOpen={showCreateOrderConfirmation}
           onClose={() => setShowCreateOrderConfirmation(false)}
-          onConfirm={() =>
-            handleCreateOrder().then(() =>
+          onConfirm={(isVatExempt) =>
+            handleCreateOrder(isVatExempt).then(() =>
               NavigationService.navigate('/orders'),
             )
           }
@@ -482,8 +512,9 @@ export function QuoteDetail(props: {
 function CreateOrderFromQuoteConfirmationDialog(props: {
   isOpen: boolean;
   onClose: () => any;
-  onConfirm: () => any;
+  onConfirm: (isVatExempt: boolean) => any;
 }) {
+  const [isVatExempt, setIsVatExempt] = useState(false);
   return (
     <Dialog
       className="quote-line-item-remove-confirmation-dialog positive-dialog"
@@ -493,7 +524,19 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
     >
       <DialogTitle className="heading">Create order from quote</DialogTitle>
       <DialogContent className="body">
-        Are you sure you want to create an order from this quote?
+        <Typography>
+          Are you sure you want to create an order from this quote?
+        </Typography>
+        <Box marginBottom={1} />
+        <FormControlLabel
+          control={
+            <Checkbox
+              color="primary"
+              onChange={(event, checked) => setIsVatExempt(checked)}
+            />
+          }
+          label={<Typography variant={'body2'}>VAT exempt</Typography>}
+        />
       </DialogContent>
       <DialogActions>
         <Button className="cancel-button" onClick={props.onClose}>
@@ -502,7 +545,7 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
         <Button
           className="accept-button"
           color="primary"
-          onClick={props.onConfirm}
+          onClick={() => props.onConfirm(isVatExempt)}
         >
           Create Order
         </Button>

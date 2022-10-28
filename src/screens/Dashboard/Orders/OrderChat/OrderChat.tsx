@@ -22,6 +22,7 @@ export function OrderChat(props: {
   invoice?: IFarmInputInvoice;
   messages: IInputMessage[];
   onMessageSend: (text: string) => any;
+  readonly?: boolean;
 }) {
   const {
     isLoading,
@@ -35,6 +36,7 @@ export function OrderChat(props: {
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
   const sendMessage = () => {
+    if (props.readonly) return;
     const trimmedMessage = messageText.trim();
     if (!trimmedMessage) return;
     onMessageSend(trimmedMessage);
@@ -114,6 +116,7 @@ export function OrderChat(props: {
               // send message when you press enter
               e.keyCode === 13 && sendMessage();
             }}
+            disabled={props.readonly}
           />
           {isRefreshing ? (
             <CircularProgress color={'primary'} size={30} thickness={6} />
@@ -122,6 +125,7 @@ export function OrderChat(props: {
               className="send-button"
               size="small"
               onClick={sendMessage}
+              disabled={props.readonly}
             >
               <SendIcon />
             </IconButton>

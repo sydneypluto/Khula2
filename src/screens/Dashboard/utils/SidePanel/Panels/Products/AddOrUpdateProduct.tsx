@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
 import {
+  reduxAddProduct,
   reduxToggleSidePanel,
   reduxUpdateProduct,
   reduxUpdateProductDepotInfo,
@@ -31,6 +32,8 @@ import {
 import {ProductForm} from 'components/ProductForm/ProductForm';
 import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 import {Skeleton} from '@material-ui/lab';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
@@ -135,6 +138,7 @@ export default function AddOrUpdateProduct(props: {
   };
 
   const onSubmitProduct = (submission: IFarmInputProductInput) => {
+    if (!canWriteProduct) return;
     setIsLoading(true);
     const product: IFarmInputProductInput = {
       ...(submission.id && {id: submission.id}),
@@ -163,7 +167,9 @@ export default function AddOrUpdateProduct(props: {
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
-        reduxUpdateProduct(productUpdate);
+        isAdding
+          ? reduxAddProduct(productUpdate)
+          : reduxUpdateProduct(productUpdate);
         setHasSuccessfullyUpdated(true);
       })
       .catch((err) => {
@@ -188,6 +194,14 @@ export default function AddOrUpdateProduct(props: {
       .then(() => setHasSuccessfullyUpdated(true))
       .finally(() => setIsLoading(false));
   };
+
+  const permissions = new PermissionsService(props.user);
+  const canWriteProduct = permissions.hasPermission(
+    SupplierUserPermissions.PRODUCT_WRITE,
+  );
+  const canWriteDepotProduct = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_PRODUCT_WRITE,
+  );
 
   if (hasSuccessfullyUpdated) {
     return (
@@ -244,6 +258,7 @@ export default function AddOrUpdateProduct(props: {
         onSubmit={onSubmitProductDepotInfo}
         cancelButtonTitle={'Cancel'}
         onCancel={() => reduxToggleSidePanel(false)}
+        readonly={!canWriteDepotProduct}
       />
     );
 
@@ -261,6 +276,7 @@ export default function AddOrUpdateProduct(props: {
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
       onCancel={() => reduxToggleSidePanel(false)}
+      readonly={!canWriteProduct}
     />
   );
 }

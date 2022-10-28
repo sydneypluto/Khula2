@@ -29,6 +29,8 @@ import moment from 'moment';
 import {reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -178,6 +180,20 @@ export function OrderDetail(props: {
     (product) => product.isActive,
   );
 
+  const permissions = new PermissionsService(props.user);
+  const canWriteOrder = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_WRITE,
+  );
+  const canWriteQuote = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_WRITE,
+  );
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_CHAT_READ,
+  );
+  const canWriteChat = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_CHAT_WRITE,
+  );
+
   return (
     <div
       // fullScreen
@@ -215,17 +231,19 @@ export function OrderDetail(props: {
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={handleCopyQuote}
-              aria-label="copy to new quote"
-              style={{marginLeft: 4}}
-            >
-              <LibraryAddIcon />
-            </IconButton>
-          </Tooltip>
+          {canWriteQuote && (
+            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleCopyQuote}
+                aria-label="copy to new quote"
+                style={{marginLeft: 4}}
+              >
+                <LibraryAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
       <Grid container className="container">
@@ -259,19 +277,23 @@ export function OrderDetail(props: {
                 invoice={invoice}
                 allInputProducts={activeProducts}
                 onOrderUpdate={handleOrderUpdates}
+                readonly={!canWriteOrder}
               />
             </Box>
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">
-          <OrderChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myProfilePicture={user.pictureUrl}
-            invoice={invoice}
-            messages={messages}
-            onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
-          />
+          {canReadChat && (
+            <OrderChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myProfilePicture={user.pictureUrl}
+              invoice={invoice}
+              messages={messages}
+              onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
+              readonly={canWriteChat}
+            />
+          )}
         </Grid>
       </Grid>
     </div>

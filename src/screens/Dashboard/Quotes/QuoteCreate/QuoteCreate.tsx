@@ -8,6 +8,7 @@ import {
   Card,
   Checkbox,
   CircularProgress,
+  FormControlLabel,
   Grid,
   InputBase,
   List,
@@ -45,7 +46,7 @@ import SearchIcon from '@material-ui/icons/Search';
 import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
-import {reduxSetProducts} from 'appredux/actions';
+import {reduxAddQuote, reduxSetProducts} from 'appredux/actions';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
@@ -74,6 +75,7 @@ export function QuoteCreate(props: {
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
   const [region, setRegion] = useState<Region>();
+  const [isVatExempt, setIsVatExempt] = useState(false);
 
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
@@ -191,8 +193,15 @@ export function QuoteCreate(props: {
           longitude: region.latlong.split(',')[1].substring(0, 10),
           deportId: depot.id,
         };
-        return apiCreateQuote(selectedFarmer!.id, lineItems, deliveryAddress);
+        return apiCreateQuote(
+          selectedFarmer!.id,
+          lineItems,
+          deliveryAddress,
+          isVatExempt,
+        );
       })
+      .then((response) => apiGetDepotQuote(response.quoteId))
+      .then((quote) => reduxAddQuote(quote))
       .then(() => setShowSnackbar(true))
       .catch((err) => {
         alert('Failed to create quote at the moment. Please try again later.');
@@ -263,6 +272,24 @@ export function QuoteCreate(props: {
                   googleApiKey={GOOGLE_API_KEY}
                   value={region?.address}
                   onSelect={setRegion}
+                />
+              </div>
+              <div className="address-section">
+                <Typography variant="subtitle1" className="add-quote-subtitle">
+                  VAT
+                </Typography>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      color="primary"
+                      onChange={(event, checked) => setIsVatExempt(checked)}
+                    />
+                  }
+                  label={
+                    <Typography variant={'body2'} color={'textSecondary'}>
+                      VAT exempt
+                    </Typography>
+                  }
                 />
               </div>
               <div style={{flex: 1}} />

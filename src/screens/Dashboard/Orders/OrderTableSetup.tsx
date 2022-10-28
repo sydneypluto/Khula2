@@ -104,6 +104,7 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
 ];
 
 export const orderTableRows = (
+  canWriteOrders: boolean,
   canManageOrderPayments: boolean,
   orders: IFarmInputInvoice[],
   onSelect: (order: IFarmInputInvoice) => any,
@@ -125,7 +126,9 @@ export const orderTableRows = (
     ) : (
       'Unpaid'
     ),
-    orderStatusSelect: <OrderStatusSelect invoice={invoice} />,
+    orderStatusSelect: (
+      <OrderStatusSelect invoice={invoice} disabled={!canWriteOrders} />
+    ),
     actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
   }));
 
@@ -263,7 +266,10 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
  * @param {any} props
  * @return {any}
  */
-const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
+const OrderStatusSelect = (props: {
+  invoice: IFarmInputInvoice;
+  disabled: boolean;
+}) => {
   const orderStatuses = props.invoice.orderStatus;
   const firstStatus =
     orderStatuses.find((item) => item.index === 0) ||
@@ -310,7 +316,12 @@ const OrderStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
 
   return (
     <div>
-      <Select native value={orderStatus.index} onChange={handleChange}>
+      <Select
+        native
+        value={orderStatus.index}
+        onChange={handleChange}
+        disabled={props.disabled}
+      >
         {orderStatuses.map((status) => (
           <option key={status.index} value={status.index}>
             {status.description}

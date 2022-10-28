@@ -95,7 +95,7 @@ export function HeaderNotifications() {
                   notification={notification}
                   onClick={() => handleNotificationClick(notification)}
                 />
-                <Divider />
+                <Divider key={notification.id + '-divider'} />
               </>
             ))}
           </List>

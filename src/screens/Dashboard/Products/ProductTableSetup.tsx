@@ -24,7 +24,9 @@ import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 import {apiUpdateInputProduct} from 'constants/Api';
 
-export const defaultProductTableHeaders: HeaderConfig[] = [
+export const defaultProductTableHeaders = (args: {
+  canPromote: boolean;
+}): HeaderConfig[] => [
   {
     field: 'id',
     title: 'Product',
@@ -76,20 +78,24 @@ export const defaultProductTableHeaders: HeaderConfig[] = [
     isSearchable: true,
     isRightAligned: false,
   },
+  ...(args.canPromote
+    ? [
+        {
+          field: 'promotionActions',
+          title: 'Promotion',
+          isSortable: false,
+          isSearchable: false,
+          isCenterAligned: true,
+        },
+      ]
+    : []),
   {
     field: 'productIsActiveCheckbox',
     title: 'Active',
     isSortable: true,
     sortField: 'isActive',
     isSearchable: false,
-    isRightAligned: true,
-  },
-  {
-    field: 'promotionActions',
-    title: '',
-    isSortable: false,
-    isSearchable: false,
-    isRightAligned: false,
+    isCenterAligned: true,
   },
   {
     field: 'actions',
@@ -177,7 +183,7 @@ export const depotProductTableHeaders = (args: {
   //   isSortable: true,
   //   sortField: 'isDepotActive',
   //   isSearchable: false,
-  //   isRightAligned: true,
+  //   isCenterAligned: true,
   // },
   {
     field: 'actions',
@@ -194,6 +200,7 @@ export const productTableRows = (
   onEdit: (product: IFarmInputProduct) => any,
   onPromote: (product: IFarmInputProduct) => any,
   onCancelPromotion: (product: IFarmInputProduct) => any,
+  canWrite: boolean,
 ): Row[] =>
   products.map((product) => ({
     ...product,
@@ -210,10 +217,12 @@ export const productTableRows = (
       />
     ),
     isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
-    productIsActiveCheckbox: <ProductIsActiveCheckbox product={product} />,
+    productIsActiveCheckbox: (
+      <ProductIsActiveCheckbox product={product} disabled={!canWrite} />
+    ),
     depotName: product.depotInfo?.depot.name || '',
     depotPrice: product.depotInfo?.price,
-    depotPriceFormatted: product.depotInfo
+    depotPriceFormatted: product.depotInfo?.price
       ? 'R ' + _NumberWithSpaces(product.depotInfo.price)
       : '',
     stockOnHand: product.depotInfo?.stockOnHand || '',
@@ -279,15 +288,16 @@ function PromotionActions(props: {
   onCancel: VoidFunction;
 }) {
   return (
-    <Box display="flex" flexDirection="row">
+    <Box display="flex" flexDirection="row" justifyContent="center">
       {!props.isPromoted && (
         <Button
           className={'promote-button'}
           size="small"
           onClick={props.onPromote}
-          variant={'text'}
+          variant={'contained'}
+          disableElevation
         >
-          PROMOTE
+          Promote
         </Button>
       )}
       {props.isPromoted && (
@@ -295,9 +305,10 @@ function PromotionActions(props: {
           className={'cancel-button'}
           size="small"
           onClick={props.onCancel}
-          variant={'text'}
+          variant={'contained'}
+          disableElevation
         >
-          CANCEL PROMOTION
+          Cancel
         </Button>
       )}
     </Box>
@@ -380,7 +391,10 @@ export const getDefaultFilters = (args: {
   ];
 };
 
-const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
+const ProductIsActiveCheckbox = (props: {
+  product: IFarmInputProduct;
+  disabled: boolean;
+}) => {
   const [isActive, setIsActive] = useState(props.product.isActive);
 
   const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -407,6 +421,7 @@ const ProductIsActiveCheckbox = (props: {product: IFarmInputProduct}) => {
       checked={isActive}
       onChange={handleIsActiveChange}
       color={'primary'}
+      disabled={props.disabled}
     />
   );
 };

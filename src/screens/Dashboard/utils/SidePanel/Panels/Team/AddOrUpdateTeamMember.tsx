@@ -12,10 +12,13 @@ import {
 } from 'constants/interfaces';
 import {
   apiAddTeamMember,
+  apiFindTeamMember,
   apiGetDepots,
   apiUpdateTeamMember,
 } from 'constants/Api';
 import {UserForm} from 'components/UserForm/UserForm';
+import {PermissionsService} from 'services/PermissionsService';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateTeamMember(props: {
   loggedInUser: ISupplierUserProfile;
@@ -43,10 +46,12 @@ export default function AddOrUpdateTeamMember(props: {
   }, []);
 
   const handleSubmit = (user: ISupplierUserInput) => {
+    if (!canWrite) return;
     setIsLoading(true);
 
     const apiCall = isAdding
-      ? (user: ISupplierUserInput) => apiAddTeamMember(user)
+      ? (user: ISupplierUserInput) =>
+          apiAddTeamMember(user).then(() => handleOpenPermissionsEdit(user))
       : (user: ISupplierUserInput) => apiUpdateTeamMember(user);
 
     apiCall(user)
@@ -54,14 +59,38 @@ export default function AddOrUpdateTeamMember(props: {
         if (data.success) setHasSuccessfullyUpdated(true);
         else alert(data.message);
       })
-      .catch((err) => {
+      .catch((err: Error) => {
         alert('Failed to update team at the moment. Please try again later');
         console.error('Failed to update team', err);
       })
       .finally(() => setIsLoading(false));
   };
 
+  const handleOpenPermissionsEdit = (
+    user: ISupplierUserInput,
+  ): Promise<IGenericResponse> => {
+    return apiFindTeamMember(user.email!).then((teamMember) => {
+      if (teamMember) {
+        const type = {
+          panelType: ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS,
+          data: teamMember,
+        };
+        reduxToggleSidePanel(true, type, false);
+      }
+      return {success: true, message: ''};
+    });
+  };
+
   const teamLink = props.loggedInUser.isAdmin ? '/company/team' : '/team';
+
+  const permissions = new PermissionsService(props.loggedInUser);
+  const canWrite = permissions.hasPermission(
+    SupplierUserPermissions.TEAM_WRITE,
+  );
+
+  if (isAdding && hasSuccessfullyUpdated) {
+    // todo update permissions on team member create
+  }
 
   if (hasSuccessfullyUpdated) {
     return (
@@ -114,6 +143,7 @@ export default function AddOrUpdateTeamMember(props: {
       onCancel={() => reduxToggleSidePanel(false)}
       shouldCapturePassword={isAdding}
       hideDepotFields={!props.loggedInUser.isAdmin}
+      readonly={!canWrite}
     />
   );
 }

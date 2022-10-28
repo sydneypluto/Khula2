@@ -16,6 +16,10 @@ import {
   SET_NOTIFICATIONS,
   UPDATE_NOTIFICATION,
   ADD_NOTIFICATION,
+  ADD_PRODUCT,
+  ADD_QUOTE,
+  ADD_INVOICE,
+  ADD_DEPOT,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -89,6 +93,12 @@ export function reduxUpdateProduct(product: IFarmInputProduct) {
     payload: product,
   });
 }
+export function reduxAddProduct(product: IFarmInputProduct) {
+  return STORE.dispatch({
+    type: ADD_PRODUCT,
+    payload: product,
+  });
+}
 
 export function reduxSetProductDepotInfos(
   productDepotInfos: IFarmInputProductDepotInfo[],
@@ -131,6 +141,13 @@ export function reduxUpdateDepot(depot: IDepot) {
   });
 }
 
+export function reduxAddDepot(depot: IDepot) {
+  return STORE.dispatch({
+    type: ADD_DEPOT,
+    payload: depot,
+  });
+}
+
 export function reduxSetQuotes(quotes: IFarmInputQuote[]) {
   return STORE.dispatch({
     type: SET_QUOTES,
@@ -152,6 +169,13 @@ export function reduxRemoveQuote(quoteId: string) {
   });
 }
 
+export function reduxAddQuote(quote: IFarmInputQuote) {
+  return STORE.dispatch({
+    type: ADD_QUOTE,
+    payload: quote,
+  });
+}
+
 export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
   return STORE.dispatch({
     type: SET_INVOICES,
@@ -162,6 +186,13 @@ export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
 export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
   return STORE.dispatch({
     type: UPDATE_INVOICE,
+    payload: invoice,
+  });
+}
+
+export function reduxAddInvoice(invoice: IFarmInputInvoice) {
+  return STORE.dispatch({
+    type: ADD_INVOICE,
     payload: invoice,
   });
 }

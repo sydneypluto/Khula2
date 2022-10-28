@@ -11,6 +11,7 @@ import {Skeleton} from '@material-ui/lab';
 import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
 import {RouteComponentProps, useLocation} from 'react-router';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
 
 type CompanyProps = {
   user: ISupplierUserProfile;
@@ -59,6 +60,7 @@ class Company extends React.Component<CompanyProps> {
     return (
       <div className="company-container">
         <CompanyTabs
+          user={user}
           overview={() => (
             <div className="table-screen">
               {isLoading && (
@@ -108,6 +110,7 @@ type ReactRouterDomComponent =
   | React.ComponentType<any>;
 
 function CompanyTabs(props: {
+  user: ISupplierUserProfile;
   overview: ReactRouterDomComponent;
   depots: ReactRouterDomComponent;
   team: ReactRouterDomComponent;
@@ -115,6 +118,8 @@ function CompanyTabs(props: {
   const {path, url} = useRouteMatch();
   const location = useLocation();
   const [tabIndex, setTabIndex] = useState(0);
+
+  const permissions = new PermissionsService(props.user);
 
   useEffect(() => {
     const currentTabIndex = location.pathname.includes('/team')
@@ -149,15 +154,23 @@ function CompanyTabs(props: {
           indicatorColor="primary"
           textColor="primary"
         >
-          <Tab label="Overview" />
-          <Tab label="Depots" />
-          <Tab label="Team" />
+          {permissions.shouldShowCompany() && (
+            <Tab value={0} label="Overview" />
+          )}
+          {permissions.shouldShowDepots() && <Tab value={1} label="Depots" />}
+          {permissions.shouldShowTeam() && <Tab value={2} label="Team" />}
         </Tabs>
       </AppBar>
       <Switch>
-        <Route path={path} exact component={props.overview} />
-        <Route path={`${path}/depots`} component={props.depots} />
-        <Route path={`${path}/team`} component={props.team} />
+        {permissions.shouldShowCompany() && (
+          <Route path={path} exact component={props.overview} />
+        )}
+        {permissions.shouldShowDepots() && (
+          <Route path={`${path}/depots`} component={props.depots} />
+        )}
+        {permissions.shouldShowTeam() && (
+          <Route path={`${path}/team`} component={props.team} />
+        )}
       </Switch>
     </>
   );

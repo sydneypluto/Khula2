@@ -34,6 +34,7 @@ export type HeaderConfig = {
   isSearchable?: boolean;
   searchField?: string;
   isRightAligned?: boolean;
+  isCenterAligned?: boolean;
   maxWidth?: number;
   noWrap?: boolean;
   hidden?: boolean;
@@ -234,7 +235,13 @@ export function KhulaSupplierTable(props: {
                       key={header.field}
                       title={header.title}
                       sortField={header.field}
-                      rightAligned={header.isRightAligned}
+                      alignment={
+                        header.isCenterAligned
+                          ? 'center'
+                          : header.isRightAligned
+                          ? 'right'
+                          : 'left'
+                      }
                       icon={getSortIcon(header.sortField || header.field)}
                       onToggle={() =>
                         handleSortUpdate(header.sortField || header.field)
@@ -243,7 +250,13 @@ export function KhulaSupplierTable(props: {
                   ) : (
                     <TableCell
                       key={header.field}
-                      align={header.isRightAligned ? 'right' : 'left'}
+                      align={
+                        header.isCenterAligned
+                          ? 'center'
+                          : header.isRightAligned
+                          ? 'right'
+                          : 'left'
+                      }
                     >
                       {header.title}
                     </TableCell>
@@ -409,15 +422,12 @@ function FilterSelect(props: {
 const SortableTableCell = (props: {
   title: string;
   sortField: string;
-  rightAligned?: boolean;
+  alignment?: 'left' | 'right' | 'center';
   icon: ReactNode;
   onToggle: () => any;
 }) => {
   return (
-    <TableCell
-      onClick={props.onToggle}
-      align={props.rightAligned ? 'right' : 'left'}
-    >
+    <TableCell onClick={props.onToggle} align={props.alignment}>
       <Button
         size="small"
         className="khula-supplier-table-col-heading"

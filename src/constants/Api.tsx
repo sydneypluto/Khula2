@@ -35,6 +35,9 @@ import {
   FarmInputProductDepotInfoInput,
   IProvince,
   IProductPromoteInput,
+  ISupplierUserPermission,
+  ICreateQuoteResponse,
+  ICreateInvoiceResponse,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -194,27 +197,15 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             name
                             image
                         }
+                        companyPermissions{
+                            products
+                            customers
+                            quotes
+                            orders
+                        }
                         permissions{
-                            onboardSuppliers
-                            managePayments
-
-                            manageCompany
-                            manageAllCompanies
-                          
-                            manageCompanyProducts
-                            manageAllProducts
-                          
-                            manageDepotCustomers
-                            manageCompanyCustomers
-                            manageAllCustomers
-                          
-                            manageDepotQuotes
-                            manageCompanyQuotes
-                            manageAllQuotes
-                          
-                            manageDepotOrders
-                            manageCompanyOrders
-                            manageAllOrders
+                            id
+                            name
                         }
                     }
                 }`;
@@ -422,6 +413,73 @@ export async function apiRemoveTeamMember(
         headers,
       )
         .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFindTeamMember(
+  email: string,
+): Promise<ISupplierUserProfile | undefined> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {email};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($email: String!){
+              farmInputSupplierByEmail(email: $email){
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  pictureUrl
+                  address
+                  latlong
+                  isActive
+                  isAdmin
+                  depot{
+                      id
+                      nulandisId
+                      code
+                      name
+                      isActive
+                      contact
+                      phone
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
+                  }
+                  company{
+                      id
+                      name
+                      image
+                      location
+                      addressLine1
+                      addressLine2
+                      city
+                      province
+                      areaCode
+                  }
+                  brand{
+                      id
+                      name
+                      image
+                  }
+              }
+          }
+      `;
+      graphqlRequestHandler(
+        'farmInputSupplierByEmail',
+        query,
+        variables,
+        headers,
+      )
+        .then((supplier: ISupplierUserProfile | undefined) => resolve(supplier))
         .catch((error) => reject(error));
     });
   });
@@ -1721,32 +1779,41 @@ export async function apiCreateQuote(
   farmerId: number,
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
-): Promise<IGenericResponse> {
+  isVatExempt?: boolean,
+): Promise<ICreateQuoteResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {farmerId, inputs: products, deliveryAddress};
+    const variables = {
+      farmerId,
+      inputs: products,
+      deliveryAddress,
+      vatExempted: isVatExempt,
+    };
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
             $farmerId: ID, 
             $inputs:[FarmInputQuoteLineItemInput]!, 
-            $deliveryAddress: DeliveryAddressInput
+            $deliveryAddress: DeliveryAddressInput,
+            $vatExempted: Boolean,
           ){
               createFarmInputQuote(
                 farmerId: $farmerId, 
                 inputs: $inputs, 
                 deliveryAddress: $deliveryAddress,
-                supplierIsCreating: true
+                vatExempted: $vatExempted,
+                supplierIsCreating: true,
               ){
                   success
                   message
                   reference
+                  quoteId
               }
             }`;
       graphqlRequestHandler('createFarmInputQuote', query, variables, headers)
-        .then((response: IGenericResponse) => {
+        .then((response: ICreateQuoteResponse) => {
           if (response?.success) return resolve(response);
           else return reject(response.message);
         })
@@ -2055,7 +2122,8 @@ export async function apiUploadFile(
 
 export async function apiCheckoutQuote(
   quote: IFarmInputQuote,
-): Promise<IGenericResponse> {
+  isVatExempt?: boolean,
+): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const products: IInputQuoteProductInput[] = quote.lineItems.map((item) => ({
@@ -2076,6 +2144,7 @@ export async function apiCheckoutQuote(
       paymentType: 1,
       quoteId: quote.id,
       farmerId: quote.farmer.id,
+      vatExempted: isVatExempt,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -2084,18 +2153,21 @@ export async function apiCheckoutQuote(
             $deliveryAddress:DeliveryAddressInput,
             $paymentType:ID,
             $quoteId:ID,
-            $farmerId:ID
+            $farmerId:ID,
+            $vatExempted:Boolean,
           ){
               buyMultipleInputProducts(
                 inputs:$inputs,
                 deliveryAddress:$deliveryAddress,
                 paymentType:$paymentType,
                 quoteId:$quoteId,
-                farmerId:$farmerId
+                farmerId:$farmerId,
+                vatExempted:$vatExempted,
               ){ 
                   success
                   message
                   reference
+                  invoiceId
               }
           }`;
       graphqlRequestHandler(
@@ -2104,7 +2176,7 @@ export async function apiCheckoutQuote(
         variables,
         headers,
       )
-        .then((response: IGenericResponse) => {
+        .then((response: ICreateInvoiceResponse) => {
           if (response?.success) return resolve(response);
           else return reject(response.message);
         })
@@ -2436,6 +2508,71 @@ export async function apiCancelProductPromotion(
           }`;
       graphqlRequestHandler('deactivatePromotion', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetSupplierPermissions(
+  supplierId?: number | string,
+): Promise<ISupplierUserPermission[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {supplierId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $supplierId: ID
+            $limit: Int
+            $offset: Int
+          ){
+            farmInputSupplierPermissions(
+              supplierId: $supplierId
+              limit: $limit
+              offset: $offset
+            ){
+              id
+              name
+              description
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierPermissions',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupplierUserPermission[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateSupplierPermissions(
+  supplierId: number | string,
+  permissionIds: (number | string)[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {supplierId, permissionIds};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $supplierId: ID!
+            $permissionIds: [ID!]!
+          ){
+            FarmInputSupplierPermissionsSave(
+              supplierId: $supplierId
+              permissionIds: $permissionIds
+            )
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierPermissions',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });

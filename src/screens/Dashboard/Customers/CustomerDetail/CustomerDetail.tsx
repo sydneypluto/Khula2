@@ -22,6 +22,8 @@ import {Route} from 'react-router-dom';
 import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
 import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/CustomerFormsCard';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function CustomerDetail(props: {
   myUser: ISupplierUserProfile;
@@ -148,6 +150,11 @@ export function CustomerDetail(props: {
     }
   }, [newCustomerMessage]);
 
+  const permissions = new PermissionsService(props.myUser);
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.CUSTOMER_CHAT_READ,
+  );
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -194,19 +201,21 @@ export function CustomerDetail(props: {
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">
-          <CustomerChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myUser={myUser}
-            customer={customer}
-            messages={messages}
-            onMessageSend={(text) =>
-              handleTextMessageSend(customerUserId, text)
-            }
-            onImageSend={(image) =>
-              handleImageMessageSend(customerUserId, image)
-            }
-          />
+          {canReadChat && (
+            <CustomerChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myUser={myUser}
+              customer={customer}
+              messages={messages}
+              onMessageSend={(text) =>
+                handleTextMessageSend(customerUserId, text)
+              }
+              onImageSend={(image) =>
+                handleImageMessageSend(customerUserId, image)
+              }
+            />
+          )}
         </Grid>
       </Grid>
     </div>

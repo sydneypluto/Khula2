@@ -93,7 +93,8 @@ export interface ISupplierUserProfile {
   mainSupplier?: IMainSupplier;
   isAdmin: boolean;
   isKhulaAdmin: boolean;
-  permissions: ISupplierUserPermissions;
+  companyPermissions: ISupplierCompanyPermissions;
+  permissions: ISupplierUserPermission[];
   isAECI: boolean;
 }
 
@@ -593,27 +594,17 @@ export interface IRegion {
   province: string;
 }
 
-export interface ISupplierUserPermissions {
-  onboardSuppliers: boolean;
-  managePayments: boolean;
+export interface ISupplierCompanyPermissions {
+  products: boolean;
+  customers: boolean;
+  quotes: boolean;
+  orders: boolean;
+}
 
-  manageCompany: boolean;
-  manageAllCompanies: boolean;
-
-  manageCompanyProducts: boolean;
-  manageAllProducts: boolean;
-
-  manageDepotCustomers: boolean;
-  manageCompanyCustomers: boolean;
-  manageAllCustomers: boolean;
-
-  manageDepotQuotes: boolean;
-  manageCompanyQuotes: boolean;
-  manageAllQuotes: boolean;
-
-  manageDepotOrders: boolean;
-  manageCompanyOrders: boolean;
-  manageAllOrders: boolean;
+export interface ISupplierUserPermission {
+  id: number;
+  name: string;
+  description?: string;
 }
 
 export interface IFarmInputProductSubCategory {
@@ -643,3 +634,17 @@ export type INotification = {
   link?: string;
   isRead?: boolean;
 };
+
+export interface ICreateQuoteResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  quoteId: number;
+}
+
+export interface ICreateInvoiceResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  invoiceId: number;
+}

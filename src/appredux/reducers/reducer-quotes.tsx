@@ -1,4 +1,9 @@
-import {REMOVE_QUOTE, SET_QUOTES, UPDATE_QUOTE} from '../actionTypes';
+import {
+  ADD_QUOTE,
+  REMOVE_QUOTE,
+  SET_QUOTES,
+  UPDATE_QUOTE,
+} from '../actionTypes';
 import {IFarmInputQuote} from 'constants/interfaces';
 
 export type QuoteState = {lastUpdate: number; quotes: IFarmInputQuote[]};
@@ -41,6 +46,16 @@ export default function (
         quotes: state.quotes.filter((quote) => {
           return quote.id.toString() !== quoteToRemoveId;
         }),
+      };
+      return stateUpdate;
+    }
+
+    case ADD_QUOTE: {
+      const quote: IFarmInputQuote = action.payload;
+      if (!quote) return state;
+      const stateUpdate: QuoteState = {
+        lastUpdate: state.lastUpdate,
+        quotes: [quote, ...state.quotes],
       };
       return stateUpdate;
     }

@@ -41,7 +41,7 @@ import {
   productTableFilters,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
-import {ESidePanelView} from 'constants/index';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
@@ -56,6 +56,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -330,9 +331,20 @@ class Products extends React.Component<ProductsProps> {
       // @ts-ignore
       products.find((product) => product.id == row.id);
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWriteProducts = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_WRITE,
+    );
+    const canPromote = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_PROMOTE,
+    );
+    const canReadDepotProducts = permissions.hasPermission(
+      SupplierUserPermissions.DEPOT_PRODUCT_READ,
+    );
+
     const headers: HeaderConfig[] = selectedDepotIds?.length
       ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
-      : defaultProductTableHeaders;
+      : defaultProductTableHeaders({canPromote});
 
     return (
       <div className="table-screen products-container">
@@ -340,43 +352,50 @@ class Products extends React.Component<ProductsProps> {
           Products
         </Typography>
         <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addProduct()}
-            size="small"
-            color={'primary'}
-          >
-            Add Product
-          </Button>
-          {isLoading && (
-            <Skeleton
-              width={240}
-              height={40}
-              variant={'rect'}
-              style={{borderRadius: 8, marginLeft: '0.5rem'}}
-            />
-          )}
-          {!isLoading && (
-            <Autocomplete
-              className="depot-select"
-              multiple
-              options={depots}
-              getOptionLabel={(depot: IDepot) => depot.name}
-              filterSelectedOptions
+          {canWriteProducts && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => this.addProduct()}
               size="small"
-              renderInput={(params) => (
-                <TextField
-                  size="medium"
-                  {...params}
-                  variant="outlined"
-                  label="Depots"
+              color={'primary'}
+              style={{marginRight: '0.5rem'}}
+            >
+              Add Product
+            </Button>
+          )}
+          {canReadDepotProducts && (
+            <>
+              {isLoading && (
+                <Skeleton
+                  width={240}
+                  height={40}
+                  variant={'rect'}
+                  style={{borderRadius: 8, marginLeft: '0.5rem'}}
                 />
               )}
-              onChange={(event, selectedDepots: IDepot[]) => {
-                this.handleSelectedDepotsChange(selectedDepots);
-              }}
-            />
+              {!isLoading && (
+                <Autocomplete
+                  className="depot-select"
+                  multiple
+                  options={depots}
+                  getOptionLabel={(depot: IDepot) => depot.name}
+                  filterSelectedOptions
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField
+                      size="medium"
+                      {...params}
+                      variant="outlined"
+                      label="Depots"
+                    />
+                  )}
+                  onChange={(event, selectedDepots: IDepot[]) => {
+                    this.handleSelectedDepotsChange(selectedDepots);
+                  }}
+                />
+              )}
+            </>
           )}
         </Box>
         <div className="products-section">
@@ -388,6 +407,7 @@ class Products extends React.Component<ProductsProps> {
               (product) => this.editProduct(product),
               (product) => this.promoteProduct(product),
               (product) => this.cancelPromotion(product),
+              canWriteProducts,
             )}
             defaultActiveFilters={getDefaultFilters({
               showProductViewFilter: !!selectedDepotIds?.length,

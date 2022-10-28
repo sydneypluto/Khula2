@@ -1,4 +1,4 @@
-import {SET_DEPOTS, UPDATE_DEPOT} from '../actionTypes';
+import {ADD_DEPOT, SET_DEPOTS, UPDATE_DEPOT} from '../actionTypes';
 import {IDepot} from 'constants/interfaces';
 
 export type DepotState = {lastUpdate: number; depots: IDepot[]};
@@ -28,6 +28,16 @@ export default function (
           if (depot.id === depotUpdate.id) return {...depotUpdate};
           return depot;
         }),
+      };
+      return stateUpdate;
+    }
+
+    case ADD_DEPOT: {
+      const depot: IDepot = action.payload;
+      if (!depot) return state;
+      const stateUpdate: DepotState = {
+        lastUpdate: state.lastUpdate,
+        depots: [depot, ...state.depots],
       };
       return stateUpdate;
     }

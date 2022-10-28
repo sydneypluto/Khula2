@@ -31,6 +31,7 @@ export function DepotProductForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
+  readonly?: boolean;
 }) {
   const {isLoading} = props;
 
@@ -118,6 +119,7 @@ export function DepotProductForm(props: {
                         color="primary"
                         checked={value}
                         onChange={(event) => onChange(event.target.checked)}
+                        disabled={props.readonly || props.isLoading}
                       />
                     }
                     label="Active"
@@ -150,7 +152,7 @@ export function DepotProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
                 rules={{
@@ -183,7 +185,7 @@ export function DepotProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
               />
@@ -213,7 +215,7 @@ export function DepotProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
               />
@@ -236,37 +238,41 @@ export function DepotProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
               />
             </Grid>
           </Grid>
-          <div className="btns row" style={{marginTop: '1rem'}}>
-            {props.cancelButtonTitle && (
-              <Button
-                className={'secondary-btn'}
-                variant="outlined"
-                disabled={props.isLoading}
-                onClick={props.onCancel}
-              >
-                {props.cancelButtonTitle}
-              </Button>
-            )}
-            <Button
-              className={'primary-btn'}
-              type="submit"
-              variant="outlined"
-              color="primary"
-              disabled={props.isLoading}
-            >
-              {props.isLoading ? (
-                <CircularProgress color={'primary'} size={24} thickness={6} />
-              ) : (
-                props.submitButtonTitle
+          {!props.readonly && (
+            <div className="btns row" style={{marginTop: '1rem'}}>
+              {props.cancelButtonTitle && (
+                <Button
+                  className={'secondary-btn'}
+                  variant="outlined"
+                  disabled={props.isLoading}
+                  onClick={props.onCancel}
+                  disableElevation
+                >
+                  {props.cancelButtonTitle}
+                </Button>
               )}
-            </Button>
-          </div>
+              <Button
+                className={'primary-btn'}
+                type="submit"
+                variant="outlined"
+                color="primary"
+                disabled={props.isLoading}
+                disableElevation
+              >
+                {props.isLoading ? (
+                  <CircularProgress color={'primary'} size={24} thickness={6} />
+                ) : (
+                  props.submitButtonTitle
+                )}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </div>

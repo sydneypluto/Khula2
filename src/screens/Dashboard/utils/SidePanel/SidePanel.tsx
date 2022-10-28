@@ -20,6 +20,7 @@ import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team
 import {ProductState} from 'appredux/reducers/reducer-products';
 import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/PromoteProduct';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 
 type SidePanelProps = {
   children?: any;
@@ -70,6 +71,10 @@ const SidePanel = (props: SidePanelProps) => {
         const teamMember = sidePanelData as ISupplierUserProfile;
         return `${teamMember.name} ${teamMember.surname}`;
       }
+      case ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS: {
+        const teamMember = sidePanelData as ISupplierUserProfile;
+        return `${teamMember.name} ${teamMember.surname} Permissions`;
+      }
       case ESidePanelView.REMOVE_TEAM_MEMBER: {
         const teamMember = sidePanelData as ISupplierUserProfile;
         return `Remove ${teamMember.name} ${teamMember.surname}`;
@@ -110,6 +115,13 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateTeamMember
             loggedInUser={props.user}
             user={sidePanelData}
+          />
+        );
+      case ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS:
+        return (
+          <EditTeamMemberPermissions
+            loggedInUser={props.user}
+            supplierId={sidePanelData?.id}
           />
         );
       case ESidePanelView.REMOVE_TEAM_MEMBER:

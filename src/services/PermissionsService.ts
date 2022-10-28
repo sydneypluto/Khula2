@@ -1,71 +1,83 @@
 import {
-  ISupplierUserPermissions,
+  ISupplierCompanyPermissions,
   ISupplierUserProfile,
 } from 'constants/interfaces';
+import {SupplierUserPermissions} from 'constants/index';
 
 export class PermissionsService {
-  private readonly permissions?: ISupplierUserPermissions;
+  private readonly userPermissions: Set<string>;
+  private readonly companyPermissions?: ISupplierCompanyPermissions;
 
   constructor(user: ISupplierUserProfile) {
-    this.permissions = user.permissions;
+    this.userPermissions = new Set(
+      user?.permissions?.map((permission) => permission.name),
+    );
+    this.companyPermissions = user?.companyPermissions;
+  }
+
+  hasPermission(permission: SupplierUserPermissions) {
+    return this.userPermissions.has(permission);
   }
 
   shouldShowAnalytics() {
-    if (!this.permissions) return false;
+    if (!this.companyPermissions) return false;
     return (
-      this.permissions.manageDepotQuotes ||
-      this.permissions.manageCompanyQuotes ||
-      this.permissions.manageAllQuotes ||
-      this.permissions.manageDepotOrders ||
-      this.permissions.manageCompanyOrders ||
-      this.permissions.manageAllOrders
+      (this.companyPermissions.quotes &&
+        this.userPermissions.has(SupplierUserPermissions.QUOTE_READ)) ||
+      (this.companyPermissions.orders &&
+        this.userPermissions.has(SupplierUserPermissions.ORDER_READ))
     );
   }
 
   shouldShowProducts() {
-    if (!this.permissions) return false;
+    if (!this.companyPermissions) return false;
     return (
-      this.permissions.manageCompanyProducts ||
-      this.permissions.manageAllProducts
+      this.companyPermissions.products &&
+      this.userPermissions.has(SupplierUserPermissions.PRODUCT_READ)
     );
   }
 
   shouldShowCustomers() {
-    if (!this.permissions) return false;
+    if (!this.companyPermissions) return false;
     return (
-      this.permissions.manageDepotCustomers ||
-      this.permissions.manageCompanyCustomers ||
-      this.permissions.manageAllCustomers
+      this.companyPermissions.customers &&
+      this.userPermissions.has(SupplierUserPermissions.CUSTOMER_READ)
     );
   }
 
   shouldShowQuotes() {
-    if (!this.permissions) return false;
+    if (!this.companyPermissions) return false;
     return (
-      this.permissions.manageDepotQuotes ||
-      this.permissions.manageCompanyQuotes ||
-      this.permissions.manageAllQuotes
+      this.companyPermissions.quotes &&
+      this.userPermissions.has(SupplierUserPermissions.QUOTE_READ)
     );
   }
 
   shouldShowOrders() {
-    if (!this.permissions) return false;
+    if (!this.companyPermissions) return false;
     return (
-      this.permissions.manageDepotOrders ||
-      this.permissions.manageCompanyOrders ||
-      this.permissions.manageAllOrders
+      this.companyPermissions.orders &&
+      this.userPermissions.has(SupplierUserPermissions.ORDER_READ)
     );
   }
 
   shouldShowCompany() {
-    if (!this.permissions) return false;
-    return (
-      this.permissions.manageCompany || this.permissions.manageAllCompanies
-    );
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.COMPANY_READ);
+  }
+
+  shouldShowDepots() {
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.DEPOT_READ);
+  }
+
+  shouldShowTeam() {
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.TEAM_READ);
   }
 
   shouldShowOnboard() {
-    if (!this.permissions) return false;
-    return this.permissions.onboardSuppliers;
+    if (!this.companyPermissions) return false;
+    return this.userPermissions.has(SupplierUserPermissions.COMPANY_ONBOARD);
   }
 }
