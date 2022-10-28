@@ -21,6 +21,9 @@ import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDeta
 import {Route} from 'react-router-dom';
 import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
 import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/CustomerFormsCard';
+import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function CustomerDetail(props: {
   myUser: ISupplierUserProfile;
@@ -38,6 +41,7 @@ export function CustomerDetail(props: {
   const [messages, setMessages] = useState<ISupportMessage[]>([]);
   const [isLoadingForms, setIsLoadingForms] = useState<boolean>(false);
   const [forms, setForms] = useState<ICompletedSupportForm[]>([]);
+  const {newCustomerMessage} = useSocketEvents();
 
   const customerFullName = customer?.farmer
     ? customer.farmer.name + ' ' + customer.farmer.surname
@@ -72,6 +76,7 @@ export function CustomerDetail(props: {
     setIsRefreshingMessages(true);
     getMessages();
   };
+
   const getMessages = () => {
     apiGetSupportMessages(myUser.userId, customerUserId)
       .then(setMessages)
@@ -139,6 +144,17 @@ export function CustomerDetail(props: {
     loadForms(customer.farmer.id.toString());
   }, [customer, loadForms]);
 
+  useEffect(() => {
+    if (newCustomerMessage?.sender.id == customerUserId) {
+      refreshMessages(customerUserId);
+    }
+  }, [newCustomerMessage]);
+
+  const permissions = new PermissionsService(props.myUser);
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.CUSTOMER_CHAT_READ,
+  );
+
   return (
     <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
@@ -185,19 +201,21 @@ export function CustomerDetail(props: {
           </Paper>
         </Grid>
         <Grid item xs={7} className="grid-column">
-          <CustomerChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myUser={myUser}
-            customer={customer}
-            messages={messages}
-            onMessageSend={(text) =>
-              handleTextMessageSend(customerUserId, text)
-            }
-            onImageSend={(image) =>
-              handleImageMessageSend(customerUserId, image)
-            }
-          />
+          {canReadChat && (
+            <CustomerChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myUser={myUser}
+              customer={customer}
+              messages={messages}
+              onMessageSend={(text) =>
+                handleTextMessageSend(customerUserId, text)
+              }
+              onImageSend={(image) =>
+                handleImageMessageSend(customerUserId, image)
+              }
+            />
+          )}
         </Grid>
       </Grid>
     </div>

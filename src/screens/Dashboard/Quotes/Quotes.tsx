@@ -31,6 +31,8 @@ import {connect} from 'react-redux';
 import {QuoteState} from 'appredux/reducers/reducer-quotes';
 import moment from 'moment';
 import {reduxSetQuotes} from 'appredux/actions';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 type QuotesProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -110,6 +112,11 @@ class Quotes extends React.Component<QuotesProps> {
 
     const isAdmin = this.props.user.isAdmin;
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWrite = permissions.hasPermission(
+      SupplierUserPermissions.QUOTE_WRITE,
+    );
+
     return (
       <div className="table-screen quotes-container">
         <Typography variant="h5" className="page-title">
@@ -119,16 +126,18 @@ class Quotes extends React.Component<QuotesProps> {
           render={({history}) => (
             <div className="quotes-section">
               <Box className="actions-row">
-                <Button
-                  variant="outlined"
-                  startIcon={<AddIcon />}
-                  onClick={() => this.openCreateQuote()}
-                  size="small"
-                  className="teams-btn"
-                  color={'primary'}
-                >
-                  New Quote
-                </Button>
+                {canWrite && (
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={() => this.openCreateQuote()}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    New Quote
+                  </Button>
+                )}
                 <div style={{flex: 1}} />
                 <ButtonGroup variant="text">
                   {[20, 50, undefined].map((size, index) => (

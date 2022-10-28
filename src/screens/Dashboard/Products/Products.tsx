@@ -1,9 +1,11 @@
 import React from 'react';
 import {
+  apiCancelProductPromotion,
+  apiGetDepots,
+  apiGetInputProduct,
   apiGetInputProducts,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
-  apiGetDepots,
 } from 'constants/Api';
 import {connect} from 'react-redux';
 import {
@@ -13,7 +15,14 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
-import {Box, Button, Snackbar, TextField, Typography} from '@material-ui/core';
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Snackbar,
+  TextField,
+  Typography,
+} from '@material-ui/core';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
 import DialogContent from '@material-ui/core/DialogContent';
@@ -32,20 +41,22 @@ import {
   productTableFilters,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
-import {ESidePanelView} from 'constants/index';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
-  raTOGGLESIDEPANEL,
+  reduxToggleSidePanel,
   reduxSetDepots,
   reduxSetProductDepotInfos,
   reduxSetProducts,
   reduxSetSubSubCategories,
+  reduxUpdateProduct,
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
 import {DepotState} from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -64,12 +75,16 @@ class Products extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     productToRemove?: IFarmInputProduct;
+    promotionProductToRemove?: IFarmInputProduct;
+    isLoadingPromotionCancel: boolean;
     selectedDepotIds: string[];
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     productToRemove: undefined,
+    promotionProductToRemove: undefined,
+    isLoadingPromotionCancel: false,
     selectedDepotIds: [],
   };
 
@@ -169,7 +184,7 @@ class Products extends React.Component<ProductsProps> {
       panelType: ESidePanelView.ADD_PRODUCT,
       data: {},
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   editProduct(product: IFarmInputProduct) {
@@ -181,7 +196,39 @@ class Products extends React.Component<ProductsProps> {
       panelType: ESidePanelView.EDIT_PRODUCT,
       data: productSidePanelData,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
+  }
+
+  promoteProduct(product: IFarmInputProduct) {
+    const type = {
+      panelType: ESidePanelView.PROMOTE_PRODUCT,
+      data: product,
+    };
+    reduxToggleSidePanel(true, type, false);
+  }
+
+  cancelPromotion(product: IFarmInputProduct) {
+    this.setState({promotionProductToRemove: product});
+  }
+
+  confirmCancelPromotion(product: IFarmInputProduct) {
+    const depotIds = this.props.depotState.depots.map((depot) => depot.id);
+    this.setState({isLoadingPromotionCancel: true});
+    apiCancelProductPromotion([product.id], depotIds)
+      .then(() => apiGetInputProduct(product.id.toString()))
+      .then((productUpdate) => reduxUpdateProduct(productUpdate))
+      .catch((err) => {
+        alert(
+          'Unable to cancel promotion at the moment. Please try again later.',
+        );
+        console.error('Failed to cancel product promotion', err);
+      })
+      .finally(() => {
+        this.setState({
+          promotionProductToRemove: undefined,
+          isLoadingPromotionCancel: false,
+        });
+      });
   }
 
   removeProduct(product: IFarmInputProduct) {
@@ -275,6 +322,8 @@ class Products extends React.Component<ProductsProps> {
       isRefreshing,
       showRefreshedSnackbar,
       productToRemove,
+      promotionProductToRemove,
+      isLoadingPromotionCancel,
       selectedDepotIds,
     } = this.state;
 
@@ -282,9 +331,20 @@ class Products extends React.Component<ProductsProps> {
       // @ts-ignore
       products.find((product) => product.id == row.id);
 
+    const permissions = new PermissionsService(this.props.user);
+    const canWriteProducts = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_WRITE,
+    );
+    const canPromote = permissions.hasPermission(
+      SupplierUserPermissions.PRODUCT_PROMOTE,
+    );
+    const canReadDepotProducts = permissions.hasPermission(
+      SupplierUserPermissions.DEPOT_PRODUCT_READ,
+    );
+
     const headers: HeaderConfig[] = selectedDepotIds?.length
       ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
-      : defaultProductTableHeaders;
+      : defaultProductTableHeaders({canPromote});
 
     return (
       <div className="table-screen products-container">
@@ -292,43 +352,50 @@ class Products extends React.Component<ProductsProps> {
           Products
         </Typography>
         <Box className="actions-row">
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            onClick={() => this.addProduct()}
-            size="small"
-            color={'primary'}
-          >
-            Add Product
-          </Button>
-          {isLoading && (
-            <Skeleton
-              width={240}
-              height={40}
-              variant={'rect'}
-              style={{borderRadius: 8, marginLeft: '0.5rem'}}
-            />
-          )}
-          {!isLoading && (
-            <Autocomplete
-              className="depot-select"
-              multiple
-              options={depots}
-              getOptionLabel={(depot: IDepot) => depot.name}
-              filterSelectedOptions
+          {canWriteProducts && (
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => this.addProduct()}
               size="small"
-              renderInput={(params) => (
-                <TextField
-                  size="medium"
-                  {...params}
-                  variant="outlined"
-                  label="Depots"
+              color={'primary'}
+              style={{marginRight: '0.5rem'}}
+            >
+              Add Product
+            </Button>
+          )}
+          {canReadDepotProducts && (
+            <>
+              {isLoading && (
+                <Skeleton
+                  width={240}
+                  height={40}
+                  variant={'rect'}
+                  style={{borderRadius: 8, marginLeft: '0.5rem'}}
                 />
               )}
-              onChange={(event, selectedDepots: IDepot[]) => {
-                this.handleSelectedDepotsChange(selectedDepots);
-              }}
-            />
+              {!isLoading && (
+                <Autocomplete
+                  className="depot-select"
+                  multiple
+                  options={depots}
+                  getOptionLabel={(depot: IDepot) => depot.name}
+                  filterSelectedOptions
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField
+                      size="medium"
+                      {...params}
+                      variant="outlined"
+                      label="Depots"
+                    />
+                  )}
+                  onChange={(event, selectedDepots: IDepot[]) => {
+                    this.handleSelectedDepotsChange(selectedDepots);
+                  }}
+                />
+              )}
+            </>
           )}
         </Box>
         <div className="products-section">
@@ -338,6 +405,9 @@ class Products extends React.Component<ProductsProps> {
               this.getFilteredProducts(products || [], productDepotInfo),
               subSubCategories,
               (product) => this.editProduct(product),
+              (product) => this.promoteProduct(product),
+              (product) => this.cancelPromotion(product),
+              canWriteProducts,
             )}
             defaultActiveFilters={getDefaultFilters({
               showProductViewFilter: !!selectedDepotIds?.length,
@@ -373,6 +443,17 @@ class Products extends React.Component<ProductsProps> {
             onConfirm={() => this.confirmRemoveProduct(productToRemove!)}
             onCancel={() => this.setState({productToRemove: undefined})}
           />
+          <CancelPromotionDialog
+            open={!!promotionProductToRemove}
+            product={promotionProductToRemove}
+            isLoading={isLoadingPromotionCancel}
+            onConfirm={() =>
+              this.confirmCancelPromotion(promotionProductToRemove!)
+            }
+            onCancel={() =>
+              this.setState({promotionProductToRemove: undefined})
+            }
+          />
         </div>
       </div>
     );
@@ -398,6 +479,39 @@ function RemoveProductDialog(props: {
         <Button onClick={props.onCancel}>Cancel</Button>
         <Button onClick={props.onConfirm} className="warning-button" autoFocus>
           Remove
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+function CancelPromotionDialog(props: {
+  open: boolean;
+  product?: IFarmInputProduct;
+  isLoading: boolean;
+  onConfirm: () => any;
+  onCancel: () => any;
+}) {
+  return (
+    <Dialog open={props.open} onClose={props.onCancel}>
+      <DialogTitle>Confirm Cancel Promotion</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to cancel the promotion for{' '}
+          {props.product?.name}? You will not be able to undo.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={props.onCancel}>Cancel</Button>
+        <Button
+          onClick={props.onConfirm}
+          className="warning-button"
+          disabled={props.isLoading}
+        >
+          {props.isLoading && (
+            <CircularProgress size={20} thickness={6} color={'inherit'} />
+          )}
+          {!props.isLoading && 'Remove'}
         </Button>
       </DialogActions>
     </Dialog>

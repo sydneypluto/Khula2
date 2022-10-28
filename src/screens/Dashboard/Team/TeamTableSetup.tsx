@@ -4,6 +4,7 @@ import React from 'react';
 import {Avatar, Box, IconButton, Tooltip} from '@material-ui/core';
 import EditIcon from '@material-ui/icons/Edit';
 import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+import LockIcon from '@material-ui/icons/Lock';
 
 export const teamTableHeaders = (showDepotName: boolean): HeaderConfig[] => [
   {
@@ -60,6 +61,7 @@ export const teamTableHeaders = (showDepotName: boolean): HeaderConfig[] => [
 export const teamTableRows = (
   team: ISupplierUserProfile[],
   onEdit: (teamMember: ISupplierUserProfile) => any,
+  onEditPermissions: (teamMember: ISupplierUserProfile) => any,
   onRemove: (teamMember: ISupplierUserProfile) => any,
 ): Row[] =>
   team.map((teamMember) => ({
@@ -69,12 +71,17 @@ export const teamTableRows = (
     actions: (
       <TeamMemberRowIcons
         onEdit={() => onEdit(teamMember)}
+        onEditPermissions={() => onEditPermissions(teamMember)}
         onRemove={() => onRemove(teamMember)}
       />
     ),
   }));
 
-function TeamMemberRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
+function TeamMemberRowIcons(props: {
+  onEdit: () => any;
+  onEditPermissions: () => any;
+  onRemove: () => any;
+}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit Team Member" aria-label="edit team member">
@@ -86,12 +93,22 @@ function TeamMemberRowIcons(props: {onEdit: () => any; onRemove: () => any}) {
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
+      <Tooltip title="Edit Permissions" aria-label="edit permissions">
+        <IconButton
+          aria-label="edit permissions"
+          size="small"
+          onClick={props.onEditPermissions}
+          style={{marginLeft: 8}}
+        >
+          <LockIcon fontSize="inherit" />
+        </IconButton>
+      </Tooltip>
       <Tooltip title="Remove team member" aria-label="remove team member">
         <IconButton
           aria-label="remove team member"
           size="small"
           onClick={props.onRemove}
-          style={{color: 'red', marginLeft: 10}}
+          style={{color: 'red', marginLeft: 8}}
         >
           <DeleteOutlineIcon fontSize="inherit" />
         </IconButton>

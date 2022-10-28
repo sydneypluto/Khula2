@@ -30,6 +30,7 @@ export function OrderProducts(props: {
   invoice?: IFarmInputInvoice;
   allInputProducts: IFarmInputProduct[];
   onOrderUpdate: (updatedOrders: IFarmInputOrder[]) => any;
+  readonly?: boolean;
 }) {
   if (props.isLoading)
     return <Skeleton variant="rect" height={300} style={{borderRadius: 8}} />;
@@ -39,6 +40,7 @@ export function OrderProducts(props: {
       invoice={props.invoice}
       allInputProducts={props.allInputProducts}
       onEdit={(order) => props.onOrderUpdate([order])}
+      readonly={props.readonly}
     />
   );
 }
@@ -47,6 +49,7 @@ function OrderProductsTable(props: {
   invoice: IFarmInputInvoice;
   allInputProducts: IFarmInputProduct[];
   onEdit: (order: IFarmInputOrder) => any;
+  readonly?: boolean;
 }) {
   const copyOfOrders = props.invoice.orders.map((order) => ({...order}));
   const [orders, setOrders] = useState(copyOfOrders);
@@ -199,7 +202,7 @@ function OrderProductsTable(props: {
                   </Typography>
                 </TableCell>
                 <TableCell align="right">
-                  {editIndex !== index && (
+                  {!props.readonly && editIndex !== index && (
                     <Tooltip title="Edit" aria-label="edit">
                       <IconButton
                         aria-label="edit"

@@ -7,6 +7,7 @@ import subSubCategories from './reducer-sub-sub-categories';
 import depots from './reducer-depots';
 import quotes from './reducer-quotes';
 import invoices from './reducer-invoices';
+import notifications from './reducer-notifications';
 
 export default combineReducers({
   user,
@@ -17,4 +18,5 @@ export default combineReducers({
   depots,
   quotes,
   invoices,
+  notifications,
 });

@@ -10,7 +10,7 @@ import {FirebaseAppProvider, useAnalytics} from 'reactfire';
 import {FIREBASE_CONFIG} from 'constants/index';
 import firebase from 'firebase';
 import {useLocation} from 'react-router';
-import SocketProvider from './appsockets';
+import SocketEventProvider from 'appsockets/SocketEventProvider';
 import {PersistGate} from 'redux-persist/integration/react';
 import {AppLoader} from './AppLoader';
 
@@ -18,7 +18,7 @@ firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
 
 ReactDOM.render(
-  <SocketProvider>
+  <SocketEventProvider>
     <Provider store={STORE}>
       <PersistGate loading={<AppLoader />} persistor={PERSISTOR}>
         <FirebaseAppProvider firebaseConfig={FIREBASE_CONFIG}>
@@ -29,7 +29,7 @@ ReactDOM.render(
         </FirebaseAppProvider>
       </PersistGate>
     </Provider>
-  </SocketProvider>,
+  </SocketEventProvider>,
   document.getElementById('root'),
 );
 

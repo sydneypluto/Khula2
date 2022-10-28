@@ -1,4 +1,4 @@
-import {SET_PRODUCTS, UPDATE_PRODUCT} from '../actionTypes';
+import {ADD_PRODUCT, SET_PRODUCTS, UPDATE_PRODUCT} from '../actionTypes';
 import {IFarmInputProduct} from 'constants/interfaces';
 
 export type ProductState = {lastUpdate: number; products: IFarmInputProduct[]};
@@ -28,6 +28,16 @@ export default function (
           if (product.id === productUpdate.id) return {...productUpdate};
           return product;
         }),
+      };
+      return stateUpdate;
+    }
+
+    case ADD_PRODUCT: {
+      const product: IFarmInputProduct = action.payload;
+      if (!product) return state;
+      const stateUpdate: ProductState = {
+        lastUpdate: state.lastUpdate,
+        products: [...state.products, product],
       };
       return stateUpdate;
     }

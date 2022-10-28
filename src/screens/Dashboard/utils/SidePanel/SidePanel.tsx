@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {connect} from 'react-redux';
 import {ESidePanelView} from 'constants/index';
 import {
@@ -18,12 +18,16 @@ import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/Ad
 import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
 import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
 import {ProductState} from 'appredux/reducers/reducer-products';
+import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/PromoteProduct';
+import {DepotState} from 'appredux/reducers/reducer-depots';
+import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 
 type SidePanelProps = {
   children?: any;
   sidepanel?: ISidePanel;
   user: ISupplierUserProfile;
   productState: ProductState;
+  depotState: DepotState;
 };
 
 export type ProductSidePanelData = {
@@ -37,7 +41,7 @@ const SidePanel = (props: SidePanelProps) => {
     props.sidepanel,
   );
 
-  const closePanel = () => raTOGGLESIDEPANEL(false, null);
+  const closePanel = () => reduxToggleSidePanel(false, null);
 
   useEffect(() => {
     setSidepanel(props.sidepanel);
@@ -67,6 +71,10 @@ const SidePanel = (props: SidePanelProps) => {
         const teamMember = sidePanelData as ISupplierUserProfile;
         return `${teamMember.name} ${teamMember.surname}`;
       }
+      case ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS: {
+        const teamMember = sidePanelData as ISupplierUserProfile;
+        return `${teamMember.name} ${teamMember.surname} Permissions`;
+      }
       case ESidePanelView.REMOVE_TEAM_MEMBER: {
         const teamMember = sidePanelData as ISupplierUserProfile;
         return `Remove ${teamMember.name} ${teamMember.surname}`;
@@ -87,6 +95,10 @@ const SidePanel = (props: SidePanelProps) => {
         const productData = sidePanelData as ProductSidePanelData;
         return `${productData.product?.name}`;
       }
+      case ESidePanelView.PROMOTE_PRODUCT: {
+        const product = sidePanelData as IFarmInputProduct;
+        return `Promote ${product.name}`;
+      }
       default:
         return null;
     }
@@ -103,6 +115,13 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateTeamMember
             loggedInUser={props.user}
             user={sidePanelData}
+          />
+        );
+      case ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS:
+        return (
+          <EditTeamMemberPermissions
+            loggedInUser={props.user}
+            supplierId={sidePanelData?.id}
           />
         );
       case ESidePanelView.REMOVE_TEAM_MEMBER:
@@ -127,6 +146,15 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
       }
+      case ESidePanelView.PROMOTE_PRODUCT: {
+        return (
+          <PromoteProduct
+            user={props.user}
+            depots={props.depotState.depots}
+            product={sidePanelData}
+          />
+        );
+      }
       default:
         return null;
     }
@@ -135,7 +163,7 @@ const SidePanel = (props: SidePanelProps) => {
   return (
     <div className={`sidepanel-container ${isOpen && 'open'} `}>
       <div
-        onClick={() => raTOGGLESIDEPANEL(false)}
+        onClick={() => reduxToggleSidePanel(false)}
         className={`sidepanel-opacity ${opacityVisible ? 'open' : 'closed'}`}
       />
       <div
@@ -175,6 +203,7 @@ const mapStateToProps = (state: any) => {
     sidepanel: state.sidepanel,
     user: state.user,
     productState: state.products,
+    depotState: state.depots,
   };
 };
 export default connect(mapStateToProps)(SidePanel);

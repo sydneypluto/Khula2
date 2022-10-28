@@ -1,7 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from '@material-ui/core';
 import {
-  raTOGGLESIDEPANEL,
+  reduxAddProduct,
+  reduxToggleSidePanel,
   reduxUpdateProduct,
   reduxUpdateProductDepotInfo,
 } from 'appredux/actions';
@@ -31,6 +32,8 @@ import {
 import {ProductForm} from 'components/ProductForm/ProductForm';
 import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 import {Skeleton} from '@material-ui/lab';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
@@ -135,6 +138,7 @@ export default function AddOrUpdateProduct(props: {
   };
 
   const onSubmitProduct = (submission: IFarmInputProductInput) => {
+    if (!canWriteProduct) return;
     setIsLoading(true);
     const product: IFarmInputProductInput = {
       ...(submission.id && {id: submission.id}),
@@ -155,10 +159,17 @@ export default function AddOrUpdateProduct(props: {
       mainInputSupplierId: submission.mainInputSupplierId,
       brandSupplierId: submission.brandSupplierId,
       provincialRestrictions: submission.provincialRestrictions,
+      lengthCm: submission.lengthCm,
+      widthCm: submission.widthCm,
+      heightCm: submission.heightCm,
+      weightKg: submission.weightKg,
+      description: submission.description,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
-        reduxUpdateProduct(productUpdate);
+        isAdding
+          ? reduxAddProduct(productUpdate)
+          : reduxUpdateProduct(productUpdate);
         setHasSuccessfullyUpdated(true);
       })
       .catch((err) => {
@@ -184,6 +195,14 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => setIsLoading(false));
   };
 
+  const permissions = new PermissionsService(props.user);
+  const canWriteProduct = permissions.hasPermission(
+    SupplierUserPermissions.PRODUCT_WRITE,
+  );
+  const canWriteDepotProduct = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_PRODUCT_WRITE,
+  );
+
   if (hasSuccessfullyUpdated) {
     return (
       <Route
@@ -206,7 +225,7 @@ export default function AddOrUpdateProduct(props: {
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => raTOGGLESIDEPANEL(false, null)}
+                onClick={() => reduxToggleSidePanel(false, null)}
               >
                 View Products
               </Button>
@@ -238,7 +257,8 @@ export default function AddOrUpdateProduct(props: {
         submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
         onSubmit={onSubmitProductDepotInfo}
         cancelButtonTitle={'Cancel'}
-        onCancel={() => raTOGGLESIDEPANEL(false)}
+        onCancel={() => reduxToggleSidePanel(false)}
+        readonly={!canWriteDepotProduct}
       />
     );
 
@@ -255,7 +275,8 @@ export default function AddOrUpdateProduct(props: {
       submitButtonTitle={props.product ? 'Update' : 'Add'}
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
-      onCancel={() => raTOGGLESIDEPANEL(false)}
+      onCancel={() => reduxToggleSidePanel(false)}
+      readonly={!canWriteProduct}
     />
   );
 }

@@ -44,6 +44,7 @@ export function ProductForm(props: {
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
+  readonly?: boolean;
 }) {
   const {
     isLoading,
@@ -90,6 +91,7 @@ export function ProductForm(props: {
   };
 
   const uploadLabel = (event: any) => {
+    if (props.readonly) return;
     const labelDoc = event?.target?.files?.[0];
     if (!labelDoc) return;
 
@@ -133,14 +135,17 @@ export function ProductForm(props: {
                   component="label"
                   className="avatar"
                   size="medium"
-                  disabled={isUploadingImage}
+                  disabled={props.readonly || isUploadingImage}
                 >
                   <input
                     type="file"
                     accept="image/*"
                     hidden
                     onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
+                      const uploadImageFunc = uploadImage(event);
+                      if (uploadImageFunc) {
+                        uploadImageFunc.then(onChange);
+                      }
                     }}
                   />
                   <div className="avatar-container">
@@ -158,28 +163,28 @@ export function ProductForm(props: {
                 </IconButton>
               )}
             />
-            <Controller
-              name="image"
-              control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
-                <Button
-                  component="label"
-                  disabled={isUploadingImage}
-                  size="small"
-                  fullWidth
-                >
-                  <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(event) => {
-                      uploadImage(event)?.then(onChange);
-                    }}
-                  />
-                  Upload Image
-                </Button>
-              )}
-            />
+            {!props.readonly && (
+              <Controller
+                name="image"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Button
+                    component="label"
+                    disabled={isUploadingImage}
+                    size="small"
+                    fullWidth
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(event) => uploadImage(event)?.then(onChange)}
+                    />
+                    Upload Image
+                  </Button>
+                )}
+              />
+            )}
           </Box>
           <Grid container spacing={2} className="form-section">
             <Grid item xs={12} style={{marginTop: '-0.5rem'}}>
@@ -193,6 +198,7 @@ export function ProductForm(props: {
                         color="primary"
                         checked={value}
                         onChange={(event) => onChange(event.target.checked)}
+                        disabled={props.readonly || props.isLoading}
                       />
                     }
                     label="Active"
@@ -221,7 +227,7 @@ export function ProductForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
                 rules={{
@@ -243,7 +249,7 @@ export function ProductForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
               />
@@ -262,7 +268,7 @@ export function ProductForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
                 rules={{
@@ -274,7 +280,34 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Price
+                Description
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="description"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input--multiline"
+                    label="Description"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Retail Price
               </Typography>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
@@ -295,7 +328,7 @@ export function ProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
                 rules={{
@@ -323,6 +356,7 @@ export function ProductForm(props: {
                       multiple
                       value={findProvincesByIds(value)}
                       options={provinces}
+                      disabled={props.readonly || isLoading}
                       getOptionLabel={(province: IProvince) => province.name}
                       renderTags={(value: IProvince[], getTagProps) =>
                         value.map((province: IProvince, index: number) => (
@@ -353,7 +387,7 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Variant
+                Dimensions
               </Typography>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
@@ -373,7 +407,7 @@ export function ProductForm(props: {
                     }
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
                 rules={{
@@ -392,7 +426,7 @@ export function ProductForm(props: {
                     freeSolo
                     autoSelect
                     options={DEFAULT_MEASUREMENTS}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                     getOptionLabel={(measurement: string) => measurement}
                     size="small"
                     value={value}
@@ -401,7 +435,7 @@ export function ProductForm(props: {
                       <TextField
                         {...params}
                         className="input"
-                        label="Measurement"
+                        label="Unit"
                         variant="outlined"
                         fullWidth
                         error={!!error}
@@ -415,6 +449,94 @@ export function ProductForm(props: {
                 rules={{
                   required: 'Measurement required',
                 }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="lengthCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Length (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="widthCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Width (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="heightCm"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Height (cm)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="weightKg"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Weight (kg)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(value) =>
+                      onChange(parseFloat(value.target.value))
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
               />
             </Grid>
           </Grid>
@@ -438,7 +560,7 @@ export function ProductForm(props: {
                     onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
-                    disabled={isLoading}
+                    disabled={props.readonly || isLoading}
                   />
                 )}
               />
@@ -455,7 +577,7 @@ export function ProductForm(props: {
                     <Autocomplete
                       id="categories"
                       options={subSubCategories || []}
-                      disabled={isLoading}
+                      disabled={props.readonly || isLoading}
                       getOptionLabel={(
                         category: IFarmInputProductSubSubCategory,
                       ) => category.name}
@@ -481,7 +603,9 @@ export function ProductForm(props: {
                           fullWidth
                           error={!!error}
                           helperText={error ? error.message : null}
-                          disabled={isLoadingCategories || isLoading}
+                          disabled={
+                            props.readonly || isLoadingCategories || isLoading
+                          }
                           size="medium"
                         />
                       )}
@@ -522,7 +646,7 @@ export function ProductForm(props: {
                           )}
                           <InputAdornment position="end">
                             <IconButton
-                              disabled={isUploadingLabel}
+                              disabled={props.readonly || isUploadingLabel}
                               title="Upload Label Document"
                               size="small"
                               component="label" // important for input upload to work
@@ -531,9 +655,9 @@ export function ProductForm(props: {
                                 type="file"
                                 accept="application/pdf"
                                 hidden
-                                onChange={(event) => {
-                                  uploadLabel(event)?.then(onChange);
-                                }}
+                                onChange={(event) =>
+                                  uploadLabel(event)?.then(onChange)
+                                }
                               />
                               {isUploadingLabel ? (
                                 <CircularProgress
@@ -555,37 +679,45 @@ export function ProductForm(props: {
               />
             </Grid>
           </Grid>
-          <Grid container spacing={2} style={{marginTop: '1rem'}}>
-            <Grid item xs={12} sm={6}>
-              {props.cancelButtonTitle && (
+          {!props.readonly && (
+            <Grid container spacing={2} style={{marginTop: '1rem'}}>
+              <Grid item xs={12} sm={6}>
+                {props.cancelButtonTitle && (
+                  <Button
+                    className={'secondary-btn'}
+                    variant="contained"
+                    fullWidth
+                    disableElevation
+                    disabled={props.isLoading || props.isLoadingCategories}
+                    onClick={props.onCancel}
+                  >
+                    {props.cancelButtonTitle}
+                  </Button>
+                )}
+              </Grid>
+              <Grid item xs={12} sm={6}>
                 <Button
-                  className={'secondary-btn'}
+                  className={'primary-btn'}
+                  type="submit"
                   variant="contained"
                   fullWidth
+                  disableElevation
+                  color="primary"
                   disabled={props.isLoading || props.isLoadingCategories}
-                  onClick={props.onCancel}
                 >
-                  {props.cancelButtonTitle}
+                  {props.isLoading ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={24}
+                      thickness={6}
+                    />
+                  ) : (
+                    props.submitButtonTitle
+                  )}
                 </Button>
-              )}
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Button
-                className={'primary-btn'}
-                type="submit"
-                variant="contained"
-                fullWidth
-                color="primary"
-                disabled={props.isLoading || props.isLoadingCategories}
-              >
-                {props.isLoading ? (
-                  <CircularProgress color={'primary'} size={24} thickness={6} />
-                ) : (
-                  props.submitButtonTitle
-                )}
-              </Button>
-            </Grid>
-          </Grid>
+          )}
         </form>
       </div>
     </div>

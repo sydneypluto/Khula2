@@ -1,11 +1,17 @@
 import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
-import {raTOGGLESIDEPANEL, reduxUpdateDepot} from 'appredux/actions';
+import {
+  reduxAddDepot,
+  reduxToggleSidePanel,
+  reduxUpdateDepot,
+} from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {apiDepotSave} from 'constants/Api';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateDepot(props: {
   user: ISupplierUserProfile;
@@ -21,10 +27,11 @@ export default function AddOrUpdateDepot(props: {
   const isAdding = !props.depot;
 
   const handleSubmit = (depot: IDepot) => {
+    if (!canWrite) return;
     setIsLoading(true);
     apiDepotSave(depot)
       .then((depotUpdate) => {
-        reduxUpdateDepot(depotUpdate);
+        isAdding ? reduxAddDepot(depotUpdate) : reduxUpdateDepot(depotUpdate);
         setHasSuccessfullyCreatedDepot(true);
       })
       .catch((err) => {
@@ -37,8 +44,13 @@ export default function AddOrUpdateDepot(props: {
   };
 
   const handleCancel = () => {
-    raTOGGLESIDEPANEL(false, null);
+    reduxToggleSidePanel(false, null);
   };
+
+  const permissions = new PermissionsService(props.user);
+  const canWrite = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_WRITE,
+  );
 
   if (hasSuccessfullyCreatedDepot) {
     return (
@@ -77,7 +89,7 @@ export default function AddOrUpdateDepot(props: {
                 color="primary"
                 disabled={isLoading}
                 onClick={() => {
-                  raTOGGLESIDEPANEL(false, null);
+                  reduxToggleSidePanel(false, null);
                 }}
               >
                 View Depots
@@ -98,6 +110,7 @@ export default function AddOrUpdateDepot(props: {
       onSubmit={handleSubmit}
       cancelButtonTitle={'Cancel'}
       onCancel={handleCancel}
+      readonly={!canWrite}
     />
   );
 }

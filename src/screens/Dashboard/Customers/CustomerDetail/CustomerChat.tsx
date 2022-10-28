@@ -18,6 +18,8 @@ import Toolbar from '@material-ui/core/Toolbar';
 import AppBar from '@material-ui/core/AppBar';
 import {Skeleton} from '@material-ui/lab';
 import {TextMessage} from 'screens/Dashboard/Orders/OrderChat/TextMessage';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function CustomerChat(props: {
   isLoading: boolean;
@@ -41,6 +43,7 @@ export function CustomerChat(props: {
   const [bottomOfMessagesRef, setBottomOfMessagesRef] = useState<any>();
 
   const sendMessage = () => {
+    if (!canWrite) return;
     const trimmedMessage = messageText.trim();
     if (!trimmedMessage) return;
     onMessageSend(trimmedMessage);
@@ -54,6 +57,7 @@ export function CustomerChat(props: {
   };
 
   const handleImageUpload = (event: any) => {
+    if (!canWrite) return;
     const file = event?.target?.files?.[0];
     if (!file) return;
     onImageSend(file);
@@ -70,6 +74,11 @@ export function CustomerChat(props: {
     if (a.date > b.date) return 1;
     return 0;
   };
+
+  const permissions = new PermissionsService(props.myUser);
+  const canWrite = permissions.hasPermission(
+    SupplierUserPermissions.CUSTOMER_CHAT_WRITE,
+  );
 
   return (
     <Box className="order-chat-container-2">
@@ -131,11 +140,13 @@ export function CustomerChat(props: {
               // send message when you press enter
               e.keyCode === 13 && sendMessage();
             }}
+            disabled={!canWrite}
           />
           <IconButton
             component="label"
             className="photo-upload-button"
             size="small"
+            disabled={!canWrite}
           >
             <input
               type="file"
@@ -152,6 +163,7 @@ export function CustomerChat(props: {
               className="send-button"
               size="small"
               onClick={sendMessage}
+              disabled={!canWrite}
             >
               <SendIcon />
             </IconButton>

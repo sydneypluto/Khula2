@@ -34,6 +34,7 @@ import {
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
   apiDownloadQuote,
+  apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
@@ -49,12 +50,16 @@ import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProd
 import {NavigationService} from 'services/index';
 import LocalShippingIcon from '@material-ui/icons/LocalShipping';
 import {
+  reduxAddInvoice,
   reduxRemoveQuote,
   reduxSetProducts,
   reduxUpdateQuote,
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
+import {useSocketEvents} from 'appsockets/SocketEventProvider';
+import {PermissionsService} from 'services/PermissionsService';
+import {SupplierUserPermissions} from 'constants/index';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -97,6 +102,7 @@ export function QuoteDetail(props: {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
     false,
   );
+  const {newQuoteMessage} = useSocketEvents();
 
   const loadQuote = useCallback((quoteId: number) => {
     setIsLoadingQuote(true);
@@ -142,6 +148,12 @@ export function QuoteDetail(props: {
   useEffect(() => {
     loadMessages(quoteId);
   }, [quoteId, loadMessages]);
+
+  useEffect(() => {
+    if (newQuoteMessage?.quote.id == quoteId) {
+      refreshMessages(quoteId);
+    }
+  }, [newQuoteMessage]);
 
   const loadAllProducts = useCallback(() => {
     const {user, productState} = props;
@@ -285,6 +297,8 @@ export function QuoteDetail(props: {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
     return apiCheckoutQuote(quote!, isVatExempt)
+      .then((response) => apiGetDepotOrder(response.invoiceId))
+      .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
         alert('Failed to create order. Please try again later');
         console.error('Failed to create order from quote', err);
@@ -306,6 +320,20 @@ export function QuoteDetail(props: {
 
   const activeProducts = props.productState.products.filter(
     (product) => product.isActive,
+  );
+
+  const permissions = new PermissionsService(props.user);
+  const canWriteQuote = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_WRITE,
+  );
+  const canWriteOrder = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_WRITE,
+  );
+  const canReadChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_READ,
+  );
+  const canWriteChat = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_CHAT_WRITE,
   );
 
   return (
@@ -341,39 +369,43 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={handleCopyQuote}
-              aria-label="copy to new quote"
-              style={{marginLeft: 4}}
-            >
-              <LibraryAddIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip
-            title="Create Order From Quote"
-            aria-label="create order from quote"
-          >
-            <IconButton
-              edge="start"
-              color="inherit"
-              onClick={() => {
-                if (!quote || isCreatingOrder) return;
-                setShowCreateOrderConfirmation(true);
-              }}
+          {canWriteQuote && (
+            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleCopyQuote}
+                aria-label="copy to new quote"
+                style={{marginLeft: 4}}
+              >
+                <LibraryAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          {canWriteOrder && (
+            <Tooltip
+              title="Create Order From Quote"
               aria-label="create order from quote"
-              style={{marginLeft: 4}}
             >
-              {isCreatingOrder ? (
-                <CircularProgress color={'inherit'} size={20} thickness={6} />
-              ) : (
-                <LocalShippingIcon />
-              )}
-            </IconButton>
-          </Tooltip>
-          {(user.isAdmin || user.isKhulaAdmin) && (
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => {
+                  if (!quote || isCreatingOrder) return;
+                  setShowCreateOrderConfirmation(true);
+                }}
+                aria-label="create order from quote"
+                style={{marginLeft: 4}}
+              >
+                {isCreatingOrder ? (
+                  <CircularProgress color={'inherit'} size={20} thickness={6} />
+                ) : (
+                  <LocalShippingIcon />
+                )}
+              </IconButton>
+            </Tooltip>
+          )}
+          {canWriteQuote && (
             <Tooltip title="Delete" aria-label="delete">
               <IconButton
                 edge="start"
@@ -429,19 +461,23 @@ export function QuoteDetail(props: {
                 }}
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
+                readonly={!canWriteQuote}
               />
             </Box>
           </Paper>
         </Grid>
         <Grid item xs={5} className="grid-column">
-          <QuoteChat
-            isLoading={isLoadingMessages}
-            isRefreshing={isRefreshingMessages}
-            myProfilePicture={user.pictureUrl}
-            quote={quote}
-            messages={messages}
-            onMessageSend={(text) => handleMessageSend(quoteId, text)}
-          />
+          {canReadChat && (
+            <QuoteChat
+              isLoading={isLoadingMessages}
+              isRefreshing={isRefreshingMessages}
+              myProfilePicture={user.pictureUrl}
+              quote={quote}
+              messages={messages}
+              onMessageSend={(text) => handleMessageSend(quoteId, text)}
+              readonly={canWriteChat}
+            />
+          )}
         </Grid>
       </Grid>
       <Snackbar

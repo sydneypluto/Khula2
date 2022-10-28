@@ -16,7 +16,7 @@ export const depotTableHeaders: HeaderConfig[] = [
     field: 'id',
     title: 'Depot',
     isSortable: true,
-    isSearchable: false,
+    isSearchable: true,
     isRightAligned: true,
   },
   {

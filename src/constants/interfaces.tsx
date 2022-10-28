@@ -93,7 +93,8 @@ export interface ISupplierUserProfile {
   mainSupplier?: IMainSupplier;
   isAdmin: boolean;
   isKhulaAdmin: boolean;
-  permissions: ISupplierUserPermissions;
+  companyPermissions: ISupplierCompanyPermissions;
+  permissions: ISupplierUserPermission[];
   isAECI: boolean;
 }
 
@@ -400,6 +401,12 @@ export interface IFarmInputProduct {
   subCategoryName?: string;
   depotInfo?: IFarmInputProductDepotInfo;
   provincialRestrictions: IProvince[];
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  weightKg?: number;
+  promotedPrice?: number;
+  description: string;
 }
 
 export interface IFarmInputProductDepotInfo {
@@ -445,6 +452,19 @@ export interface IFarmInputProductInput {
   mainInputSupplierId: string | number;
   brandSupplierId: string | number;
   provincialRestrictions: string[];
+  lengthCm?: number;
+  widthCm?: number;
+  heightCm?: number;
+  weightKg?: number;
+  description: string;
+}
+
+export interface IProductPromoteInput {
+  promotionalValue: number;
+  promotionalStartDate: Date;
+  promotionalEndDate: Date;
+  inputProductId: number;
+  depots: number[];
 }
 
 export interface IInputMessage {
@@ -574,27 +594,17 @@ export interface IRegion {
   province: string;
 }
 
-export interface ISupplierUserPermissions {
-  onboardSuppliers: boolean;
-  managePayments: boolean;
+export interface ISupplierCompanyPermissions {
+  products: boolean;
+  customers: boolean;
+  quotes: boolean;
+  orders: boolean;
+}
 
-  manageCompany: boolean;
-  manageAllCompanies: boolean;
-
-  manageCompanyProducts: boolean;
-  manageAllProducts: boolean;
-
-  manageDepotCustomers: boolean;
-  manageCompanyCustomers: boolean;
-  manageAllCustomers: boolean;
-
-  manageDepotQuotes: boolean;
-  manageCompanyQuotes: boolean;
-  manageAllQuotes: boolean;
-
-  manageDepotOrders: boolean;
-  manageCompanyOrders: boolean;
-  manageAllOrders: boolean;
+export interface ISupplierUserPermission {
+  id: number;
+  name: string;
+  description?: string;
 }
 
 export interface IFarmInputProductSubCategory {
@@ -614,4 +624,27 @@ export interface IFarmInputProductSubSubCategory {
 export interface IProvince {
   id: string;
   name: string;
+}
+
+export type INotification = {
+  id: string;
+  date: Date;
+  heading: string;
+  body: string;
+  link?: string;
+  isRead?: boolean;
+};
+
+export interface ICreateQuoteResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  quoteId: number;
+}
+
+export interface ICreateInvoiceResponse {
+  success?: boolean;
+  message?: string;
+  reference?: string;
+  invoiceId: number;
 }

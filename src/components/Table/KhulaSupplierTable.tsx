@@ -34,8 +34,10 @@ export type HeaderConfig = {
   isSearchable?: boolean;
   searchField?: string;
   isRightAligned?: boolean;
+  isCenterAligned?: boolean;
   maxWidth?: number;
   noWrap?: boolean;
+  hidden?: boolean;
 };
 
 export type Row = {
@@ -225,27 +227,41 @@ export function KhulaSupplierTable(props: {
         <Table className="khula-supplier-table" size="small">
           <TableHead>
             <TableRow>
-              {headers.map((header) =>
-                header.isSortable ? (
-                  <SortableTableCell
-                    key={header.field}
-                    title={header.title}
-                    sortField={header.field}
-                    rightAligned={header.isRightAligned}
-                    icon={getSortIcon(header.sortField || header.field)}
-                    onToggle={() =>
-                      handleSortUpdate(header.sortField || header.field)
-                    }
-                  />
-                ) : (
-                  <TableCell
-                    key={header.field}
-                    align={header.isRightAligned ? 'right' : 'left'}
-                  >
-                    {header.title}
-                  </TableCell>
-                ),
-              )}
+              {headers
+                .filter((header) => !header.hidden)
+                .map((header) =>
+                  header.isSortable ? (
+                    <SortableTableCell
+                      key={header.field}
+                      title={header.title}
+                      sortField={header.field}
+                      alignment={
+                        header.isCenterAligned
+                          ? 'center'
+                          : header.isRightAligned
+                          ? 'right'
+                          : 'left'
+                      }
+                      icon={getSortIcon(header.sortField || header.field)}
+                      onToggle={() =>
+                        handleSortUpdate(header.sortField || header.field)
+                      }
+                    />
+                  ) : (
+                    <TableCell
+                      key={header.field}
+                      align={
+                        header.isCenterAligned
+                          ? 'center'
+                          : header.isRightAligned
+                          ? 'right'
+                          : 'left'
+                      }
+                    >
+                      {header.title}
+                    </TableCell>
+                  ),
+                )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -260,27 +276,29 @@ export function KhulaSupplierTable(props: {
                 key={(row.idFormatted as string) || row.id}
                 className="khula-supplier-table-row"
               >
-                {headers.map((header) => (
-                  <TableCell
-                    key={header.field}
-                    align={header.isRightAligned ? 'right' : 'left'}
-                    style={{
-                      ...(header.maxWidth && {maxWidth: header.maxWidth}),
-                      ...(header.noWrap && {whiteSpace: 'nowrap'}),
-                    }}
-                    onClick={() =>
-                      // ignores on click event for react node cells
-                      !React.isValidElement(row[header.field])
-                        ? props.onRowSelect(row)
-                        : null
-                    }
-                  >
-                    {
-                      // @ts-ignore
-                      row[header.field]
-                    }
-                  </TableCell>
-                ))}
+                {headers
+                  .filter((header) => !header.hidden)
+                  .map((header) => (
+                    <TableCell
+                      key={header.field}
+                      align={header.isRightAligned ? 'right' : 'left'}
+                      style={{
+                        ...(header.maxWidth && {maxWidth: header.maxWidth}),
+                        ...(header.noWrap && {whiteSpace: 'nowrap'}),
+                      }}
+                      onClick={() =>
+                        // ignores on click event for react node cells
+                        !React.isValidElement(row[header.field])
+                          ? props.onRowSelect(row)
+                          : null
+                      }
+                    >
+                      {
+                        // @ts-ignore
+                        row[header.field]
+                      }
+                    </TableCell>
+                  ))}
               </TableRow>
             ))}
           </TableBody>
@@ -404,15 +422,12 @@ function FilterSelect(props: {
 const SortableTableCell = (props: {
   title: string;
   sortField: string;
-  rightAligned?: boolean;
+  alignment?: 'left' | 'right' | 'center';
   icon: ReactNode;
   onToggle: () => any;
 }) => {
   return (
-    <TableCell
-      onClick={props.onToggle}
-      align={props.rightAligned ? 'right' : 'left'}
-    >
+    <TableCell onClick={props.onToggle} align={props.alignment}>
       <Button
         size="small"
         className="khula-supplier-table-col-heading"

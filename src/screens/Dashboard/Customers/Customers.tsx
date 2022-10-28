@@ -10,8 +10,8 @@ import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
 import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
-import {ESidePanelView} from 'constants/index';
-import {raTOGGLESIDEPANEL} from 'appredux/actions';
+import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {reduxToggleSidePanel} from 'appredux/actions';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
   customerTableFilters,
@@ -21,6 +21,7 @@ import {
 } from 'screens/Dashboard/Customers/CustomerTableSetup';
 import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
+import {PermissionsService} from 'services/PermissionsService';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -64,7 +65,7 @@ class Customers extends React.Component<CustomersProps> {
           });
         })
         .catch((err) => {
-          alert('Error refreshing customers orders');
+          alert('Error refreshing customers');
           console.error(err);
           this.setState({customers: [], isRefreshing: false});
         });
@@ -75,7 +76,7 @@ class Customers extends React.Component<CustomersProps> {
     const type = {
       panelType: ESidePanelView.ADD_CUSTOMER,
     };
-    raTOGGLESIDEPANEL(true, type, false);
+    reduxToggleSidePanel(true, type, false);
   }
 
   render() {
@@ -91,7 +92,11 @@ class Customers extends React.Component<CustomersProps> {
       customers.find((customer) => customer.farmer.id == row.id);
 
     const isAdmin = this.props.user.isAdmin;
-    const isKhulaAdmin = this.props.user.isKhulaAdmin;
+
+    const permissions = new PermissionsService(this.props.user);
+    const canAdd = permissions.hasPermission(
+      SupplierUserPermissions.CUSTOMER_ADD,
+    );
 
     return (
       <>
@@ -105,8 +110,8 @@ class Customers extends React.Component<CustomersProps> {
           <Route
             render={({}) => (
               <div className="customers-section">
-                {isKhulaAdmin && (
-                  <Box className="actions-row">
+                <Box className="actions-row">
+                  {canAdd && (
                     <Button
                       variant="outlined"
                       startIcon={<AddIcon />}
@@ -117,8 +122,8 @@ class Customers extends React.Component<CustomersProps> {
                     >
                       Add customer
                     </Button>
-                  </Box>
-                )}
+                  )}
+                </Box>
                 <KhulaSupplierTable
                   headers={customerTableHeaders(isAdmin)}
                   rows={customerTableRows(customers, (customer) => {

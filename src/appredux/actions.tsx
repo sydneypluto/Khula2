@@ -13,6 +13,13 @@ import {
   REMOVE_QUOTE,
   UPDATE_INVOICE,
   SET_INVOICES,
+  SET_NOTIFICATIONS,
+  UPDATE_NOTIFICATION,
+  ADD_NOTIFICATION,
+  ADD_PRODUCT,
+  ADD_QUOTE,
+  ADD_INVOICE,
+  ADD_DEPOT,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -24,15 +31,18 @@ import {
   IDepot,
   IFarmInputQuote,
   IFarmInputInvoice,
+  INotification,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
 export function reduxClearAll() {
-  raSETUSER(undefined);
+  reduxSetUser(undefined);
   reduxSetProducts([]);
   reduxSetProductDepotInfos([]);
   reduxSetSubSubCategories([]);
   reduxSetDepots([]);
+  reduxSetQuotes([]);
+  reduxSetInvoices([]);
 }
 
 /**
@@ -40,8 +50,7 @@ export function reduxClearAll() {
  * @param {any} payload
  * @return {any}
  */
-// todo rename raSETUSER
-export function raSETUSER(payload?: ISupplierUserProfile | any) {
+export function reduxSetUser(payload?: ISupplierUserProfile | any) {
   AuthenticatedUserService.setUser(payload);
   return STORE.dispatch({
     type: SET_USER,
@@ -56,8 +65,7 @@ export function raSETUSER(payload?: ISupplierUserProfile | any) {
  * @param {boolean} withoutOverlay
  * @return {any}
  */
-// todo rename raTOGGLESIDEPANEL
-export function raTOGGLESIDEPANEL(
+export function reduxToggleSidePanel(
   open: boolean,
   panelInfo?: IPanelTypeInformation | null,
   withoutOverlay?: boolean,
@@ -82,6 +90,12 @@ export function reduxSetProducts(products: IFarmInputProduct[]) {
 export function reduxUpdateProduct(product: IFarmInputProduct) {
   return STORE.dispatch({
     type: UPDATE_PRODUCT,
+    payload: product,
+  });
+}
+export function reduxAddProduct(product: IFarmInputProduct) {
+  return STORE.dispatch({
+    type: ADD_PRODUCT,
     payload: product,
   });
 }
@@ -127,6 +141,13 @@ export function reduxUpdateDepot(depot: IDepot) {
   });
 }
 
+export function reduxAddDepot(depot: IDepot) {
+  return STORE.dispatch({
+    type: ADD_DEPOT,
+    payload: depot,
+  });
+}
+
 export function reduxSetQuotes(quotes: IFarmInputQuote[]) {
   return STORE.dispatch({
     type: SET_QUOTES,
@@ -148,6 +169,13 @@ export function reduxRemoveQuote(quoteId: string) {
   });
 }
 
+export function reduxAddQuote(quote: IFarmInputQuote) {
+  return STORE.dispatch({
+    type: ADD_QUOTE,
+    payload: quote,
+  });
+}
+
 export function reduxSetInvoices(invoices: IFarmInputInvoice[]) {
   return STORE.dispatch({
     type: SET_INVOICES,
@@ -159,5 +187,33 @@ export function reduxUpdateInvoice(invoice: IFarmInputInvoice) {
   return STORE.dispatch({
     type: UPDATE_INVOICE,
     payload: invoice,
+  });
+}
+
+export function reduxAddInvoice(invoice: IFarmInputInvoice) {
+  return STORE.dispatch({
+    type: ADD_INVOICE,
+    payload: invoice,
+  });
+}
+
+export function reduxSetNotifications(notifications: INotification[]) {
+  return STORE.dispatch({
+    type: SET_NOTIFICATIONS,
+    payload: notifications,
+  });
+}
+
+export function reduxUpdateNotification(notification: INotification) {
+  return STORE.dispatch({
+    type: UPDATE_NOTIFICATION,
+    payload: notification,
+  });
+}
+
+export function reduxAddNotification(notification: INotification) {
+  return STORE.dispatch({
+    type: ADD_NOTIFICATION,
+    payload: notification,
   });
 }
