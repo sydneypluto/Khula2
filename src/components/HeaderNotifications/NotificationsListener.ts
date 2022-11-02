@@ -81,7 +81,7 @@ const newQuoteNotification = (newQuote: NewQuoteEvent): INotification => ({
   id: `quote#${newQuote.quote.id}`,
   date: new Date(),
   heading: `New Quote #${newQuote.quote.id}`,
-  body: `Total R${newQuote.quote.total}`,
+  body: `Total R${newQuote.quote.total.toFixed(2)}`,
   link: `/quotes/${newQuote.quote.id}`,
 });
 
@@ -103,7 +103,7 @@ const newInvoiceNotification = (
   id: `order#${newInvoice.invoice.id}`,
   date: new Date(),
   heading: `New Order #${newInvoice.invoice.id}`,
-  body: `Total R${newInvoice.invoice.total}`,
+  body: `Total R${newInvoice.invoice.total.toFixed(2)}`,
   link: `/orders/${newInvoice.invoice.id}`,
 });
 
