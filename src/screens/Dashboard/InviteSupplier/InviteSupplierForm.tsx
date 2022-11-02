@@ -6,6 +6,7 @@ import {Box, Button, Typography} from '@material-ui/core';
 import {
   ICompanyProfile,
   IDepot,
+  ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -13,11 +14,18 @@ import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {UserForm} from 'components/UserForm/UserForm';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
+import {CompanyPermissionsForm} from 'components/CompanyForm/CompanyPermissionsForm';
 
-const steps = ['Create Company', 'Create Depot', 'Add Admin User'];
+const steps = [
+  'Create Company',
+  'Company Permissions',
+  'Create Depot',
+  'Add Admin User',
+];
 
 export type InviteSupplierFormSubmission = {
   company: ICompanyProfile;
+  companyPermissions: ISupplierCompanyPermissionsInput;
   defaultDepot: IDepot;
   adminUser: ISupplierUserInput;
 };
@@ -31,6 +39,10 @@ export function InviteSupplierForm(props: {
 }) {
   const [activeStep, setActiveStep] = React.useState(0);
   const [company, setCompany] = React.useState<ICompanyProfile>();
+  const [
+    companyPermissions,
+    setCompanyPermissions,
+  ] = React.useState<ISupplierCompanyPermissionsInput>();
   const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
 
@@ -41,6 +53,7 @@ export function InviteSupplierForm(props: {
   const handleReset = () => {
     setActiveStep(0);
     setCompany(undefined);
+    setCompanyPermissions(undefined);
     setDefaultDepot(undefined);
     setAdminUser(undefined);
     props.onReset();
@@ -48,6 +61,13 @@ export function InviteSupplierForm(props: {
 
   const handleCompanySubmit = (company: ICompanyProfile) => {
     setCompany(company);
+    handleNext();
+  };
+
+  const handleCompanyPermissionsSubmit = (
+    companyPermissions: ISupplierCompanyPermissionsInput,
+  ) => {
+    setCompanyPermissions(companyPermissions);
     handleNext();
   };
 
@@ -70,6 +90,7 @@ export function InviteSupplierForm(props: {
     setAdminUser(user);
     const submission = {
       company: company!,
+      companyPermissions: companyPermissions!,
       defaultDepot: defaultDepot!,
       adminUser: user,
     };
@@ -109,6 +130,19 @@ export function InviteSupplierForm(props: {
       case 1:
         return (
           <Box mt={2}>
+            <CompanyPermissionsForm
+              companyPermissions={companyPermissions}
+              isLoading={props.isLoading}
+              submitButtonTitle={'Next'}
+              onSubmit={handleCompanyPermissionsSubmit}
+              cancelButtonTitle={'Back'}
+              onCancel={handleBack}
+            />
+          </Box>
+        );
+      case 2:
+        return (
+          <Box mt={2}>
             <DepotForm
               depot={defaultDepot}
               isLoading={props.isLoading}
@@ -119,7 +153,7 @@ export function InviteSupplierForm(props: {
             />
           </Box>
         );
-      case 2:
+      case 3:
         return (
           <UserForm
             loggedInUser={props.user}

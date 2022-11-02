@@ -38,6 +38,7 @@ import {
   ISupplierUserPermission,
   ICreateQuoteResponse,
   ICreateInvoiceResponse,
+  ISupplierCompanyPermissionsInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2189,6 +2190,7 @@ export async function apiCheckoutQuote(
 
 export type OnboardSupplierInput = {
   company: ICompanyProfile;
+  companyPermissions: ISupplierCompanyPermissionsInput;
   depots: IDepot[];
   adminUser: ISupplierUserInput;
 };

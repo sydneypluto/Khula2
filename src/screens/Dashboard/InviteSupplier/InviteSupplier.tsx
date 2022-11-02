@@ -31,6 +31,7 @@ class InviteSupplier extends React.Component<InviteProps> {
     this.setState({isLoading: true}, () => {
       const input: OnboardSupplierInput = {
         company: submission.company,
+        companyPermissions: submission.companyPermissions,
         depots: [submission.defaultDepot],
         adminUser: submission.adminUser,
       };
