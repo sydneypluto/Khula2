@@ -291,7 +291,7 @@ export function OrderDetail(props: {
               invoice={invoice}
               messages={messages}
               onMessageSend={(text) => handleTextMessageSend(invoiceId, text)}
-              readonly={canWriteChat}
+              readonly={!canWriteChat}
             />
           )}
         </Grid>

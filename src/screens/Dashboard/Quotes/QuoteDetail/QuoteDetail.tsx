@@ -475,7 +475,7 @@ export function QuoteDetail(props: {
               quote={quote}
               messages={messages}
               onMessageSend={(text) => handleMessageSend(quoteId, text)}
-              readonly={canWriteChat}
+              readonly={!canWriteChat}
             />
           )}
         </Grid>
