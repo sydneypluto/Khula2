@@ -124,6 +124,7 @@ export default function EditTeamMemberPermissions(props: {
 
   return (
     <UserPermissionsForm
+      loggedInUser={props.loggedInUser}
       supplierPermissions={supplierPermissions}
       isLoading={isLoading}
       submitButtonTitle={'Update'}

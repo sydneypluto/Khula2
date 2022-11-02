@@ -1,4 +1,7 @@
-import {ISupplierUserPermission} from 'constants/interfaces';
+import {
+  ISupplierUserPermission,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
 import React, {useState} from 'react';
 import {
@@ -15,15 +18,20 @@ import {
   Typography,
 } from '@material-ui/core';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
-import {SupplierUserPermissionIds} from 'constants/index';
+import {
+  SupplierUserPermissionIds,
+  SupplierUserPermissions,
+} from 'constants/index';
 import {
   ACCOUNTS_DEFAULT_VALUES,
   ADMIN_DEFAULT_VALUES,
   ADVISOR_DEFAULT_VALUES,
   SALESPERSON_DEFAULT_VALUES,
 } from 'components/UserForm/UserPermissionsPresets';
+import {PermissionsService} from 'services/PermissionsService';
 
 export function UserPermissionsForm(props: {
+  loggedInUser: ISupplierUserProfile;
   supplierPermissions: ISupplierUserPermission[];
   isLoading: boolean;
   submitButtonTitle: string;
@@ -96,7 +104,7 @@ export function UserPermissionsForm(props: {
   ];
 
   const allSections = [
-    companySection,
+    companySection(props.loggedInUser),
     customerSection,
     productsSection,
     quotesSection,
@@ -159,7 +167,11 @@ export function UserPermissionsForm(props: {
                                 onChange={(event) =>
                                   onChange(event.target.checked)
                                 }
-                                disabled={props.readonly || props.isLoading}
+                                disabled={
+                                  permission.disabled ||
+                                  props.readonly ||
+                                  props.isLoading
+                                }
                               />
                             }
                             label={
@@ -230,36 +242,66 @@ type PermissionSection = {
 type PermissionLine = {
   id: string;
   description: string;
+  disabled?: boolean;
 };
 
-const companySection: PermissionSection = {
-  title: 'Company',
-  lines: [
-    {
-      id: SupplierUserPermissionIds.COMPANY_READ.toString(),
-      description: 'View Company Information',
-    },
-    {
-      id: SupplierUserPermissionIds.COMPANY_WRITE.toString(),
-      description: 'Update Company Information',
-    },
-    {
-      id: SupplierUserPermissionIds.DEPOT_READ.toString(),
-      description: 'View Depot Information',
-    },
-    {
-      id: SupplierUserPermissionIds.DEPOT_WRITE.toString(),
-      description: 'Update Depot Information',
-    },
-    {
-      id: SupplierUserPermissionIds.TEAM_READ.toString(),
-      description: 'View Team Member Information',
-    },
-    {
-      id: SupplierUserPermissionIds.TEAM_WRITE.toString(),
-      description: 'Update Team Member Information',
-    },
-  ],
+const companySection = (
+  loggedInUser: ISupplierUserProfile,
+): PermissionSection => {
+  const permissions = new PermissionsService(loggedInUser);
+  const canReadCompany = permissions.hasPermission(
+    SupplierUserPermissions.COMPANY_READ,
+  );
+  const canWriteCompany = permissions.hasPermission(
+    SupplierUserPermissions.COMPANY_WRITE,
+  );
+  const canReadDepot = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_READ,
+  );
+  const canWriteDepot = permissions.hasPermission(
+    SupplierUserPermissions.DEPOT_WRITE,
+  );
+  const canReadTeam = permissions.hasPermission(
+    SupplierUserPermissions.TEAM_READ,
+  );
+  const canWriteTeam = permissions.hasPermission(
+    SupplierUserPermissions.TEAM_WRITE,
+  );
+  return {
+    title: 'Company',
+    lines: [
+      {
+        id: SupplierUserPermissionIds.COMPANY_READ.toString(),
+        description: 'View Company Information',
+        disabled: !canReadCompany,
+      },
+      {
+        id: SupplierUserPermissionIds.COMPANY_WRITE.toString(),
+        description: 'Update Company Information',
+        disabled: !canWriteCompany,
+      },
+      {
+        id: SupplierUserPermissionIds.DEPOT_READ.toString(),
+        description: 'View Depot Information',
+        disabled: !canReadDepot,
+      },
+      {
+        id: SupplierUserPermissionIds.DEPOT_WRITE.toString(),
+        description: 'Update Depot Information',
+        disabled: !canWriteDepot,
+      },
+      {
+        id: SupplierUserPermissionIds.TEAM_READ.toString(),
+        description: 'View Team Member Information',
+        disabled: !canReadTeam,
+      },
+      {
+        id: SupplierUserPermissionIds.TEAM_WRITE.toString(),
+        description: 'Update Team Member Information',
+        disabled: !canWriteTeam,
+      },
+    ],
+  };
 };
 
 const customerSection: PermissionSection = {

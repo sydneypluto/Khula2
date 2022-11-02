@@ -595,11 +595,13 @@ export interface IRegion {
 }
 
 export interface ISupplierCompanyPermissions {
-  products: boolean;
   customers: boolean;
+  products: boolean;
   quotes: boolean;
   orders: boolean;
 }
+
+export type ISupplierCompanyPermissionsInput = Partial<ISupplierCompanyPermissions>;
 
 export interface ISupplierUserPermission {
   id: number;
