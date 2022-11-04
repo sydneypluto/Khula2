@@ -39,6 +39,7 @@ import {
   ICreateQuoteResponse,
   ICreateInvoiceResponse,
   ISupplierCompanyPermissionsInput,
+  ICompanyInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2305,21 +2306,17 @@ export async function apiGetCompany(
 }
 
 export async function apiUpdateCompany(
-  company: ICompanyProfile,
+  company: ICompanyInput,
 ): Promise<ICompanyProfile> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {
-      input: {
-        ...company,
-        id: undefined,
-        companyId: company.id,
-      },
+      input: company,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          mutation variables($input: OnboardInputSupplierCompanyInput!){
-            companySave(input: $input){
+          mutation variables($input: SupplierCompanyInput!){
+            supplierCompanySave(input: $input){
               id
               name
               image

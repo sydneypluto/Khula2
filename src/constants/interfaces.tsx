@@ -141,6 +141,11 @@ export interface ICompanyProfile {
   province?: string;
   areaCode?: string;
 }
+export type ICompanyInput = Partial<ICompanyProfile> & {
+  companyId: string;
+  brandSupplierId: string;
+  mainSupplierId: string;
+};
 export interface IMainSupplier {
   id: string;
   image: string;

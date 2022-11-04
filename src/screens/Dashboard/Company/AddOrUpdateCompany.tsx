@@ -21,7 +21,13 @@ export function AddOrUpdateCompany(props: {
   const handleSubmit = (company: ICompanyProfile) => {
     if (!canWrite) return;
     setIsLoading(true);
-    apiUpdateCompany(company)
+    apiUpdateCompany({
+      ...company,
+      id: undefined,
+      companyId: company.id,
+      mainSupplierId: props.user.mainSupplier!.id!,
+      brandSupplierId: props.user.brand!.id!,
+    })
       .then(props.onUpdate)
       .catch((err) => {
         alert('Failed to update company at the moment. Please try again later');
