@@ -377,10 +377,10 @@ export const getDefaultFilters = (args: {
   showProductViewFilter: boolean;
 }): ActiveFilterState[] => {
   return [
-    {
-      filterGroupId: activeFilterGroup.name,
-      filterIndex: 0, // is active
-    },
+    // {
+    //   filterGroupId: activeFilterGroup.name,
+    //   filterIndex: 0, // is active
+    // },
     ...(args.showProductViewFilter
       ? [
           {
