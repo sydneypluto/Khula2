@@ -23,6 +23,7 @@ import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 import {apiUpdateInputProduct} from 'constants/Api';
+import {reduxUpdateProduct} from 'appredux/actions';
 
 export const defaultProductTableHeaders = (args: {
   canPromote: boolean;
@@ -406,8 +407,7 @@ const ProductIsActiveCheckbox = (props: {
     };
     apiUpdateInputProduct(update)
       .then((productUpdate) => {
-        // reduxUpdateProduct(productUpdate);
-        // todo ProductIsActiveCheckbox causes table to jump if update redux
+        reduxUpdateProduct(productUpdate);
       })
       .catch((err) => {
         console.error('Failed to update product isActive', err);
