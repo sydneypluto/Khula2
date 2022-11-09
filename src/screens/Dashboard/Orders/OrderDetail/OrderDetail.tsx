@@ -31,6 +31,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
+import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -278,6 +279,15 @@ export function OrderDetail(props: {
                 allInputProducts={activeProducts}
                 onOrderUpdate={handleOrderUpdates}
                 readonly={!canWriteOrder}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Logistics</Typography>
+              </Box>
+              <OrderLogisticsCard
+                isLoading={isLoadingInvoice}
+                invoice={invoice}
               />
             </Box>
           </Paper>
