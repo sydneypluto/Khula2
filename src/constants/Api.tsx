@@ -516,6 +516,8 @@ export async function apiGetDepotOrders(
                             price
                             isDelivered
                             dueDate
+                            logisticsType
+                            logisticsTypeName
                             product{
                                 id
                                 name
