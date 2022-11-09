@@ -70,7 +70,7 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
     isRightAligned: false,
   },
   {
-    field: 'deliveryType',
+    field: 'formattedDeliveryType',
     title: 'Delivery Type',
     isSortable: true,
     isSearchable: true,
@@ -126,22 +126,44 @@ export const orderTableRows = (
     ) : (
       'Unpaid'
     ),
+    formattedDeliveryType: getFormattedDeliveryType(invoice),
     orderStatusSelect: (
       <OrderStatusSelect invoice={invoice} disabled={!canWriteOrders} />
     ),
     actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
   }));
 
+function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
+  const orderLogisticsTypes = invoice.orders.map(
+    (order) => order.logisticsTypeName,
+  );
+  if (orderLogisticsTypes.includes('Courier Guy Delivery'))
+    return 'Courier Guy Delivery';
+  if (orderLogisticsTypes.includes('Free Delivery')) return 'Delivery';
+  if (orderLogisticsTypes.includes('Pick Up')) return 'Pick Up';
+  return invoice.deliveryType;
+}
+
 const deliveryTypeFilterGroup: FilterGroup = {
   name: 'Delivery Type',
   filters: [
     {
-      field: 'deliveryType',
+      field: 'formattedDeliveryType',
+      value: 'Courier Guy Delivery',
+      title: 'Courier Guy Delivery',
+    },
+    {
+      field: 'formattedDeliveryType',
+      value: 'Pick Up',
+      title: 'Pick Up',
+    },
+    {
+      field: 'formattedDeliveryType',
       value: 'Collection',
       title: 'Collection',
     },
     {
-      field: 'deliveryType',
+      field: 'formattedDeliveryType',
       value: 'Delivery',
       title: 'Delivery',
     },
