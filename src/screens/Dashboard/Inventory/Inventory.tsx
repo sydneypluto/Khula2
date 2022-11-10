@@ -12,21 +12,15 @@ import {
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {Box, Snackbar, TextField, Typography} from '@material-ui/core';
+import {Box, Snackbar, Typography} from '@material-ui/core';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
-  HeaderConfig,
-  KhulaSupplierTable,
-  Row,
-} from 'components/Table/KhulaSupplierTable';
-import {
-  defaultProductTableHeaders,
-  depotProductTableHeaders,
   getDefaultFilters,
-  productTableFilters,
-  productTableRows,
+  inventoryTableFilters,
+  inventoryTableHeaders,
+  inventoryTableRows,
 } from 'screens/Dashboard/Inventory/InventoryTableSetup';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
-import {Autocomplete, Skeleton} from '@material-ui/lab';
+import {ESidePanelView} from 'constants/index';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
   reduxToggleSidePanel,
@@ -37,15 +31,15 @@ import {
 } from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
-import {SubSubCategoryState} from 'appredux/reducers/reducer-sub-sub-categories';
 import {DepotState} from 'appredux/reducers/reducer-depots';
-import {PermissionsService} from 'services/PermissionsService';
+import {Skeleton} from '@material-ui/lab';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import TextField from '@material-ui/core/TextField';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
   productState: ProductState;
   productDepotInfo: IFarmInputProductDepotInfo[];
-  subSubCategoriesState: SubSubCategoryState;
   depotState: DepotState;
 };
 
@@ -57,17 +51,11 @@ class Inventory extends React.Component<ProductsProps> {
     isLoading: boolean;
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
-    productToRemove?: IFarmInputProduct;
-    promotionProductToRemove?: IFarmInputProduct;
-    isLoadingPromotionCancel: boolean;
     selectedDepotIds: string[];
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
-    productToRemove: undefined,
-    promotionProductToRemove: undefined,
-    isLoadingPromotionCancel: false,
     selectedDepotIds: [],
   };
 
@@ -76,8 +64,8 @@ class Inventory extends React.Component<ProductsProps> {
     const noProducts = !productState.products?.length;
     this.setState({isLoading: noProducts}, () => {
       this.loadProducts()
-        .then(() => this.loadSubSubCategories())
         .then(() => this.loadDepots())
+        .then(() => this.fetchDepotInfo(this.state.selectedDepotIds))
         .catch((err) => {
           alert('Error loading products. Please try again later');
           console.error(err);
@@ -98,23 +86,6 @@ class Inventory extends React.Component<ProductsProps> {
     if (productsAreExpired || noProducts)
       return apiGetInputProducts(user)
         .then((products) => reduxSetProducts(products))
-        .then(() => {});
-
-    return Promise.resolve();
-  }
-
-  loadSubSubCategories(): Promise<void> {
-    const {subSubCategoriesState} = this.props;
-    const {lastUpdate, subSubCategories} = subSubCategoriesState;
-
-    const categoriesAreExpired = moment(lastUpdate).isBefore(
-      moment().subtract(24, 'hours'),
-    );
-    const noCategories = !subSubCategories?.length;
-
-    if (categoriesAreExpired || noCategories)
-      return apiGetInputProductSubSubCategories()
-        .then((categories) => reduxSetSubSubCategories(categories))
         .then(() => {});
 
     return Promise.resolve();
@@ -162,15 +133,8 @@ class Inventory extends React.Component<ProductsProps> {
     });
   }
 
-  addProduct() {
-    const type = {
-      panelType: ESidePanelView.ADD_PRODUCT,
-      data: {},
-    };
-    reduxToggleSidePanel(true, type, false);
-  }
-
   editProduct(product: IFarmInputProduct) {
+    // todo separate side panel for inventory update
     const productSidePanelData: ProductSidePanelData = {
       product,
       depotIds: this.state.selectedDepotIds,
@@ -204,11 +168,11 @@ class Inventory extends React.Component<ProductsProps> {
       .finally(() => this.setState({isRefreshing: false}));
   }
 
-  getFilteredProducts(
+  mapInventory(
     products: IFarmInputProduct[],
     productDepotInfo: IFarmInputProductDepotInfo[],
   ) {
-    if (!productDepotInfo.length) return products;
+    if (!productDepotInfo.length) return [];
 
     const productDepotInfoMap: {
       [productId: string]: IFarmInputProductDepotInfo;
@@ -239,14 +203,8 @@ class Inventory extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {
-      productState,
-      productDepotInfo,
-      subSubCategoriesState,
-      depotState,
-    } = this.props;
+    const {productState, productDepotInfo, depotState} = this.props;
     const {products, lastUpdate} = productState;
-    const {subSubCategories} = subSubCategoriesState;
     const {depots} = depotState;
     const {
       isLoading,
@@ -259,78 +217,53 @@ class Inventory extends React.Component<ProductsProps> {
       // @ts-ignore
       products.find((product) => product.id == row.id);
 
-    const permissions = new PermissionsService(this.props.user);
-    const canWriteProducts = permissions.hasPermission(
-      SupplierUserPermissions.PRODUCT_WRITE,
-    );
-    const canPromote = permissions.hasPermission(
-      SupplierUserPermissions.PRODUCT_PROMOTE,
-    );
-    const canReadDepotProducts = permissions.hasPermission(
-      SupplierUserPermissions.DEPOT_PRODUCT_READ,
-    );
-
-    const headers: HeaderConfig[] = selectedDepotIds?.length
-      ? depotProductTableHeaders({showDepotName: selectedDepotIds.length > 1})
-      : defaultProductTableHeaders({canPromote});
-
     return (
       <div className="table-screen products-container">
         <Typography variant="h5" className="page-title">
           Inventory
         </Typography>
         <Box className="actions-row">
-          {canReadDepotProducts && (
-            <>
-              {isLoading && (
-                <Skeleton
-                  width={240}
-                  height={40}
-                  variant={'rect'}
-                  style={{borderRadius: 8, marginLeft: '0.5rem'}}
+          {isLoading && (
+            <Skeleton
+              width={240}
+              height={40}
+              variant={'rect'}
+              style={{borderRadius: 8}}
+            />
+          )}
+          {!isLoading && (
+            <Autocomplete
+              className="depot-select"
+              multiple
+              options={depots}
+              getOptionLabel={(depot: IDepot) => depot.name}
+              filterSelectedOptions
+              size="small"
+              renderInput={(params) => (
+                <TextField
+                  size="medium"
+                  {...params}
+                  variant="outlined"
+                  label="Depots"
                 />
               )}
-              {!isLoading && (
-                <Autocomplete
-                  className="depot-select"
-                  multiple
-                  options={depots}
-                  getOptionLabel={(depot: IDepot) => depot.name}
-                  filterSelectedOptions
-                  size="small"
-                  renderInput={(params) => (
-                    <TextField
-                      size="medium"
-                      {...params}
-                      variant="outlined"
-                      label="Depots"
-                    />
-                  )}
-                  onChange={(event, selectedDepots: IDepot[]) => {
-                    this.handleSelectedDepotsChange(selectedDepots);
-                  }}
-                />
-              )}
-            </>
+              onChange={(event, selectedDepots: IDepot[]) => {
+                this.handleSelectedDepotsChange(selectedDepots);
+              }}
+            />
           )}
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
-            headers={headers}
-            rows={productTableRows(
-              this.getFilteredProducts(products || [], productDepotInfo),
-              subSubCategories,
+            headers={inventoryTableHeaders()}
+            rows={inventoryTableRows(
+              this.mapInventory(products || [], productDepotInfo),
               (product) => this.editProduct(product),
-              (product) => null,
-              (product) => null,
-              canWriteProducts,
             )}
-            defaultActiveFilters={getDefaultFilters({
-              showProductViewFilter: !!selectedDepotIds?.length,
-            })}
+            defaultActiveFilters={getDefaultFilters()}
             defaultSortField={'name'}
-            filtersGroups={productTableFilters({
-              showProductViewFilter: !!selectedDepotIds?.length,
+            filtersGroups={inventoryTableFilters({
+              showProductsView: selectedDepotIds?.length > 0,
             })}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
