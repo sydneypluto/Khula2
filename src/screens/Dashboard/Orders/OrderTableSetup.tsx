@@ -63,7 +63,7 @@ export const orderTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
     isRightAligned: false,
   },
   {
-    field: 'paymentStatus',
+    field: 'formattedPaymentStatus',
     title: 'Payment Status',
     isSortable: true,
     isSearchable: true,
@@ -119,7 +119,8 @@ export const orderTableRows = (
     ),
     formattedTotal: 'R ' + _NumberWithSpaces(invoice.total),
     currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: canManageOrderPayments ? (
+    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+    formattedPaymentStatus: canManageOrderPayments ? (
       <PaymentStatusSelect invoice={invoice} />
     ) : invoice.isPaid ? (
       'Paid'
