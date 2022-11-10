@@ -24,7 +24,7 @@ import {
   getDefaultFilters,
   productTableFilters,
   productTableRows,
-} from 'screens/Dashboard/Products/ProductTableSetup';
+} from 'screens/Dashboard/Inventory/InventoryTableSetup';
 import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {Autocomplete, Skeleton} from '@material-ui/lab';
 import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
