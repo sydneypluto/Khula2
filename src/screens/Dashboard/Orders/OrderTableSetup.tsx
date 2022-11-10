@@ -141,7 +141,7 @@ function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
   if (orderLogisticsTypes.includes('Courier Guy Delivery'))
     return 'Courier Guy Delivery';
   if (orderLogisticsTypes.includes('Free Delivery')) return 'Delivery';
-  if (orderLogisticsTypes.includes('Pick Up')) return 'Pick Up';
+  if (orderLogisticsTypes.includes('Pick Up')) return 'Collection';
   return invoice.deliveryType;
 }
 
@@ -152,11 +152,6 @@ const deliveryTypeFilterGroup: FilterGroup = {
       field: 'formattedDeliveryType',
       value: 'Courier Guy Delivery',
       title: 'Courier Guy Delivery',
-    },
-    {
-      field: 'formattedDeliveryType',
-      value: 'Pick Up',
-      title: 'Pick Up',
     },
     {
       field: 'formattedDeliveryType',
