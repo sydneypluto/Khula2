@@ -614,6 +614,8 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                             price
                             isDelivered
                             dueDate
+                            logisticsType
+                            logisticsTypeName
                             product{
                                 id
                                 name

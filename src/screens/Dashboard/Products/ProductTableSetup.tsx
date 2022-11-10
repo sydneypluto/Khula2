@@ -352,14 +352,14 @@ const productsViewFilterGroup: FilterGroup = {
   name: 'View',
   filters: [
     {
-      field: 'isInDepot',
-      value: true,
-      title: 'Depot Products',
-    },
-    {
       field: 'isInAllProducts',
       value: true,
       title: 'All Products',
+    },
+    {
+      field: 'isInDepot',
+      value: true,
+      title: 'Depot Products',
     },
   ],
 };
@@ -385,7 +385,7 @@ export const getDefaultFilters = (args: {
       ? [
           {
             filterGroupId: productsViewFilterGroup.name,
-            filterIndex: 0, // is in depot
+            filterIndex: 0, // all products show by default
           },
         ]
       : []),
