@@ -35,6 +35,7 @@ import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
 import {PermissionsService} from 'services/PermissionsService';
+import HomeWorkIcon from '@material-ui/icons/HomeWork';
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -129,7 +130,6 @@ class Sidebar extends React.Component<SidebarProps> {
           </Box>
           <Divider />
           <List className={'drawer-list'}>
-            {/* // todo custom overview for non AECI suppliers*/}
             <DrawerListItem
               to={'/'}
               title={'Overview'}
@@ -152,6 +152,12 @@ class Sidebar extends React.Component<SidebarProps> {
               title={'Products'}
               icon={<StoreIcon />}
               hidden={!permissionsService.shouldShowProducts()}
+            />
+            <DrawerListItem
+              to={'/inventory'}
+              title={'Inventory'}
+              icon={<HomeWorkIcon />}
+              hidden={!permissionsService.shouldShowInventory()}
             />
             <DrawerListItem
               to={'/quotes'}

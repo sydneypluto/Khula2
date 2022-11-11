@@ -16,6 +16,7 @@ import Invite from 'screens/Dashboard/InviteSupplier/InviteSupplier';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import Team from './Team/Team';
 import {PermissionsService} from 'services/PermissionsService';
+import Inventory from 'screens/Dashboard/Inventory/Inventory';
 
 type DashboardProps = {
   history?: any;
@@ -54,6 +55,9 @@ class Dashboard extends React.Component<DashboardProps> {
               )}
               {permissionsService.shouldShowProducts() && (
                 <Route path="/products" exact component={Products} />
+              )}
+              {permissionsService.shouldShowInventory() && (
+                <Route path="/inventory" exact component={Inventory} />
               )}
               {permissionsService.shouldShowQuotes() && (
                 <Route path="/quotes" exact component={Quotes} />

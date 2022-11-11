@@ -21,6 +21,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/PromoteProduct';
 import {DepotState} from 'appredux/reducers/reducer-depots';
 import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
+import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
 
 type SidePanelProps = {
   children?: any;
@@ -30,7 +31,7 @@ type SidePanelProps = {
   depotState: DepotState;
 };
 
-export type ProductSidePanelData = {
+export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
 };
@@ -92,12 +93,16 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.ADD_PRODUCT:
         return `Add Product`;
       case ESidePanelView.EDIT_PRODUCT: {
-        const productData = sidePanelData as ProductSidePanelData;
-        return `${productData.product?.name}`;
+        const product = sidePanelData as IFarmInputProduct;
+        return `${product.name}`;
       }
       case ESidePanelView.PROMOTE_PRODUCT: {
         const product = sidePanelData as IFarmInputProduct;
         return `Promote ${product.name}`;
+      }
+      case ESidePanelView.EDIT_INVENTORY: {
+        const productData = sidePanelData as InventorySidePanelData;
+        return `${productData.product?.name}`;
       }
       default:
         return null;
@@ -136,22 +141,24 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddOrUpdateDepot user={props.user} depot={sidePanelData} />;
       case ESidePanelView.ADD_PRODUCT:
         return <AddOrUpdateProduct user={props.user} />;
-      case ESidePanelView.EDIT_PRODUCT: {
-        const productData = sidePanelData as ProductSidePanelData;
-        return (
-          <AddOrUpdateProduct
-            user={props.user}
-            product={productData.product}
-            depotIds={productData.depotIds}
-          />
-        );
-      }
-      case ESidePanelView.PROMOTE_PRODUCT: {
+      case ESidePanelView.EDIT_PRODUCT:
+        return <AddOrUpdateProduct user={props.user} product={sidePanelData} />;
+      case ESidePanelView.PROMOTE_PRODUCT:
         return (
           <PromoteProduct
             user={props.user}
             depots={props.depotState.depots}
             product={sidePanelData}
+          />
+        );
+      case ESidePanelView.EDIT_INVENTORY: {
+        const productData = sidePanelData as InventorySidePanelData;
+        return (
+          <AddOrUpdateInventory
+            user={props.user}
+            allDepots={props.depotState.depots}
+            product={productData.product}
+            depotIds={productData.depotIds}
           />
         );
       }

@@ -4,15 +4,11 @@ import {
   reduxAddProduct,
   reduxToggleSidePanel,
   reduxUpdateProduct,
-  reduxUpdateProductDepotInfo,
 } from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
-  FarmInputProductDepotInfoInput,
-  IDepot,
   IFarmInputProduct,
-  IFarmInputProductDepotInfo,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
@@ -20,17 +16,13 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
-  apiGetAdminAllDepots,
   apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
-  apiGetProductDepotInfo,
   apiGetProvinces,
-  apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
 import {ProductForm} from 'components/ProductForm/ProductForm';
-import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
@@ -38,7 +30,6 @@ import {SupplierUserPermissions} from 'constants/index';
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   product?: IFarmInputProduct;
-  depotIds?: string[];
 }) {
   const [product, setProduct] = useState<IFarmInputProduct>();
   const [isLoadingProductDetail, setIsLoadingProductDetail] = useState(false);
@@ -52,21 +43,14 @@ export default function AddOrUpdateProduct(props: {
   const [subSubCategories, setSubSubCategories] = useState<
     IFarmInputProductSubSubCategory[]
   >([]);
-  const [isLoadingDepotInfo, setIsLoadingDepotInfo] = useState(false);
-  const [productDepotInfo, setProductDepotInfo] = useState<
-    IFarmInputProductDepotInfo[]
-  >([]);
-  const [depots, setDepots] = useState<IDepot[]>([]);
   const [isLoadingProvinces, setIsLoadingProvinces] = useState(false);
   const [provinces, setProvinces] = useState<IProvince[]>([]);
 
   const isAdding = !props.product;
-  const isDepotSpecific = !!props.depotIds?.length;
   // const isUpdating = !isAdding;
 
   useEffect(() => {
     if (!props.product) return;
-    if (isDepotSpecific) return;
     setIsLoadingProductDetail(true);
     apiGetInputProduct(props.product.id.toString())
       .then(setProduct)
@@ -79,7 +63,6 @@ export default function AddOrUpdateProduct(props: {
 
   // todo should fetch product categories globally
   useEffect(() => {
-    if (isDepotSpecific) return;
     setIsLoadingCategories(true);
     apiGetInputProductSubCategories()
       .then(setSubCategories)
@@ -97,7 +80,6 @@ export default function AddOrUpdateProduct(props: {
 
   // todo should fetch provinces globally
   useEffect(() => {
-    if (isDepotSpecific) return;
     setIsLoadingProvinces(true);
     apiGetProvinces()
       .then(setProvinces)
@@ -107,25 +89,6 @@ export default function AddOrUpdateProduct(props: {
       })
       .finally(() => setIsLoadingProvinces(false));
   }, []);
-
-  useEffect(() => {
-    if (!isDepotSpecific || !props.product) return;
-    setIsLoadingDepotInfo(true);
-
-    apiGetProductDepotInfo({
-      productIds: [props.product.id.toString()],
-      depotIds: props.depotIds,
-    })
-      .then(setProductDepotInfo)
-      .then(() => apiGetAdminAllDepots(props.depotIds))
-      .then(setDepots)
-      .catch((err) => {
-        alert('Error loading depot information. Please try again later');
-        console.error(err);
-        setProductDepotInfo([]);
-      })
-      .finally(() => setIsLoadingDepotInfo(false));
-  }, [props.product?.id, props.depotIds]);
 
   const sortSubSubCategories = (
     a: IFarmInputProductSubSubCategory,
@@ -181,26 +144,9 @@ export default function AddOrUpdateProduct(props: {
       });
   };
 
-  const onSubmitProductDepotInfo = (
-    productDepotInfoInput: FarmInputProductDepotInfoInput[],
-  ) => {
-    setIsLoading(true);
-    apiSaveProductDepotInfo(productDepotInfoInput)
-      .then(async () => {
-        const ids = productDepotInfo.map((item) => item.id);
-        const updates = await apiGetProductDepotInfo({ids});
-        reduxUpdateProductDepotInfo(updates);
-      })
-      .then(() => setHasSuccessfullyUpdated(true))
-      .finally(() => setIsLoading(false));
-  };
-
   const permissions = new PermissionsService(props.user);
   const canWriteProduct = permissions.hasPermission(
     SupplierUserPermissions.PRODUCT_WRITE,
-  );
-  const canWriteDepotProduct = permissions.hasPermission(
-    SupplierUserPermissions.DEPOT_PRODUCT_WRITE,
   );
 
   if (hasSuccessfullyUpdated) {
@@ -243,24 +189,6 @@ export default function AddOrUpdateProduct(props: {
   );
 
   if (isLoadingProductDetail) return <LoadingForm />;
-
-  if (isDepotSpecific)
-    return isLoadingDepotInfo ? (
-      <LoadingForm />
-    ) : (
-      <DepotProductForm
-        user={props.user}
-        productId={props.product!.id.toString()}
-        depots={depots}
-        productsDepotInfo={productDepotInfo}
-        isLoading={isLoading}
-        submitButtonTitle={props.product ? 'Update Product' : 'Add Product'}
-        onSubmit={onSubmitProductDepotInfo}
-        cancelButtonTitle={'Cancel'}
-        onCancel={() => reduxToggleSidePanel(false)}
-        readonly={!canWriteDepotProduct}
-      />
-    );
 
   return (
     <ProductForm
