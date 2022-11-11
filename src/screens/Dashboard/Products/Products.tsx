@@ -29,7 +29,6 @@ import {
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
 import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
-import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
   reduxSetDepots,
   reduxSetProducts,
@@ -169,14 +168,9 @@ class Products extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
-    const productSidePanelData: ProductSidePanelData = {
-      product,
-      // todo have separate inventory and product side panels
-      depotIds: [],
-    };
     const type = {
       panelType: ESidePanelView.EDIT_PRODUCT,
-      data: productSidePanelData,
+      data: product,
     };
     reduxToggleSidePanel(true, type, false);
   }

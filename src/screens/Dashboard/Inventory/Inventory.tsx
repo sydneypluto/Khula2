@@ -21,7 +21,7 @@ import {
   inventoryTableRows,
 } from 'screens/Dashboard/Inventory/InventoryTableSetup';
 import {ESidePanelView} from 'constants/index';
-import {ProductSidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
+import {InventorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {
   reduxToggleSidePanel,
   reduxSetDepots,
@@ -134,13 +134,12 @@ class Inventory extends React.Component<ProductsProps> {
   }
 
   editProduct(product: IFarmInputProduct) {
-    // todo separate side panel for inventory update
-    const productSidePanelData: ProductSidePanelData = {
+    const productSidePanelData: InventorySidePanelData = {
       product,
       depotIds: this.state.selectedDepotIds,
     };
     const type = {
-      panelType: ESidePanelView.EDIT_PRODUCT,
+      panelType: ESidePanelView.EDIT_INVENTORY,
       data: productSidePanelData,
     };
     reduxToggleSidePanel(true, type, false);
