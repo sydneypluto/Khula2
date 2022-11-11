@@ -15,7 +15,7 @@ import {
 } from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 
-export function DepotProductForm(props: {
+export function InventoryForm(props: {
   user: ISupplierUserProfile;
   productId: string;
   depotIds: string[];

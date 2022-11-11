@@ -14,7 +14,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {apiGetProductDepotInfo, apiSaveProductDepotInfo} from 'constants/Api';
-import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
+import {InventoryForm} from 'components/ProductForm/InventoryForm';
 import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
@@ -108,7 +108,7 @@ export default function AddOrUpdateInventory(props: {
   if (isLoadingDepotInfo) return <LoadingForm />;
 
   return (
-    <DepotProductForm
+    <InventoryForm
       user={props.user}
       productId={props.product!.id.toString()}
       depotIds={props.depotIds}
