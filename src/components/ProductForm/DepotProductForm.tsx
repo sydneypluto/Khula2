@@ -55,17 +55,17 @@ export function DepotProductForm(props: {
       return props.productsDepotInfo.every((item) => item[field] === value);
     };
 
-    const getDefaultValueAtField = (field: string) => {
+    const getDefaultValueAtField = (field: string, defaultValue?: any) => {
       const firstItem = props.productsDepotInfo?.[0];
       // @ts-ignore
       return allValuesEqual(field, firstItem?.[field])
         ? // @ts-ignore
           firstItem?.[field]
-        : undefined;
+        : defaultValue;
     };
 
     return {
-      isActive: getDefaultValueAtField('isActive'),
+      isActive: getDefaultValueAtField('isActive', true),
       stockOnHand: getDefaultValueAtField('stockOnHand'),
       minOrderQuantityFreeDelivery: getDefaultValueAtField(
         'minOrderQuantityFreeDelivery',
@@ -76,11 +76,7 @@ export function DepotProductForm(props: {
   };
 
   const {handleSubmit, control} = useForm<FarmInputProductDepotInfoInput>({
-    defaultValues: {
-      // @ts-ignore
-      isActive: true,
-      ...getDefaultValues(),
-    },
+    defaultValues: getDefaultValues(),
   });
 
   const onSubmit = (input: FarmInputProductDepotInfoInput) => {
