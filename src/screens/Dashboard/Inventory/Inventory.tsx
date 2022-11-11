@@ -217,7 +217,7 @@ class Inventory extends React.Component<ProductsProps> {
       products.find((product) => product.id == row.id);
 
     return (
-      <div className="table-screen products-container">
+      <div className="table-screen inventory-container">
         <Typography variant="h5" className="page-title">
           Inventory
         </Typography>
