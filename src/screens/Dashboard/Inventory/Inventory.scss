@@ -1,7 +1,5 @@
 .inventory-container{
 
-  //todo remove all from inventory-container
-
   .depot-select{
     background-color: white;
     min-width: 240px;
@@ -10,32 +8,4 @@
     }
   }
 
-  .discount-badge .MuiBadge-badge{
-    background-color: #3381f5;
-    color: white;
-  }
-
-  .promote-button{
-    background-color: #3381f5;
-    color: white;
-    font-size: 12px;
-  }
-
-  .cancel-button{
-    background-color: $error-txt-red;
-    color: white;
-    font-size: 12px;
-  }
-
-}
-
-.product-picture-container{
-  display: flex;
-  justify-content: center;
-  padding-bottom: 1rem;
-
-  .avatar{
-    width: 100px;
-    height: 100px;
-  }
 }
