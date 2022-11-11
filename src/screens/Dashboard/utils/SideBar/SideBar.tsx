@@ -130,7 +130,6 @@ class Sidebar extends React.Component<SidebarProps> {
           </Box>
           <Divider />
           <List className={'drawer-list'}>
-            {/* // todo custom overview for non AECI suppliers*/}
             <DrawerListItem
               to={'/'}
               title={'Overview'}
