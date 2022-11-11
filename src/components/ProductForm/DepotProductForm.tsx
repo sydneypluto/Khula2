@@ -238,6 +238,24 @@ export function DepotProductForm(props: {
                     {...params}
                     variant="outlined"
                     label="Depots"
+                    InputProps={{
+                      ...params.InputProps,
+                      endAdornment: (
+                        <div className={'row'}>
+                          {selectedDepots.length !== props.allDepots.length && (
+                            <Button
+                              size={'small'}
+                              variant={'text'}
+                              color={'inherit'}
+                              onClick={() => setSelectedDepots(props.allDepots)}
+                            >
+                              All
+                            </Button>
+                          )}
+                          {params.InputProps.endAdornment}
+                        </div>
+                      ),
+                    }}
                   />
                 )}
                 onChange={(event, selectedDepots: IDepot[]) => {
