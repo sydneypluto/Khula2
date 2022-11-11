@@ -57,6 +57,7 @@ export enum ESidePanelView {
   ADD_PRODUCT = 'add_product',
   EDIT_PRODUCT = 'edit_product',
   PROMOTE_PRODUCT = 'promote_product',
+  EDIT_INVENTORY = 'edit_inventory',
 }
 
 export enum SupplierUserPermissions {

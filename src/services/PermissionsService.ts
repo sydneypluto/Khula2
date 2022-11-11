@@ -37,6 +37,14 @@ export class PermissionsService {
     );
   }
 
+  shouldShowInventory() {
+    if (!this.companyPermissions) return false;
+    return (
+      this.companyPermissions.products &&
+      this.userPermissions.has(SupplierUserPermissions.DEPOT_PRODUCT_READ)
+    );
+  }
+
   shouldShowCustomers() {
     if (!this.companyPermissions) return false;
     return (
