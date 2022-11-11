@@ -54,8 +54,11 @@ export default function AddOrUpdateInventory(props: {
     setIsLoading(true);
     apiSaveProductDepotInfo(productDepotInfoInput)
       .then(async () => {
-        const ids = productDepotInfo.map((item) => item.id);
-        const updates = await apiGetProductDepotInfo({ids});
+        const productIds = [props.product.id.toString()];
+        const depotIds = Array.from(
+          new Set(productDepotInfoInput.map((input) => input.depotId)),
+        );
+        const updates = await apiGetProductDepotInfo({productIds, depotIds});
         reduxUpdateProductDepotInfo(updates);
       })
       .then(() => setHasSuccessfullyUpdated(true))
