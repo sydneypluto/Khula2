@@ -5,25 +5,21 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
-  Box,
   Button,
-  Checkbox,
-  Chip,
   CircularProgress,
-  FormControlLabel,
   Grid,
-  Paper,
   TextField,
   Typography,
 } from '@material-ui/core';
-import {Alert} from '@material-ui/lab';
+import Autocomplete from '@material-ui/lab/Autocomplete';
 
 export function DepotProductForm(props: {
   user: ISupplierUserProfile;
   productId: string;
-  depots: IDepot[];
+  depotIds: string[];
+  allDepots: IDepot[];
   productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
   submitButtonTitle: string;
@@ -35,12 +31,21 @@ export function DepotProductForm(props: {
 }) {
   const {isLoading} = props;
 
+  const [selectedDepots, setSelectedDepots] = useState<IDepot[]>([]);
+
+  useEffect(() => {
+    const selectedDepots = props.depotIds.map(
+      (id) => props.allDepots.find((depot) => depot.id.toString() === id)!,
+    );
+    setSelectedDepots(selectedDepots);
+  }, [props.depotIds, props.allDepots]);
+
   const getDefaultValues = () => {
     // if only editing for one depot, return depot values
-    if (props.depots?.length === 1) return props.productsDepotInfo[0];
+    if (props.depotIds?.length === 1) return props.productsDepotInfo[0];
 
     // if some of the depots selected have no info, return empty form
-    if (props.depots.length !== props.productsDepotInfo.length)
+    if (props.depotIds.length !== props.productsDepotInfo.length)
       return {isActive: true};
 
     // else check field by field to determine default values
@@ -71,11 +76,15 @@ export function DepotProductForm(props: {
   };
 
   const {handleSubmit, control} = useForm<FarmInputProductDepotInfoInput>({
-    defaultValues: getDefaultValues(),
+    defaultValues: {
+      // @ts-ignore
+      isActive: true,
+      ...getDefaultValues(),
+    },
   });
 
   const onSubmit = (input: FarmInputProductDepotInfoInput) => {
-    const updates: FarmInputProductDepotInfoInput[] = props.depots.map(
+    const updates: FarmInputProductDepotInfoInput[] = selectedDepots.map(
       (depot) => ({
         isActive: input.isActive,
         stockOnHand: input.stockOnHand,
@@ -93,41 +102,6 @@ export function DepotProductForm(props: {
     <div className="generic-form-container depot-product-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
-          <Box mb={3}>
-            <Alert severity="info">
-              Editing product information for depots: <br />
-            </Alert>
-            <Paper variant="outlined" className="chip-container">
-              <Grid container spacing={1}>
-                {props.depots.map((depot) => (
-                  <Grid item key={depot.id}>
-                    <Chip label={depot.name} size="medium" />
-                  </Grid>
-                ))}
-              </Grid>
-            </Paper>
-          </Box>
-          <Grid container spacing={2} className="form-section">
-            <Grid item xs={12}>
-              <Controller
-                name="isActive"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        color="primary"
-                        checked={value}
-                        onChange={(event) => onChange(event.target.checked)}
-                        disabled={props.readonly || props.isLoading}
-                      />
-                    }
-                    label="Active"
-                  />
-                )}
-              />
-            </Grid>
-          </Grid>
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
@@ -241,6 +215,34 @@ export function DepotProductForm(props: {
                     disabled={props.readonly || isLoading}
                   />
                 )}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Depots
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Autocomplete
+                className="depot-select"
+                multiple
+                value={selectedDepots}
+                options={props.allDepots}
+                getOptionLabel={(depot: IDepot) => depot.name}
+                filterSelectedOptions
+                renderInput={(params) => (
+                  <TextField
+                    size="medium"
+                    {...params}
+                    variant="outlined"
+                    label="Depots"
+                  />
+                )}
+                onChange={(event, selectedDepots: IDepot[]) => {
+                  setSelectedDepots(selectedDepots);
+                }}
               />
             </Grid>
           </Grid>

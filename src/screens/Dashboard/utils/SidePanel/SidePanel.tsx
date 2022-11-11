@@ -156,6 +156,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <AddOrUpdateInventory
             user={props.user}
+            allDepots={props.depotState.depots}
             product={productData.product}
             depotIds={productData.depotIds}
           />

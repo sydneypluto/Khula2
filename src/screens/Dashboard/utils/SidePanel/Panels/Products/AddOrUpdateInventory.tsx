@@ -13,11 +13,7 @@ import {
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {
-  apiGetAdminAllDepots,
-  apiGetProductDepotInfo,
-  apiSaveProductDepotInfo,
-} from 'constants/Api';
+import {apiGetProductDepotInfo, apiSaveProductDepotInfo} from 'constants/Api';
 import {DepotProductForm} from 'components/ProductForm/DepotProductForm';
 import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
@@ -25,6 +21,7 @@ import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateInventory(props: {
   user: ISupplierUserProfile;
+  allDepots: IDepot[];
   product: IFarmInputProduct;
   depotIds: string[];
 }) {
@@ -35,7 +32,6 @@ export default function AddOrUpdateInventory(props: {
   const [productDepotInfo, setProductDepotInfo] = useState<
     IFarmInputProductDepotInfo[]
   >([]);
-  const [depots, setDepots] = useState<IDepot[]>([]);
 
   useEffect(() => {
     setIsLoadingDepotInfo(true);
@@ -44,8 +40,6 @@ export default function AddOrUpdateInventory(props: {
       depotIds: props.depotIds,
     })
       .then(setProductDepotInfo)
-      .then(() => apiGetAdminAllDepots(props.depotIds))
-      .then(setDepots)
       .catch((err) => {
         alert('Error loading depot information. Please try again later');
         console.error(err);
@@ -114,7 +108,8 @@ export default function AddOrUpdateInventory(props: {
     <DepotProductForm
       user={props.user}
       productId={props.product!.id.toString()}
-      depots={depots}
+      depotIds={props.depotIds}
+      allDepots={props.allDepots}
       productsDepotInfo={productDepotInfo}
       isLoading={isLoading}
       submitButtonTitle={'Update'}
