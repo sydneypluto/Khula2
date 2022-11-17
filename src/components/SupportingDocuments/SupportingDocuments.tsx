@@ -76,7 +76,7 @@ export function SupportingDocuments(props: {
   };
 
   const formatDate = (date: string): string => {
-    return moment(parseInt(date)).format('YYYY-MM-DD HH:mm');
+    return moment(parseInt(date)).format('YYYY-MM-DD hh:mm a');
   };
 
   if (isLoading)
