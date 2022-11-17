@@ -676,3 +676,10 @@ export interface IQuoteSupportingDocumentInput {
   title?: string;
   url?: string;
 }
+
+export interface IInvoiceSupportingDocumentInput {
+  id?: number;
+  invoiceId?: number;
+  title?: string;
+  url?: string;
+}

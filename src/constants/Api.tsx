@@ -7,13 +7,20 @@ import {
 } from 'services/LocalStorageService';
 import NavigationService from '../services/NavigationService';
 import {
+  FarmInputProductDepotInfoInput,
   IAuthResponse,
+  ICompanyInput,
   ICompanyProfile,
+  ICompletedSupportForm,
+  ICreateInvoiceResponse,
+  ICreateQuoteResponse,
   IDepot,
   IDepotStatistics,
   IFarmer,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
+  IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
   IFarmInputQuote,
@@ -22,26 +29,20 @@ import {
   IInputMessage,
   IInputQuoteAddress,
   IInputQuoteProductInput,
+  IInvoiceSupportingDocumentInput,
   IOrderReplacement,
+  IProductPromoteInput,
+  IProvince,
   IQuoteMessage,
+  IQuoteSupportingDocumentInput,
+  ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
+  ISupplierUserPermission,
   ISupplierUserProfile,
   ISupportCustomer,
-  ICompletedSupportForm,
+  ISupportingDocument,
   ISupportMessage,
   IUser,
-  IFarmInputProductInput,
-  IFarmInputProductDepotInfo,
-  FarmInputProductDepotInfoInput,
-  IProvince,
-  IProductPromoteInput,
-  ISupplierUserPermission,
-  ICreateQuoteResponse,
-  ICreateInvoiceResponse,
-  ISupplierCompanyPermissionsInput,
-  ICompanyInput,
-  ISupportingDocument,
-  IQuoteSupportingDocumentInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2625,7 +2626,7 @@ export async function apiSaveQuoteSupportingDocument(
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            $input: SupportingDocumentInput!
+            $input: QuoteSupportingDocumentInput!
           ){
             farmInputQuoteSupportingDocumentSave(
               input: $input
@@ -2664,6 +2665,97 @@ export async function apiDeleteQuoteSupportingDocument(
           }`;
       graphqlRequestHandler(
         'farmInputQuoteSupportingDocumentDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInvoiceSupportingDocuments(
+  invoiceId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {invoiceId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $invoiceId: ID!
+          ){
+            farmInputInvoiceSupportingDocuments(
+              invoiceId: $invoiceId
+            ){
+              id
+              invoiceId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveInvoiceSupportingDocument(
+  input: IInvoiceSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: InvoiceSupportingDocumentInput!
+          ){
+            farmInputInvoiceSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              invoiceId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteInvoiceSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $id: ID!
+          ){
+            farmInputInvoiceSupportingDocumentDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocumentDelete',
         query,
         variables,
         headers,

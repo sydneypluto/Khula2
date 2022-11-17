@@ -3,6 +3,7 @@ import {
   IFarmInputOrder,
   IInputMessage,
   ISupplierUserProfile,
+  ISupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -12,9 +13,12 @@ import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
+  apiDeleteInvoiceSupportingDocument,
   apiGetDepotOrder,
   apiGetInputProducts,
+  apiGetInvoiceSupportingDocuments,
   apiGETORDERMESSAGES,
+  apiSaveInvoiceSupportingDocument,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
 } from 'constants/Api';
@@ -32,6 +36,7 @@ import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
 import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
+import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
@@ -181,6 +186,26 @@ export function OrderDetail(props: {
     (product) => product.isActive,
   );
 
+  const loadSupportingDocuments = useCallback(() => {
+    return apiGetInvoiceSupportingDocuments(invoiceId);
+  }, [invoiceId]);
+  const updateSupportingDocument = useCallback(
+    (document: ISupportingDocumentInput) => {
+      return apiSaveInvoiceSupportingDocument({invoiceId, ...document}).then(
+        () => undefined,
+      );
+    },
+    [invoiceId],
+  );
+  const removeSupportingDocument = useCallback(
+    (documentId: string | number) => {
+      return apiDeleteInvoiceSupportingDocument(documentId).then(
+        () => undefined,
+      );
+    },
+    [],
+  );
+
   const permissions = new PermissionsService(props.user);
   const canWriteOrder = permissions.hasPermission(
     SupplierUserPermissions.ORDER_WRITE,
@@ -193,6 +218,9 @@ export function OrderDetail(props: {
   );
   const canWriteChat = permissions.hasPermission(
     SupplierUserPermissions.ORDER_CHAT_WRITE,
+  );
+  const canWriteDocs = permissions.hasPermission(
+    SupplierUserPermissions.ORDER_MANAGE_DOCUMENTS,
   );
 
   return (
@@ -288,6 +316,19 @@ export function OrderDetail(props: {
               <OrderLogisticsCard
                 isLoading={isLoadingInvoice}
                 invoice={invoice}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">
+                  Supporting Documents
+                </Typography>
+              </Box>
+              <SupportingDocuments
+                readonly={!canWriteDocs}
+                loadSupportingDocuments={loadSupportingDocuments}
+                updateSupportingDocument={updateSupportingDocument}
+                removeSupportingDocument={removeSupportingDocument}
               />
             </Box>
           </Paper>
