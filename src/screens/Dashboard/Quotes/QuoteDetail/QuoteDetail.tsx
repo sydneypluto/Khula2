@@ -3,6 +3,7 @@ import {
   IFarmInputQuoteLineItem,
   IQuoteMessage,
   ISupplierUserProfile,
+  ISupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -33,11 +34,14 @@ import {
   apiCheckoutQuote,
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
+  apiDeleteQuoteSupportingDocument,
   apiDownloadQuote,
   apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
+  apiGetQuoteSupportingDocuments,
+  apiSaveQuoteSupportingDocument,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
@@ -317,6 +321,24 @@ export function QuoteDetail(props: {
       });
   };
 
+  const loadSupportingDocuments = useCallback(() => {
+    return apiGetQuoteSupportingDocuments(quoteId);
+  }, [quoteId]);
+  const updateSupportingDocument = useCallback(
+    (document: ISupportingDocumentInput) => {
+      return apiSaveQuoteSupportingDocument({quoteId, ...document}).then(
+        () => undefined,
+      );
+    },
+    [quoteId],
+  );
+  const removeSupportingDocument = useCallback(
+    (documentId: string | number) => {
+      return apiDeleteQuoteSupportingDocument(documentId).then(() => undefined);
+    },
+    [],
+  );
+
   const activeProducts = props.productState.products.filter(
     (product) => product.isActive,
   );
@@ -472,7 +494,12 @@ export function QuoteDetail(props: {
                   Supporting Documents
                 </Typography>
               </Box>
-              <SupportingDocuments quoteId={quoteId} readonly={!canWriteDocs} />
+              <SupportingDocuments
+                readonly={!canWriteDocs}
+                loadSupportingDocuments={loadSupportingDocuments}
+                updateSupportingDocument={updateSupportingDocument}
+                removeSupportingDocument={removeSupportingDocument}
+              />
             </Box>
           </Paper>
         </Grid>

@@ -12,11 +12,6 @@ import {
 import moment from 'moment';
 import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import {
-  apiDeleteQuoteSupportingDocument,
-  apiGetQuoteSupportingDocuments,
-  apiSaveQuoteSupportingDocument,
-} from 'constants/Api';
-import {
   IQuoteSupportingDocumentInput,
   ISupportingDocument,
   ISupportingDocumentInput,
@@ -31,10 +26,13 @@ import DialogContentText from '@material-ui/core/DialogContentText';
 import DialogActions from '@material-ui/core/DialogActions';
 
 export function SupportingDocuments(props: {
-  quoteId: number;
+  loadSupportingDocuments: () => Promise<ISupportingDocument[]>;
+  updateSupportingDocument: (
+    document: ISupportingDocumentInput,
+  ) => Promise<void>;
+  removeSupportingDocument: (documentId: string | number) => Promise<void>;
   readonly: boolean;
 }) {
-  const {quoteId} = props;
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [documents, setDocuments] = useState<ISupportingDocument[]>([]);
@@ -48,23 +46,21 @@ export function SupportingDocuments(props: {
     setDocumentToRemove,
   ] = useState<ISupportingDocument>();
 
-  const loadSupportingDocuments = useCallback(
-    (quoteId: number) => {
-      setIsLoading(true);
-      apiGetQuoteSupportingDocuments(quoteId)
-        .then(setDocuments)
-        .catch((error) => {
-          alert('Error loading supporting documents. Please try again later');
-          console.error(error);
-        })
-        .finally(() => setIsLoading(false));
-    },
-    [quoteId],
-  );
+  const loadSupportingDocuments = useCallback(() => {
+    setIsLoading(true);
+    props
+      .loadSupportingDocuments()
+      .then(setDocuments)
+      .catch((error) => {
+        alert('Error loading supporting documents. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoading(false));
+  }, [props.loadSupportingDocuments]);
 
   useEffect(() => {
-    loadSupportingDocuments(quoteId);
-  }, [quoteId, loadSupportingDocuments]);
+    loadSupportingDocuments();
+  }, [loadSupportingDocuments]);
 
   const handleCloseUpdateDialog = () => {
     setDocumentToUpdate(undefined);
@@ -73,9 +69,9 @@ export function SupportingDocuments(props: {
 
   const handleUpdateDocument = (document: ISupportingDocumentInput) => {
     setIsUpdating(true);
-    const input = {quoteId, ...document};
-    apiSaveQuoteSupportingDocument(input)
-      .then(() => loadSupportingDocuments(quoteId))
+    props
+      .updateSupportingDocument(document)
+      .then(() => loadSupportingDocuments())
       .then(handleCloseUpdateDialog)
       .catch((error) => {
         alert('Error updating supporting documents. Please try again later');
@@ -86,8 +82,9 @@ export function SupportingDocuments(props: {
 
   const handleRemoveDocument = (document: ISupportingDocument) => {
     setIsUpdating(true);
-    apiDeleteQuoteSupportingDocument(document.id)
-      .then(() => loadSupportingDocuments(quoteId))
+    props
+      .removeSupportingDocument(document.id)
+      .then(() => loadSupportingDocuments())
       .then(() => setDocumentToRemove(undefined))
       .catch((error) => {
         alert('Error removing supporting document. Please try again later');
