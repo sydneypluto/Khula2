@@ -40,6 +40,8 @@ import {
   ICreateInvoiceResponse,
   ISupplierCompanyPermissionsInput,
   ICompanyInput,
+  ISupportingDocument,
+  IQuoteSupportingDocumentInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2571,6 +2573,97 @@ export async function apiUpdateSupplierPermissions(
           }`;
       graphqlRequestHandler(
         'farmInputSupplierPermissions',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetQuoteSupportingDocuments(
+  quoteId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $quoteId: ID!
+          ){
+            farmInputQuoteSupportingDocuments(
+              quoteId: $quoteId
+            ){
+              id
+              quoteId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveQuoteSupportingDocument(
+  input: IQuoteSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: SupportingDocumentInput!
+          ){
+            farmInputQuoteSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              quoteId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteQuoteSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            id: ID!
+          ){
+            farmInputQuoteSupportingDocumentDelete
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocumentDelete',
         query,
         variables,
         headers,

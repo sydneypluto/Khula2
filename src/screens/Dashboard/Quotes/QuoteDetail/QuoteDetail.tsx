@@ -3,6 +3,8 @@ import {
   IFarmInputQuoteLineItem,
   IQuoteMessage,
   ISupplierUserProfile,
+  ISupportingDocument,
+  IQuoteSupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -38,6 +40,8 @@ import {
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
+  apiGetQuoteSupportingDocuments,
+  apiSaveQuoteSupportingDocument,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
@@ -60,6 +64,7 @@ import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
+import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -68,18 +73,20 @@ export function QuoteDetail(props: {
 }) {
   const {user, quoteId} = props;
 
-  const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
+  const [isLoadingQuote, setIsLoadingQuote] = useState(false);
   const [quote, setQuote] = useState<IFarmInputQuote>();
-  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   // eslint-disable-next-line no-unused-vars
-  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
-    false,
-  );
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IQuoteMessage[]>([]);
-
-  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
-    false,
-  );
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
+  const [
+    isLoadingSupportingDocuments,
+    setIsLoadingSupportingDocuments,
+  ] = useState(false);
+  const [supportingDocuments, setSupportingDocuments] = useState<
+    ISupportingDocument[]
+  >([]);
 
   const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
     IFarmInputQuoteLineItem[]
@@ -104,19 +111,22 @@ export function QuoteDetail(props: {
   );
   const {newQuoteMessage} = useSocketEvents();
 
-  const loadQuote = useCallback((quoteId: number) => {
-    setIsLoadingQuote(true);
-    apiGetDepotQuote(quoteId)
-      .then((quote) => {
-        setQuote(quote);
-        reduxUpdateQuote(quote);
-      })
-      .catch((error) => {
-        alert('Error loading quote. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingQuote(false));
-  }, []);
+  const loadQuote = useCallback(
+    (quoteId: number) => {
+      setIsLoadingQuote(true);
+      apiGetDepotQuote(quoteId)
+        .then((quote) => {
+          setQuote(quote);
+          reduxUpdateQuote(quote);
+        })
+        .catch((error) => {
+          alert('Error loading quote. Please try again later');
+          console.error(error);
+        })
+        .then(() => setIsLoadingQuote(false));
+    },
+    [quoteId],
+  );
 
   useEffect(() => {
     loadQuote(quoteId);
@@ -177,6 +187,52 @@ export function QuoteDetail(props: {
   }, []);
 
   useEffect(loadAllProducts, [loadAllProducts]);
+
+  const loadSupportingDocuments = useCallback(
+    (quoteId: number) => {
+      setIsLoadingSupportingDocuments(true);
+      apiGetQuoteSupportingDocuments(quoteId)
+        .then(setSupportingDocuments)
+        .catch((error) => {
+          alert('Error loading supporting documents. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoadingSupportingDocuments(false));
+    },
+    [quoteId],
+  );
+
+  useEffect(() => {
+    loadSupportingDocuments(quoteId);
+  }, [quoteId, loadSupportingDocuments]);
+
+  const handleUpdateSupportingDocument = (
+    document: IQuoteSupportingDocumentInput,
+  ) => {
+    setIsLoadingSupportingDocuments(true);
+    apiSaveQuoteSupportingDocument(document)
+      .then(() => loadSupportingDocuments(quoteId))
+      .catch((error) => {
+        alert('Error updating supporting documents. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoadingSupportingDocuments(false));
+  };
+
+  const handleRemoveSupportingDocument = (document: ISupportingDocument) => {
+    // todo confirmation dialog
+  };
+  //
+  // const removeSupportingDocument = (documentId: string) => {
+  //   setIsLoadingSupportingDocuments(true);
+  //   apiDeleteQuoteSupportingDocument(documentId)
+  //     .then(() => loadSupportingDocuments(quoteId))
+  //     .catch((error) => {
+  //       alert('Error updating supporting documents. Please try again later');
+  //       console.error(error);
+  //     })
+  //     .finally(() => setIsLoadingSupportingDocuments(false));
+  // };
 
   const handleQuoteSubmit = (quoteId: number) => {
     const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
@@ -335,6 +391,9 @@ export function QuoteDetail(props: {
   const canWriteChat = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_CHAT_WRITE,
   );
+  const canWriteDocs = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
+  );
 
   return (
     <div className="order-detail">
@@ -462,6 +521,21 @@ export function QuoteDetail(props: {
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
                 readonly={!canWriteQuote}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">
+                  Supporting Documents
+                </Typography>
+              </Box>
+              <SupportingDocuments
+                quoteId={quoteId}
+                readonly={!canWriteDocs}
+                isLoading={isLoadingSupportingDocuments}
+                documents={supportingDocuments}
+                onUpdate={handleUpdateSupportingDocument}
+                onRemove={handleRemoveSupportingDocument}
               />
             </Box>
           </Paper>

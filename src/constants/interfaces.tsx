@@ -656,3 +656,17 @@ export interface ICreateInvoiceResponse {
   reference?: string;
   invoiceId: number;
 }
+
+export interface ISupportingDocument {
+  id: number;
+  title: string;
+  url: string;
+  createdDate: string;
+}
+
+export interface IQuoteSupportingDocumentInput {
+  id?: number;
+  quoteId?: number;
+  title?: string;
+  url?: string;
+}
