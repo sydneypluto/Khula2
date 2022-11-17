@@ -2658,9 +2658,9 @@ export async function apiDeleteQuoteSupportingDocument(
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            id: ID!
+            $id: ID!
           ){
-            farmInputQuoteSupportingDocumentDelete
+            farmInputQuoteSupportingDocumentDelete(id: $id)
           }`;
       graphqlRequestHandler(
         'farmInputQuoteSupportingDocumentDelete',

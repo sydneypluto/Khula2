@@ -6,11 +6,13 @@ import {
   Card,
   Divider,
   IconButton,
+  Tooltip,
   Typography,
 } from '@material-ui/core';
 import moment from 'moment';
 import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import {
+  apiDeleteQuoteSupportingDocument,
   apiGetQuoteSupportingDocuments,
   apiSaveQuoteSupportingDocument,
 } from 'constants/Api';
@@ -24,6 +26,9 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
 import {SupportingDocumentForm} from 'components/SupportingDocuments/SupprtingDocumentForm';
 import CloseIcon from '@material-ui/icons/Close';
+import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
+import DialogContentText from '@material-ui/core/DialogContentText';
+import DialogActions from '@material-ui/core/DialogActions';
 
 export function SupportingDocuments(props: {
   quoteId: number;
@@ -37,6 +42,10 @@ export function SupportingDocuments(props: {
   const [
     documentToUpdate,
     setDocumentToUpdate,
+  ] = useState<ISupportingDocument>();
+  const [
+    documentToRemove,
+    setDocumentToRemove,
   ] = useState<ISupportingDocument>();
 
   const loadSupportingDocuments = useCallback(
@@ -70,6 +79,18 @@ export function SupportingDocuments(props: {
       .then(handleCloseUpdateDialog)
       .catch((error) => {
         alert('Error updating supporting documents. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsUpdating(false));
+  };
+
+  const handleRemoveDocument = (document: ISupportingDocument) => {
+    setIsUpdating(true);
+    apiDeleteQuoteSupportingDocument(document.id)
+      .then(() => loadSupportingDocuments(quoteId))
+      .then(() => setDocumentToRemove(undefined))
+      .catch((error) => {
+        alert('Error removing supporting document. Please try again later');
         console.error(error);
       })
       .finally(() => setIsUpdating(false));
@@ -123,15 +144,27 @@ export function SupportingDocuments(props: {
                 </Typography>
               </Box>
               <Box className="row actions-container">
-                <IconButton
-                  disabled={false}
-                  href={document.url}
-                  target="_blank"
-                  title="Open Label Document"
-                  size="small"
-                >
-                  <OpenInNewIcon />
-                </IconButton>
+                <Tooltip title="Open in new tab" aria-label="Open in new tab">
+                  <IconButton
+                    disabled={false}
+                    href={document.url}
+                    target="_blank"
+                    title="Open Label Document"
+                    size="small"
+                  >
+                    <OpenInNewIcon />
+                  </IconButton>
+                </Tooltip>
+                <Tooltip title="Remove document" aria-label="Remove document">
+                  <IconButton
+                    disabled={props.readonly}
+                    size="small"
+                    onClick={() => setDocumentToRemove(document)}
+                    style={{color: 'red', marginLeft: 8}}
+                  >
+                    <DeleteOutlineIcon />
+                  </IconButton>
+                </Tooltip>
               </Box>
             </div>
           </div>
@@ -160,6 +193,12 @@ export function SupportingDocuments(props: {
         document={documentToUpdate}
         onUpdate={handleUpdateDocument}
         onCancel={handleCloseUpdateDialog}
+      />
+      <RemoveSupportingDocumentDialog
+        open={!!documentToRemove}
+        document={documentToRemove}
+        onConfirm={() => handleRemoveDocument(documentToRemove!)}
+        onCancel={() => setDocumentToRemove(undefined)}
       />
     </>
   );
@@ -199,6 +238,31 @@ function AddOrUpdateSupportingDocumentDialog(props: {
         />
       </DialogContent>
       <Box mb={2} />
+    </Dialog>
+  );
+}
+
+function RemoveSupportingDocumentDialog(props: {
+  open: boolean;
+  document?: ISupportingDocument;
+  onConfirm: () => any;
+  onCancel: () => any;
+}) {
+  return (
+    <Dialog open={props.open} onClose={props.onCancel}>
+      <DialogTitle>Confirm Remove Document</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Are you sure you want to remove {props.document?.title}? You will not
+          be able to undo.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={props.onCancel}>Cancel</Button>
+        <Button onClick={props.onConfirm} className="warning-button" autoFocus>
+          Remove
+        </Button>
+      </DialogActions>
     </Dialog>
   );
 }
