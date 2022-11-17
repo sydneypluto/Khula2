@@ -664,6 +664,12 @@ export interface ISupportingDocument {
   createdDate: string;
 }
 
+export interface ISupportingDocumentInput {
+  id?: number;
+  title?: string;
+  url?: string;
+}
+
 export interface IQuoteSupportingDocumentInput {
   id?: number;
   quoteId?: number;

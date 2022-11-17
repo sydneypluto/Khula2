@@ -1,9 +1,5 @@
-import {
-  ISupportingDocument,
-  IQuoteSupportingDocumentInput,
-} from 'constants/interfaces';
 import {Skeleton} from '@material-ui/lab';
-import React from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Box,
   Button,
@@ -14,18 +10,78 @@ import {
 } from '@material-ui/core';
 import moment from 'moment';
 import OpenInNewIcon from '@material-ui/icons/OpenInNew';
+import {
+  apiGetQuoteSupportingDocuments,
+  apiSaveQuoteSupportingDocument,
+} from 'constants/Api';
+import {
+  IQuoteSupportingDocumentInput,
+  ISupportingDocument,
+  ISupportingDocumentInput,
+} from 'constants/interfaces';
+import Dialog from '@material-ui/core/Dialog';
+import DialogTitle from '@material-ui/core/DialogTitle';
+import DialogContent from '@material-ui/core/DialogContent';
+import {SupportingDocumentForm} from 'components/SupportingDocuments/SupprtingDocumentForm';
+import CloseIcon from '@material-ui/icons/Close';
 
 export function SupportingDocuments(props: {
   quoteId: number;
   readonly: boolean;
-  isLoading: boolean;
-  documents: ISupportingDocument[];
-  onUpdate: (document: IQuoteSupportingDocumentInput) => any;
-  onRemove: (document: ISupportingDocument) => any;
 }) {
-  if (props.isLoading)
+  const {quoteId} = props;
+  const [isLoading, setIsLoading] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [documents, setDocuments] = useState<ISupportingDocument[]>([]);
+  const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
+  const [
+    documentToUpdate,
+    setDocumentToUpdate,
+  ] = useState<ISupportingDocument>();
+
+  const loadSupportingDocuments = useCallback(
+    (quoteId: number) => {
+      setIsLoading(true);
+      apiGetQuoteSupportingDocuments(quoteId)
+        .then(setDocuments)
+        .catch((error) => {
+          alert('Error loading supporting documents. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoading(false));
+    },
+    [quoteId],
+  );
+
+  useEffect(() => {
+    loadSupportingDocuments(quoteId);
+  }, [quoteId, loadSupportingDocuments]);
+
+  const handleCloseUpdateDialog = () => {
+    setDocumentToUpdate(undefined);
+    setIsUpdateDialogOpen(false);
+  };
+
+  const handleUpdateDocument = (document: ISupportingDocumentInput) => {
+    setIsUpdating(true);
+    const input = {quoteId, ...document};
+    apiSaveQuoteSupportingDocument(input)
+      .then(() => loadSupportingDocuments(quoteId))
+      .then(handleCloseUpdateDialog)
+      .catch((error) => {
+        alert('Error updating supporting documents. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsUpdating(false));
+  };
+
+  const formatDate = (date: string): string => {
+    return moment(parseInt(date)).format('YYYY-MM-DD HH:mm');
+  };
+
+  if (isLoading)
     return <Skeleton variant="rect" height={200} style={{borderRadius: 8}} />;
-  if (!props.documents?.length && props.readonly)
+  if (!documents?.length && props.readonly)
     return (
       <Box padding={1}>
         <Typography variant="body2" color="textSecondary">
@@ -33,13 +89,11 @@ export function SupportingDocuments(props: {
         </Typography>
       </Box>
     );
-  const formatDate = (date: string): string => {
-    return moment(parseInt(date)).format('YYYY-MM-DD HH:mm');
-  };
+
   return (
     <>
       <Card className="supporting-documents-card" variant="outlined">
-        {!!props.documents.length && (
+        {!!documents.length && (
           <Box className="row">
             <Box className="date-container">
               <Typography className="bold" variant="body2">
@@ -54,7 +108,7 @@ export function SupportingDocuments(props: {
             <Box className="row actions-container" />
           </Box>
         )}
-        {props.documents.map((document) => (
+        {documents.map((document) => (
           <div key={document.id}>
             <Divider />
             <div className={'row'}>
@@ -86,13 +140,65 @@ export function SupportingDocuments(props: {
           <>
             <Divider />
             <Box padding={1} display={'flex'} justifyContent={'center'}>
-              <Button variant={'text'} size={'small'} color={'primary'}>
+              <Button
+                variant={'text'}
+                size={'small'}
+                color={'primary'}
+                onClick={() => {
+                  setIsUpdateDialogOpen(true);
+                }}
+              >
                 Add Supporting Document
               </Button>
             </Box>
           </>
         )}
       </Card>
+      <AddOrUpdateSupportingDocumentDialog
+        open={isUpdateDialogOpen}
+        isLoading={isUpdating}
+        document={documentToUpdate}
+        onUpdate={handleUpdateDocument}
+        onCancel={handleCloseUpdateDialog}
+      />
     </>
+  );
+}
+
+function AddOrUpdateSupportingDocumentDialog(props: {
+  open: boolean;
+  isLoading: boolean;
+  document?: ISupportingDocument;
+  onUpdate: (document: IQuoteSupportingDocumentInput) => any;
+  onCancel: () => any;
+}) {
+  const isAdding = !props.document?.id;
+  const submitTitle = isAdding ? 'Add' : 'Update';
+  return (
+    <Dialog open={props.open} onClose={props.onCancel}>
+      <DialogTitle>
+        <IconButton
+          edge="start"
+          color="inherit"
+          onClick={props.onCancel}
+          style={{marginRight: '1rem'}}
+          size={'small'}
+        >
+          <CloseIcon />
+        </IconButton>
+        {submitTitle} Supporting Document
+      </DialogTitle>
+      <DialogContent>
+        <SupportingDocumentForm
+          document={props.document}
+          isLoading={props.isLoading}
+          submitButtonTitle={submitTitle}
+          onSubmit={props.onUpdate}
+          // cancelButtonTitle={'Cancel'}
+          // onCancel={props.onCancel}
+        />
+      </DialogContent>
+      <Box mb={2} />
+    </Dialog>
   );
 }

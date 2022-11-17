@@ -3,8 +3,6 @@ import {
   IFarmInputQuoteLineItem,
   IQuoteMessage,
   ISupplierUserProfile,
-  ISupportingDocument,
-  IQuoteSupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -40,8 +38,6 @@ import {
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
-  apiGetQuoteSupportingDocuments,
-  apiSaveQuoteSupportingDocument,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
@@ -80,13 +76,6 @@ export function QuoteDetail(props: {
   const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IQuoteMessage[]>([]);
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
-  const [
-    isLoadingSupportingDocuments,
-    setIsLoadingSupportingDocuments,
-  ] = useState(false);
-  const [supportingDocuments, setSupportingDocuments] = useState<
-    ISupportingDocument[]
-  >([]);
 
   const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
     IFarmInputQuoteLineItem[]
@@ -187,52 +176,6 @@ export function QuoteDetail(props: {
   }, []);
 
   useEffect(loadAllProducts, [loadAllProducts]);
-
-  const loadSupportingDocuments = useCallback(
-    (quoteId: number) => {
-      setIsLoadingSupportingDocuments(true);
-      apiGetQuoteSupportingDocuments(quoteId)
-        .then(setSupportingDocuments)
-        .catch((error) => {
-          alert('Error loading supporting documents. Please try again later');
-          console.error(error);
-        })
-        .finally(() => setIsLoadingSupportingDocuments(false));
-    },
-    [quoteId],
-  );
-
-  useEffect(() => {
-    loadSupportingDocuments(quoteId);
-  }, [quoteId, loadSupportingDocuments]);
-
-  const handleUpdateSupportingDocument = (
-    document: IQuoteSupportingDocumentInput,
-  ) => {
-    setIsLoadingSupportingDocuments(true);
-    apiSaveQuoteSupportingDocument(document)
-      .then(() => loadSupportingDocuments(quoteId))
-      .catch((error) => {
-        alert('Error updating supporting documents. Please try again later');
-        console.error(error);
-      })
-      .finally(() => setIsLoadingSupportingDocuments(false));
-  };
-
-  const handleRemoveSupportingDocument = (document: ISupportingDocument) => {
-    // todo confirmation dialog
-  };
-  //
-  // const removeSupportingDocument = (documentId: string) => {
-  //   setIsLoadingSupportingDocuments(true);
-  //   apiDeleteQuoteSupportingDocument(documentId)
-  //     .then(() => loadSupportingDocuments(quoteId))
-  //     .catch((error) => {
-  //       alert('Error updating supporting documents. Please try again later');
-  //       console.error(error);
-  //     })
-  //     .finally(() => setIsLoadingSupportingDocuments(false));
-  // };
 
   const handleQuoteSubmit = (quoteId: number) => {
     const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
@@ -529,14 +472,7 @@ export function QuoteDetail(props: {
                   Supporting Documents
                 </Typography>
               </Box>
-              <SupportingDocuments
-                quoteId={quoteId}
-                readonly={!canWriteDocs}
-                isLoading={isLoadingSupportingDocuments}
-                documents={supportingDocuments}
-                onUpdate={handleUpdateSupportingDocument}
-                onRemove={handleRemoveSupportingDocument}
-              />
+              <SupportingDocuments quoteId={quoteId} readonly={!canWriteDocs} />
             </Box>
           </Paper>
         </Grid>
