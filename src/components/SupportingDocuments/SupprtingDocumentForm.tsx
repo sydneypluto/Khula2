@@ -86,7 +86,7 @@ export function SupportingDocumentForm(props: {
                   />
                 )}
                 rules={{
-                  required: 'Title required',
+                  required: 'Document title required',
                 }}
               />
             </Grid>
