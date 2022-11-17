@@ -50,7 +50,7 @@ export function SupportingDocumentForm(props: {
     if (!document) return;
 
     const fileExtension = document.name.split('.').pop()?.substr(0, 4);
-    const fileKey = `product-labels/${new Date().getTime()}.${fileExtension}`;
+    const fileKey = `/${new Date().getTime()}.${fileExtension}`;
 
     setIsUploadingDocument(true);
     return apiUploadFile(document, fileKey)
