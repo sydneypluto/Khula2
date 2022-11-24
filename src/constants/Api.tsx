@@ -149,6 +149,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
+      // todo deprecate depot field
       const query = `
                 query {
                     farmInputSupplier{
@@ -166,6 +167,22 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         isKhulaAdmin
                         userId
                         depot {
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                        depots {
                             id
                             nulandisId
                             code
@@ -284,6 +301,7 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
     const headers = {
       Authorization: data,
     };
+    // todo deprecate depot field
     return new Promise((resolve, reject) => {
       const query = `
                 query {
@@ -299,6 +317,22 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
                         isActive
                         isAdmin
                         depot{
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                        depots{
                             id
                             nulandisId
                             code
@@ -429,6 +463,7 @@ export async function apiFindTeamMember(
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {email};
+    // todo deprecate depot field
     return new Promise((resolve, reject) => {
       const query = `
           query variables($email: String!){
@@ -444,6 +479,22 @@ export async function apiFindTeamMember(
                   isActive
                   isAdmin
                   depot{
+                      id
+                      nulandisId
+                      code
+                      name
+                      isActive
+                      contact
+                      phone
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
+                  }
+                  depots{
                       id
                       nulandisId
                       code

@@ -85,7 +85,8 @@ export interface ISupplierUserProfile {
   pictureUrl?: string;
   latlong?: string;
   isActive: boolean;
-  depot?: IDepot;
+  depot?: IDepot; // todo deprecate ISupplierUserProfile depot field
+  depots?: IDepot[];
   invitationCode?: string;
   userId: string;
   company?: ICompanyProfile;
@@ -125,7 +126,7 @@ export interface ISupplierUserInput {
   pictureUrl?: string;
   latlong?: string;
   isActive?: boolean;
-  depotId?: number;
+  depotIds?: number[];
   isAdmin: boolean;
   brandSupplierId?: string;
   companyId?: string;

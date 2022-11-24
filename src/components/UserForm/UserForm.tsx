@@ -25,11 +25,14 @@ import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 import PhoneIcon from '@material-ui/icons/Phone';
 import EmailIcon from '@material-ui/icons/Email';
 
+const formattedDepotLatLong = (depot: IDepot) =>
+  depot.latitude + ',' + depot.longitude;
+
 export function UserForm(props: {
   loggedInUser: ISupplierUserProfile;
   user?: ISupplierUserInput;
   isLoadingDepots?: boolean;
-  defaultDepot?: IDepot;
+  defaultDepots?: IDepot[];
   depots: IDepot[];
   isLoading: boolean;
   submitButtonTitle: string;
@@ -48,11 +51,13 @@ export function UserForm(props: {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control, getValues} = useForm<Submission>({
     defaultValues: {
-      ...(props.defaultDepot && {
-        depotId: props.defaultDepot.id,
-        latlong:
-          props.defaultDepot.latitude + ',' + props.defaultDepot.longitude,
-        address: formattedDepotAddress(props.defaultDepot),
+      ...(!!props.defaultDepots?.length && {
+        depotIds: props.defaultDepots.map((depot) => depot.id),
+        latlong: formattedDepotLatLong(props.defaultDepots[0]),
+        address: formattedDepotAddress(props.defaultDepots[0]),
+      }),
+      ...(!!props.user?.depotIds?.length && {
+        depotIds: props.user?.depotIds,
       }),
       brandSupplierId: props.loggedInUser.brand?.id,
       companyId: props.loggedInUser.company?.id,
@@ -88,14 +93,23 @@ export function UserForm(props: {
     setShowPassword((prevState) => !prevState);
   };
 
+  const findDepotsByIds = (ids?: number[]) => {
+    if (!ids?.length) return [];
+    return props.depots.filter((depot) => ids.includes(depot.id));
+  };
+
   const onSubmit = (submission: Submission) => {
     // admin default depot
     if (submission.isAdmin) {
-      submission.depotId = props.defaultDepot?.id || props.depots?.[0]?.id;
+      submission.depotIds = props.defaultDepots?.map((depot) => depot.id) || [
+        props.depots?.[0]?.id,
+      ];
     }
     // @ts-ignore
     delete submission.confirmPassword;
-    const depot = props.depots.find((depot) => submission.depotId == depot.id);
+    const firstDepot = props.depots.find(
+      (depot) => submission.depotIds![0] == depot.id,
+    );
     const user: ISupplierUserInput = {
       id: submission.id,
       name: submission.name,
@@ -108,13 +122,12 @@ export function UserForm(props: {
       brandSupplierId: submission.brandSupplierId,
       companyId: submission.companyId,
       isActive: submission.isActive,
-      depotId: submission.depotId,
+      depotIds: submission.depotIds,
       latlong: submission.latlong,
       address: submission.address,
-      ...(depot && {
-        depotId: submission.depotId,
-        latlong: depot.latitude + ',' + depot.longitude,
-        address: formattedDepotAddress(depot),
+      ...(firstDepot && {
+        latlong: formattedDepotLatLong(firstDepot),
+        address: formattedDepotAddress(firstDepot),
       }),
     };
     props.onSubmit(user);
@@ -431,7 +444,7 @@ export function UserForm(props: {
                   )}
                   {!props.isLoadingDepots && (
                     <Controller
-                      name="depotId"
+                      name="depotIds"
                       control={control}
                       render={({
                         field: {onChange, value},
@@ -445,15 +458,19 @@ export function UserForm(props: {
                           size="small"
                           fullWidth
                           disabled={props.readonly || props.isLoading}
-                          value={props.depots.find(
-                            (depot) => depot.id === value,
-                          )}
-                          onChange={(event, depot) => onChange(depot.id)}
+                          multiple
+                          value={findDepotsByIds(value)}
+                          onChange={(event, selectedDepots: IDepot[]) => {
+                            const depotIds = selectedDepots.map(
+                              (depot) => depot.id,
+                            );
+                            onChange(depotIds);
+                          }}
                           renderInput={(params) => (
                             <TextField
                               {...params}
                               className="input"
-                              label="Depot"
+                              label="Depots"
                               variant="outlined"
                               fullWidth
                               error={!!error}
