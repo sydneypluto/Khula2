@@ -171,7 +171,7 @@ class Inventory extends React.Component<ProductsProps> {
     products: IFarmInputProduct[],
     productDepotInfo: IFarmInputProductDepotInfo[],
   ) {
-    if (!productDepotInfo.length) return [];
+    if (!this.state.selectedDepotIds.length) return [];
 
     const productDepotInfoMap: {
       [productId: string]: IFarmInputProductDepotInfo;
