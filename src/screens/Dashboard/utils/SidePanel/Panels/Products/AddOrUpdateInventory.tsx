@@ -41,7 +41,7 @@ export default function AddOrUpdateInventory(props: {
     })
       .then(setProductDepotInfo)
       .catch((err) => {
-        alert('Error loading depot information. Please try again later');
+        alert('Failed to load inventory. Please try again later');
         console.error(err);
         setProductDepotInfo([]);
       })
@@ -62,6 +62,12 @@ export default function AddOrUpdateInventory(props: {
         reduxUpdateProductDepotInfo(updates);
       })
       .then(() => setHasSuccessfullyUpdated(true))
+      .catch((err) => {
+        alert(
+          'Failed to update inventory at the moment. Please try again later',
+        );
+        console.error(err);
+      })
       .finally(() => setIsLoading(false));
   };
 
