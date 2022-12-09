@@ -55,17 +55,17 @@ export function InventoryForm(props: {
       return props.productsDepotInfo.every((item) => item[field] === value);
     };
 
-    const getDefaultValueAtField = (field: string, defaultValue?: any) => {
+    const getDefaultValueAtField = (field: string) => {
       const firstItem = props.productsDepotInfo?.[0];
       // @ts-ignore
       return allValuesEqual(field, firstItem?.[field])
         ? // @ts-ignore
           firstItem?.[field]
-        : defaultValue;
+        : undefined;
     };
 
     return {
-      isActive: getDefaultValueAtField('isActive', true),
+      isActive: getDefaultValueAtField('isActive'),
       stockOnHand: getDefaultValueAtField('stockOnHand'),
       minOrderQuantityFreeDelivery: getDefaultValueAtField(
         'minOrderQuantityFreeDelivery',
@@ -82,7 +82,7 @@ export function InventoryForm(props: {
   const onSubmit = (input: FarmInputProductDepotInfoInput) => {
     const updates: FarmInputProductDepotInfoInput[] = selectedDepots.map(
       (depot) => ({
-        isActive: input.isActive,
+        isActive: input.isActive === undefined ? true : input.isActive,
         stockOnHand: input.stockOnHand,
         minOrderQuantityFreeDelivery: input.minOrderQuantityFreeDelivery,
         minOrderQuantity: input.minOrderQuantity,

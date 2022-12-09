@@ -1433,6 +1433,10 @@ export async function apiUpdateInputProduct(
                     name
                     image
                   }
+                  provincialRestrictions{
+                    id
+                    name
+                  }
                   description
               } 
           }`;
