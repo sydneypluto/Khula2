@@ -1695,7 +1695,7 @@ function mapQuoteMessage(response: any): IQuoteMessage {
 export async function apiGetDepotStatistics(
   startDate?: Date,
   endDate?: Date,
-  depotId?: number,
+  depotIds?: number[],
 ): Promise<IDepotStatistics> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -1704,18 +1704,14 @@ export async function apiGetDepotStatistics(
     const variables = {
       startDate: startDate?.toString(),
       endDate: endDate?.toString(),
-      depotId: depotId,
+      depotIds: depotIds,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($startDate: String, $endDate: String, $depotId: ID){
-            depotStatistics(startDate: $startDate, endDate: $endDate, depotId: $depotId){
+          query variables($startDate: String, $endDate: String, $depotIds: [ID!]){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds){
               startDate
               endDate
-              depot{
-                id
-                name
-              }
               
               invoicesTotal
               invoicesCount

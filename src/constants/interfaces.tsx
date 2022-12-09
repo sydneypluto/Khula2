@@ -518,7 +518,7 @@ export interface IQuoteMessage {
 export interface IDepotStatistics {
   startDate: Date;
   endDate: Date;
-  depot?: IDepot;
+  depots?: IDepot[];
   invoicesTotal: number;
   invoicesCount: number;
   paidInvoicesTotal: number;
