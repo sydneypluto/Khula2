@@ -85,7 +85,8 @@ export interface ISupplierUserProfile {
   pictureUrl?: string;
   latlong?: string;
   isActive: boolean;
-  depot?: IDepot;
+  depot?: IDepot; // todo deprecate ISupplierUserProfile depot field
+  depots?: IDepot[];
   invitationCode?: string;
   userId: string;
   company?: ICompanyProfile;
@@ -125,7 +126,7 @@ export interface ISupplierUserInput {
   pictureUrl?: string;
   latlong?: string;
   isActive?: boolean;
-  depotId?: number;
+  depotIds?: number[];
   isAdmin: boolean;
   brandSupplierId?: string;
   companyId?: string;
@@ -517,7 +518,7 @@ export interface IQuoteMessage {
 export interface IDepotStatistics {
   startDate: Date;
   endDate: Date;
-  depot?: IDepot;
+  depots?: IDepot[];
   invoicesTotal: number;
   invoicesCount: number;
   paidInvoicesTotal: number;
@@ -655,4 +656,31 @@ export interface ICreateInvoiceResponse {
   message?: string;
   reference?: string;
   invoiceId: number;
+}
+
+export interface ISupportingDocument {
+  id: number;
+  title: string;
+  url: string;
+  createdDate: string;
+}
+
+export interface ISupportingDocumentInput {
+  id?: number;
+  title?: string;
+  url?: string;
+}
+
+export interface IQuoteSupportingDocumentInput {
+  id?: number;
+  quoteId?: number;
+  title?: string;
+  url?: string;
+}
+
+export interface IInvoiceSupportingDocumentInput {
+  id?: number;
+  invoiceId?: number;
+  title?: string;
+  url?: string;
 }

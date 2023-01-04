@@ -81,6 +81,16 @@ export default function AddOrUpdateTeamMember(props: {
     });
   };
 
+  const getUserInput = (
+    user?: ISupplierUserProfile,
+  ): ISupplierUserInput | undefined => {
+    if (!user) return undefined;
+    return {
+      ...user,
+      depotIds: user.depots?.map((depot) => depot.id) || [],
+    };
+  };
+
   const teamLink = props.loggedInUser.isAdmin ? '/company/team' : '/team';
 
   const permissions = new PermissionsService(props.loggedInUser);
@@ -128,10 +138,10 @@ export default function AddOrUpdateTeamMember(props: {
   return (
     <UserForm
       loggedInUser={props.loggedInUser}
-      user={props.user}
+      user={getUserInput(props.user)}
       isLoadingDepots={isLoadingDepots}
       depots={depots}
-      defaultDepot={props.loggedInUser.depot}
+      defaultDepots={props.loggedInUser.depots}
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}

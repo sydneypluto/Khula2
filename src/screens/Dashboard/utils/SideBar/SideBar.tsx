@@ -81,14 +81,15 @@ class Sidebar extends React.Component<SidebarProps> {
   handleMenuClose() {
     this.setState({userMenuAnchorElement: null});
   }
+  getDepotName(user: ISupplierUserProfile) {
+    if (user.isKhulaAdmin) return 'Khula Admin';
+    if (user.isAdmin) return 'All Depots';
+    if (user.depots?.length > 1) return 'Multiple Depots';
+    return user.depot?.name + ' Depot';
+  }
   render() {
     const {user} = this.props;
     const userFullName = user.name + ' ' + user.surname;
-    const depotName = user.isKhulaAdmin
-      ? 'Khula Admin'
-      : user.isAdmin
-      ? 'All Depots'
-      : user.depot?.name + ' Depot';
     const permissionsService = new PermissionsService(user);
     return (
       <Drawer className={'drawer'} variant="permanent">
@@ -105,7 +106,9 @@ class Sidebar extends React.Component<SidebarProps> {
                   />
                   <Box ml={'16px'}>
                     <Typography variant="body2">{userFullName}</Typography>
-                    <Typography variant="caption">{depotName}</Typography>
+                    <Typography variant="caption">
+                      {this.getDepotName(user)}
+                    </Typography>
                   </Box>
                 </CardContent>
               </CardActionArea>

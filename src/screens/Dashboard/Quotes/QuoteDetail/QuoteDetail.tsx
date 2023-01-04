@@ -3,6 +3,7 @@ import {
   IFarmInputQuoteLineItem,
   IQuoteMessage,
   ISupplierUserProfile,
+  ISupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -33,11 +34,14 @@ import {
   apiCheckoutQuote,
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
+  apiDeleteQuoteSupportingDocument,
   apiDownloadQuote,
   apiGetDepotOrder,
   apiGetDepotQuote,
   apiGetInputProducts,
   apiGETQUOTEMESSAGES,
+  apiGetQuoteSupportingDocuments,
+  apiSaveQuoteSupportingDocument,
   apiSENDQUOTETEXTMESSAGE,
   apiSUBMITQUOTE,
   apiUPDATEQUOTELINEITEM,
@@ -60,6 +64,7 @@ import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
+import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -68,18 +73,13 @@ export function QuoteDetail(props: {
 }) {
   const {user, quoteId} = props;
 
-  const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
+  const [isLoadingQuote, setIsLoadingQuote] = useState(false);
   const [quote, setQuote] = useState<IFarmInputQuote>();
-  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   // eslint-disable-next-line no-unused-vars
-  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
-    false,
-  );
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IQuoteMessage[]>([]);
-
-  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
-    false,
-  );
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
 
   const [lineItemsToUpdate, setLineItemsToUpdate] = useState<
     IFarmInputQuoteLineItem[]
@@ -104,19 +104,22 @@ export function QuoteDetail(props: {
   );
   const {newQuoteMessage} = useSocketEvents();
 
-  const loadQuote = useCallback((quoteId: number) => {
-    setIsLoadingQuote(true);
-    apiGetDepotQuote(quoteId)
-      .then((quote) => {
-        setQuote(quote);
-        reduxUpdateQuote(quote);
-      })
-      .catch((error) => {
-        alert('Error loading quote. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsLoadingQuote(false));
-  }, []);
+  const loadQuote = useCallback(
+    (quoteId: number) => {
+      setIsLoadingQuote(true);
+      apiGetDepotQuote(quoteId)
+        .then((quote) => {
+          setQuote(quote);
+          reduxUpdateQuote(quote);
+        })
+        .catch((error) => {
+          alert('Error loading quote. Please try again later');
+          console.error(error);
+        })
+        .then(() => setIsLoadingQuote(false));
+    },
+    [quoteId],
+  );
 
   useEffect(() => {
     loadQuote(quoteId);
@@ -318,6 +321,24 @@ export function QuoteDetail(props: {
       });
   };
 
+  const loadSupportingDocuments = useCallback(() => {
+    return apiGetQuoteSupportingDocuments(quoteId);
+  }, [quoteId]);
+  const updateSupportingDocument = useCallback(
+    (document: ISupportingDocumentInput) => {
+      return apiSaveQuoteSupportingDocument({quoteId, ...document}).then(
+        () => undefined,
+      );
+    },
+    [quoteId],
+  );
+  const removeSupportingDocument = useCallback(
+    (documentId: string | number) => {
+      return apiDeleteQuoteSupportingDocument(documentId).then(() => undefined);
+    },
+    [],
+  );
+
   const activeProducts = props.productState.products.filter(
     (product) => product.isActive,
   );
@@ -334,6 +355,9 @@ export function QuoteDetail(props: {
   );
   const canWriteChat = permissions.hasPermission(
     SupplierUserPermissions.QUOTE_CHAT_WRITE,
+  );
+  const canWriteDocs = permissions.hasPermission(
+    SupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
   );
 
   return (
@@ -462,6 +486,19 @@ export function QuoteDetail(props: {
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
                 readonly={!canWriteQuote}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">
+                  Supporting Documents
+                </Typography>
+              </Box>
+              <SupportingDocuments
+                readonly={!canWriteDocs}
+                loadSupportingDocuments={loadSupportingDocuments}
+                updateSupportingDocument={updateSupportingDocument}
+                removeSupportingDocument={removeSupportingDocument}
               />
             </Box>
           </Paper>
