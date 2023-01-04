@@ -84,7 +84,8 @@ class Sidebar extends React.Component<SidebarProps> {
   getDepotName(user: ISupplierUserProfile) {
     if (user.isKhulaAdmin) return 'Khula Admin';
     if (user.isAdmin) return 'All Depots';
-    if (user.depots?.length > 1) return 'Multiple Depots';
+    if (user?.depots?.length && user.depots?.length > 1)
+      return 'Multiple Depots';
     return user.depot?.name + ' Depot';
   }
   render() {

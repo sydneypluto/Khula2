@@ -230,8 +230,8 @@ export function InventoryForm(props: {
                 filterSelectedOptions
                 renderInput={(params) => (
                   <TextField
-                    size="medium"
                     {...params}
+                    size="medium"
                     variant="outlined"
                     label="Depots"
                     InputProps={{
