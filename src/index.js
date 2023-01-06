@@ -1,5 +1,4 @@
 import React, {useEffect} from 'react';
-import ReactDOM from 'react-dom';
 import {Provider} from 'react-redux';
 import {BrowserRouter} from 'react-router-dom';
 import './index.css';
@@ -13,11 +12,14 @@ import {useLocation} from 'react-router';
 import SocketEventProvider from 'appsockets/SocketEventProvider';
 import {PersistGate} from 'redux-persist/integration/react';
 import {AppLoader} from './AppLoader';
+import {createRoot} from 'react-dom/client';
 
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
 
-ReactDOM.render(
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(
   <SocketEventProvider>
     <Provider store={STORE}>
       <PersistGate loading={<AppLoader />} persistor={PERSISTOR}>
@@ -30,7 +32,6 @@ ReactDOM.render(
       </PersistGate>
     </Provider>
   </SocketEventProvider>,
-  document.getElementById('root'),
 );
 
 // eslint-disable-next-line @typescript-eslint/naming-convention,require-jsdoc
