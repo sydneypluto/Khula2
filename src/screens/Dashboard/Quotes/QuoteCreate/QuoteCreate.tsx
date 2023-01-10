@@ -282,12 +282,13 @@ export function QuoteCreate(props: {
                   control={
                     <Checkbox
                       color="primary"
-                      onChange={(event, checked) => setIsVatExempt(checked)}
+                      defaultChecked={true}
+                      onChange={(event, checked) => setIsVatExempt(!checked)}
                     />
                   }
                   label={
                     <Typography variant={'body2'} color={'textSecondary'}>
-                      VAT exempt
+                      Add VAT on quote PDF document?
                     </Typography>
                   }
                 />
