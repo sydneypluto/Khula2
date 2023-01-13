@@ -299,7 +299,7 @@ export function QuoteDetail(props: {
   const handleCreateOrder = (isVatExempt?: boolean) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
-    return apiCheckoutQuote(quote!, isVatExempt)
+    return apiCheckoutQuote(props.user, quote!, isVatExempt)
       .then((response) => apiGetDepotOrder(response.invoiceId))
       .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
