@@ -36,6 +36,7 @@ import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswo
 import {PERSISTOR} from 'appredux/index';
 import {PermissionsService} from 'services/PermissionsService';
 import HomeWorkIcon from '@material-ui/icons/HomeWork';
+import BrowserNotificationService from 'services/BrowserNotificationService';
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -60,6 +61,7 @@ class Sidebar extends React.Component<SidebarProps> {
     reduxClearAll();
     lshREMOVEAUTH();
     PERSISTOR.purge();
+    BrowserNotificationService.setCount(0);
     NavigationService.navigate('/login');
   }
   toggle() {

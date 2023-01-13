@@ -2181,6 +2181,7 @@ export async function apiUploadFile(
 }
 
 export async function apiCheckoutQuote(
+  user: ISupplierUserProfile,
   quote: IFarmInputQuote,
   isVatExempt?: boolean,
 ): Promise<ICreateInvoiceResponse> {
@@ -2199,7 +2200,14 @@ export async function apiCheckoutQuote(
       longitude: quote.longitude,
     };
     const variables = {
-      inputs: products,
+      baskets: [
+        {
+          products,
+          depotId: quote.depot.id,
+          quoteId: quote.id,
+          logisticsCost: 0,
+        },
+      ],
       deliveryAddress,
       paymentType: 1,
       quoteId: quote.id,
@@ -2209,15 +2217,15 @@ export async function apiCheckoutQuote(
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            $inputs:[inputData]!,
+            $baskets:[buyInputBasket]!,
             $deliveryAddress:DeliveryAddressInput,
             $paymentType:ID,
             $quoteId:ID,
             $farmerId:ID,
             $vatExempted:Boolean,
           ){
-              buyMultipleInputProducts(
-                inputs:$inputs,
+              buyInputProducts(
+                baskets:$baskets,
                 deliveryAddress:$deliveryAddress,
                 paymentType:$paymentType,
                 quoteId:$quoteId,
@@ -2226,18 +2234,23 @@ export async function apiCheckoutQuote(
               ){ 
                   success
                   message
-                  reference
-                  invoiceId
+                  references{
+                    reference
+                    invoice{
+                      id
+                    }
+                  }
+                  bundlerId
               }
           }`;
-      graphqlRequestHandler(
-        'buyMultipleInputProducts',
-        query,
-        variables,
-        headers,
-      )
-        .then((response: ICreateInvoiceResponse) => {
-          if (response?.success) return resolve(response);
+      graphqlRequestHandler('buyInputProducts', query, variables, headers)
+        .then((response: any) => {
+          if (response?.success)
+            return resolve({
+              ...response,
+              reference: response.references[0].reference,
+              invoiceId: response.references[0].invoice.id,
+            });
           else return reject(response.message);
         })
         .catch((error) => {
