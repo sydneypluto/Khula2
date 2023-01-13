@@ -43,6 +43,7 @@ export function reduxClearAll() {
   reduxSetDepots([]);
   reduxSetQuotes([]);
   reduxSetInvoices([]);
+  reduxSetNotifications([]);
 }
 
 /**
