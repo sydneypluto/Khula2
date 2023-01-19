@@ -25,6 +25,7 @@ import {
   Grid,
   Paper,
   Snackbar,
+  TextField,
   Tooltip,
   Typography,
 } from '@material-ui/core';
@@ -65,6 +66,7 @@ import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
+import Autocomplete from '@material-ui/lab/Autocomplete';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -296,10 +298,10 @@ export function QuoteDetail(props: {
     NavigationService.navigate('/create-quote?quote=' + quoteId);
   };
 
-  const handleCreateOrder = (isVatExempt?: boolean) => {
+  const handleCreateOrder = (isVatExempt: boolean, logisticsTypeId: number) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
-    return apiCheckoutQuote(props.user, quote!, isVatExempt)
+    return apiCheckoutQuote(props.user, quote!, logisticsTypeId, isVatExempt)
       .then((response) => apiGetDepotOrder(response.invoiceId))
       .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
@@ -527,9 +529,10 @@ export function QuoteDetail(props: {
       <Route>
         <CreateOrderFromQuoteConfirmationDialog
           isOpen={showCreateOrderConfirmation}
+          quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
-          onConfirm={(isVatExempt) =>
-            handleCreateOrder(isVatExempt).then(() =>
+          onConfirm={(isVatExempt, logisticsTypeId) =>
+            handleCreateOrder(isVatExempt, logisticsTypeId).then(() =>
               NavigationService.navigate('/orders'),
             )
           }
@@ -548,32 +551,59 @@ export function QuoteDetail(props: {
 
 function CreateOrderFromQuoteConfirmationDialog(props: {
   isOpen: boolean;
+  quote?: IFarmInputQuote;
   onClose: () => any;
-  onConfirm: (isVatExempt: boolean) => any;
+  onConfirm: (isVatExempt: boolean, logisticsTypeId: number) => any;
 }) {
   const [isVatExempt, setIsVatExempt] = useState(false);
+  const [logisticsTypeId, setLogisticsTypeId] = useState(1);
+  const logisticsOptions = [
+    {id: 1, name: 'Collection'},
+    {id: 2, name: 'Free Delivery'},
+    {id: 3, name: 'Courier Guy Delivery'},
+  ];
   return (
     <Dialog
-      className="quote-line-item-remove-confirmation-dialog positive-dialog"
+      className="quote-create-order-dialog"
       disableEscapeKeyDown
       open={props.isOpen}
       onClose={props.onClose}
     >
-      <DialogTitle className="heading">Create order from quote</DialogTitle>
+      <DialogTitle className="heading">Create Order</DialogTitle>
       <DialogContent className="body">
-        <Typography>
-          Are you sure you want to create an order from this quote?
-        </Typography>
-        <Box marginBottom={1} />
-        <FormControlLabel
-          control={
-            <Checkbox
-              color="primary"
-              onChange={(event, checked) => setIsVatExempt(checked)}
-            />
-          }
-          label={<Typography variant={'body2'}>VAT exempt</Typography>}
-        />
+        <Box className={'quote-detail'} marginBottom={3}>
+          <Typography>Quote: {props.quote?.quoteNumber}</Typography>
+        </Box>
+        <Box className={'create-quote-order-form'} marginBottom={3}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                color="primary"
+                onChange={(event, checked) => setIsVatExempt(checked)}
+              />
+            }
+            label={<Typography variant={'body2'}>VAT exempt</Typography>}
+          />
+          <Box marginBottom={2} />
+          <Autocomplete
+            disableClearable
+            options={logisticsOptions}
+            getOptionLabel={(option) => option.name}
+            size="small"
+            value={logisticsOptions.find(
+              (option) => option.id === logisticsTypeId,
+            )}
+            onChange={(event, value) => setLogisticsTypeId(value?.id)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Logistics"
+                size="medium"
+                variant="outlined"
+              />
+            )}
+          />
+        </Box>
       </DialogContent>
       <DialogActions>
         <Button className="cancel-button" onClick={props.onClose}>
@@ -582,9 +612,10 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
         <Button
           className="accept-button"
           color="primary"
-          onClick={() => props.onConfirm(isVatExempt)}
+          disabled={!logisticsTypeId}
+          onClick={() => props.onConfirm(isVatExempt, logisticsTypeId)}
         >
-          Create Order
+          Create
         </Button>
       </DialogActions>
     </Dialog>

@@ -2183,7 +2183,8 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  isVatExempt?: boolean,
+  logisticsTypeId: number,
+  isVatExempt: boolean,
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2192,6 +2193,7 @@ export async function apiCheckoutQuote(
       stockCode: item.product.stockCode,
       price: item.price,
       quantity: item.quantity,
+      logisticsType: logisticsTypeId,
     }));
     const deliveryAddress: IInputQuoteAddress = {
       address: quote.address,
