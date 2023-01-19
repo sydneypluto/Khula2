@@ -50,8 +50,8 @@ export const quoteTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
     isSearchable: true,
   },
   {
-    field: 'deliveryType',
-    title: 'Delivery Type',
+    field: 'numInputs',
+    title: 'Items',
     isSortable: true,
     isSearchable: true,
   },
