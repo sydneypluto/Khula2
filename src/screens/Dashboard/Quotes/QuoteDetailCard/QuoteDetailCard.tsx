@@ -59,20 +59,20 @@ export function QuoteDetailCard(props: {
         </Box>
       </Box>
       <Divider />
+      {/* <Box className="row">*/}
+      {/*  <Box className="title-container">*/}
+      {/*    <Typography variant="subtitle2">Delivery Type</Typography>*/}
+      {/*  </Box>*/}
+      {/*  <Box className="value-container">*/}
+      {/*    <Typography variant="body2" color="textSecondary">*/}
+      {/*      {quote?.deliveryType}*/}
+      {/*    </Typography>*/}
+      {/*  </Box>*/}
+      {/* </Box>*/}
+      {/* <Divider />*/}
       <Box className="row">
         <Box className="title-container">
-          <Typography variant="subtitle2">Delivery Type</Typography>
-        </Box>
-        <Box className="value-container">
-          <Typography variant="body2" color="textSecondary">
-            {quote?.deliveryType}
-          </Typography>
-        </Box>
-      </Box>
-      <Divider />
-      <Box className="row">
-        <Box className="title-container">
-          <Typography variant="subtitle2">Num Items</Typography>
+          <Typography variant="subtitle2">Item Count</Typography>
         </Box>
         <Box className="value-container">
           <Typography variant="body2" color="textSecondary">
