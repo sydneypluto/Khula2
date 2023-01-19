@@ -432,6 +432,7 @@ const SortableTableCell = (props: {
         size="small"
         className="khula-supplier-table-col-heading"
         endIcon={props.icon}
+        style={{justifyContent: props.alignment}}
       >
         {props.title}
       </Button>
