@@ -7,6 +7,9 @@ import {
 } from 'services/LocalStorageService';
 import NavigationService from '../services/NavigationService';
 import {
+  DeliveryCost,
+  DeliveryLocationInput,
+  DeliveryProductInput,
   FarmInputProductDepotInfoInput,
   IAuthResponse,
   ICompanyInput,
@@ -2836,6 +2839,38 @@ export async function apiDeleteInvoiceSupportingDocument(
         headers,
       )
         .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+export async function apiCalculateDeliveryCost(
+  startLocation: DeliveryLocationInput,
+  endLocation: DeliveryLocationInput,
+  products: DeliveryProductInput[],
+): Promise<DeliveryCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {startLocation, endLocation, products};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $startLocation: DeliveryLocationInput!, 
+            $endLocation: DeliveryLocationInput!, 
+            $products: [DeliveryProductInput!]!
+          ){
+            calculateDeliveryCost(
+              startLocation: $startLocation, 
+              endLocation: $endLocation, 
+              products: $products,
+            ){
+              success
+              message
+              totalDeliveryCost
+              originalTotalDeliveryCost
+            }
+          }`;
+      graphqlRequestHandler('calculateDeliveryCost', query, variables, headers)
+        .then((response: DeliveryCost) => resolve(response))
         .catch((error) => reject(error));
     });
   });

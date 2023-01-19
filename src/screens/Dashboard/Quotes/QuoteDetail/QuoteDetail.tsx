@@ -1,4 +1,7 @@
 import {
+  DeliveryCost,
+  DeliveryLocationInput,
+  DeliveryProductInput,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IQuoteMessage,
@@ -32,6 +35,7 @@ import {
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
+  apiCalculateDeliveryCost,
   apiCheckoutQuote,
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
@@ -576,25 +580,52 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
   const [isVatExempt, setIsVatExempt] = useState(false);
   const [logisticsTypeId, setLogisticsTypeId] = useState(1);
   const [logisticsCost, setLogisticsCost] = useState(0);
+  const [promotedLogisticsCost, setPromotedLogisticsCost] = useState(0);
   const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
   const [logisticsErrorMessage, setLogisticsErrorMessage] = useState<string>();
+
+  const quote = props.quote;
+  const depot = quote?.depot;
+  const farmer = props.quote?.farmer;
+  const farm = farmer?.farm;
 
   // calculate logistics cost
   useEffect(() => {
     if (logisticsTypeId !== COURIER_GUY_DELIVERY) return;
     setIsCalculatingLogistics(true);
-    new Promise((resolve) => setTimeout(resolve, 2000))
+    Promise.resolve()
       .then(() => {
-        if (!props.quote?.farmer.address)
+        if (!farmer?.address || !farmer?.farm?.latLong)
           throw Error('Farm address not available');
       })
       .then(() => {
-        setLogisticsCost(logisticsCost + 10);
+        const depotLocation: DeliveryLocationInput = {
+          latitude: depot?.latitude.substring(0, 10) || '',
+          longitude: depot?.longitude.substring(0, 10) || '',
+        };
+        const farmLocation: DeliveryLocationInput = {
+          latitude: farm?.latLong?.split(',')[0].substring(0, 10) || '',
+          longitude: farm?.latLong?.split(',')[1].substring(0, 10) || '',
+        };
+        const products: DeliveryProductInput[] =
+          quote?.lineItems.map((line) => ({
+            id: line.product.id,
+            quantity: line.quantity,
+          })) || [];
+        return apiCalculateDeliveryCost(depotLocation, farmLocation, products);
+      })
+      .then((deliveryCost: DeliveryCost) => {
+        if (!deliveryCost.success) throw new Error(deliveryCost.message);
+        setLogisticsCost(deliveryCost.originalTotalDeliveryCost!);
+        setPromotedLogisticsCost(deliveryCost.totalDeliveryCost!);
         setLogisticsErrorMessage(undefined);
       })
       .catch((err) => {
         console.warn('Error calculating courier guy logistics cost', err);
-        setLogisticsErrorMessage(err.message);
+        setLogisticsErrorMessage(
+          err.message ||
+            'Error calculating courier cost. Please try again later.',
+        );
       })
       .finally(() => setIsCalculatingLogistics(false));
   }, [logisticsTypeId]);
@@ -659,6 +690,7 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
                 }
                 farmAddress={props.quote?.farmer.address}
                 estimatedCourierCost={logisticsCost}
+                promotedCourierCost={promotedLogisticsCost}
                 errorMessage={logisticsErrorMessage}
               />
             </>
@@ -678,7 +710,7 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
             !!logisticsErrorMessage
           }
           onClick={() =>
-            props.onConfirm(isVatExempt, logisticsTypeId, logisticsCost)
+            props.onConfirm(isVatExempt, logisticsTypeId, promotedLogisticsCost)
           }
         >
           Create
@@ -693,6 +725,7 @@ function LogisticsCostCard(props: {
   depotAddress?: string;
   farmAddress?: string;
   estimatedCourierCost: number;
+  promotedCourierCost: number;
   errorMessage?: string;
 }) {
   if (props.isLoading) return <Skeleton height={200} variant={'rect'} />;
@@ -706,6 +739,14 @@ function LogisticsCostCard(props: {
               ? ''
               : 'R ' + _NumberWithSpaces(props.estimatedCourierCost)}
           </Typography>
+          {props.estimatedCourierCost !== props.promotedCourierCost && (
+            <Typography variant={'subtitle2'} style={{fontWeight: 'bold'}}>
+              Promoted Courier Cost:{' '}
+              {props.errorMessage
+                ? ''
+                : 'R ' + _NumberWithSpaces(props.promotedCourierCost)}
+            </Typography>
+          )}
         </Box>
         <Box marginBottom={1}>
           <Typography variant={'body2'}>Depot Address:</Typography>
