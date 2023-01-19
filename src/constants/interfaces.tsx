@@ -298,6 +298,7 @@ export interface IFarmInputInvoice {
   depot: IDepot;
   deliveryType: 'Delivery' | 'Collection';
   documentUrl?: string;
+  logisticsCost?: number;
   orderStatus: [
     {
       index: number;

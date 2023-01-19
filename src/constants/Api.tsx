@@ -662,6 +662,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                         outstanding
                         deliveryType
                         documentUrl
+                        logisticsCost
                         orders{
                             id
                             quantity
