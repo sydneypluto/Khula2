@@ -880,6 +880,13 @@ export async function apiGetDepotQuote(
                   depot{
                       id
                       name
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
                   }
               } 
           }`;
@@ -2186,6 +2193,7 @@ export async function apiCheckoutQuote(
   quote: IFarmInputQuote,
   logisticsTypeId: number,
   isVatExempt: boolean,
+  logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2208,7 +2216,7 @@ export async function apiCheckoutQuote(
           products,
           depotId: quote.depot.id,
           quoteId: quote.id,
-          logisticsCost: 0,
+          logisticsCost,
         },
       ],
       deliveryAddress,
