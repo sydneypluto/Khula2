@@ -20,8 +20,7 @@ export function OrderLogisticsCard(props: {
       {showCourierCost && (
         <Box marginLeft={2} marginBottom={1}>
           <Typography variant={'body2'} color={'textSecondary'}>
-            Estimated courier cost: R{' '}
-            {_NumberWithSpaces(invoice?.logisticsCost)}
+            Estimated courier cost: R {_NumberWithSpaces(invoice.logisticsCost)}
           </Typography>
         </Box>
       )}

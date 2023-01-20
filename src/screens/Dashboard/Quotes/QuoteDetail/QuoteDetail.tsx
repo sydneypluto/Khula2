@@ -580,7 +580,7 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
   const [isVatExempt, setIsVatExempt] = useState(false);
   const [logisticsTypeId, setLogisticsTypeId] = useState(1);
   const [logisticsCost, setLogisticsCost] = useState(0);
-  const [promotedLogisticsCost, setPromotedLogisticsCost] = useState(0);
+  const [promotedLogisticsCost, setPromotedLogisticsCost] = useState<number>();
   const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
   const [logisticsErrorMessage, setLogisticsErrorMessage] = useState<string>();
 
@@ -616,8 +616,13 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
       })
       .then((deliveryCost: DeliveryCost) => {
         if (!deliveryCost.success) throw new Error(deliveryCost.message);
-        setLogisticsCost(deliveryCost.originalTotalDeliveryCost!);
-        setPromotedLogisticsCost(deliveryCost.totalDeliveryCost!);
+        if (deliveryCost.originalTotalDeliveryCost) {
+          setLogisticsCost(deliveryCost.originalTotalDeliveryCost!);
+          setPromotedLogisticsCost(deliveryCost.totalDeliveryCost!);
+        } else {
+          setLogisticsCost(deliveryCost.totalDeliveryCost!);
+          setPromotedLogisticsCost(undefined);
+        }
         setLogisticsErrorMessage(undefined);
       })
       .catch((err) => {
@@ -710,7 +715,13 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
             !!logisticsErrorMessage
           }
           onClick={() =>
-            props.onConfirm(isVatExempt, logisticsTypeId, promotedLogisticsCost)
+            props.onConfirm(
+              isVatExempt,
+              logisticsTypeId,
+              isNaN(promotedLogisticsCost!)
+                ? logisticsCost
+                : promotedLogisticsCost!,
+            )
           }
         >
           Create
@@ -725,10 +736,13 @@ function LogisticsCostCard(props: {
   depotAddress?: string;
   farmAddress?: string;
   estimatedCourierCost: number;
-  promotedCourierCost: number;
+  promotedCourierCost?: number;
   errorMessage?: string;
 }) {
   if (props.isLoading) return <Skeleton height={200} variant={'rect'} />;
+  const shouldShowPromotedCost =
+    !isNaN(props.promotedCourierCost!) &&
+    props.promotedCourierCost !== props.estimatedCourierCost;
   return (
     <Paper variant={'outlined'}>
       <Box padding={2}>
@@ -739,7 +753,7 @@ function LogisticsCostCard(props: {
               ? ''
               : 'R ' + _NumberWithSpaces(props.estimatedCourierCost)}
           </Typography>
-          {props.estimatedCourierCost !== props.promotedCourierCost && (
+          {shouldShowPromotedCost && (
             <Typography variant={'subtitle2'} style={{fontWeight: 'bold'}}>
               Promoted Courier Cost:{' '}
               {props.errorMessage
