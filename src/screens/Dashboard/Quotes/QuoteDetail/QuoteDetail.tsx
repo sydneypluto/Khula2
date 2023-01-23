@@ -1,4 +1,7 @@
 import {
+  DeliveryCost,
+  DeliveryLocationInput,
+  DeliveryProductInput,
   IFarmInputQuote,
   IFarmInputQuoteLineItem,
   IQuoteMessage,
@@ -25,12 +28,14 @@ import {
   Grid,
   Paper,
   Snackbar,
+  TextField,
   Tooltip,
   Typography,
 } from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiADDQUOTELINEITEM,
+  apiCalculateDeliveryCost,
   apiCheckoutQuote,
   apiDeleteQuote,
   apiDELETEQUOTELINEITEM,
@@ -63,8 +68,11 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {_NumberWithSpaces, SupplierUserPermissions} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import {Skeleton} from '@material-ui/lab';
+import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
@@ -296,10 +304,20 @@ export function QuoteDetail(props: {
     NavigationService.navigate('/create-quote?quote=' + quoteId);
   };
 
-  const handleCreateOrder = (isVatExempt?: boolean) => {
+  const handleCreateOrder = (
+    isVatExempt: boolean,
+    logisticsTypeId: number,
+    logisticsCost: number,
+  ) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
-    return apiCheckoutQuote(props.user, quote!, isVatExempt)
+    return apiCheckoutQuote(
+      props.user,
+      quote!,
+      logisticsTypeId,
+      isVatExempt,
+      logisticsCost,
+    )
       .then((response) => apiGetDepotOrder(response.invoiceId))
       .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
@@ -527,11 +545,14 @@ export function QuoteDetail(props: {
       <Route>
         <CreateOrderFromQuoteConfirmationDialog
           isOpen={showCreateOrderConfirmation}
+          quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
-          onConfirm={(isVatExempt) =>
-            handleCreateOrder(isVatExempt).then(() =>
-              NavigationService.navigate('/orders'),
-            )
+          onConfirm={(isVatExempt, logisticsTypeId, logisticsCost) =>
+            handleCreateOrder(
+              isVatExempt,
+              logisticsTypeId,
+              logisticsCost,
+            ).then(() => NavigationService.navigate('/orders'))
           }
         />
         <DeleteQuoteConfirmationDialog
@@ -548,32 +569,138 @@ export function QuoteDetail(props: {
 
 function CreateOrderFromQuoteConfirmationDialog(props: {
   isOpen: boolean;
+  quote?: IFarmInputQuote;
   onClose: () => any;
-  onConfirm: (isVatExempt: boolean) => any;
+  onConfirm: (
+    isVatExempt: boolean,
+    logisticsTypeId: number,
+    logisticsCost: number,
+  ) => any;
 }) {
   const [isVatExempt, setIsVatExempt] = useState(false);
+  const [logisticsTypeId, setLogisticsTypeId] = useState(1);
+  const [logisticsCost, setLogisticsCost] = useState(0);
+  const [promotedLogisticsCost, setPromotedLogisticsCost] = useState<number>();
+  const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
+  const [logisticsErrorMessage, setLogisticsErrorMessage] = useState<string>();
+
+  const quote = props.quote;
+  const depot = quote?.depot;
+  const farmer = props.quote?.farmer;
+  const farm = farmer?.farm;
+
+  // calculate logistics cost
+  useEffect(() => {
+    if (logisticsTypeId !== COURIER_GUY_DELIVERY) return;
+    setIsCalculatingLogistics(true);
+    Promise.resolve()
+      .then(() => {
+        if (!farmer?.address || !farmer?.farm?.latLong)
+          throw Error('Farm address not available');
+      })
+      .then(() => {
+        const depotLocation: DeliveryLocationInput = {
+          latitude: depot?.latitude.substring(0, 10) || '',
+          longitude: depot?.longitude.substring(0, 10) || '',
+        };
+        const farmLocation: DeliveryLocationInput = {
+          latitude: farm?.latLong?.split(',')[0].substring(0, 10) || '',
+          longitude: farm?.latLong?.split(',')[1].substring(0, 10) || '',
+        };
+        const products: DeliveryProductInput[] =
+          quote?.lineItems.map((line) => ({
+            id: line.product.id,
+            quantity: line.quantity,
+          })) || [];
+        return apiCalculateDeliveryCost(depotLocation, farmLocation, products);
+      })
+      .then((deliveryCost: DeliveryCost) => {
+        if (!deliveryCost.success) throw new Error(deliveryCost.message);
+        if (deliveryCost.originalTotalDeliveryCost) {
+          setLogisticsCost(deliveryCost.originalTotalDeliveryCost!);
+          setPromotedLogisticsCost(deliveryCost.totalDeliveryCost!);
+        } else {
+          setLogisticsCost(deliveryCost.totalDeliveryCost!);
+          setPromotedLogisticsCost(undefined);
+        }
+        setLogisticsErrorMessage(undefined);
+      })
+      .catch((err) => {
+        console.warn('Error calculating courier guy logistics cost', err);
+        setLogisticsErrorMessage(
+          err.message ||
+            'Error calculating courier cost. Please try again later.',
+        );
+      })
+      .finally(() => setIsCalculatingLogistics(false));
+  }, [logisticsTypeId]);
+
+  const logisticsOptions = [
+    {id: 1, name: 'Collection'},
+    {id: 2, name: 'Free Delivery'},
+    {id: 3, name: 'Courier Guy Delivery'},
+  ];
+
+  const COURIER_GUY_DELIVERY = 3;
+
   return (
     <Dialog
-      className="quote-line-item-remove-confirmation-dialog positive-dialog"
+      className="quote-create-order-dialog"
       disableEscapeKeyDown
       open={props.isOpen}
       onClose={props.onClose}
     >
-      <DialogTitle className="heading">Create order from quote</DialogTitle>
+      <DialogTitle className="heading">
+        Create Order (Quote {props.quote?.quoteNumber})
+      </DialogTitle>
       <DialogContent className="body">
-        <Typography>
-          Are you sure you want to create an order from this quote?
-        </Typography>
-        <Box marginBottom={1} />
-        <FormControlLabel
-          control={
-            <Checkbox
-              color="primary"
-              onChange={(event, checked) => setIsVatExempt(checked)}
-            />
-          }
-          label={<Typography variant={'body2'}>VAT exempt</Typography>}
-        />
+        <Box className={'create-quote-order-form'} marginBottom={2}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                color="primary"
+                onChange={(event, checked) => setIsVatExempt(checked)}
+              />
+            }
+            label={<Typography variant={'body2'}>VAT exempt</Typography>}
+          />
+          <Box marginBottom={1} />
+          <Autocomplete
+            disableClearable
+            options={logisticsOptions}
+            getOptionLabel={(option) => option.name}
+            size="small"
+            value={logisticsOptions.find(
+              (option) => option.id === logisticsTypeId,
+            )}
+            onChange={(event, value) => setLogisticsTypeId(value?.id)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Logistics"
+                size="small"
+                variant="outlined"
+              />
+            )}
+          />
+          {logisticsTypeId === COURIER_GUY_DELIVERY && (
+            <>
+              <Box marginBottom={1} />
+              <LogisticsCostCard
+                isLoading={isCalculatingLogistics}
+                depotAddress={
+                  props.quote?.depot
+                    ? formattedDepotAddress(props.quote.depot)
+                    : undefined
+                }
+                farmAddress={props.quote?.farmer.address}
+                estimatedCourierCost={logisticsCost}
+                promotedCourierCost={promotedLogisticsCost}
+                errorMessage={logisticsErrorMessage}
+              />
+            </>
+          )}
+        </Box>
       </DialogContent>
       <DialogActions>
         <Button className="cancel-button" onClick={props.onClose}>
@@ -582,12 +709,76 @@ function CreateOrderFromQuoteConfirmationDialog(props: {
         <Button
           className="accept-button"
           color="primary"
-          onClick={() => props.onConfirm(isVatExempt)}
+          disabled={
+            !logisticsTypeId ||
+            isCalculatingLogistics ||
+            !!logisticsErrorMessage
+          }
+          onClick={() =>
+            props.onConfirm(
+              isVatExempt,
+              logisticsTypeId,
+              isNaN(promotedLogisticsCost!)
+                ? logisticsCost
+                : promotedLogisticsCost!,
+            )
+          }
         >
-          Create Order
+          Create
         </Button>
       </DialogActions>
     </Dialog>
+  );
+}
+
+function LogisticsCostCard(props: {
+  isLoading: boolean;
+  depotAddress?: string;
+  farmAddress?: string;
+  estimatedCourierCost: number;
+  promotedCourierCost?: number;
+  errorMessage?: string;
+}) {
+  if (props.isLoading) return <Skeleton height={200} variant={'rect'} />;
+  const shouldShowPromotedCost =
+    !isNaN(props.promotedCourierCost!) &&
+    props.promotedCourierCost !== props.estimatedCourierCost;
+  return (
+    <Paper variant={'outlined'}>
+      <Box padding={2}>
+        <Box marginBottom={1}>
+          <Typography variant={'subtitle2'} style={{fontWeight: 'bold'}}>
+            Estimated Courier Cost:{' '}
+            {props.errorMessage
+              ? ''
+              : 'R ' + _NumberWithSpaces(props.estimatedCourierCost)}
+          </Typography>
+          {shouldShowPromotedCost && (
+            <Typography variant={'subtitle2'} style={{fontWeight: 'bold'}}>
+              Promoted Courier Cost:{' '}
+              {props.errorMessage
+                ? ''
+                : 'R ' + _NumberWithSpaces(props.promotedCourierCost)}
+            </Typography>
+          )}
+        </Box>
+        <Box marginBottom={1}>
+          <Typography variant={'body2'}>Depot Address:</Typography>
+          <Typography variant={'body2'}>{props.depotAddress}</Typography>
+        </Box>
+        <Box marginBottom={1}>
+          <Typography variant={'body2'}>Farm Address:</Typography>
+          <Typography variant={'body2'}>{props.farmAddress}</Typography>
+        </Box>
+        {props.errorMessage && (
+          <Box>
+            <Typography variant={'body2'} color={'error'}>
+              Error: {props.errorMessage}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+    </Paper>
   );
 }
 

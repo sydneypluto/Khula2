@@ -7,6 +7,9 @@ import {
 } from 'services/LocalStorageService';
 import NavigationService from '../services/NavigationService';
 import {
+  DeliveryCost,
+  DeliveryLocationInput,
+  DeliveryProductInput,
   FarmInputProductDepotInfoInput,
   IAuthResponse,
   ICompanyInput,
@@ -662,6 +665,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                         outstanding
                         deliveryType
                         documentUrl
+                        logisticsCost
                         orders{
                             id
                             quantity
@@ -879,6 +883,13 @@ export async function apiGetDepotQuote(
                   depot{
                       id
                       name
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
                   }
               } 
           }`;
@@ -2183,7 +2194,9 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  isVatExempt?: boolean,
+  logisticsTypeId: number,
+  isVatExempt: boolean,
+  logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2192,6 +2205,7 @@ export async function apiCheckoutQuote(
       stockCode: item.product.stockCode,
       price: item.price,
       quantity: item.quantity,
+      logisticsType: logisticsTypeId,
     }));
     const deliveryAddress: IInputQuoteAddress = {
       address: quote.address,
@@ -2205,7 +2219,7 @@ export async function apiCheckoutQuote(
           products,
           depotId: quote.depot.id,
           quoteId: quote.id,
-          logisticsCost: 0,
+          logisticsCost,
         },
       ],
       deliveryAddress,
@@ -2825,6 +2839,38 @@ export async function apiDeleteInvoiceSupportingDocument(
         headers,
       )
         .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+export async function apiCalculateDeliveryCost(
+  startLocation: DeliveryLocationInput,
+  endLocation: DeliveryLocationInput,
+  products: DeliveryProductInput[],
+): Promise<DeliveryCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {startLocation, endLocation, products};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $startLocation: DeliveryLocationInput!, 
+            $endLocation: DeliveryLocationInput!, 
+            $products: [DeliveryProductInput!]!
+          ){
+            calculateDeliveryCost(
+              startLocation: $startLocation, 
+              endLocation: $endLocation, 
+              products: $products,
+            ){
+              success
+              message
+              totalDeliveryCost
+              originalTotalDeliveryCost
+            }
+          }`;
+      graphqlRequestHandler('calculateDeliveryCost', query, variables, headers)
+        .then((response: DeliveryCost) => resolve(response))
         .catch((error) => reject(error));
     });
   });
