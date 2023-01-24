@@ -7,13 +7,23 @@ import {
 } from 'services/LocalStorageService';
 import NavigationService from '../services/NavigationService';
 import {
+  DeliveryCost,
+  DeliveryLocationInput,
+  DeliveryProductInput,
+  FarmInputProductDepotInfoInput,
   IAuthResponse,
+  ICompanyInput,
   ICompanyProfile,
+  ICompletedSupportForm,
+  ICreateInvoiceResponse,
+  ICreateQuoteResponse,
   IDepot,
   IDepotStatistics,
   IFarmer,
   IFarmInputInvoice,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
+  IFarmInputProductInput,
   IFarmInputProductSubCategory,
   IFarmInputProductSubSubCategory,
   IFarmInputQuote,
@@ -22,24 +32,20 @@ import {
   IInputMessage,
   IInputQuoteAddress,
   IInputQuoteProductInput,
+  IInvoiceSupportingDocumentInput,
   IOrderReplacement,
+  IProductPromoteInput,
+  IProvince,
   IQuoteMessage,
+  IQuoteSupportingDocumentInput,
+  ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
+  ISupplierUserPermission,
   ISupplierUserProfile,
   ISupportCustomer,
-  ICompletedSupportForm,
+  ISupportingDocument,
   ISupportMessage,
   IUser,
-  IFarmInputProductInput,
-  IFarmInputProductDepotInfo,
-  FarmInputProductDepotInfoInput,
-  IProvince,
-  IProductPromoteInput,
-  ISupplierUserPermission,
-  ICreateQuoteResponse,
-  ICreateInvoiceResponse,
-  ISupplierCompanyPermissionsInput,
-  ICompanyInput,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -146,6 +152,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
       Authorization: data,
     };
     return new Promise((resolve, reject) => {
+      // todo deprecate depot field
       const query = `
                 query {
                     farmInputSupplier{
@@ -163,6 +170,22 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                         isKhulaAdmin
                         userId
                         depot {
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                        depots {
                             id
                             nulandisId
                             code
@@ -281,6 +304,7 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
     const headers = {
       Authorization: data,
     };
+    // todo deprecate depot field
     return new Promise((resolve, reject) => {
       const query = `
                 query {
@@ -296,6 +320,22 @@ export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
                         isActive
                         isAdmin
                         depot{
+                            id
+                            nulandisId
+                            code
+                            name
+                            isActive
+                            contact
+                            phone
+                            address1
+                            address2
+                            address3
+                            address4
+                            address5
+                            latitude
+                            longitude
+                        }
+                        depots{
                             id
                             nulandisId
                             code
@@ -426,6 +466,7 @@ export async function apiFindTeamMember(
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {email};
+    // todo deprecate depot field
     return new Promise((resolve, reject) => {
       const query = `
           query variables($email: String!){
@@ -441,6 +482,22 @@ export async function apiFindTeamMember(
                   isActive
                   isAdmin
                   depot{
+                      id
+                      nulandisId
+                      code
+                      name
+                      isActive
+                      contact
+                      phone
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
+                  }
+                  depots{
                       id
                       nulandisId
                       code
@@ -608,6 +665,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                         outstanding
                         deliveryType
                         documentUrl
+                        logisticsCost
                         orders{
                             id
                             quantity
@@ -825,6 +883,13 @@ export async function apiGetDepotQuote(
                   depot{
                       id
                       name
+                      address1
+                      address2
+                      address3
+                      address4
+                      address5
+                      latitude
+                      longitude
                   }
               } 
           }`;
@@ -1645,7 +1710,7 @@ function mapQuoteMessage(response: any): IQuoteMessage {
 export async function apiGetDepotStatistics(
   startDate?: Date,
   endDate?: Date,
-  depotId?: number,
+  depotIds?: number[],
 ): Promise<IDepotStatistics> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -1654,18 +1719,14 @@ export async function apiGetDepotStatistics(
     const variables = {
       startDate: startDate?.toString(),
       endDate: endDate?.toString(),
-      depotId: depotId,
+      depotIds: depotIds,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($startDate: String, $endDate: String, $depotId: ID){
-            depotStatistics(startDate: $startDate, endDate: $endDate, depotId: $depotId){
+          query variables($startDate: String, $endDate: String, $depotIds: [ID!]){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds){
               startDate
               endDate
-              depot{
-                id
-                name
-              }
               
               invoicesTotal
               invoicesCount
@@ -2131,8 +2192,11 @@ export async function apiUploadFile(
 }
 
 export async function apiCheckoutQuote(
+  user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  isVatExempt?: boolean,
+  logisticsTypeId: number,
+  isVatExempt: boolean,
+  logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2141,6 +2205,7 @@ export async function apiCheckoutQuote(
       stockCode: item.product.stockCode,
       price: item.price,
       quantity: item.quantity,
+      logisticsType: logisticsTypeId,
     }));
     const deliveryAddress: IInputQuoteAddress = {
       address: quote.address,
@@ -2149,7 +2214,14 @@ export async function apiCheckoutQuote(
       longitude: quote.longitude,
     };
     const variables = {
-      inputs: products,
+      baskets: [
+        {
+          products,
+          depotId: quote.depot.id,
+          quoteId: quote.id,
+          logisticsCost,
+        },
+      ],
       deliveryAddress,
       paymentType: 1,
       quoteId: quote.id,
@@ -2159,15 +2231,15 @@ export async function apiCheckoutQuote(
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            $inputs:[inputData]!,
+            $baskets:[buyInputBasket]!,
             $deliveryAddress:DeliveryAddressInput,
             $paymentType:ID,
             $quoteId:ID,
             $farmerId:ID,
             $vatExempted:Boolean,
           ){
-              buyMultipleInputProducts(
-                inputs:$inputs,
+              buyInputProducts(
+                baskets:$baskets,
                 deliveryAddress:$deliveryAddress,
                 paymentType:$paymentType,
                 quoteId:$quoteId,
@@ -2176,18 +2248,23 @@ export async function apiCheckoutQuote(
               ){ 
                   success
                   message
-                  reference
-                  invoiceId
+                  references{
+                    reference
+                    invoice{
+                      id
+                    }
+                  }
+                  bundlerId
               }
           }`;
-      graphqlRequestHandler(
-        'buyMultipleInputProducts',
-        query,
-        variables,
-        headers,
-      )
-        .then((response: ICreateInvoiceResponse) => {
-          if (response?.success) return resolve(response);
+      graphqlRequestHandler('buyInputProducts', query, variables, headers)
+        .then((response: any) => {
+          if (response?.success)
+            return resolve({
+              ...response,
+              reference: response.references[0].reference,
+              invoiceId: response.references[0].invoice.id,
+            });
           else return reject(response.message);
         })
         .catch((error) => {
@@ -2580,6 +2657,220 @@ export async function apiUpdateSupplierPermissions(
         headers,
       )
         .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetQuoteSupportingDocuments(
+  quoteId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {quoteId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $quoteId: ID!
+          ){
+            farmInputQuoteSupportingDocuments(
+              quoteId: $quoteId
+            ){
+              id
+              quoteId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveQuoteSupportingDocument(
+  input: IQuoteSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: QuoteSupportingDocumentInput!
+          ){
+            farmInputQuoteSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              quoteId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteQuoteSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $id: ID!
+          ){
+            farmInputQuoteSupportingDocumentDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputQuoteSupportingDocumentDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInvoiceSupportingDocuments(
+  invoiceId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {invoiceId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $invoiceId: ID!
+          ){
+            farmInputInvoiceSupportingDocuments(
+              invoiceId: $invoiceId
+            ){
+              id
+              invoiceId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSaveInvoiceSupportingDocument(
+  input: IInvoiceSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: InvoiceSupportingDocumentInput!
+          ){
+            farmInputInvoiceSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              invoiceId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteInvoiceSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $id: ID!
+          ){
+            farmInputInvoiceSupportingDocumentDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputInvoiceSupportingDocumentDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
+        .catch((error) => reject(error));
+    });
+  });
+}
+export async function apiCalculateDeliveryCost(
+  startLocation: DeliveryLocationInput,
+  endLocation: DeliveryLocationInput,
+  products: DeliveryProductInput[],
+): Promise<DeliveryCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {startLocation, endLocation, products};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $startLocation: DeliveryLocationInput!, 
+            $endLocation: DeliveryLocationInput!, 
+            $products: [DeliveryProductInput!]!
+          ){
+            calculateDeliveryCost(
+              startLocation: $startLocation, 
+              endLocation: $endLocation, 
+              products: $products,
+            ){
+              success
+              message
+              totalDeliveryCost
+              originalTotalDeliveryCost
+            }
+          }`;
+      graphqlRequestHandler('calculateDeliveryCost', query, variables, headers)
+        .then((response: DeliveryCost) => resolve(response))
         .catch((error) => reject(error));
     });
   });

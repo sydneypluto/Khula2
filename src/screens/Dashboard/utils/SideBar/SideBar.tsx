@@ -36,6 +36,7 @@ import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswo
 import {PERSISTOR} from 'appredux/index';
 import {PermissionsService} from 'services/PermissionsService';
 import HomeWorkIcon from '@material-ui/icons/HomeWork';
+import BrowserNotificationService from 'services/BrowserNotificationService';
 
 type SidebarProps = {
   user: ISupplierUserProfile;
@@ -60,6 +61,7 @@ class Sidebar extends React.Component<SidebarProps> {
     reduxClearAll();
     lshREMOVEAUTH();
     PERSISTOR.purge();
+    BrowserNotificationService.setCount(0);
     NavigationService.navigate('/login');
   }
   toggle() {
@@ -81,14 +83,16 @@ class Sidebar extends React.Component<SidebarProps> {
   handleMenuClose() {
     this.setState({userMenuAnchorElement: null});
   }
+  getDepotName(user: ISupplierUserProfile) {
+    if (user.isKhulaAdmin) return 'Khula Admin';
+    if (user.isAdmin) return 'All Depots';
+    if (user?.depots?.length && user.depots?.length > 1)
+      return 'Multiple Depots';
+    return user.depot?.name + ' Depot';
+  }
   render() {
     const {user} = this.props;
     const userFullName = user.name + ' ' + user.surname;
-    const depotName = user.isKhulaAdmin
-      ? 'Khula Admin'
-      : user.isAdmin
-      ? 'All Depots'
-      : user.depot?.name + ' Depot';
     const permissionsService = new PermissionsService(user);
     return (
       <Drawer className={'drawer'} variant="permanent">
@@ -105,7 +109,9 @@ class Sidebar extends React.Component<SidebarProps> {
                   />
                   <Box ml={'16px'}>
                     <Typography variant="body2">{userFullName}</Typography>
-                    <Typography variant="caption">{depotName}</Typography>
+                    <Typography variant="caption">
+                      {this.getDepotName(user)}
+                    </Typography>
                   </Box>
                 </CardContent>
               </CardActionArea>

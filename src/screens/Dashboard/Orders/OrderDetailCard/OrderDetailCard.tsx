@@ -94,6 +94,17 @@ export function OrderDetailCard(props: {
       <Divider />
       <Box className="row">
         <Box className="title-container">
+          <Typography variant="subtitle2">Logistics</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            R {_NumberWithSpaces(invoice?.logisticsCost || 0)}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
           <Typography variant="subtitle2">Total</Typography>
         </Box>
         <Box className="value-container">
