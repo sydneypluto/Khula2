@@ -10,7 +10,13 @@ import {
   Box,
   Button,
   CircularProgress,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  FormLabel,
   Grid,
+  Radio,
+  RadioGroup,
   TextField,
   Typography,
 } from '@material-ui/core';
@@ -42,7 +48,12 @@ export function CompanyForm(props: {
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ISupplierCompanyProfile>({
-    defaultValues: props?.company,
+    defaultValues: {
+      ...props?.company,
+      ...(props?.company?.depotPriceList === undefined && {
+        depotPriceList: true,
+      }),
+    },
   });
 
   const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
@@ -285,6 +296,54 @@ export function CompanyForm(props: {
                 )}
                 rules={{
                   required: 'Area code required',
+                }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Pricing
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="depotPriceList"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControl component="fieldset" error={!!error}>
+                    <FormLabel component="legend">Pricing Type</FormLabel>
+                    <RadioGroup
+                      value={value}
+                      onChange={(event, newValue) =>
+                        onChange(newValue === 'true')
+                      }
+                      style={{flexDirection: 'row'}}
+                    >
+                      <FormControlLabel
+                        value={true}
+                        control={<Radio color={'primary'} />}
+                        label={
+                          <Typography variant={'body2'} color={'textSecondary'}>
+                            Depot-specific pricing
+                          </Typography>
+                        }
+                      />
+                      <FormControlLabel
+                        value={false}
+                        control={<Radio color={'primary'} />}
+                        label={
+                          <Typography variant={'body2'} color={'textSecondary'}>
+                            Single price list
+                          </Typography>
+                        }
+                      />
+                    </RadioGroup>
+                    <FormHelperText>{error?.message || null}</FormHelperText>
+                  </FormControl>
+                )}
+                rules={{
+                  required: 'Pricing type required',
                 }}
               />
             </Grid>
