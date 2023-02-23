@@ -1,4 +1,7 @@
-import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  ISupplierCompanyProfile,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
 import React, {useState} from 'react';
 import {apiUploadFile} from 'constants/Api';
@@ -28,17 +31,17 @@ const provinces = [
 
 export function CompanyForm(props: {
   user: ISupplierUserProfile;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (company: ICompanyProfile) => any;
+  onSubmit: (company: ISupplierCompanyProfile) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control} = useForm<ICompanyProfile>({
+  const {handleSubmit, control} = useForm<ISupplierCompanyProfile>({
     defaultValues: props?.company,
   });
 

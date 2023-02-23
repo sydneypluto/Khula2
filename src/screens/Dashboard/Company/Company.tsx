@@ -1,6 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import {connect} from 'react-redux';
-import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  ISupplierCompanyProfile,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {AppBar, Snackbar, Tab, Tabs} from '@material-ui/core';
 import {Team} from 'screens/Dashboard/Team/Team';
 import {Depots} from 'screens/Dashboard/Depots/Depots';
@@ -25,7 +28,7 @@ class Company extends React.Component<CompanyProps> {
   state: {
     tabIndex: number;
     isLoading: boolean;
-    company?: ICompanyProfile;
+    company?: ISupplierCompanyProfile;
     showUpdateCompanySuccessSnackbar: boolean;
   } = {
     tabIndex: 0,
@@ -42,7 +45,7 @@ class Company extends React.Component<CompanyProps> {
     this.setState({isLoading: true}, () => {
       const user = this.props.user;
       apiGetCompany(user.company?.id.toString() || '')
-        .then((company: ICompanyProfile) => {
+        .then((company: ISupplierCompanyProfile) => {
           this.setState({company, isLoading: false});
         })
         .catch((err) => {

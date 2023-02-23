@@ -89,7 +89,7 @@ export interface ISupplierUserProfile {
   depots?: IDepot[];
   invitationCode?: string;
   userId: string;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
   brand?: IMainSupplierBrand;
   mainSupplier?: IMainSupplier;
   isAdmin: boolean;
@@ -131,7 +131,7 @@ export interface ISupplierUserInput {
   brandSupplierId?: string;
   companyId?: string;
 }
-export interface ICompanyProfile {
+export interface ISupplierCompanyProfile {
   id: string;
   name: string;
   image?: string;
@@ -141,8 +141,9 @@ export interface ICompanyProfile {
   city?: string;
   province?: string;
   areaCode?: string;
+  depotPriceList: boolean;
 }
-export type ICompanyInput = Partial<ICompanyProfile> & {
+export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
   brandSupplierId: string;
   mainSupplierId: string;
@@ -151,14 +152,14 @@ export interface IMainSupplier {
   id: string;
   image: string;
   name: string;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
 }
 export interface IMainSupplierBrand {
   id: string;
   name: string;
   image?: string;
   supplierCode?: string;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
 }
 export interface IProductDetails {
   id: number;
@@ -570,7 +571,7 @@ export interface IUser {
   address: string;
   latLong: string;
   image: string;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
   farmer: IFarmer;
 }
 

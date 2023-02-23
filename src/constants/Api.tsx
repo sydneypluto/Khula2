@@ -13,7 +13,7 @@ import {
   FarmInputProductDepotInfoInput,
   IAuthResponse,
   ICompanyInput,
-  ICompanyProfile,
+  ISupplierCompanyProfile,
   ICompletedSupportForm,
   ICreateInvoiceResponse,
   ICreateQuoteResponse,
@@ -2275,7 +2275,7 @@ export async function apiCheckoutQuote(
 }
 
 export type OnboardSupplierInput = {
-  company: ICompanyProfile;
+  company: ISupplierCompanyProfile;
   companyPermissions: ISupplierCompanyPermissionsInput;
   depots: IDepot[];
   adminUser: ISupplierUserInput;
@@ -2364,14 +2364,14 @@ export async function apiGetInputProductSubSubCategories(): Promise<
 
 export async function apiGetCompany(
   companyId: string,
-): Promise<ICompanyProfile> {
+): Promise<ISupplierCompanyProfile> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {companyId};
     return new Promise((resolve, reject) => {
       const query = `
           query variables($companyId: ID!){
-            getCompanyDetails(companyId: $companyId){
+            getSupplierCompany(companyId: $companyId){
               id
               name
               image
@@ -2381,10 +2381,11 @@ export async function apiGetCompany(
               city
               province
               areaCode
+              depotPriceList
             }
           }`;
-      graphqlRequestHandler('getCompanyDetails', query, variables, headers)
-        .then((company: ICompanyProfile) => resolve(company))
+      graphqlRequestHandler('getSupplierCompany', query, variables, headers)
+        .then((company: ISupplierCompanyProfile) => resolve(company))
         .catch((error) => reject(error));
     });
   });
@@ -2392,7 +2393,7 @@ export async function apiGetCompany(
 
 export async function apiUpdateCompany(
   company: ICompanyInput,
-): Promise<ICompanyProfile> {
+): Promise<ISupplierCompanyProfile> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {
@@ -2414,7 +2415,7 @@ export async function apiUpdateCompany(
             }
           }`;
       graphqlRequestHandler('companySave', query, variables, headers)
-        .then((company: ICompanyProfile) => resolve(company))
+        .then((company: ISupplierCompanyProfile) => resolve(company))
         .catch((error) => reject(error));
     });
   });

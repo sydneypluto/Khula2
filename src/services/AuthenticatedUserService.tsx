@@ -1,4 +1,7 @@
-import {ISupplierUserProfile, ICompanyProfile} from '../constants/interfaces';
+import {
+  ISupplierUserProfile,
+  ISupplierCompanyProfile,
+} from '../constants/interfaces';
 /**
  * Class to handle the authenticated user services
  */
@@ -14,7 +17,7 @@ export default class AuthenticatedUserService {
   static getUserFullName(): any {
     return `${this.user?.name} ${this.user?.surname}`;
   }
-  static getCompany(): ICompanyProfile | undefined {
+  static getCompany(): ISupplierCompanyProfile | undefined {
     return this.user?.company;
   }
   static getInvitationCode(): string {
