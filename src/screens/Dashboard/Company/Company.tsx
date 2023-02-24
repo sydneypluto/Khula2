@@ -82,6 +82,7 @@ class Company extends React.Component<CompanyProps> {
                   onUpdate={() => {
                     this.setState({showUpdateCompanySuccessSnackbar: true});
                     this.refreshCompany();
+                    setTimeout(() => window.location.reload(), 2000);
                   }}
                 />
               )}

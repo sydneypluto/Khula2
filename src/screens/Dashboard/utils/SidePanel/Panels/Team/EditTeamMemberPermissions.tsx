@@ -56,7 +56,7 @@ export default function EditTeamMemberPermissions(props: {
       })
       .then(() => {
         if (props.loggedInUser.id == props.supplierId)
-          setTimeout(() => window.location.reload(), 4000);
+          setTimeout(() => window.location.reload(), 2000);
       })
       .catch((err) => {
         alert(
