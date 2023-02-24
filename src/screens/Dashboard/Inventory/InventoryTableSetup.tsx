@@ -10,7 +10,9 @@ import {Box, IconButton, Tooltip} from '@material-ui/core';
 import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 
-export const inventoryTableHeaders = (): HeaderConfig[] => [
+export const inventoryTableHeaders = (
+  depotPriceList?: boolean,
+): HeaderConfig[] => [
   {
     field: 'idFormatted',
     title: 'Product',
@@ -43,14 +45,18 @@ export const inventoryTableHeaders = (): HeaderConfig[] => [
     searchField: 'depotName',
     isRightAligned: false,
   },
-  {
-    field: 'depotPriceFormatted',
-    title: 'Price',
-    isSortable: true,
-    sortField: 'depotPrice',
-    isSearchable: false,
-    isRightAligned: true,
-  },
+  ...(depotPriceList
+    ? [
+        {
+          field: 'depotPriceFormatted',
+          title: 'Price',
+          isSortable: true,
+          sortField: 'depotPrice',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+      ]
+    : []),
   {
     field: 'minOrderQuantity',
     title: 'MOQ',

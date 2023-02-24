@@ -211,6 +211,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             city
                             province
                             areaCode
+                            depotPriceList
                         }
                         brand{
                             id

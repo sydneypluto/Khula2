@@ -98,39 +98,41 @@ export function InventoryForm(props: {
     <div className="generic-form-container depot-product-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={2} className="form-section">
-            <Grid item sm={12}>
-              <Typography variant={'subtitle2'} gutterBottom>
-                Depot Price
-              </Typography>
+          {props.user?.company?.depotPriceList && (
+            <Grid container spacing={2} className="form-section">
+              <Grid item sm={12}>
+                <Typography variant={'subtitle2'} gutterBottom>
+                  Depot Price
+                </Typography>
+              </Grid>
+              <Grid item xs={props.smallWidth ? 12 : 6}>
+                <Controller
+                  name="price"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <TextField
+                      className="input"
+                      label="Price"
+                      variant="outlined"
+                      fullWidth
+                      type="number"
+                      InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                      value={value}
+                      onChange={(value) =>
+                        onChange(parseFloat(value.target.value))
+                      }
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.readonly || isLoading}
+                    />
+                  )}
+                  rules={{
+                    required: 'Price required',
+                  }}
+                />
+              </Grid>
             </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              <Controller
-                name="price"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    className="input"
-                    label="Price"
-                    variant="outlined"
-                    fullWidth
-                    type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                    value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={props.readonly || isLoading}
-                  />
-                )}
-                rules={{
-                  required: 'Price required',
-                }}
-              />
-            </Grid>
-          </Grid>
+          )}
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
