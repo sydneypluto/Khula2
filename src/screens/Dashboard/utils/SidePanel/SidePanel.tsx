@@ -140,9 +140,20 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.EDIT_DEPOT:
         return <AddOrUpdateDepot user={props.user} depot={sidePanelData} />;
       case ESidePanelView.ADD_PRODUCT:
-        return <AddOrUpdateProduct user={props.user} />;
+        return (
+          <AddOrUpdateProduct
+            user={props.user}
+            allDepots={props.depotState.depots}
+          />
+        );
       case ESidePanelView.EDIT_PRODUCT:
-        return <AddOrUpdateProduct user={props.user} product={sidePanelData} />;
+        return (
+          <AddOrUpdateProduct
+            user={props.user}
+            allDepots={props.depotState.depots}
+            product={sidePanelData}
+          />
+        );
       case ESidePanelView.PROMOTE_PRODUCT:
         return (
           <PromoteProduct
