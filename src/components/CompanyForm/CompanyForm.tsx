@@ -342,9 +342,6 @@ export function CompanyForm(props: {
                     <FormHelperText>{error?.message || null}</FormHelperText>
                   </FormControl>
                 )}
-                rules={{
-                  required: 'Pricing type required',
-                }}
               />
             </Grid>
           </Grid>
