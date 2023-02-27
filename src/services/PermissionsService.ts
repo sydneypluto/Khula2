@@ -7,12 +7,14 @@ import {SupplierUserPermissions} from 'constants/index';
 export class PermissionsService {
   private readonly userPermissions: Set<string>;
   private readonly companyPermissions?: ISupplierCompanyPermissions;
+  private readonly user?: ISupplierUserProfile;
 
-  constructor(user: ISupplierUserProfile) {
+  constructor(user?: ISupplierUserProfile) {
     this.userPermissions = new Set(
       user?.permissions?.map((permission) => permission.name),
     );
     this.companyPermissions = user?.companyPermissions;
+    this.user = user;
   }
 
   hasPermission(permission: SupplierUserPermissions) {

@@ -4,7 +4,7 @@ import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
 import {Box, Button, Typography} from '@material-ui/core';
 import {
-  ICompanyProfile,
+  ISupplierCompanyProfile,
   IDepot,
   ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
@@ -24,7 +24,7 @@ const steps = [
 ];
 
 export type InviteSupplierFormSubmission = {
-  company: ICompanyProfile;
+  company: ISupplierCompanyProfile;
   companyPermissions: ISupplierCompanyPermissionsInput;
   defaultDepot: IDepot;
   adminUser: ISupplierUserInput;
@@ -38,7 +38,7 @@ export function InviteSupplierForm(props: {
   onReset: () => any;
 }) {
   const [activeStep, setActiveStep] = React.useState(0);
-  const [company, setCompany] = React.useState<ICompanyProfile>();
+  const [company, setCompany] = React.useState<ISupplierCompanyProfile>();
   const [
     companyPermissions,
     setCompanyPermissions,
@@ -59,7 +59,7 @@ export function InviteSupplierForm(props: {
     props.onReset();
   };
 
-  const handleCompanySubmit = (company: ICompanyProfile) => {
+  const handleCompanySubmit = (company: ISupplierCompanyProfile) => {
     setCompany(company);
     handleNext();
   };

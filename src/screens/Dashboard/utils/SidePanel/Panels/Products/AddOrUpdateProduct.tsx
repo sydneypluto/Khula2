@@ -4,10 +4,13 @@ import {
   reduxAddProduct,
   reduxToggleSidePanel,
   reduxUpdateProduct,
+  reduxUpdateProductDepotInfo,
 } from 'appredux/actions';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
+  FarmInputProductDepotInfoInput,
+  IDepot,
   IFarmInputProduct,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
@@ -19,7 +22,9 @@ import {
   apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
+  apiGetProductDepotInfo,
   apiGetProvinces,
+  apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
 import {ProductForm} from 'components/ProductForm/ProductForm';
@@ -29,6 +34,7 @@ import {SupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
+  allDepots: IDepot[];
   product?: IFarmInputProduct;
 }) {
   const [product, setProduct] = useState<IFarmInputProduct>();
@@ -134,6 +140,26 @@ export default function AddOrUpdateProduct(props: {
           ? reduxAddProduct(productUpdate)
           : reduxUpdateProduct(productUpdate);
         setHasSuccessfullyUpdated(true);
+        return productUpdate;
+      })
+      .then(async (productUpdate) => {
+        const singlePriceList = !props.user.company?.depotPriceList;
+        if (singlePriceList) {
+          const inventoryUpdates: FarmInputProductDepotInfoInput[] = props.allDepots.map(
+            (depot) => ({
+              depotId: depot.id.toString(),
+              productId: productUpdate.id.toString(),
+              isActive: true,
+              price: productUpdate.price,
+            }),
+          );
+          await apiSaveProductDepotInfo(inventoryUpdates);
+
+          const productIds = [productUpdate.id.toString()];
+          const depotIds = props.allDepots.map((depot) => depot.id.toString());
+          const updates = await apiGetProductDepotInfo({productIds, depotIds});
+          reduxUpdateProductDepotInfo(updates);
+        }
       })
       .catch((err) => {
         alert('Failed to update product at the moment. Please try again later');
