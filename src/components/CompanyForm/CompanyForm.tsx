@@ -345,6 +345,35 @@ export function CompanyForm(props: {
               />
             </Grid>
           </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Logistics
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="freeDeliveryOrderTotal"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Free Delivery Order Total (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(event) =>
+                      onChange(parseFloat(event.target.value) || null)
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || props.isLoading}
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
           {!props.readonly && (
             <Grid container spacing={2} style={{marginTop: '1rem'}}>
               <Grid item xs={props.smallWidth ? 12 : 6}>
