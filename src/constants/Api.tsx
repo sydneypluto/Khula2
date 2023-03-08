@@ -2383,6 +2383,7 @@ export async function apiGetCompany(
               province
               areaCode
               depotPriceList
+              freeDeliveryOrderTotal
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)
@@ -2413,6 +2414,8 @@ export async function apiUpdateCompany(
               city
               province
               areaCode
+              depotPriceList
+              freeDeliveryOrderTotal
             }
           }`;
       graphqlRequestHandler('companySave', query, variables, headers)
