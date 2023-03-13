@@ -358,7 +358,7 @@ export function CompanyForm(props: {
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
-                    label="Free Delivery Order Total (Optional)"
+                    label="Free Delivery Order Total (R) (Optional)"
                     variant="outlined"
                     fullWidth
                     type="number"
