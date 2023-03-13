@@ -1,6 +1,6 @@
 {
   "name": "khula-supplier",
-  "version": "0.1.0",
+  "version": "11.1.0",
   "private": true,
   "scripts": {
     "start": "npm-run-all -p watch-css start-react",

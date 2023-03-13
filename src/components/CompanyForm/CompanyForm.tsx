@@ -1,4 +1,7 @@
-import {ICompanyProfile, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  ISupplierCompanyProfile,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {Controller, useForm} from 'react-hook-form';
 import React, {useState} from 'react';
 import {apiUploadFile} from 'constants/Api';
@@ -7,7 +10,13 @@ import {
   Box,
   Button,
   CircularProgress,
+  FormControl,
+  FormControlLabel,
+  FormHelperText,
+  FormLabel,
   Grid,
+  Radio,
+  RadioGroup,
   TextField,
   Typography,
 } from '@material-ui/core';
@@ -28,18 +37,23 @@ const provinces = [
 
 export function CompanyForm(props: {
   user: ISupplierUserProfile;
-  company?: ICompanyProfile;
+  company?: ISupplierCompanyProfile;
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (company: ICompanyProfile) => any;
+  onSubmit: (company: ISupplierCompanyProfile) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
-  const {handleSubmit, control} = useForm<ICompanyProfile>({
-    defaultValues: props?.company,
+  const {handleSubmit, control} = useForm<ISupplierCompanyProfile>({
+    defaultValues: {
+      ...props?.company,
+      ...(props?.company?.depotPriceList === undefined && {
+        depotPriceList: true,
+      }),
+    },
   });
 
   const [isUploadingProfileImage, setIsUploadingProfileImage] = useState(false);
@@ -283,6 +297,80 @@ export function CompanyForm(props: {
                 rules={{
                   required: 'Area code required',
                 }}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Pricing
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="depotPriceList"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <FormControl component="fieldset" error={!!error}>
+                    <FormLabel component="legend">Pricing Type</FormLabel>
+                    <RadioGroup
+                      value={value}
+                      onChange={(event, newValue) =>
+                        onChange(newValue === 'true')
+                      }
+                      style={{flexDirection: 'row'}}
+                    >
+                      <FormControlLabel
+                        value={true}
+                        control={<Radio color={'primary'} />}
+                        label={
+                          <Typography variant={'body2'} color={'textSecondary'}>
+                            Depot-specific pricing
+                          </Typography>
+                        }
+                      />
+                      <FormControlLabel
+                        value={false}
+                        control={<Radio color={'primary'} />}
+                        label={
+                          <Typography variant={'body2'} color={'textSecondary'}>
+                            Single price list
+                          </Typography>
+                        }
+                      />
+                    </RadioGroup>
+                    <FormHelperText>{error?.message || null}</FormHelperText>
+                  </FormControl>
+                )}
+              />
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Logistics
+              </Typography>
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="freeDeliveryOrderTotal"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Free Delivery Order Total (R) (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={(event) =>
+                      onChange(parseFloat(event.target.value) || null)
+                    }
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || props.isLoading}
+                  />
+                )}
               />
             </Grid>
           </Grid>

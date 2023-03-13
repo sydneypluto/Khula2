@@ -202,7 +202,7 @@ class Inventory extends React.Component<ProductsProps> {
   }
 
   render() {
-    const {productState, productDepotInfo, depotState} = this.props;
+    const {user, productState, productDepotInfo, depotState} = this.props;
     const {products, lastUpdate} = productState;
     const {depots} = depotState;
     const {
@@ -254,7 +254,7 @@ class Inventory extends React.Component<ProductsProps> {
         </Box>
         <div className="products-section">
           <KhulaSupplierTable
-            headers={inventoryTableHeaders()}
+            headers={inventoryTableHeaders(user?.company?.depotPriceList)}
             rows={inventoryTableRows(
               this.mapInventory(products || [], productDepotInfo),
               (product) => this.editProduct(product),
