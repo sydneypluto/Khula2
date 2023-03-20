@@ -205,6 +205,7 @@ function ResetPasswordForm(props: {
         label="Reset Password Token"
         name="Reset Password Token"
         autoFocus
+        autoComplete="off"
         onChange={(event) => setResetPasswordToken(event.target?.value)}
       />
       <TextField
@@ -215,6 +216,7 @@ function ResetPasswordForm(props: {
         label="New Password"
         type={showPassword ? 'text' : 'password'}
         id="password"
+        autoComplete="off"
         onChange={(event) => setNewPassword(event.target?.value)}
       />
       <Box display="flex">
