@@ -38,7 +38,7 @@ class Dashboard extends React.Component<DashboardProps> {
       <div className="dashboard-container roboto">
         <Intercom />
         <div className="header-section">
-          <Header />
+          <Header onMenuClick={() => null} />
         </div>
         <div className="body-section">
           <div className={`drawer-section open`}>
