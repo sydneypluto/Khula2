@@ -17,6 +17,8 @@ import {
   Menu,
   MenuItem,
   CardActionArea,
+  withWidth,
+  Hidden,
 } from '@material-ui/core';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {connect} from 'react-redux';
@@ -37,11 +39,13 @@ import {PERSISTOR} from 'appredux/index';
 import {PermissionsService} from 'services/PermissionsService';
 import HomeWorkIcon from '@material-ui/icons/HomeWork';
 import BrowserNotificationService from 'services/BrowserNotificationService';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 type DrawerProps = {
   user: ISupplierUserProfile;
-  open?: boolean;
-  toggle?: (prop?: boolean) => any;
+  isDrawerOpen: boolean;
+  onDrawerClose: VoidFunction;
+  width: Breakpoint;
 };
 
 /**
@@ -49,11 +53,9 @@ type DrawerProps = {
  */
 class Drawer extends React.Component<DrawerProps> {
   state: {
-    sidebarOpen: boolean;
     userMenuAnchorElement: any;
     updatePasswordDialogOpen: boolean;
   } = {
-    sidebarOpen: false,
     userMenuAnchorElement: null,
     updatePasswordDialogOpen: false,
   };
@@ -63,11 +65,6 @@ class Drawer extends React.Component<DrawerProps> {
     PERSISTOR.purge();
     BrowserNotificationService.setCount(0);
     NavigationService.navigate('/login');
-  }
-  toggle() {
-    if (this.props.toggle) {
-      this.props.toggle();
-    }
   }
   handleUpdatePassword() {
     this.setState({updatePasswordDialogOpen: true});
@@ -91,12 +88,21 @@ class Drawer extends React.Component<DrawerProps> {
     return user.depot?.name + ' Depot';
   }
   render() {
-    const {user} = this.props;
+    const {user, width} = this.props;
     const userFullName = user.name + ' ' + user.surname;
     const permissionsService = new PermissionsService(user);
+    const isDrawerHidden = width === 'xs' || width === 'sm';
     return (
-      <MuiDrawer className={'drawer'} variant="permanent">
-        <Toolbar />
+      <MuiDrawer
+        className={'drawer'}
+        variant={isDrawerHidden ? 'temporary' : 'permanent'}
+        anchor={'left'}
+        open={this.props.isDrawerOpen}
+        onClose={this.props.onDrawerClose}
+      >
+        <Hidden smDown>
+          <Toolbar />
+        </Hidden>
         <Box className={'drawer-container'}>
           <Box className={'user-card-container'}>
             <Card className={'user-card'} variant="outlined">
@@ -268,4 +274,4 @@ const mapStateToProps = (state: any) => {
     user: state.user,
   };
 };
-export default connect(mapStateToProps)(Drawer);
+export default connect(mapStateToProps)(withWidth()(Drawer));

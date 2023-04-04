@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {Switch, Route} from 'react-router-dom';
 import Drawer from './utils/Drawer/Drawer';
 import Header from './utils/Header/Header';
@@ -17,6 +17,7 @@ import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import Team from './Team/Team';
 import {PermissionsService} from 'services/PermissionsService';
 import Inventory from 'screens/Dashboard/Inventory/Inventory';
+import {useLocation} from 'react-router';
 
 type DashboardProps = {
   history?: any;
@@ -28,21 +29,31 @@ type DashboardProps = {
  */
 class Dashboard extends React.Component<DashboardProps> {
   state: {
-    open: boolean;
+    isDrawerOpen: boolean;
   } = {
-    open: false,
+    isDrawerOpen: false,
   };
+  openDrawer() {
+    this.setState({isDrawerOpen: true});
+  }
+  closeDrawer() {
+    this.setState({isDrawerOpen: false});
+  }
   render() {
     const permissionsService = new PermissionsService(this.props.user);
     return (
       <div className="dashboard-container roboto">
         <Intercom />
         <div className="header-section">
-          <Header onMenuClick={() => null} />
+          <Header onMenuClick={() => this.openDrawer()} />
         </div>
         <div className="body-section">
           <div className={`drawer-section open`}>
-            <Drawer />
+            <Drawer
+              isDrawerOpen={this.state.isDrawerOpen}
+              onDrawerClose={() => this.closeDrawer()}
+            />
+            <LocationListener onLocationChange={() => this.closeDrawer()} />
           </div>
           <div className={`content-section open`}>
             <Switch>
@@ -83,6 +94,14 @@ class Dashboard extends React.Component<DashboardProps> {
       </div>
     );
   }
+}
+
+function LocationListener(props: {onLocationChange: VoidFunction}) {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname) props.onLocationChange();
+  }, [location.pathname]);
+  return null;
 }
 
 const mapStateToProps = (state: any) => {
