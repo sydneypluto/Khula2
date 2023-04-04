@@ -40,7 +40,7 @@ class Dashboard extends React.Component<DashboardProps> {
         <div className="header-section">
           <Header />
         </div>
-        <div className="sidebar-content-section">
+        <div className="body-section">
           <div className={`sidebar-section open`}>
             <Sidebar />
           </div>
