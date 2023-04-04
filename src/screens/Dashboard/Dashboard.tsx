@@ -1,6 +1,6 @@
 import React from 'react';
 import {Switch, Route} from 'react-router-dom';
-import Sidebar from './utils/SideBar/SideBar';
+import Drawer from './utils/Drawer/Drawer';
 import Header from './utils/Header/Header';
 import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
@@ -41,8 +41,8 @@ class Dashboard extends React.Component<DashboardProps> {
           <Header />
         </div>
         <div className="body-section">
-          <div className={`sidebar-section open`}>
-            <Sidebar />
+          <div className={`drawer-section open`}>
+            <Drawer />
           </div>
           <div className={`content-section open`}>
             <Switch>

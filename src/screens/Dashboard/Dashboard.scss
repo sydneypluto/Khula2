@@ -21,7 +21,7 @@
     }
     .body-section{
         display: flex;
-        .sidebar-section{
+        .drawer-section{
             position: relative;
             z-index: 10;
             height: calc(100vh - #{$header-height});

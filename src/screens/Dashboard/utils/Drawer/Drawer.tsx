@@ -6,7 +6,7 @@ import {
   Box,
   Card,
   Divider,
-  Drawer,
+  Drawer as MuiDrawer,
   List,
   ListItem,
   ListItemIcon,
@@ -38,16 +38,16 @@ import {PermissionsService} from 'services/PermissionsService';
 import HomeWorkIcon from '@material-ui/icons/HomeWork';
 import BrowserNotificationService from 'services/BrowserNotificationService';
 
-type SidebarProps = {
+type DrawerProps = {
   user: ISupplierUserProfile;
   open?: boolean;
   toggle?: (prop?: boolean) => any;
 };
 
 /**
- * Sidebar component for navigation
+ * Drawer component for navigation
  */
-class Sidebar extends React.Component<SidebarProps> {
+class Drawer extends React.Component<DrawerProps> {
   state: {
     sidebarOpen: boolean;
     userMenuAnchorElement: any;
@@ -95,7 +95,7 @@ class Sidebar extends React.Component<SidebarProps> {
     const userFullName = user.name + ' ' + user.surname;
     const permissionsService = new PermissionsService(user);
     return (
-      <Drawer className={'drawer'} variant="permanent">
+      <MuiDrawer className={'drawer'} variant="permanent">
         <Toolbar />
         <Box className={'drawer-container'}>
           <Box className={'user-card-container'}>
@@ -235,7 +235,7 @@ class Sidebar extends React.Component<SidebarProps> {
             </Typography>
           </Box>
         </Box>
-      </Drawer>
+      </MuiDrawer>
     );
   }
 }
@@ -268,4 +268,4 @@ const mapStateToProps = (state: any) => {
     user: state.user,
   };
 };
-export default connect(mapStateToProps)(Sidebar);
+export default connect(mapStateToProps)(Drawer);
