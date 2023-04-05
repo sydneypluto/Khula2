@@ -99,6 +99,7 @@ class App extends React.Component<AppProps> {
                 user={this.props.user}
                 invoiceId={(props.match.params.id as unknown) as number}
                 productState={this.props.productState}
+                width={this.props.width}
               />
             )}
           />
