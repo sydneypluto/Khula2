@@ -26,6 +26,7 @@ import {
   DialogTitle,
   FormControlLabel,
   Grid,
+  Hidden,
   Paper,
   Snackbar,
   TextField,
@@ -411,55 +412,61 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          {canWriteQuote && (
-            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={handleCopyQuote}
-                aria-label="copy to new quote"
-                style={{marginLeft: 4}}
-              >
-                <LibraryAddIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-          {canWriteOrder && (
-            <Tooltip
-              title="Create Order From Quote"
-              aria-label="create order from quote"
-            >
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => {
-                  if (!quote || isCreatingOrder) return;
-                  setShowCreateOrderConfirmation(true);
-                }}
+          <Hidden xsDown>
+            {canWriteQuote && (
+              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={handleCopyQuote}
+                  aria-label="copy to new quote"
+                  style={{marginLeft: 4}}
+                >
+                  <LibraryAddIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+            {canWriteOrder && (
+              <Tooltip
+                title="Create Order From Quote"
                 aria-label="create order from quote"
-                style={{marginLeft: 4}}
               >
-                {isCreatingOrder ? (
-                  <CircularProgress color={'inherit'} size={20} thickness={6} />
-                ) : (
-                  <LocalShippingIcon />
-                )}
-              </IconButton>
-            </Tooltip>
-          )}
-          {canWriteQuote && (
-            <Tooltip title="Delete" aria-label="delete">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => setShowDeleteConfirmation(true)}
-                aria-label="delete"
-                style={{marginLeft: 4}}
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Tooltip>
-          )}
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => {
+                    if (!quote || isCreatingOrder) return;
+                    setShowCreateOrderConfirmation(true);
+                  }}
+                  aria-label="create order from quote"
+                  style={{marginLeft: 4}}
+                >
+                  {isCreatingOrder ? (
+                    <CircularProgress
+                      color={'inherit'}
+                      size={20}
+                      thickness={6}
+                    />
+                  ) : (
+                    <LocalShippingIcon />
+                  )}
+                </IconButton>
+              </Tooltip>
+            )}
+            {canWriteQuote && (
+              <Tooltip title="Delete" aria-label="delete">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => setShowDeleteConfirmation(true)}
+                  aria-label="delete"
+                  style={{marginLeft: 4}}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Hidden>
         </Toolbar>
       </AppBar>
       <Grid container className="container">
