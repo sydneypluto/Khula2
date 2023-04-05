@@ -122,6 +122,7 @@ class App extends React.Component<AppProps> {
               <CustomerDetail
                 myUser={this.props.user}
                 customerUserId={props.match.params.id}
+                width={this.props.width}
               />
             )}
           />
