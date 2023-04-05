@@ -9,6 +9,14 @@ export function FarmDetailCard(props: {farmer?: IFarmer; isLoading?: boolean}) {
   if (!props.farmer) return null;
   const {farmer} = props;
   const farm = farmer.farm;
+  const formatLatLong = (latlng?: string) => {
+    if (!latlng) return latlng;
+    const lat = latlng.split(',')[0];
+    const lng = latlng.split(',')[1];
+    if (!lat || !lng) return latlng;
+    const maxLength = 15;
+    return lat.substring(0, maxLength) + ', ' + lng.substring(0, maxLength);
+  };
   return (
     <Card className="farmer-detail-card" variant="outlined">
       <Box className="row">
@@ -50,7 +58,7 @@ export function FarmDetailCard(props: {farmer?: IFarmer; isLoading?: boolean}) {
         </Box>
         <Box className="value-container">
           <Typography variant="body2" color="textSecondary">
-            {farmer.farm?.latLong || ''}
+            {formatLatLong(farmer.farm?.latLong) || ''}
           </Typography>
         </Box>
       </Box>
