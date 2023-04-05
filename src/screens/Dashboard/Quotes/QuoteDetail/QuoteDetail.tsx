@@ -29,6 +29,8 @@ import {
   Hidden,
   Paper,
   Snackbar,
+  Tab,
+  Tabs,
   TextField,
   Tooltip,
   Typography,
@@ -74,13 +76,18 @@ import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocu
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Skeleton} from '@material-ui/lab';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
   quoteId: number;
   productState: ProductState;
+  width: Breakpoint;
 }) {
   const {user, quoteId} = props;
+
+  const [tabIndex, setTabIndex] = useState(0);
+  const showTabs = props.width === 'xs' || props.width === 'sm';
 
   const [isLoadingQuote, setIsLoadingQuote] = useState(false);
   const [quote, setQuote] = useState<IFarmInputQuote>();
@@ -469,8 +476,33 @@ export function QuoteDetail(props: {
           </Hidden>
         </Toolbar>
       </AppBar>
+      <AppBar
+        position="relative"
+        elevation={0}
+        variant="outlined"
+        className="tabs-container"
+        style={{display: showTabs ? '' : 'none'}}
+      >
+        <Tabs
+          value={tabIndex}
+          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
+            setTabIndex(tabIndex)
+          }
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab value={0} label="Details" />
+          <Tab value={1} label="Chat" />
+        </Tabs>
+      </AppBar>
       <Grid container className="container">
-        <Grid item xs={7} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={7}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
+        >
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -528,7 +560,13 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={5} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={5}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
+        >
           {canReadChat && (
             <QuoteChat
               isLoading={isLoadingMessages}
