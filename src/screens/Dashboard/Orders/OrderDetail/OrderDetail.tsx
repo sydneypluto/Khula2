@@ -9,7 +9,7 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
+import {Box, Grid, Hidden, Paper, Tooltip, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
@@ -260,19 +260,21 @@ export function OrderDetail(props: {
               </IconButton>
             </Tooltip>
           )}
-          {canWriteQuote && (
-            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={handleCopyQuote}
-                aria-label="copy to new quote"
-                style={{marginLeft: 4}}
-              >
-                <LibraryAddIcon />
-              </IconButton>
-            </Tooltip>
-          )}
+          <Hidden xsDown>
+            {canWriteQuote && (
+              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={handleCopyQuote}
+                  aria-label="copy to new quote"
+                  style={{marginLeft: 4}}
+                >
+                  <LibraryAddIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Hidden>
         </Toolbar>
       </AppBar>
       <Grid container className="container">
