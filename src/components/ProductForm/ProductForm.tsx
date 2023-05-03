@@ -39,6 +39,7 @@ export function ProductForm(props: {
   isLoadingCategories: boolean;
   isLoadingProvinces: boolean;
   provinces: IProvince[];
+  allProducts: IFarmInputProduct[];
   submitButtonTitle: string;
   onSubmit: (product: IFarmInputProductInput) => any;
   cancelButtonTitle?: string;
@@ -65,6 +66,8 @@ export function ProductForm(props: {
       provincialRestrictions:
         props?.product?.provincialRestrictions.map((province) => province.id) ||
         [],
+      relatedProducts:
+        props?.product?.relatedProducts?.map((product) => product.id) || [],
     },
   });
 
@@ -120,6 +123,12 @@ export function ProductForm(props: {
     return ids
       .map((id) => provinces.find((province) => province.id === id))
       .filter((province) => !!province) as IProvince[];
+  };
+
+  const findProductsByIds = (ids: (string | number)[]): IFarmInputProduct[] => {
+    return ids
+      .map((id) => props.allProducts.find((product) => product.id === id))
+      .filter((province) => !!province) as IFarmInputProduct[];
   };
 
   return (
@@ -382,6 +391,50 @@ export function ProductForm(props: {
                   )}
                 />
               )}
+            </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Related Products
+              </Typography>
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="relatedProducts"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Autocomplete
+                    multiple
+                    value={findProductsByIds(value)}
+                    options={props.allProducts}
+                    disabled={props.readonly || isLoading}
+                    getOptionLabel={(product: IFarmInputProduct) =>
+                      product.name
+                    }
+                    renderTags={(value: IFarmInputProduct[], getTagProps) =>
+                      value.map((product: IFarmInputProduct, index: number) => (
+                        <Chip
+                          key={product.id}
+                          variant="outlined"
+                          label={product.name}
+                          {...getTagProps({index})}
+                        />
+                      ))
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        variant="outlined"
+                        label="Related Products (Optional)"
+                      />
+                    )}
+                    onChange={(event, products: IFarmInputProduct[]) => {
+                      onChange(products.map((product) => product.id));
+                    }}
+                  />
+                )}
+              />
             </Grid>
           </Grid>
           <Grid container spacing={2} className="form-section">
