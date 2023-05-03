@@ -21,6 +21,7 @@ import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
+import FilterNoneIcon from '@material-ui/icons/FilterNone';
 import {apiUpdateInputProduct} from 'constants/Api';
 import {reduxUpdateProduct} from 'appredux/actions';
 
@@ -110,6 +111,7 @@ export const productTableRows = (
   products: IFarmInputProduct[],
   subSubCategories: IFarmInputProductSubSubCategory[],
   onEdit: (product: IFarmInputProduct) => any,
+  onCopy: (product: IFarmInputProduct) => any,
   onPromote: (product: IFarmInputProduct) => any,
   onCancelPromotion: (product: IFarmInputProduct) => any,
   canWrite: boolean,
@@ -138,7 +140,12 @@ export const productTableRows = (
         onCancel={() => onCancelPromotion(product)}
       />
     ),
-    actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
+    actions: (
+      <ProductRowIcons
+        onEdit={() => onEdit(product)}
+        onCopy={() => onCopy(product)}
+      />
+    ),
   }));
 
 function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
@@ -160,7 +167,7 @@ function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
   );
 }
 
-function ProductRowIcons(props: {onEdit: () => any}) {
+function ProductRowIcons(props: {onEdit: () => any; onCopy: () => any}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
@@ -170,6 +177,16 @@ function ProductRowIcons(props: {onEdit: () => any}) {
           onClick={props.onEdit}
         >
           <EditIcon fontSize="inherit" />
+        </IconButton>
+      </Tooltip>
+      <Tooltip title="Copy product" aria-label="copy product">
+        <IconButton
+          aria-label="copy product"
+          size="small"
+          onClick={props.onCopy}
+          style={{marginLeft: 8}}
+        >
+          <FilterNoneIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
     </Box>
