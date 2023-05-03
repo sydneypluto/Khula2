@@ -349,97 +349,6 @@ export function ProductForm(props: {
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
               <Typography variant={'subtitle2'} gutterBottom>
-                Restrictions
-              </Typography>
-            </Grid>
-            <Grid item xs={12}>
-              {isLoadingProvinces && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
-              {!isLoadingProvinces && (
-                <Controller
-                  name="provincialRestrictions"
-                  control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
-                    <Autocomplete
-                      multiple
-                      value={findProvincesByIds(value)}
-                      options={provinces}
-                      disabled={props.readonly || isLoading}
-                      getOptionLabel={(province: IProvince) => province.name}
-                      renderTags={(value: IProvince[], getTagProps) =>
-                        value.map((province: IProvince, index: number) => (
-                          <Chip
-                            key={province.id}
-                            variant="outlined"
-                            label={province.name}
-                            {...getTagProps({index})}
-                          />
-                        ))
-                      }
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          variant="outlined"
-                          label="Provincial Restriction (Optional)"
-                        />
-                      )}
-                      onChange={(event, provinces: IProvince[]) => {
-                        onChange(provinces.map((province) => province.id));
-                      }}
-                    />
-                  )}
-                />
-              )}
-            </Grid>
-          </Grid>
-          <Grid container spacing={2} className="form-section">
-            <Grid item sm={12}>
-              <Typography variant={'subtitle2'} gutterBottom>
-                Related Products
-              </Typography>
-            </Grid>
-            <Grid item xs={12}>
-              <Controller
-                name="relatedProducts"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <Autocomplete
-                    multiple
-                    value={findProductsByIds(value)}
-                    options={props.allProducts}
-                    disabled={props.readonly || isLoading}
-                    getOptionLabel={(product: IFarmInputProduct) =>
-                      product.name
-                    }
-                    renderTags={(value: IFarmInputProduct[], getTagProps) =>
-                      value.map((product: IFarmInputProduct, index: number) => (
-                        <Chip
-                          key={product.id}
-                          variant="outlined"
-                          label={product.name}
-                          {...getTagProps({index})}
-                        />
-                      ))
-                    }
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        variant="outlined"
-                        label="Related Products (Optional)"
-                      />
-                    )}
-                    onChange={(event, products: IFarmInputProduct[]) => {
-                      onChange(products.map((product) => product.id));
-                    }}
-                  />
-                )}
-              />
-            </Grid>
-          </Grid>
-          <Grid container spacing={2} className="form-section">
-            <Grid item sm={12}>
-              <Typography variant={'subtitle2'} gutterBottom>
                 Dimensions
               </Typography>
             </Grid>
@@ -726,6 +635,83 @@ export function ProductForm(props: {
                           </InputAdornment>
                         </>
                       ),
+                    }}
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              {isLoadingProvinces && (
+                <Skeleton variant="rect" height={54} className="input" />
+              )}
+              {!isLoadingProvinces && (
+                <Controller
+                  name="provincialRestrictions"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <Autocomplete
+                      multiple
+                      value={findProvincesByIds(value)}
+                      options={provinces}
+                      disabled={props.readonly || isLoading}
+                      getOptionLabel={(province: IProvince) => province.name}
+                      renderTags={(value: IProvince[], getTagProps) =>
+                        value.map((province: IProvince, index: number) => (
+                          <Chip
+                            key={province.id}
+                            variant="outlined"
+                            label={province.name}
+                            {...getTagProps({index})}
+                          />
+                        ))
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          variant="outlined"
+                          label="Provincial Restriction (Optional)"
+                        />
+                      )}
+                      onChange={(event, provinces: IProvince[]) => {
+                        onChange(provinces.map((province) => province.id));
+                      }}
+                    />
+                  )}
+                />
+              )}
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="relatedProducts"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <Autocomplete
+                    multiple
+                    value={findProductsByIds(value)}
+                    options={props.allProducts}
+                    disabled={props.readonly || isLoading}
+                    getOptionLabel={(product: IFarmInputProduct) =>
+                      product.name
+                    }
+                    renderTags={(value: IFarmInputProduct[], getTagProps) =>
+                      value.map((product: IFarmInputProduct, index: number) => (
+                        <Chip
+                          key={product.id}
+                          variant="outlined"
+                          label={product.name}
+                          {...getTagProps({index})}
+                        />
+                      ))
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        variant="outlined"
+                        label="Related Products (Optional)"
+                      />
+                    )}
+                    onChange={(event, products: IFarmInputProduct[]) => {
+                      onChange(products.map((product) => product.id));
                     }}
                   />
                 )}
