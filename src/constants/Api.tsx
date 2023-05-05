@@ -1403,6 +1403,10 @@ export async function apiGetInputProduct(
                     id
                     name
                   }
+                  relatedProducts{
+                    id
+                    name
+                  }
                   description
               } 
           }`;

@@ -35,6 +35,7 @@ import {SupplierUserPermissions} from 'constants/index';
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   allDepots: IDepot[];
+  allProducts: IFarmInputProduct[];
   product?: IFarmInputProduct;
   isCopy?: boolean;
 }) {
@@ -134,6 +135,7 @@ export default function AddOrUpdateProduct(props: {
       heightCm: submission.heightCm,
       weightKg: submission.weightKg,
       description: submission.description,
+      relatedProducts: submission.relatedProducts,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
@@ -227,6 +229,7 @@ export default function AddOrUpdateProduct(props: {
       isLoadingCategories={isLoadingCategories}
       isLoadingProvinces={isLoadingProvinces}
       provinces={provinces}
+      allProducts={props.allProducts}
       submitButtonTitle={isAdding || props.isCopy ? 'Add' : 'Update'}
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}

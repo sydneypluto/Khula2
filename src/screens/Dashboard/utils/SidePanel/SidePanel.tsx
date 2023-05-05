@@ -146,6 +146,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
           />
         );
       case ESidePanelView.EDIT_PRODUCT:
@@ -153,6 +154,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
             product={sidePanelData}
           />
         );
@@ -161,6 +163,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
             product={sidePanelData}
             isCopy
           />
