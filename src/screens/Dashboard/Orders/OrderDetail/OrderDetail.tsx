@@ -9,7 +9,16 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Tooltip, Typography} from '@material-ui/core';
+import {
+  Box,
+  Grid,
+  Hidden,
+  Paper,
+  Tab,
+  Tabs,
+  Tooltip,
+  Typography,
+} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
@@ -37,13 +46,18 @@ import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
 import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
   productState: ProductState;
+  width: Breakpoint;
 }) {
   const {user, invoiceId} = props;
+
+  const [tabIndex, setTabIndex] = useState(0);
+  const showTabs = props.width === 'xs' || props.width === 'sm';
 
   const [isLoadingInvoice, setIsLoadingInvoice] = useState<boolean>(false);
   const [invoice, setInvoice] = useState<IFarmInputInvoice>();
@@ -260,23 +274,51 @@ export function OrderDetail(props: {
               </IconButton>
             </Tooltip>
           )}
-          {canWriteQuote && (
-            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={handleCopyQuote}
-                aria-label="copy to new quote"
-                style={{marginLeft: 4}}
-              >
-                <LibraryAddIcon />
-              </IconButton>
-            </Tooltip>
-          )}
+          <Hidden xsDown>
+            {canWriteQuote && (
+              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={handleCopyQuote}
+                  aria-label="copy to new quote"
+                  style={{marginLeft: 4}}
+                >
+                  <LibraryAddIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Hidden>
         </Toolbar>
       </AppBar>
+      <AppBar
+        position="relative"
+        elevation={0}
+        variant="outlined"
+        className="tabs-container"
+        style={{display: showTabs ? '' : 'none'}}
+      >
+        <Tabs
+          value={tabIndex}
+          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
+            setTabIndex(tabIndex)
+          }
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab value={0} label="Details" />
+          <Tab value={1} label="Chat" />
+        </Tabs>
+      </AppBar>
       <Grid container className="container">
-        <Grid item xs={5} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={5}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
+        >
+          {' '}
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -333,7 +375,13 @@ export function OrderDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={7} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={7}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
+        >
           {canReadChat && (
             <OrderChat
               isLoading={isLoadingMessages}

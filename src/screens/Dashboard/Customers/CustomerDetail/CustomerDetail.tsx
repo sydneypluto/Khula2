@@ -8,7 +8,7 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Typography} from '@material-ui/core';
+import {Box, Grid, Paper, Tab, Tabs, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiGetSupportForms,
@@ -24,12 +24,17 @@ import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/C
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 export function CustomerDetail(props: {
   myUser: ISupplierUserProfile;
   customerUserId: string;
+  width: Breakpoint;
 }) {
   const {myUser, customerUserId} = props;
+
+  const [tabIndex, setTabIndex] = useState(0);
+  const showTabs = props.width === 'xs' || props.width === 'sm';
 
   const [isLoadingCustomer, setIsLoadingCustomer] = useState<boolean>(false);
   const [customer, setCustomer] = useState<IUser>();
@@ -176,8 +181,33 @@ export function CustomerDetail(props: {
           </Typography>
         </Toolbar>
       </AppBar>
+      <AppBar
+        position="relative"
+        elevation={0}
+        variant="outlined"
+        className="tabs-container"
+        style={{display: showTabs ? '' : 'none'}}
+      >
+        <Tabs
+          value={tabIndex}
+          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
+            setTabIndex(tabIndex)
+          }
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab value={0} label="Details" />
+          <Tab value={1} label="Chat" />
+        </Tabs>
+      </AppBar>
       <Grid container className="container">
-        <Grid item xs={5} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={5}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
+        >
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -200,7 +230,13 @@ export function CustomerDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={7} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={7}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
+        >
           {canReadChat && (
             <CustomerChat
               isLoading={isLoadingMessages}

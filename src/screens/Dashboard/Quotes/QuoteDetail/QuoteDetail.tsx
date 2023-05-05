@@ -26,8 +26,11 @@ import {
   DialogTitle,
   FormControlLabel,
   Grid,
+  Hidden,
   Paper,
   Snackbar,
+  Tab,
+  Tabs,
   TextField,
   Tooltip,
   Typography,
@@ -73,13 +76,18 @@ import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocu
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Skeleton} from '@material-ui/lab';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 export function QuoteDetail(props: {
   user: ISupplierUserProfile;
   quoteId: number;
   productState: ProductState;
+  width: Breakpoint;
 }) {
   const {user, quoteId} = props;
+
+  const [tabIndex, setTabIndex] = useState(0);
+  const showTabs = props.width === 'xs' || props.width === 'sm';
 
   const [isLoadingQuote, setIsLoadingQuote] = useState(false);
   const [quote, setQuote] = useState<IFarmInputQuote>();
@@ -411,59 +419,90 @@ export function QuoteDetail(props: {
               )}
             </IconButton>
           </Tooltip>
-          {canWriteQuote && (
-            <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={handleCopyQuote}
-                aria-label="copy to new quote"
-                style={{marginLeft: 4}}
-              >
-                <LibraryAddIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-          {canWriteOrder && (
-            <Tooltip
-              title="Create Order From Quote"
-              aria-label="create order from quote"
-            >
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => {
-                  if (!quote || isCreatingOrder) return;
-                  setShowCreateOrderConfirmation(true);
-                }}
+          <Hidden xsDown>
+            {canWriteQuote && (
+              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={handleCopyQuote}
+                  aria-label="copy to new quote"
+                  style={{marginLeft: 4}}
+                >
+                  <LibraryAddIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+            {canWriteOrder && (
+              <Tooltip
+                title="Create Order From Quote"
                 aria-label="create order from quote"
-                style={{marginLeft: 4}}
               >
-                {isCreatingOrder ? (
-                  <CircularProgress color={'inherit'} size={20} thickness={6} />
-                ) : (
-                  <LocalShippingIcon />
-                )}
-              </IconButton>
-            </Tooltip>
-          )}
-          {canWriteQuote && (
-            <Tooltip title="Delete" aria-label="delete">
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => setShowDeleteConfirmation(true)}
-                aria-label="delete"
-                style={{marginLeft: 4}}
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Tooltip>
-          )}
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => {
+                    if (!quote || isCreatingOrder) return;
+                    setShowCreateOrderConfirmation(true);
+                  }}
+                  aria-label="create order from quote"
+                  style={{marginLeft: 4}}
+                >
+                  {isCreatingOrder ? (
+                    <CircularProgress
+                      color={'inherit'}
+                      size={20}
+                      thickness={6}
+                    />
+                  ) : (
+                    <LocalShippingIcon />
+                  )}
+                </IconButton>
+              </Tooltip>
+            )}
+            {canWriteQuote && (
+              <Tooltip title="Delete" aria-label="delete">
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => setShowDeleteConfirmation(true)}
+                  aria-label="delete"
+                  style={{marginLeft: 4}}
+                >
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Hidden>
         </Toolbar>
       </AppBar>
+      <AppBar
+        position="relative"
+        elevation={0}
+        variant="outlined"
+        className="tabs-container"
+        style={{display: showTabs ? '' : 'none'}}
+      >
+        <Tabs
+          value={tabIndex}
+          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
+            setTabIndex(tabIndex)
+          }
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab value={0} label="Details" />
+          <Tab value={1} label="Chat" />
+        </Tabs>
+      </AppBar>
       <Grid container className="container">
-        <Grid item xs={7} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={7}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
+        >
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -521,7 +560,13 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
-        <Grid item xs={5} className="grid-column">
+        <Grid
+          item
+          xs={12}
+          md={5}
+          className="grid-column"
+          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
+        >
           {canReadChat && (
             <QuoteChat
               isLoading={isLoadingMessages}

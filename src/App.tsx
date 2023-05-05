@@ -10,7 +10,7 @@ import LogIn from 'screens/Auth/Login/Login';
 import {lshGETAUTH} from 'services/LocalStorageService';
 import {apiSAVEMYPROFILE} from 'constants/Api';
 import TokenExpiredScreen from './screens/Auth/TokenExpiredScreen/TokenExpiredScreen';
-import {createMuiTheme, ThemeProvider} from '@material-ui/core';
+import {createMuiTheme, ThemeProvider, withWidth} from '@material-ui/core';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
@@ -20,12 +20,14 @@ import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useNotificationListener} from 'components/HeaderNotifications/NotificationsListener';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 type AppProps = {
   user: any;
   history: any;
   location: any;
   productState: ProductState;
+  width: Breakpoint;
 };
 
 /**
@@ -97,6 +99,7 @@ class App extends React.Component<AppProps> {
                 user={this.props.user}
                 invoiceId={(props.match.params.id as unknown) as number}
                 productState={this.props.productState}
+                width={this.props.width}
               />
             )}
           />
@@ -108,6 +111,7 @@ class App extends React.Component<AppProps> {
                 user={this.props.user}
                 quoteId={(props.match.params.id as unknown) as number}
                 productState={this.props.productState}
+                width={this.props.width}
               />
             )}
           />
@@ -118,6 +122,7 @@ class App extends React.Component<AppProps> {
               <CustomerDetail
                 myUser={this.props.user}
                 customerUserId={props.match.params.id}
+                width={this.props.width}
               />
             )}
           />
@@ -167,4 +172,4 @@ const MainApp = (...props: any) => {
   );
 };
 
-export default connect(mapStateToProps)(MainApp);
+export default connect(mapStateToProps)(withWidth()(MainApp));
