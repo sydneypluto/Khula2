@@ -24,6 +24,7 @@ import {
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
   apiGetProvinces,
+  apiProductExistsWithStockCode,
   apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
@@ -137,7 +138,18 @@ export default function AddOrUpdateProduct(props: {
       description: submission.description,
       relatedProducts: submission.relatedProducts,
     };
-    apiUpdateInputProduct(product)
+    Promise.resolve()
+      .then(async () => {
+        if (!isAdding && !props.isCopy) return;
+        const productExists = await apiProductExistsWithStockCode(
+          product.stockCode,
+        );
+        if (productExists) {
+          alert('Product with stock code already exists on system');
+          throw new Error('Product with stock code already exists on system');
+        }
+      })
+      .then(() => apiUpdateInputProduct(product))
       .then((productUpdate) => {
         isAdding || props.isCopy
           ? reduxAddProduct(productUpdate)
