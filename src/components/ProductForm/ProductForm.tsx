@@ -688,7 +688,9 @@ export function ProductForm(props: {
                   <Autocomplete
                     multiple
                     value={findProductsByIds(value)}
-                    options={props.allProducts}
+                    options={props.allProducts.filter(
+                      (product) => product.id !== props.product?.id,
+                    )}
                     disabled={props.readonly || isLoading}
                     getOptionLabel={(product: IFarmInputProduct) =>
                       product.name
