@@ -1417,6 +1417,36 @@ export async function apiGetInputProduct(
   });
 }
 
+export async function apiProductExistsWithStockCode(
+  stockCode: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {stockCode};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($stockCode: String!){
+              farmInputProductByStockCode(stockCode: $stockCode){
+                  id
+                  name
+                  price
+                  stockCode
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductByStockCode',
+        query,
+        variables,
+        headers,
+      )
+        .then((product: IFarmInputProduct) => resolve(!!product))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiUpdateInputProduct(
   input: IFarmInputProductInput | Partial<IFarmInputProductInput>,
 ): Promise<IFarmInputProduct> {
