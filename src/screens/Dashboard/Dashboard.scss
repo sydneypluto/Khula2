@@ -19,9 +19,9 @@
         top: 0;
         z-index: 12;
     }
-    .sidebar-content-section{
+    .body-section{
         display: flex;
-        .sidebar-section{
+        .drawer-section{
             position: relative;
             z-index: 10;
             height: calc(100vh - #{$header-height});

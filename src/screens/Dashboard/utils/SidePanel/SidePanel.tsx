@@ -96,6 +96,8 @@ const SidePanel = (props: SidePanelProps) => {
         const product = sidePanelData as IFarmInputProduct;
         return `${product.name}`;
       }
+      case ESidePanelView.COPY_PRODUCT:
+        return `Add Product`;
       case ESidePanelView.PROMOTE_PRODUCT: {
         const product = sidePanelData as IFarmInputProduct;
         return `Promote ${product.name}`;
@@ -144,6 +146,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
           />
         );
       case ESidePanelView.EDIT_PRODUCT:
@@ -151,7 +154,18 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateProduct
             user={props.user}
             allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
             product={sidePanelData}
+          />
+        );
+      case ESidePanelView.COPY_PRODUCT:
+        return (
+          <AddOrUpdateProduct
+            user={props.user}
+            allDepots={props.depotState.depots}
+            allProducts={props.productState.products}
+            product={sidePanelData}
+            isCopy
           />
         );
       case ESidePanelView.PROMOTE_PRODUCT:

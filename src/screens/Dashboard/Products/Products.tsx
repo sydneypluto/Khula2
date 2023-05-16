@@ -175,6 +175,14 @@ class Products extends React.Component<ProductsProps> {
     reduxToggleSidePanel(true, type, false);
   }
 
+  copyProduct(product: IFarmInputProduct) {
+    const type = {
+      panelType: ESidePanelView.COPY_PRODUCT,
+      data: product,
+    };
+    reduxToggleSidePanel(true, type, false);
+  }
+
   promoteProduct(product: IFarmInputProduct) {
     const type = {
       panelType: ESidePanelView.PROMOTE_PRODUCT,
@@ -278,6 +286,7 @@ class Products extends React.Component<ProductsProps> {
               products || [],
               subSubCategories,
               (product) => this.editProduct(product),
+              (product) => this.copyProduct(product),
               (product) => this.promoteProduct(product),
               (product) => this.cancelPromotion(product),
               canWriteProducts,

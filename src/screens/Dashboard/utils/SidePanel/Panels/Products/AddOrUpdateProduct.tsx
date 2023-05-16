@@ -35,7 +35,9 @@ import {SupplierUserPermissions} from 'constants/index';
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
   allDepots: IDepot[];
+  allProducts: IFarmInputProduct[];
   product?: IFarmInputProduct;
+  isCopy?: boolean;
 }) {
   const [product, setProduct] = useState<IFarmInputProduct>();
   const [isLoadingProductDetail, setIsLoadingProductDetail] = useState(false);
@@ -110,7 +112,7 @@ export default function AddOrUpdateProduct(props: {
     if (!canWriteProduct) return;
     setIsLoading(true);
     const product: IFarmInputProductInput = {
-      ...(submission.id && {id: submission.id}),
+      ...(submission.id && !props.isCopy && {id: submission.id}),
       name: submission.name,
       price: submission.price,
       category: submission.category,
@@ -133,10 +135,11 @@ export default function AddOrUpdateProduct(props: {
       heightCm: submission.heightCm,
       weightKg: submission.weightKg,
       description: submission.description,
+      relatedProducts: submission.relatedProducts,
     };
     apiUpdateInputProduct(product)
       .then((productUpdate) => {
-        isAdding
+        isAdding || props.isCopy
           ? reduxAddProduct(productUpdate)
           : reduxUpdateProduct(productUpdate);
         setHasSuccessfullyUpdated(true);
@@ -185,7 +188,7 @@ export default function AddOrUpdateProduct(props: {
                 <CheckIcon />
               </div>
               <div className="success-msg">
-                {isAdding
+                {isAdding || props.isCopy
                   ? 'Product added successfully'
                   : 'Product updated successfully'}
               </div>
@@ -226,7 +229,8 @@ export default function AddOrUpdateProduct(props: {
       isLoadingCategories={isLoadingCategories}
       isLoadingProvinces={isLoadingProvinces}
       provinces={provinces}
-      submitButtonTitle={props.product ? 'Update' : 'Add'}
+      allProducts={props.allProducts}
+      submitButtonTitle={isAdding || props.isCopy ? 'Add' : 'Update'}
       onSubmit={onSubmitProduct}
       cancelButtonTitle={'Cancel'}
       onCancel={() => reduxToggleSidePanel(false)}
