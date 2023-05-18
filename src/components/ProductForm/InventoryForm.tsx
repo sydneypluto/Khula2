@@ -86,7 +86,7 @@ export function InventoryForm(props: {
         stockOnHand: input.stockOnHand,
         minOrderQuantityFreeDelivery: input.minOrderQuantityFreeDelivery,
         minOrderQuantity: input.minOrderQuantity,
-        price: input.price,
+        price: parseFloat(input.price as any) || undefined,
         depotId: depot.id.toString(),
         productId: props.productId,
       }),
@@ -118,9 +118,7 @@ export function InventoryForm(props: {
                       type="number"
                       InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                       value={value}
-                      onChange={(value) =>
-                        onChange(parseFloat(value.target.value))
-                      }
+                      onChange={onChange}
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly || isLoading}
@@ -128,6 +126,7 @@ export function InventoryForm(props: {
                   )}
                   rules={{
                     required: 'Price required',
+                    validate: (value) => !isNaN(value!),
                   }}
                 />
               </Grid>
