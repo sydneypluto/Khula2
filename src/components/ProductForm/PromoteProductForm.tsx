@@ -49,6 +49,7 @@ export function PromoteProductForm(props: {
     props.onSubmit({
       ...submission,
       ...(isAllDepots && {depots: props.depots.map((depot) => depot.id)}),
+      promotionalValue: parseFloat(submission.promotionalValue as any),
     });
   };
 
@@ -82,9 +83,7 @@ export function PromoteProductForm(props: {
                       type="number"
                       InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                       value={value}
-                      onChange={(value) =>
-                        onChange(parseFloat(value.target.value))
-                      }
+                      onChange={onChange}
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={isLoading}
@@ -92,6 +91,7 @@ export function PromoteProductForm(props: {
                   )}
                   rules={{
                     required: 'Price required',
+                    validate: (value) => !isNaN(value!),
                   }}
                 />
               </Grid>

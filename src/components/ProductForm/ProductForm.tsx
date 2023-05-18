@@ -111,6 +111,13 @@ export function ProductForm(props: {
       .finally(() => setIsUploadingLabel(false));
   };
 
+  const onSubmit = (submission: Submission) => {
+    props.onSubmit({
+      ...submission,
+      price: parseFloat(submission.price as any),
+    });
+  };
+
   const findSubCategory = (id: any) => {
     return subCategories?.find((category) => category.id === id);
   };
@@ -134,7 +141,7 @@ export function ProductForm(props: {
   return (
     <div className="generic-form-container">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
+        <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Box className="photo-upload-container form-section">
             <Controller
               name="image"
@@ -332,9 +339,7 @@ export function ProductForm(props: {
                     type="number"
                     InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
                     disabled={props.readonly || isLoading}
@@ -342,6 +347,7 @@ export function ProductForm(props: {
                 )}
                 rules={{
                   required: 'Price required',
+                  validate: (value) => !isNaN(value),
                 }}
               />
             </Grid>
