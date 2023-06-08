@@ -173,6 +173,7 @@ export function UpdatePasswordForm(props: {
                 <Button
                   className={'secondary-btn'}
                   variant="contained"
+                  disableElevation
                   fullWidth
                   disabled={props.isLoading}
                   onClick={props.onCancel}
@@ -186,6 +187,7 @@ export function UpdatePasswordForm(props: {
                 className={'primary-btn'}
                 type="submit"
                 variant="contained"
+                disableElevation
                 fullWidth
                 color="primary"
                 disabled={props.isLoading}

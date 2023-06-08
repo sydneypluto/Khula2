@@ -707,3 +707,20 @@ export interface DeliveryCost {
   totalDeliveryCost?: number;
   originalTotalDeliveryCost?: number; // before discount
 }
+
+export interface FarmerSignUpInput {
+  username: string;
+  password: string;
+  name: string;
+  surname: string;
+  email: string;
+  phone: string;
+  registrationId: string;
+  inviteCode?: string;
+}
+
+export interface FarmerAddressInput {
+  address: string;
+  latlng: string;
+  province: string;
+}
