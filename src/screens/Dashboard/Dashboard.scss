@@ -50,9 +50,7 @@
                 margin-bottom: 1rem;
             }
 
-            .MuiButton-root{
-                text-transform: none;
-            }
+
         }
 
     }
@@ -93,3 +91,11 @@
     }
 }
 
+.MuiButton-root{
+    text-transform: none !important;
+}
+
+// google maps search input dropdown
+.pac-container{
+    z-index: 10000;
+}
