@@ -51,7 +51,10 @@ export default function AddOrUpdateTeamMember(props: {
 
     const apiCall = isAdding
       ? (user: ISupplierUserInput) =>
-          apiAddTeamMember(user).then(() => handleOpenPermissionsEdit(user))
+          apiAddTeamMember(user).then((response) => {
+            if (!response.success) return response;
+            return handleOpenPermissionsEdit(user);
+          })
       : (user: ISupplierUserInput) => apiUpdateTeamMember(user);
 
     apiCall(user)
