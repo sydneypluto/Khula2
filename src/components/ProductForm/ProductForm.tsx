@@ -1,4 +1,5 @@
 import {
+  IBug,
   IFarmInputProduct,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
@@ -39,6 +40,8 @@ export function ProductForm(props: {
   isLoadingCategories: boolean;
   isLoadingProvinces: boolean;
   provinces: IProvince[];
+  isLoadingBugs: boolean;
+  bugs: IBug[];
   allProducts: IFarmInputProduct[];
   submitButtonTitle: string;
   onSubmit: (product: IFarmInputProductInput) => any;
@@ -54,6 +57,8 @@ export function ProductForm(props: {
     subSubCategories,
     isLoadingProvinces,
     provinces,
+    isLoadingBugs,
+    bugs,
   } = props;
 
   type Submission = IFarmInputProductInput;
@@ -68,6 +73,7 @@ export function ProductForm(props: {
         [],
       relatedProducts:
         props?.product?.relatedProducts?.map((product) => product.id) || [],
+      bugs: props?.product?.bugs.map((bug) => bug.id) || [],
     },
   });
 
@@ -130,6 +136,12 @@ export function ProductForm(props: {
     return ids
       .map((id) => provinces.find((province) => province.id === id))
       .filter((province) => !!province) as IProvince[];
+  };
+
+  const findBugsByIds = (ids: (string | number)[]): IBug[] => {
+    return ids
+      .map((id) => bugs.find((bug) => bug.id === id))
+      .filter((bug) => !!bug) as IBug[];
   };
 
   const findProductsByIds = (ids: (string | number)[]): IFarmInputProduct[] => {
@@ -724,6 +736,46 @@ export function ProductForm(props: {
                   />
                 )}
               />
+            </Grid>
+            <Grid item xs={12}>
+              {isLoadingBugs && (
+                <Skeleton variant="rect" height={54} className="input" />
+              )}
+              {!isLoadingBugs && (
+                <Controller
+                  name="bugs"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <Autocomplete
+                      multiple
+                      value={findBugsByIds(value)}
+                      options={bugs}
+                      disabled={props.readonly || isLoading}
+                      getOptionLabel={(bug: IBug) => bug.name}
+                      renderTags={(value: IBug[], getTagProps) =>
+                        value.map((bug: IBug, index: number) => (
+                          <Chip
+                            key={bug.id}
+                            variant="outlined"
+                            label={bug.name}
+                            {...getTagProps({index})}
+                          />
+                        ))
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          variant="outlined"
+                          label="Bugs (Optional)"
+                        />
+                      )}
+                      onChange={(event, bugs: IBug[]) => {
+                        onChange(bugs.map((bug) => bug.id));
+                      }}
+                    />
+                  )}
+                />
+              )}
             </Grid>
           </Grid>
           {!props.readonly && (
