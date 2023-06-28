@@ -48,6 +48,7 @@ import {
   IUser,
   FarmerSignUpInput,
   FarmerAddressInput,
+  IBug,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1396,6 +1397,7 @@ export async function apiGetInputProduct(
                   heightCm
                   weightKg
                   promotedPrice
+                  description
                   brand{
                     id
                     name
@@ -1409,7 +1411,11 @@ export async function apiGetInputProduct(
                     id
                     name
                   }
-                  description
+                  bugs{
+                    id
+                    name
+                    image
+                  }
               } 
           }`;
       graphqlRequestHandler('farmInputProduct', query, variables, headers)
@@ -2569,6 +2575,25 @@ export async function apiGetProvinces(): Promise<IProvince[]> {
           }`;
       graphqlRequestHandler('provinces', query, variables, headers)
         .then((provinces: IProvince[]) => resolve(provinces))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetBugs(): Promise<IBug[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            getAllInputBugs{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler('getAllInputBugs', query, variables, headers)
+        .then((provinces: IBug[]) => resolve(provinces))
         .catch((error) => reject(error));
     });
   });

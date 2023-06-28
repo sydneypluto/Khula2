@@ -418,6 +418,7 @@ export interface IFarmInputProduct {
   promotedPrice?: number;
   description: string;
   relatedProducts: IFarmInputProduct[];
+  bugs: IBug[];
 }
 
 export interface IFarmInputProductDepotInfo {
@@ -469,6 +470,7 @@ export interface IFarmInputProductInput {
   weightKg?: number;
   description: string;
   relatedProducts: (number | string)[];
+  bugs: (number | string)[];
 }
 
 export interface IProductPromoteInput {
@@ -723,4 +725,9 @@ export interface FarmerAddressInput {
   address: string;
   latlng: string;
   province: string;
+}
+
+export interface IBug {
+  id: string;
+  name: string;
 }
