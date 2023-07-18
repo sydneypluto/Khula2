@@ -16,7 +16,7 @@ export type FunnelChartData = {
   value: any;
   valueFormatted: any;
 }[];
-export function FunnelChart(props: {data: FunnelChartData}) {
+export function FunnelChartAnalytics(props: {data: FunnelChartData}) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={props.data} barCategoryGap={4}>

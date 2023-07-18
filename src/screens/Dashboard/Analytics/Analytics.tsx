@@ -28,9 +28,10 @@ import {apiGetDepotStatistics} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
 import {
-  FunnelChart,
+  FunnelChartAnalytics,
   FunnelChartData,
-} from 'screens/Dashboard/Analytics/FunnelChart';
+} from 'screens/Dashboard/Analytics/FunnelChartAnalytics';
+import {PieChartGraph} from 'screens/Dashboard/Analytics/PieChartAnalytics';
 
 enum DateRange {
   NONE,
@@ -201,8 +202,8 @@ function Analytics(props: AnalyticsProps) {
                 <Typography variant="subtitle1" gutterBottom>
                   Sales Conversion Funnel (#)
                 </Typography>
-                <Box className="chart-container">
-                  <FunnelChart data={salesFunnelCountData(stats)} />
+                <Box className="chart-container" mt={1}>
+                  <FunnelChartAnalytics data={salesFunnelCountData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -211,8 +212,28 @@ function Analytics(props: AnalyticsProps) {
                 <Typography variant="subtitle1" gutterBottom>
                   Sales Conversion Funnel (R)
                 </Typography>
+                <Box className="chart-container" mt={1}>
+                  <FunnelChartAnalytics data={salesFunnelValueData(stats)} />
+                </Box>
+              </Paper>
+            </Grid>
+            <Grid item xs={12} lg={6}>
+              <Paper className="analytics-card" variant="outlined">
+                <Typography variant="subtitle1" gutterBottom>
+                  Quotes
+                </Typography>
                 <Box className="chart-container">
-                  <FunnelChart data={salesFunnelValueData(stats)} />
+                  <PieChartGraph data={quoteTypeData(stats)} />
+                </Box>
+              </Paper>
+            </Grid>
+            <Grid item xs={12} lg={6}>
+              <Paper className="analytics-card" variant="outlined">
+                <Typography variant="subtitle1" gutterBottom>
+                  Orders
+                </Typography>
+                <Box className="chart-container">
+                  <PieChartGraph data={orderTypeData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -403,6 +424,43 @@ const salesFunnelValueData = (stats: IDepotStatistics) => {
       name: 'Paid',
       value: stats.paidInvoicesTotal,
       valueFormatted: `R ${_NumberWithSpaces(stats.paidInvoicesTotal)}`,
+    },
+  ];
+  return data;
+};
+
+const quoteTypeData = (stats: IDepotStatistics) => {
+  const data: FunnelChartData = [
+    {
+      name: 'Pending',
+      value: stats.pendingQuotesCount,
+      valueFormatted: stats.pendingQuotesCount,
+    },
+    {
+      name: 'Complete',
+      value: stats.completeQuotesCount,
+      valueFormatted: stats.completeQuotesCount,
+    },
+    {
+      name: 'Rejected',
+      value: stats.rejectedQuotesCount,
+      valueFormatted: stats.rejectedQuotesCount,
+    },
+  ];
+  return data;
+};
+
+const orderTypeData = (stats: IDepotStatistics) => {
+  const data: FunnelChartData = [
+    {
+      name: 'Unpaid',
+      value: stats.unpaidInvoicesCount,
+      valueFormatted: stats.unpaidInvoicesCount,
+    },
+    {
+      name: 'Paid',
+      value: stats.paidInvoicesCount,
+      valueFormatted: stats.paidInvoicesCount,
     },
   ];
   return data;

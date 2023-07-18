@@ -43,7 +43,6 @@
 
     .chart-container{
       height: 20rem;
-      margin-top: 1rem;
     }
 
     .recharts-cartesian-axis-tick-value{
@@ -67,6 +66,24 @@
         font-size: 14px;
         font-weight: bold;
       }
+    }
+    .recharts-default-legend{
+      li{
+        margin-bottom: 0.25rem;
+      }
+    }
+    .recharts-legend-item-text{
+      color: inherit !important;
+      font-size: 12px;
+    }
+    .recharts-pie-label-text{
+      //noinspection CssInvalidPropertyValue
+      fill: inherit;
+      font-size: 14px;
+    }
+    .recharts-sector{
+      stroke: white;
+      stroke-width: 2px;
     }
   }
 
