@@ -27,6 +27,10 @@ import {_NumberWithSpaces} from 'constants/index';
 import {apiGetDepotStatistics} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
+import {
+  FunnelChart,
+  FunnelChartData,
+} from 'screens/Dashboard/Analytics/FunnelChart';
 
 enum DateRange {
   NONE,
@@ -45,7 +49,9 @@ type AnalyticsProps = IRouteScreenProps & {
 };
 
 function Analytics(props: AnalyticsProps) {
-  const [dateRangeId, setDateRangeId] = useState<DateRange>(DateRange.ALL_TIME);
+  const [dateRangeId, setDateRangeId] = useState<DateRange>(
+    DateRange.THIS_MONTH,
+  );
   const [startDate, setStartDate] = useState<Moment | null>();
   const [endDate, setEndDate] = useState<Moment | null>();
   const [stats, setStats] = useState<IDepotStatistics>();
@@ -119,48 +125,65 @@ function Analytics(props: AnalyticsProps) {
           Analytics
         </Typography>
         <MuiPickersUtilsProvider utils={MomentUtils}>
-          <Box className={'filter-row'}>
-            <FormControl className="date-range-select" variant="outlined">
-              <InputLabel id="date-range-select-label">Date Range</InputLabel>
-              <Select
-                labelId="date-range-select-label"
-                id="date-range-select"
-                label="Date Range"
-                value={dateRangeId}
-                onChange={(event: any) => setDateRangeId(event.target.value)}
+          <Grid container spacing={1}>
+            <Grid item xs={12} sm={4} md={3}>
+              <FormControl
+                className="date-range-select"
+                variant="outlined"
+                fullWidth
               >
-                <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
-                <MenuItem value={DateRange.CUSTOM}>Custom Date Range</MenuItem>
-                <MenuItem value={DateRange.TODAY}>Today</MenuItem>
-                <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
-                <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
-                <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
-                <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
-                <MenuItem value={DateRange.LAST_30_DAYS}>Last 30 Days</MenuItem>
-                <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
-              </Select>
-            </FormControl>
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="Start Date"
-              format="DD/MM/yyyy"
-              value={startDate}
-              onChange={handleSetStartDate}
-              className={'date-picker'}
-            />
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="End Date"
-              format="DD/MM/yyyy"
-              value={endDate}
-              onChange={handleSetEndDate}
-              className={'date-picker'}
-            />
-          </Box>
+                <InputLabel id="date-range-select-label">Date Range</InputLabel>
+                <Select
+                  labelId="date-range-select-label"
+                  id="date-range-select"
+                  label="Date Range"
+                  value={dateRangeId}
+                  onChange={(event: any) => setDateRangeId(event.target.value)}
+                  fullWidth
+                >
+                  <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
+                  <MenuItem value={DateRange.CUSTOM}>
+                    Custom Date Range
+                  </MenuItem>
+                  <MenuItem value={DateRange.TODAY}>Today</MenuItem>
+                  <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
+                  <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
+                  <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
+                  <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
+                  <MenuItem value={DateRange.LAST_30_DAYS}>
+                    Last 30 Days
+                  </MenuItem>
+                  <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={4} md={3}>
+              <KeyboardDatePicker
+                autoOk
+                variant="inline"
+                inputVariant="outlined"
+                label="Start Date"
+                format="DD/MM/yyyy"
+                value={startDate}
+                onChange={handleSetStartDate}
+                className={'date-picker'}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={12} sm={4} md={3}>
+              <KeyboardDatePicker
+                autoOk
+                variant="inline"
+                inputVariant="outlined"
+                label="End Date"
+                format="DD/MM/yyyy"
+                value={endDate}
+                onChange={handleSetEndDate}
+                className={'date-picker'}
+                fullWidth
+              />
+            </Grid>
+          </Grid>
         </MuiPickersUtilsProvider>
         <Box mt={3}>
           <Divider />
@@ -172,6 +195,28 @@ function Analytics(props: AnalyticsProps) {
         </Box>
       ) : (
         <Box className="body-container">
+          <Grid container spacing={2}>
+            <Grid item xs={12} lg={6}>
+              <Paper className="analytics-card" variant="outlined">
+                <Typography variant="subtitle1" gutterBottom>
+                  Sales Conversion Funnel (#)
+                </Typography>
+                <Box className="chart-container">
+                  <FunnelChart data={salesFunnelCountData(stats)} />
+                </Box>
+              </Paper>
+            </Grid>
+            <Grid item xs={12} lg={6}>
+              <Paper className="analytics-card" variant="outlined">
+                <Typography variant="subtitle1" gutterBottom>
+                  Sales Conversion Funnel (R)
+                </Typography>
+                <Box className="chart-container">
+                  <FunnelChart data={salesFunnelValueData(stats)} />
+                </Box>
+              </Paper>
+            </Grid>
+          </Grid>
           {permissionsService.shouldShowOrders() && (
             <>
               <Grid container spacing={3}>
@@ -320,6 +365,48 @@ function StatCard(props: {
     </Grid>
   );
 }
+
+const salesFunnelCountData = (stats: IDepotStatistics) => {
+  const data: FunnelChartData = [
+    {
+      name: 'Quotes',
+      value: stats.quotesCount,
+      valueFormatted: stats.quotesCount,
+    },
+    {
+      name: 'Orders',
+      value: stats.invoicesCount,
+      valueFormatted: stats.invoicesCount,
+    },
+    {
+      name: 'Paid',
+      value: stats.paidInvoicesCount,
+      valueFormatted: stats.paidInvoicesCount,
+    },
+  ];
+  return data;
+};
+
+const salesFunnelValueData = (stats: IDepotStatistics) => {
+  const data: FunnelChartData = [
+    {
+      name: 'Quotes',
+      value: stats.quotesTotal,
+      valueFormatted: `R ${_NumberWithSpaces(stats.quotesTotal)}`,
+    },
+    {
+      name: 'Orders',
+      value: stats.invoicesTotal,
+      valueFormatted: `R ${_NumberWithSpaces(stats.invoicesTotal)}`,
+    },
+    {
+      name: 'Paid',
+      value: stats.paidInvoicesTotal,
+      valueFormatted: `R ${_NumberWithSpaces(stats.paidInvoicesTotal)}`,
+    },
+  ];
+  return data;
+};
 
 const mapStateToProps = (state: any) => {
   return {
