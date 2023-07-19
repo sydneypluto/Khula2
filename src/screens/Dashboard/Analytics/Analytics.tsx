@@ -29,11 +29,14 @@ import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
 import {
   AnalyticsFunnelChart,
-  FunnelChartData,
   toSalesCountFunnelData,
   toSalesValueFunnelData,
 } from 'screens/Dashboard/Analytics/AnalyticsFunnelChart';
-import {PieChartGraph} from 'screens/Dashboard/Analytics/PieChartAnalytics';
+import {
+  AnalyticsPieChart,
+  toOrderTypeData,
+  toQuoteTypeData,
+} from 'screens/Dashboard/Analytics/AnalyticsPieChart';
 import {
   LineChartAnalytics,
   LineChartData,
@@ -229,7 +232,7 @@ function Analytics(props: AnalyticsProps) {
                   Quotes
                 </Typography>
                 <Box className="chart-container">
-                  <PieChartGraph data={quoteTypeData(stats)} />
+                  <AnalyticsPieChart data={toQuoteTypeData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -239,7 +242,7 @@ function Analytics(props: AnalyticsProps) {
                   Orders
                 </Typography>
                 <Box className="chart-container">
-                  <PieChartGraph data={orderTypeData(stats)} />
+                  <AnalyticsPieChart data={toOrderTypeData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -403,43 +406,6 @@ function StatCard(props: {
     </Grid>
   );
 }
-
-const quoteTypeData = (stats: IDepotStatistics) => {
-  const data: FunnelChartData = [
-    {
-      name: 'Pending',
-      value: stats.pendingQuotesCount,
-      valueFormatted: stats.pendingQuotesCount,
-    },
-    {
-      name: 'Complete',
-      value: stats.completeQuotesCount,
-      valueFormatted: stats.completeQuotesCount,
-    },
-    {
-      name: 'Rejected',
-      value: stats.rejectedQuotesCount,
-      valueFormatted: stats.rejectedQuotesCount,
-    },
-  ];
-  return data;
-};
-
-const orderTypeData = (stats: IDepotStatistics) => {
-  const data: FunnelChartData = [
-    {
-      name: 'Unpaid',
-      value: stats.unpaidInvoicesCount,
-      valueFormatted: stats.unpaidInvoicesCount,
-    },
-    {
-      name: 'Paid',
-      value: stats.paidInvoicesCount,
-      valueFormatted: stats.paidInvoicesCount,
-    },
-  ];
-  return data;
-};
 
 // todo integrate storeViewsData
 const storeViewsData = () => {

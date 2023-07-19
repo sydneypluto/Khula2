@@ -8,15 +8,17 @@ import {
   Tooltip,
 } from 'recharts';
 import {Box, Paper, Typography} from '@material-ui/core';
+import {IDepotStatistics} from 'constants/interfaces';
+import {FunnelChartData} from 'screens/Dashboard/Analytics/AnalyticsFunnelChart';
 
 const COLORS = ['#3381f5', '#91c7ff', '#45a0ff', '#2f8fff'];
 
-export type PieChartAnalytics = {
+export type PieChartData = {
   name: string;
   value: any;
   valueFormatted: any;
 }[];
-export function PieChartGraph(props: {data: PieChartAnalytics}) {
+export function AnalyticsPieChart(props: {data: PieChartData}) {
   const sumOfDataValues = props.data
     .map((item) => item.value)
     .reduce((previousValue, currentValue) => previousValue + currentValue, 0);
@@ -65,3 +67,34 @@ function CustomTooltip(props: {active: boolean; payload: any; label: string}) {
     </Paper>
   );
 }
+
+export const toQuoteTypeData = (stats: IDepotStatistics): FunnelChartData => [
+  {
+    name: 'Pending',
+    value: stats.pendingQuotesCount,
+    valueFormatted: stats.pendingQuotesCount,
+  },
+  {
+    name: 'Complete',
+    value: stats.completeQuotesCount,
+    valueFormatted: stats.completeQuotesCount,
+  },
+  {
+    name: 'Rejected',
+    value: stats.rejectedQuotesCount,
+    valueFormatted: stats.rejectedQuotesCount,
+  },
+];
+
+export const toOrderTypeData = (stats: IDepotStatistics): FunnelChartData => [
+  {
+    name: 'Unpaid',
+    value: stats.unpaidInvoicesCount,
+    valueFormatted: stats.unpaidInvoicesCount,
+  },
+  {
+    name: 'Paid',
+    value: stats.paidInvoicesCount,
+    valueFormatted: stats.paidInvoicesCount,
+  },
+];
