@@ -257,6 +257,17 @@ function Analytics(props: AnalyticsProps) {
                 </Box>
               </Paper>
             </Grid>
+            <Grid item xs={12} lg={6}>
+              <Paper className="analytics-card" variant="outlined">
+                <Typography variant="subtitle1">Product Views</Typography>
+                <Typography variant="body2" color="textSecondary" gutterBottom>
+                  The number of times a product has been engaged with
+                </Typography>
+                <Box className="chart-container" mt={1}>
+                  <AnalyticsLineChart data={toStoreViewsData()} />
+                </Box>
+              </Paper>
+            </Grid>
           </Grid>
           {permissionsService.shouldShowOrders() && (
             <>
