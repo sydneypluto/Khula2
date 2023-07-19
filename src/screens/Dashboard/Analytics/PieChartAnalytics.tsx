@@ -24,7 +24,9 @@ export function PieChartGraph(props: {data: PieChartAnalytics}) {
   if (noData)
     return (
       <Box>
-        <Typography variant={'body2'}>No data available</Typography>
+        <Typography variant={'body2'} color={'textSecondary'}>
+          No data available
+        </Typography>
       </Box>
     );
   return (
