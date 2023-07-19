@@ -10,13 +10,15 @@ import {
   YAxis,
 } from 'recharts';
 import {Paper, Typography} from '@material-ui/core';
+import {IDepotStatistics} from 'constants/interfaces';
+import {_NumberWithSpaces} from 'constants/index';
 
 export type FunnelChartData = {
   name: string;
   value: any;
   valueFormatted: any;
 }[];
-export function FunnelChartAnalytics(props: {data: FunnelChartData}) {
+export function AnalyticsFunnelChart(props: {data: FunnelChartData}) {
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={props.data} barCategoryGap={4}>
@@ -55,3 +57,43 @@ function CustomTooltip(props: {active: boolean; payload: any; label: string}) {
     </Paper>
   );
 }
+
+export const toSalesCountFunnelData = (
+  stats: IDepotStatistics,
+): FunnelChartData => [
+  {
+    name: 'Quotes',
+    value: stats.quotesCount,
+    valueFormatted: stats.quotesCount,
+  },
+  {
+    name: 'Orders',
+    value: stats.invoicesCount,
+    valueFormatted: stats.invoicesCount,
+  },
+  {
+    name: 'Paid',
+    value: stats.paidInvoicesCount,
+    valueFormatted: stats.paidInvoicesCount,
+  },
+];
+
+export const toSalesValueFunnelData = (
+  stats: IDepotStatistics,
+): FunnelChartData => [
+  {
+    name: 'Quotes',
+    value: stats.quotesTotal,
+    valueFormatted: `R ${_NumberWithSpaces(stats.quotesTotal)}`,
+  },
+  {
+    name: 'Orders',
+    value: stats.invoicesTotal,
+    valueFormatted: `R ${_NumberWithSpaces(stats.invoicesTotal)}`,
+  },
+  {
+    name: 'Paid',
+    value: stats.paidInvoicesTotal,
+    valueFormatted: `R ${_NumberWithSpaces(stats.paidInvoicesTotal)}`,
+  },
+];

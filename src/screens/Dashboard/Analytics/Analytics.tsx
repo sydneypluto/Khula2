@@ -28,9 +28,11 @@ import {apiGetDepotStatistics} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
 import {
-  FunnelChartAnalytics,
+  AnalyticsFunnelChart,
   FunnelChartData,
-} from 'screens/Dashboard/Analytics/FunnelChartAnalytics';
+  toSalesCountFunnelData,
+  toSalesValueFunnelData,
+} from 'screens/Dashboard/Analytics/AnalyticsFunnelChart';
 import {PieChartGraph} from 'screens/Dashboard/Analytics/PieChartAnalytics';
 import {
   LineChartAnalytics,
@@ -207,7 +209,7 @@ function Analytics(props: AnalyticsProps) {
                   Sales Conversion Funnel (#)
                 </Typography>
                 <Box className="chart-container" mt={1}>
-                  <FunnelChartAnalytics data={salesFunnelCountData(stats)} />
+                  <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -217,7 +219,7 @@ function Analytics(props: AnalyticsProps) {
                   Sales Conversion Funnel (R)
                 </Typography>
                 <Box className="chart-container" mt={1}>
-                  <FunnelChartAnalytics data={salesFunnelValueData(stats)} />
+                  <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
                 </Box>
               </Paper>
             </Grid>
@@ -401,48 +403,6 @@ function StatCard(props: {
     </Grid>
   );
 }
-
-const salesFunnelCountData = (stats: IDepotStatistics) => {
-  const data: FunnelChartData = [
-    {
-      name: 'Quotes',
-      value: stats.quotesCount,
-      valueFormatted: stats.quotesCount,
-    },
-    {
-      name: 'Orders',
-      value: stats.invoicesCount,
-      valueFormatted: stats.invoicesCount,
-    },
-    {
-      name: 'Paid',
-      value: stats.paidInvoicesCount,
-      valueFormatted: stats.paidInvoicesCount,
-    },
-  ];
-  return data;
-};
-
-const salesFunnelValueData = (stats: IDepotStatistics) => {
-  const data: FunnelChartData = [
-    {
-      name: 'Quotes',
-      value: stats.quotesTotal,
-      valueFormatted: `R ${_NumberWithSpaces(stats.quotesTotal)}`,
-    },
-    {
-      name: 'Orders',
-      value: stats.invoicesTotal,
-      valueFormatted: `R ${_NumberWithSpaces(stats.invoicesTotal)}`,
-    },
-    {
-      name: 'Paid',
-      value: stats.paidInvoicesTotal,
-      valueFormatted: `R ${_NumberWithSpaces(stats.paidInvoicesTotal)}`,
-    },
-  ];
-  return data;
-};
 
 const quoteTypeData = (stats: IDepotStatistics) => {
   const data: FunnelChartData = [
