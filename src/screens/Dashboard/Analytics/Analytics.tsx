@@ -38,9 +38,9 @@ import {
   toQuoteTypeData,
 } from 'screens/Dashboard/Analytics/AnalyticsPieChart';
 import {
-  LineChartAnalytics,
-  LineChartData,
-} from 'screens/Dashboard/Analytics/LineChartAnalytics';
+  AnalyticsLineChart,
+  toStoreViewsData,
+} from 'screens/Dashboard/Analytics/AnalyticsLineChart';
 
 enum DateRange {
   NONE,
@@ -253,7 +253,7 @@ function Analytics(props: AnalyticsProps) {
                   The number of times the supplier store has been engaged with
                 </Typography>
                 <Box className="chart-container" mt={1}>
-                  <LineChartAnalytics data={storeViewsData()} />
+                  <AnalyticsLineChart data={toStoreViewsData()} />
                 </Box>
               </Paper>
             </Grid>
@@ -406,61 +406,6 @@ function StatCard(props: {
     </Grid>
   );
 }
-
-// todo integrate storeViewsData
-const storeViewsData = () => {
-  const data: LineChartData = [
-    {
-      name: '1 Jun',
-      nameFormatted: '1 June 2023',
-      value: 4000,
-      valueFormatted: 4000,
-    },
-    {
-      name: '10 Jun',
-      nameFormatted: '10 June 2023',
-      value: 3000,
-      valueFormatted: 3000,
-    },
-    {
-      name: '20 Jun',
-      nameFormatted: '20 June 2023',
-      value: 2000,
-      valueFormatted: 2000,
-    },
-    {
-      name: '30 Jun',
-      nameFormatted: '30 June 2023',
-      value: 2000,
-      valueFormatted: 2000,
-    },
-    {
-      name: '10 Jul',
-      nameFormatted: '10 July 2023',
-      value: 2780,
-      valueFormatted: 2780,
-    },
-    {
-      name: '20 Jul',
-      nameFormatted: '20 July 2023',
-      value: 1890,
-      valueFormatted: 1890,
-    },
-    {
-      name: '30 Jul',
-      nameFormatted: '30 July 2023',
-      value: 2390,
-      valueFormatted: 2390,
-    },
-    {
-      name: '10 Aug',
-      nameFormatted: '10 August 2023',
-      value: 3490,
-      valueFormatted: 3490,
-    },
-  ];
-  return data;
-};
 
 const mapStateToProps = (state: any) => {
   return {
