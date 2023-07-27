@@ -1371,6 +1371,29 @@ export async function apiGetInputProducts(
   });
 }
 
+export async function apiGetInputProductNames(
+  ids: number[],
+): Promise<IFarmInputProduct[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($ids: [ID!]){
+              farmInputProducts(ids: $ids){
+                  id
+                  name
+              } 
+          }`;
+      const variables = {ids};
+      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+        .then((products: IFarmInputProduct[]) => resolve(products))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetInputProduct(
   id: string,
 ): Promise<IFarmInputProduct> {

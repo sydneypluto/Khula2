@@ -564,6 +564,7 @@ export interface ISupplierAnalytics {
   mostPopular: {
     productId: number;
     numberOfViews: number;
+    product?: IFarmInputProduct; // added
   }[];
 }
 

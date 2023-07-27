@@ -23,7 +23,11 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import {apiGetDepotStatistics, apiGetSupplierAnalytics} from 'constants/Api';
+import {
+  apiGetDepotStatistics,
+  apiGetInputProductNames,
+  apiGetSupplierAnalytics,
+} from 'constants/Api';
 import {connect} from 'react-redux';
 import {
   AnalyticsFunnelChart,
@@ -40,6 +44,10 @@ import {
   toProductViewsData,
   toStoreViewsData,
 } from 'screens/Dashboard/Analytics/AnalyticsLineChart';
+import {
+  AnalyticsEngagementList,
+  toTopProductsData,
+} from 'screens/Dashboard/Analytics/AnalyticsEngagementList';
 
 enum DateRange {
   NONE,
@@ -85,6 +93,21 @@ function Analytics(props: AnalyticsProps) {
       endDate.toDate(),
       parseInt(props.user.brand!.id),
     )
+      .then(async (analytics) => {
+        const mostPopularProductIds = analytics.mostPopular.map(
+          (item) => item.productId,
+        );
+        const mostPopularProducts = await apiGetInputProductNames(
+          mostPopularProductIds,
+        );
+        analytics.mostPopular.forEach(
+          (item) =>
+            (item.product = mostPopularProducts.find(
+              (p) => p.id == item.productId,
+            )),
+        );
+        return analytics;
+      })
       .then(setAnalytics)
       .catch((err) => {
         console.error('Failed to fetch supplier analytics', err);
@@ -255,6 +278,11 @@ function Analytics(props: AnalyticsProps) {
                 subTitle="The number of times a product has been engaged with"
               >
                 <AnalyticsLineChart data={toProductViewsData(analytics)} />
+              </AnalyticsCard>
+            </Grid>
+            <Grid item xs={12} lg={6}>
+              <AnalyticsCard title="Top Products">
+                <AnalyticsEngagementList data={toTopProductsData(analytics)} />
               </AnalyticsCard>
             </Grid>
           </Grid>
