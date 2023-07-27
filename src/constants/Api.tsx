@@ -1,5 +1,11 @@
 import {GraphQLClient} from 'graphql-request';
-import {_IsLink, _ToTitleCase, FILE_API, GRAPH_API} from 'constants/index';
+import {
+  _IsLink,
+  _ToTitleCase,
+  FILE_API,
+  GRAPH_API,
+  ANALYTICS_API,
+} from 'constants/index';
 import {
   lshGETAUTH,
   lshREMOVEAUTH,
@@ -49,6 +55,7 @@ import {
   FarmerSignUpInput,
   FarmerAddressInput,
   IBug,
+  ISupplierAnalytics,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1809,6 +1816,15 @@ export async function apiGetDepotStatistics(
         });
     });
   });
+}
+
+export async function apiGetSupplierAnalytics(
+  startDate: Date,
+  endDate: Date,
+  supplierId: number,
+): Promise<ISupplierAnalytics> {
+  const url = `${ANALYTICS_API}/getEvent/supplier/${supplierId}/${startDate.toISOString()}/${endDate.toISOString()}`;
+  return fetch(url).then((response) => response.json());
 }
 
 export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {

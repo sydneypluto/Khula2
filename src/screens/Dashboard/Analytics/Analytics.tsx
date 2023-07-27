@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   IDepotStatistics,
   IRouteScreenProps,
+  ISupplierAnalytics,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
@@ -24,7 +25,7 @@ import {
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
-import {apiGetDepotStatistics} from 'constants/Api';
+import {apiGetDepotStatistics, apiGetSupplierAnalytics} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
 import {
@@ -39,6 +40,7 @@ import {
 } from 'screens/Dashboard/Analytics/AnalyticsPieChart';
 import {
   AnalyticsLineChart,
+  toProductViewsData,
   toStoreViewsData,
 } from 'screens/Dashboard/Analytics/AnalyticsLineChart';
 
@@ -65,12 +67,30 @@ function Analytics(props: AnalyticsProps) {
   const [startDate, setStartDate] = useState<Moment | null>();
   const [endDate, setEndDate] = useState<Moment | null>();
   const [stats, setStats] = useState<IDepotStatistics>();
+  const [analytics, setAnalytics] = useState<ISupplierAnalytics>();
 
   useEffect(() => {
+    if (!startDate || !endDate) return;
     apiGetDepotStatistics(startDate?.toDate(), endDate?.toDate())
       .then(setStats)
       .catch((err) => {
         console.error('Failed to fetch depot statistics', err);
+        alert(
+          'Failed to fetch analytics at the moment. Please try again later',
+        );
+      });
+  }, [startDate, endDate]);
+
+  useEffect(() => {
+    if (!startDate || !endDate) return;
+    apiGetSupplierAnalytics(
+      startDate.toDate(),
+      endDate.toDate(),
+      parseInt(props.user.brand!.id),
+    )
+      .then(setAnalytics)
+      .catch((err) => {
+        console.error('Failed to fetch supplier analytics', err);
         alert(
           'Failed to fetch analytics at the moment. Please try again later',
         );
@@ -199,7 +219,7 @@ function Analytics(props: AnalyticsProps) {
           <Divider />
         </Box>
       </div>
-      {!stats ? (
+      {!stats || !analytics ? (
         <Box pt={2} display="flex" justifyContent="center">
           <CircularProgress color="primary" size={24} thickness={6} />
         </Box>
@@ -253,7 +273,7 @@ function Analytics(props: AnalyticsProps) {
                   The number of times the supplier store has been engaged with
                 </Typography>
                 <Box className="chart-container" mt={1}>
-                  <AnalyticsLineChart data={toStoreViewsData()} />
+                  <AnalyticsLineChart data={toStoreViewsData(analytics)} />
                 </Box>
               </Paper>
             </Grid>
@@ -264,7 +284,7 @@ function Analytics(props: AnalyticsProps) {
                   The number of times a product has been engaged with
                 </Typography>
                 <Box className="chart-container" mt={1}>
-                  <AnalyticsLineChart data={toStoreViewsData()} />
+                  <AnalyticsLineChart data={toProductViewsData(analytics)} />
                 </Box>
               </Paper>
             </Grid>
