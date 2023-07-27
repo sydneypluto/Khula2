@@ -20,7 +20,7 @@ export type LineChartData = {
 }[];
 
 export function AnalyticsLineChart(props: {data: LineChartData}) {
-  const noData = false;
+  const noData = props.data.length === 0;
   if (noData)
     return (
       <Box>
