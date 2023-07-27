@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {
   IDepotStatistics,
   IRouteScreenProps,
@@ -12,7 +12,6 @@ import {
   FormControl,
   Grid,
   InputLabel,
-  makeStyles,
   MenuItem,
   Paper,
   Select,
@@ -24,9 +23,7 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
 import {apiGetDepotStatistics, apiGetSupplierAnalytics} from 'constants/Api';
-import {PermissionsService} from 'services/PermissionsService';
 import {connect} from 'react-redux';
 import {
   AnalyticsFunnelChart,
@@ -146,8 +143,6 @@ function Analytics(props: AnalyticsProps) {
     setEndDate(moment);
   };
 
-  const permissionsService = new PermissionsService(props.user);
-
   return (
     <div className="analytics-container page-container roboto">
       <div className="header-container">
@@ -227,214 +222,65 @@ function Analytics(props: AnalyticsProps) {
         <Box className="body-container">
           <Grid container spacing={2}>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1" gutterBottom>
-                  Sales Conversion Funnel (#)
-                </Typography>
-                <Box className="chart-container" mt={1}>
-                  <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard title="Sales Conversion Funnel (#)">
+                <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
+              </AnalyticsCard>
             </Grid>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1" gutterBottom>
-                  Sales Conversion Funnel (R)
-                </Typography>
-                <Box className="chart-container" mt={1}>
-                  <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard title="Sales Conversion Funnel (R)">
+                <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
+              </AnalyticsCard>
             </Grid>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1" gutterBottom>
-                  Quotes
-                </Typography>
-                <Box className="chart-container">
-                  <AnalyticsPieChart data={toQuoteTypeData(stats)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard title="Quotes">
+                <AnalyticsPieChart data={toQuoteTypeData(stats)} />
+              </AnalyticsCard>
             </Grid>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1" gutterBottom>
-                  Orders
-                </Typography>
-                <Box className="chart-container">
-                  <AnalyticsPieChart data={toOrderTypeData(stats)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard title="Orders">
+                <AnalyticsPieChart data={toOrderTypeData(stats)} />
+              </AnalyticsCard>
             </Grid>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1">Store Views</Typography>
-                <Typography variant="body2" color="textSecondary" gutterBottom>
-                  The number of times the supplier store has been engaged with
-                </Typography>
-                <Box className="chart-container" mt={1}>
-                  <AnalyticsLineChart data={toStoreViewsData(analytics)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard
+                title="Store Views"
+                subTitle="The number of times the supplier store has been engaged with"
+              >
+                <AnalyticsLineChart data={toStoreViewsData(analytics)} />
+              </AnalyticsCard>
             </Grid>
             <Grid item xs={12} lg={6}>
-              <Paper className="analytics-card" variant="outlined">
-                <Typography variant="subtitle1">Product Views</Typography>
-                <Typography variant="body2" color="textSecondary" gutterBottom>
-                  The number of times a product has been engaged with
-                </Typography>
-                <Box className="chart-container" mt={1}>
-                  <AnalyticsLineChart data={toProductViewsData(analytics)} />
-                </Box>
-              </Paper>
+              <AnalyticsCard
+                title="Product Views"
+                subTitle="The number of times a product has been engaged with"
+              >
+                <AnalyticsLineChart data={toProductViewsData(analytics)} />
+              </AnalyticsCard>
             </Grid>
           </Grid>
-          {permissionsService.shouldShowOrders() && (
-            <>
-              <Grid container spacing={3}>
-                <StatCard
-                  heading={'Order Total'}
-                  value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
-                  primary
-                  wide
-                />
-                <StatCard
-                  heading={'Orders'}
-                  value={stats.invoicesCount.toString()}
-                  wide
-                />
-                <StatCard
-                  heading={'Paid Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.paidInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Paid Orders'}
-                  value={stats.paidInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Completed Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.completedInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Complete Orders'}
-                  value={stats.completedInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Unpaid Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.unpaidInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Unpaid Orders'}
-                  value={stats.unpaidInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Incomplete Orders Total'}
-                  value={
-                    'R ' + _NumberWithSpaces(stats.incompleteInvoicesTotal)
-                  }
-                />
-                <StatCard
-                  heading={'Incomplete Orders'}
-                  value={stats.incompleteInvoicesCount.toString()}
-                />
-              </Grid>
-              <Box mt={6} />
-            </>
-          )}
-          {permissionsService.shouldShowQuotes() && (
-            <>
-              <Grid
-                container
-                spacing={3}
-                hidden={!permissionsService.shouldShowQuotes()}
-              >
-                <StatCard
-                  heading={'Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.quotesTotal)}
-                  primary
-                  wide
-                />
-                <StatCard
-                  heading={'Quotes'}
-                  value={stats.quotesCount.toString()}
-                  wide
-                />
-                <StatCard
-                  heading={'Pending Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.pendingQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Pending Quotes Orders'}
-                  value={stats.pendingQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Complete Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.completeQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Complete Quotes'}
-                  value={stats.completeQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Expired Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.expiredQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Expired Quotes'}
-                  value={stats.expiredQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Rejected Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.rejectedQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Rejected Quotes'}
-                  value={stats.rejectedQuotesCount.toString()}
-                />
-              </Grid>
-            </>
-          )}
         </Box>
       )}
     </div>
   );
 }
 
-function StatCard(props: {
-  heading: string;
-  value: string;
-  primary?: boolean;
-  wide?: boolean;
+function AnalyticsCard(props: {
+  title: string;
+  subTitle?: string;
+  children?: ReactNode;
 }) {
-  const useStyles = makeStyles((theme) => ({
-    paper: {
-      padding: theme.spacing(3),
-      color: theme.palette.text.primary,
-      borderRadius: '16px',
-    },
-    primaryPaper: {
-      padding: theme.spacing(3),
-      color: 'white',
-      borderRadius: '16px',
-      background: 'linear-gradient(214deg, #69B373 1%, #3E7D40 89%)',
-      borderWidth: 0,
-    },
-  }));
-  const classes = useStyles();
   return (
-    <Grid item xs={props.wide ? 6 : 3}>
-      <Paper
-        className={props.primary ? classes.primaryPaper : classes.paper}
-        variant="outlined"
-      >
-        <Typography variant="subtitle1" gutterBottom>
-          {props.heading}
+    <Paper className="analytics-card" variant="outlined">
+      <Typography variant="subtitle1">{props.title}</Typography>
+      {props.subTitle && (
+        <Typography variant="body2" color="textSecondary" gutterBottom>
+          {props.subTitle}
         </Typography>
-        <Typography variant="h6" gutterBottom>
-          {props.value}
-        </Typography>
-      </Paper>
-    </Grid>
+      )}
+      <Box className="chart-container" mt={1}>
+        {props.children}
+      </Box>
+    </Paper>
   );
 }
 
