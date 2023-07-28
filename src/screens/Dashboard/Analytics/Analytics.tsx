@@ -243,49 +243,53 @@ function Analytics(props: AnalyticsProps) {
         </Box>
       ) : (
         <Box className="body-container">
-          <Grid container spacing={2}>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard title="Sales Conversion Funnel (#)">
-                <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
-              </AnalyticsCard>
+          <Paper variant="outlined">
+            <Grid container spacing={2}>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard title="Sales Conversion Funnel (#)">
+                  <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard title="Sales Conversion Funnel (R)">
+                  <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Quotes">
+                  <AnalyticsPieChart data={toQuoteTypeData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Orders">
+                  <AnalyticsPieChart data={toOrderTypeData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Top Products">
+                  <AnalyticsEngagementList
+                    data={toTopProductsData(analytics)}
+                  />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard
+                  title="Store Views"
+                  subTitle="The number of times the supplier store has been engaged with"
+                >
+                  <AnalyticsLineChart data={toStoreViewsData(analytics)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard
+                  title="Product Views"
+                  subTitle="The number of times a product has been engaged with"
+                >
+                  <AnalyticsLineChart data={toProductViewsData(analytics)} />
+                </AnalyticsCard>
+              </Grid>
             </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard title="Sales Conversion Funnel (R)">
-                <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
-              </AnalyticsCard>
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard title="Quotes">
-                <AnalyticsPieChart data={toQuoteTypeData(stats)} />
-              </AnalyticsCard>
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard title="Orders">
-                <AnalyticsPieChart data={toOrderTypeData(stats)} />
-              </AnalyticsCard>
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard
-                title="Store Views"
-                subTitle="The number of times the supplier store has been engaged with"
-              >
-                <AnalyticsLineChart data={toStoreViewsData(analytics)} />
-              </AnalyticsCard>
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard
-                title="Product Views"
-                subTitle="The number of times a product has been engaged with"
-              >
-                <AnalyticsLineChart data={toProductViewsData(analytics)} />
-              </AnalyticsCard>
-            </Grid>
-            <Grid item xs={12} lg={6}>
-              <AnalyticsCard title="Top Products">
-                <AnalyticsEngagementList data={toTopProductsData(analytics)} />
-              </AnalyticsCard>
-            </Grid>
-          </Grid>
+          </Paper>
         </Box>
       )}
     </div>
@@ -298,7 +302,7 @@ function AnalyticsCard(props: {
   children?: ReactNode;
 }) {
   return (
-    <Paper className="analytics-card" variant="outlined">
+    <Box className="analytics-card">
       <Typography variant="subtitle1">{props.title}</Typography>
       {props.subTitle && (
         <Typography variant="body2" color="textSecondary" gutterBottom>
@@ -308,7 +312,7 @@ function AnalyticsCard(props: {
       <Box className="chart-container" mt={1}>
         {props.children}
       </Box>
-    </Paper>
+    </Box>
   );
 }
 

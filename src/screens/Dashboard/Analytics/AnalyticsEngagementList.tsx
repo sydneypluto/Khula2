@@ -35,10 +35,10 @@ export function AnalyticsEngagementList(props: {data: EngagementListData}) {
       {props.data.items.map((item, index) => (
         <>
           <ListItem button key={index}>
-            <Typography variant={'body2'} style={{width: '2rem'}}>
+            <Typography variant={'caption'} style={{width: '2rem'}}>
               {index + 1}
             </Typography>
-            <Typography variant={'body2'} style={{flex: 2}}>
+            <Typography variant={'caption'} style={{flex: 2}}>
               {item[props.data.nameKey]}
             </Typography>
             <Typography variant={'body2'} style={{flex: 1}} align={'right'}>
