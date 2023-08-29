@@ -1,7 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {
   IDepotStatistics,
   IRouteScreenProps,
+  ISupplierAnalytics,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
@@ -11,7 +12,6 @@ import {
   FormControl,
   Grid,
   InputLabel,
-  makeStyles,
   MenuItem,
   Paper,
   Select,
@@ -23,10 +23,31 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
-import {apiGetDepotStatistics} from 'constants/Api';
-import {PermissionsService} from 'services/PermissionsService';
+import {
+  apiGetDepotStatistics,
+  apiGetInputProductNames,
+  apiGetSupplierAnalytics,
+} from 'constants/Api';
 import {connect} from 'react-redux';
+import {
+  AnalyticsFunnelChart,
+  toSalesCountFunnelData,
+  toSalesValueFunnelData,
+} from 'screens/Dashboard/Analytics/AnalyticsFunnelChart';
+import {
+  AnalyticsPieChart,
+  toOrderTypeData,
+  toQuoteTypeData,
+} from 'screens/Dashboard/Analytics/AnalyticsPieChart';
+import {
+  AnalyticsLineChart,
+  toProductViewsData,
+  toStoreViewsData,
+} from 'screens/Dashboard/Analytics/AnalyticsLineChart';
+import {
+  AnalyticsEngagementList,
+  toTopProductsData,
+} from 'screens/Dashboard/Analytics/AnalyticsEngagementList';
 
 enum DateRange {
   NONE,
@@ -45,16 +66,51 @@ type AnalyticsProps = IRouteScreenProps & {
 };
 
 function Analytics(props: AnalyticsProps) {
-  const [dateRangeId, setDateRangeId] = useState<DateRange>(DateRange.ALL_TIME);
+  const [dateRangeId, setDateRangeId] = useState<DateRange>(
+    DateRange.THIS_MONTH,
+  );
   const [startDate, setStartDate] = useState<Moment | null>();
   const [endDate, setEndDate] = useState<Moment | null>();
   const [stats, setStats] = useState<IDepotStatistics>();
+  const [analytics, setAnalytics] = useState<ISupplierAnalytics>();
 
   useEffect(() => {
+    if (!startDate || !endDate) return;
     apiGetDepotStatistics(startDate?.toDate(), endDate?.toDate())
       .then(setStats)
       .catch((err) => {
         console.error('Failed to fetch depot statistics', err);
+        alert(
+          'Failed to fetch analytics at the moment. Please try again later',
+        );
+      });
+  }, [startDate, endDate]);
+
+  useEffect(() => {
+    if (!startDate || !endDate) return;
+    apiGetSupplierAnalytics(
+      startDate.toDate(),
+      endDate.toDate(),
+      parseInt(props.user.brand!.id),
+    )
+      .then(async (analytics) => {
+        const mostPopularProductIds = analytics.mostPopular.map(
+          (item) => item.productId,
+        );
+        const mostPopularProducts = await apiGetInputProductNames(
+          mostPopularProductIds,
+        );
+        analytics.mostPopular.forEach(
+          (item) =>
+            (item.product = mostPopularProducts.find(
+              (p) => p.id == item.productId,
+            )),
+        );
+        return analytics;
+      })
+      .then(setAnalytics)
+      .catch((err) => {
+        console.error('Failed to fetch supplier analytics', err);
         alert(
           'Failed to fetch analytics at the moment. Please try again later',
         );
@@ -110,8 +166,6 @@ function Analytics(props: AnalyticsProps) {
     setEndDate(moment);
   };
 
-  const permissionsService = new PermissionsService(props.user);
-
   return (
     <div className="analytics-container page-container roboto">
       <div className="header-container">
@@ -119,205 +173,146 @@ function Analytics(props: AnalyticsProps) {
           Analytics
         </Typography>
         <MuiPickersUtilsProvider utils={MomentUtils}>
-          <Box className={'filter-row'}>
-            <FormControl className="date-range-select" variant="outlined">
-              <InputLabel id="date-range-select-label">Date Range</InputLabel>
-              <Select
-                labelId="date-range-select-label"
-                id="date-range-select"
-                label="Date Range"
-                value={dateRangeId}
-                onChange={(event: any) => setDateRangeId(event.target.value)}
+          <Grid container spacing={1}>
+            <Grid item xs={12} sm={4} md={3}>
+              <FormControl
+                className="date-range-select"
+                variant="outlined"
+                fullWidth
               >
-                <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
-                <MenuItem value={DateRange.CUSTOM}>Custom Date Range</MenuItem>
-                <MenuItem value={DateRange.TODAY}>Today</MenuItem>
-                <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
-                <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
-                <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
-                <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
-                <MenuItem value={DateRange.LAST_30_DAYS}>Last 30 Days</MenuItem>
-                <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
-              </Select>
-            </FormControl>
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="Start Date"
-              format="DD/MM/yyyy"
-              value={startDate}
-              onChange={handleSetStartDate}
-              className={'date-picker'}
-            />
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="End Date"
-              format="DD/MM/yyyy"
-              value={endDate}
-              onChange={handleSetEndDate}
-              className={'date-picker'}
-            />
-          </Box>
+                <InputLabel id="date-range-select-label">Date Range</InputLabel>
+                <Select
+                  labelId="date-range-select-label"
+                  id="date-range-select"
+                  label="Date Range"
+                  value={dateRangeId}
+                  onChange={(event: any) => setDateRangeId(event.target.value)}
+                  fullWidth
+                >
+                  <MenuItem value={DateRange.NONE}>Select Date Range</MenuItem>
+                  <MenuItem value={DateRange.CUSTOM}>
+                    Custom Date Range
+                  </MenuItem>
+                  <MenuItem value={DateRange.TODAY}>Today</MenuItem>
+                  <MenuItem value={DateRange.THIS_WEEK}>This Week</MenuItem>
+                  <MenuItem value={DateRange.THIS_MONTH}>This Month</MenuItem>
+                  <MenuItem value={DateRange.THIS_YEAR}>This Year</MenuItem>
+                  <MenuItem value={DateRange.LAST_7_DAYS}>Last 7 Days</MenuItem>
+                  <MenuItem value={DateRange.LAST_30_DAYS}>
+                    Last 30 Days
+                  </MenuItem>
+                  <MenuItem value={DateRange.ALL_TIME}>All Time</MenuItem>
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={4} md={3}>
+              <KeyboardDatePicker
+                autoOk
+                variant="inline"
+                inputVariant="outlined"
+                label="Start Date"
+                format="DD/MM/yyyy"
+                value={startDate}
+                onChange={handleSetStartDate}
+                className={'date-picker'}
+                fullWidth
+              />
+            </Grid>
+            <Grid item xs={12} sm={4} md={3}>
+              <KeyboardDatePicker
+                autoOk
+                variant="inline"
+                inputVariant="outlined"
+                label="End Date"
+                format="DD/MM/yyyy"
+                value={endDate}
+                onChange={handleSetEndDate}
+                className={'date-picker'}
+                fullWidth
+              />
+            </Grid>
+          </Grid>
         </MuiPickersUtilsProvider>
         <Box mt={3}>
           <Divider />
         </Box>
       </div>
-      {!stats ? (
+      {!stats || !analytics ? (
         <Box pt={2} display="flex" justifyContent="center">
           <CircularProgress color="primary" size={24} thickness={6} />
         </Box>
       ) : (
         <Box className="body-container">
-          {permissionsService.shouldShowOrders() && (
-            <>
-              <Grid container spacing={3}>
-                <StatCard
-                  heading={'Order Total'}
-                  value={'R ' + _NumberWithSpaces(stats.invoicesTotal)}
-                  primary
-                  wide
-                />
-                <StatCard
-                  heading={'Orders'}
-                  value={stats.invoicesCount.toString()}
-                  wide
-                />
-                <StatCard
-                  heading={'Paid Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.paidInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Paid Orders'}
-                  value={stats.paidInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Completed Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.completedInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Complete Orders'}
-                  value={stats.completedInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Unpaid Orders Total'}
-                  value={'R ' + _NumberWithSpaces(stats.unpaidInvoicesTotal)}
-                />
-                <StatCard
-                  heading={'Unpaid Orders'}
-                  value={stats.unpaidInvoicesCount.toString()}
-                />
-                <StatCard
-                  heading={'Incomplete Orders Total'}
-                  value={
-                    'R ' + _NumberWithSpaces(stats.incompleteInvoicesTotal)
-                  }
-                />
-                <StatCard
-                  heading={'Incomplete Orders'}
-                  value={stats.incompleteInvoicesCount.toString()}
-                />
+          <Paper variant="outlined">
+            <Grid container spacing={2}>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard title="Sales Conversion Funnel (#)">
+                  <AnalyticsFunnelChart data={toSalesCountFunnelData(stats)} />
+                </AnalyticsCard>
               </Grid>
-              <Box mt={6} />
-            </>
-          )}
-          {permissionsService.shouldShowQuotes() && (
-            <>
-              <Grid
-                container
-                spacing={3}
-                hidden={!permissionsService.shouldShowQuotes()}
-              >
-                <StatCard
-                  heading={'Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.quotesTotal)}
-                  primary
-                  wide
-                />
-                <StatCard
-                  heading={'Quotes'}
-                  value={stats.quotesCount.toString()}
-                  wide
-                />
-                <StatCard
-                  heading={'Pending Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.pendingQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Pending Quotes Orders'}
-                  value={stats.pendingQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Complete Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.completeQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Complete Quotes'}
-                  value={stats.completeQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Expired Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.expiredQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Expired Quotes'}
-                  value={stats.expiredQuotesCount.toString()}
-                />
-                <StatCard
-                  heading={'Rejected Quotes Total'}
-                  value={'R ' + _NumberWithSpaces(stats.rejectedQuotesTotal)}
-                />
-                <StatCard
-                  heading={'Rejected Quotes'}
-                  value={stats.rejectedQuotesCount.toString()}
-                />
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard title="Sales Conversion Funnel (R)">
+                  <AnalyticsFunnelChart data={toSalesValueFunnelData(stats)} />
+                </AnalyticsCard>
               </Grid>
-            </>
-          )}
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Quotes">
+                  <AnalyticsPieChart data={toQuoteTypeData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Orders">
+                  <AnalyticsPieChart data={toOrderTypeData(stats)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={4}>
+                <AnalyticsCard title="Top Products">
+                  <AnalyticsEngagementList
+                    data={toTopProductsData(analytics)}
+                  />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard
+                  title="Store Views"
+                  subTitle="The number of times the supplier store has been engaged with"
+                >
+                  <AnalyticsLineChart data={toStoreViewsData(analytics)} />
+                </AnalyticsCard>
+              </Grid>
+              <Grid item xs={12} lg={6}>
+                <AnalyticsCard
+                  title="Product Views"
+                  subTitle="The number of times a product has been engaged with"
+                >
+                  <AnalyticsLineChart data={toProductViewsData(analytics)} />
+                </AnalyticsCard>
+              </Grid>
+            </Grid>
+          </Paper>
         </Box>
       )}
     </div>
   );
 }
 
-function StatCard(props: {
-  heading: string;
-  value: string;
-  primary?: boolean;
-  wide?: boolean;
+function AnalyticsCard(props: {
+  title: string;
+  subTitle?: string;
+  children?: ReactNode;
 }) {
-  const useStyles = makeStyles((theme) => ({
-    paper: {
-      padding: theme.spacing(3),
-      color: theme.palette.text.primary,
-      borderRadius: '16px',
-    },
-    primaryPaper: {
-      padding: theme.spacing(3),
-      color: 'white',
-      borderRadius: '16px',
-      background: 'linear-gradient(214deg, #69B373 1%, #3E7D40 89%)',
-      borderWidth: 0,
-    },
-  }));
-  const classes = useStyles();
   return (
-    <Grid item xs={props.wide ? 6 : 3}>
-      <Paper
-        className={props.primary ? classes.primaryPaper : classes.paper}
-        variant="outlined"
-      >
-        <Typography variant="subtitle1" gutterBottom>
-          {props.heading}
+    <Box className="analytics-card">
+      <Typography variant="subtitle1">{props.title}</Typography>
+      {props.subTitle && (
+        <Typography variant="body2" color="textSecondary" gutterBottom>
+          {props.subTitle}
         </Typography>
-        <Typography variant="h6" gutterBottom>
-          {props.value}
-        </Typography>
-      </Paper>
-    </Grid>
+      )}
+      <Box className="chart-container" mt={1}>
+        {props.children}
+      </Box>
+    </Box>
   );
 }
 

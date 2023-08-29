@@ -552,6 +552,22 @@ export interface IDepotStatistics {
   rejectedQuotesCount: number;
 }
 
+export interface ISupplierAnalytics {
+  userViewData: {
+    date: string;
+    numberOfViews: number;
+  }[];
+  productViews: {
+    date: string;
+    storeViews: number;
+  }[];
+  mostPopular: {
+    productId: number;
+    numberOfViews: number;
+    product?: IFarmInputProduct; // added
+  }[];
+}
+
 export interface IInputQuoteProductInput {
   id?: string | number;
   stockCode: string;
