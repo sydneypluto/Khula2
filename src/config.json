@@ -5,6 +5,7 @@
         "nodeApi": "http://localhost:5000",
         "fileApi": "http://localhost:5000/fileUpload",
         "farmerSiteUrl": "https://farmer.khuladev.co.za",
+        "analyticsApi": "https://analytics.khuladev.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
@@ -21,6 +22,7 @@
         "nodeApi": "https://graph.khuladev.co.za",
         "fileApi": "https://graph.khuladev.co.za/fileUpload",
         "farmerSiteUrl": "https://farmer.khuladev.co.za",
+        "analyticsApi": "https://analytics.khuladev.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
@@ -37,6 +39,7 @@
         "nodeApi": "https://graph.khulademo.co.za",
         "fileApi": "https://graph.khulademo.co.za/fileUpload",
         "farmerSiteUrl": "https://farmer.khulademo.co.za",
+        "analyticsApi": "https://analytics.khulademo.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",
@@ -53,6 +56,7 @@
         "nodeApi": "https://graph.khula.co.za",
         "fileApi": "https://graph.khula.co.za/fileUpload",
         "farmerSiteUrl": "https://farmer.khula.co.za",
+        "analyticsApi": "https://analytics.khula.co.za",
         "firebaseConfig": {
             "apiKey": "AIzaSyDO-JBwUDu-Rv8rKCjYPfxjW9AjfNJVBdo",
             "authDomain": "khula-supplier.firebaseapp.com",

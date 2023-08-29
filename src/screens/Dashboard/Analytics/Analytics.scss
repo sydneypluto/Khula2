@@ -16,12 +16,10 @@
     }
 
     .date-range-select{
-      width: 16rem;
       background-color: white;
       .MuiOutlinedInput-notchedOutline{
         border-color: #e0e0e0;
       }
-      margin-right: 0.5rem;
     }
 
     .date-picker{
@@ -39,4 +37,58 @@
     padding: 2rem;
     padding-bottom: 10rem;
   }
+
+  .analytics-card{
+    padding: 1.5rem;
+
+    .chart-container{
+      height: 20rem;
+    }
+
+    .recharts-cartesian-axis-tick-value{
+      font-size: 12px;
+      font-weight: normal;
+    }
+    .recharts-label{
+      font-size: 12px;
+      font-weight: normal;
+    }
+    .recharts-rectangle{
+      fill: $blue;
+    }
+    .recharts-custom-tooltip{
+      padding: 0.5rem;
+      min-width: 5rem;
+      .title{
+        font-size: 14px;
+      }
+      .value{
+        font-size: 14px;
+        font-weight: bold;
+      }
+    }
+    .recharts-default-legend{
+      li{
+        margin-bottom: 0.25rem;
+      }
+    }
+    .recharts-legend-item-text{
+      color: inherit !important;
+      font-size: 12px;
+    }
+    .recharts-pie-label-text{
+      //noinspection CssInvalidPropertyValue
+      fill: inherit;
+      font-size: 14px;
+    }
+    .recharts-sector{
+      stroke: white;
+      stroke-width: 2px;
+    }
+    .recharts-line-curve{
+      stroke: $blue;
+      stroke-width: 2px;
+    }
+  }
+
 }

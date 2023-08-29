@@ -56,6 +56,7 @@
     "react-scripts": "^3.4.1",
     "react-tooltip": "^4.2.21",
     "reactfire": "^3.0.0-rc.0",
+    "recharts": "^2.7.2",
     "redux": "^4.0.5",
     "redux-persist": "^6.0.0",
     "redux-persist-transform-compress": "^4.2.0",
