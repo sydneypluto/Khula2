@@ -1,4 +1,5 @@
 import {
+  IBug,
   IFarmInputProduct,
   IFarmInputProductInput,
   IFarmInputProductSubCategory,
@@ -39,6 +40,8 @@ export function ProductForm(props: {
   isLoadingCategories: boolean;
   isLoadingProvinces: boolean;
   provinces: IProvince[];
+  isLoadingBugs: boolean;
+  bugs: IBug[];
   allProducts: IFarmInputProduct[];
   submitButtonTitle: string;
   onSubmit: (product: IFarmInputProductInput) => any;
@@ -54,6 +57,8 @@ export function ProductForm(props: {
     subSubCategories,
     isLoadingProvinces,
     provinces,
+    isLoadingBugs,
+    bugs,
   } = props;
 
   type Submission = IFarmInputProductInput;
@@ -68,6 +73,7 @@ export function ProductForm(props: {
         [],
       relatedProducts:
         props?.product?.relatedProducts?.map((product) => product.id) || [],
+      bugs: props?.product?.bugs.map((bug) => bug.id) || [],
     },
   });
 
@@ -111,6 +117,13 @@ export function ProductForm(props: {
       .finally(() => setIsUploadingLabel(false));
   };
 
+  const onSubmit = (submission: Submission) => {
+    props.onSubmit({
+      ...submission,
+      price: parseFloat(submission.price as any),
+    });
+  };
+
   const findSubCategory = (id: any) => {
     return subCategories?.find((category) => category.id === id);
   };
@@ -125,6 +138,12 @@ export function ProductForm(props: {
       .filter((province) => !!province) as IProvince[];
   };
 
+  const findBugsByIds = (ids: (string | number)[]): IBug[] => {
+    return ids
+      .map((id) => bugs.find((bug) => bug.id === id))
+      .filter((bug) => !!bug) as IBug[];
+  };
+
   const findProductsByIds = (ids: (string | number)[]): IFarmInputProduct[] => {
     return ids
       .map((id) => props.allProducts.find((product) => product.id === id))
@@ -134,7 +153,7 @@ export function ProductForm(props: {
   return (
     <div className="generic-form-container">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
+        <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Box className="photo-upload-container form-section">
             <Controller
               name="image"
@@ -332,9 +351,7 @@ export function ProductForm(props: {
                     type="number"
                     InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
                     disabled={props.readonly || isLoading}
@@ -342,6 +359,7 @@ export function ProductForm(props: {
                 )}
                 rules={{
                   required: 'Price required',
+                  validate: (value) => !isNaN(value),
                 }}
               />
             </Grid>
@@ -688,7 +706,9 @@ export function ProductForm(props: {
                   <Autocomplete
                     multiple
                     value={findProductsByIds(value)}
-                    options={props.allProducts}
+                    options={props.allProducts.filter(
+                      (product) => product.id !== props.product?.id,
+                    )}
                     disabled={props.readonly || isLoading}
                     getOptionLabel={(product: IFarmInputProduct) =>
                       product.name
@@ -716,6 +736,46 @@ export function ProductForm(props: {
                   />
                 )}
               />
+            </Grid>
+            <Grid item xs={12}>
+              {isLoadingBugs && (
+                <Skeleton variant="rect" height={54} className="input" />
+              )}
+              {!isLoadingBugs && (
+                <Controller
+                  name="bugs"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <Autocomplete
+                      multiple
+                      value={findBugsByIds(value)}
+                      options={bugs}
+                      disabled={props.readonly || isLoading}
+                      getOptionLabel={(bug: IBug) => bug.name}
+                      renderTags={(value: IBug[], getTagProps) =>
+                        value.map((bug: IBug, index: number) => (
+                          <Chip
+                            key={bug.id}
+                            variant="outlined"
+                            label={bug.name}
+                            {...getTagProps({index})}
+                          />
+                        ))
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          variant="outlined"
+                          label="Bugs (Optional)"
+                        />
+                      )}
+                      onChange={(event, bugs: IBug[]) => {
+                        onChange(bugs.map((bug) => bug.id));
+                      }}
+                    />
+                  )}
+                />
+              )}
             </Grid>
           </Grid>
           {!props.readonly && (

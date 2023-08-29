@@ -46,6 +46,9 @@ import {
   ISupportingDocument,
   ISupportMessage,
   IUser,
+  FarmerSignUpInput,
+  FarmerAddressInput,
+  IBug,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -1394,6 +1397,7 @@ export async function apiGetInputProduct(
                   heightCm
                   weightKg
                   promotedPrice
+                  description
                   brand{
                     id
                     name
@@ -1407,11 +1411,45 @@ export async function apiGetInputProduct(
                     id
                     name
                   }
-                  description
+                  bugs{
+                    id
+                    name
+                    image
+                  }
               } 
           }`;
       graphqlRequestHandler('farmInputProduct', query, variables, headers)
         .then((product: IFarmInputProduct) => resolve(product))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiProductExistsWithStockCode(
+  stockCode: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {stockCode};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($stockCode: String!){
+              farmInputProductByStockCode(stockCode: $stockCode){
+                  id
+                  name
+                  price
+                  stockCode
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputProductByStockCode',
+        query,
+        variables,
+        headers,
+      )
+        .then((product: IFarmInputProduct) => resolve(!!product))
         .catch((error) => reject(error));
     });
   });
@@ -2542,6 +2580,25 @@ export async function apiGetProvinces(): Promise<IProvince[]> {
   });
 }
 
+export async function apiGetBugs(): Promise<IBug[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            getAllInputBugs{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler('getAllInputBugs', query, variables, headers)
+        .then((provinces: IBug[]) => resolve(provinces))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiCreateProductPromotion(
   promotion: IProductPromoteInput,
 ): Promise<IGenericResponse> {
@@ -2880,6 +2937,83 @@ export async function apiCalculateDeliveryCost(
           }`;
       graphqlRequestHandler('calculateDeliveryCost', query, variables, headers)
         .then((response: DeliveryCost) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFarmerCreate(
+  input: FarmerSignUpInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: signUpInput!){
+                signUp(input: $input) {
+                    success
+                    message
+                }
+            }`;
+      graphqlRequestHandler('signUp', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFarmer(email: string): Promise<IFarmer> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {email};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($email: String){
+              farmerByEmail(email: $email) {
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  userId
+                  farm{
+                      id
+                      name
+                      sizeHectares
+                      type
+                      turnover
+                      numberOfEmployees
+                      province
+                  }
+              }
+            }`;
+      graphqlRequestHandler('farmerByEmail', query, variables, headers)
+        .then((response: IFarmer) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFarmerAddress(
+  farmerId: number | string,
+  addressInput: FarmerAddressInput,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId, addressInput};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmerId: ID, $addressInput: FarmerAddressInput!){
+              farmerUpdateAddress(farmerId: $farmerId, addressInput: $addressInput) {
+                  success
+                  message
+              }
+            }`;
+      graphqlRequestHandler('farmerUpdateAddress', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });
   });

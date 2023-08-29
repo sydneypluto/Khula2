@@ -47,6 +47,8 @@ import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {reduxAddQuote, reduxSetProducts} from 'appredux/actions';
+import AddIcon from '@material-ui/icons/Add';
+import {CreateFarmerDialog} from 'components/CreateFarmer/CreateFarmerDialog';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
@@ -70,6 +72,9 @@ export function QuoteCreate(props: {
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
 
+  const [createFarmerDialogIsOpen, setCreateFarmerDialogIsOpen] = useState(
+    false,
+  );
   const [farmerSearchTerm, setFarmerSearchTerm] = useState<string>('');
   const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
@@ -243,16 +248,42 @@ export function QuoteCreate(props: {
           <Grid item sm={4}>
             <Paper className="side-container" variant="outlined">
               <div className="customer-section">
-                <Typography variant="subtitle1" className="add-quote-subtitle">
-                  Customer
-                </Typography>
+                <Box
+                  display="flex"
+                  flexDirection="row"
+                  justifyContent="space-between"
+                >
+                  <Typography
+                    variant="subtitle1"
+                    className="add-quote-subtitle"
+                  >
+                    Customer
+                  </Typography>
+                  <Button
+                    variant="text"
+                    startIcon={<AddIcon />}
+                    onClick={() => setCreateFarmerDialogIsOpen(true)}
+                    size="small"
+                    className="teams-btn"
+                    color={'primary'}
+                  >
+                    New Customer
+                  </Button>
+                </Box>
+                <CreateFarmerDialog
+                  user={props.user}
+                  open={createFarmerDialogIsOpen}
+                  onClose={() => setCreateFarmerDialogIsOpen(false)}
+                  onFarmerCreated={handleFarmerSelect}
+                />
                 {!selectedFarmer && (
                   <FarmerSearch
                     onSearchTermChange={setFarmerSearchTerm}
                     isLoading={isLoadingFarmers}
                   />
                 )}
-                {!!farmerSearchTerm.length && !isLoadingFarmers && (
+                {(!!selectedFarmer ||
+                  (!!farmerSearchTerm.length && !isLoadingFarmers)) && (
                   <FarmerList
                     farmers={selectedFarmer ? [selectedFarmer] : farmers}
                     isSelected={!!selectedFarmer}

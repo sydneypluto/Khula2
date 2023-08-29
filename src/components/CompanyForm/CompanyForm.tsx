@@ -77,10 +77,18 @@ export function CompanyForm(props: {
       .finally(() => setIsUploadingProfileImage(false));
   };
 
+  const onSubmit = (submission: ISupplierCompanyProfile) => {
+    props.onSubmit({
+      ...submission,
+      freeDeliveryOrderTotal:
+        parseFloat(submission.freeDeliveryOrderTotal as any) || undefined,
+    });
+  };
+
   return (
     <div className="generic-form-container">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(props.onSubmit)}>
+        <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Box className="photo-upload-container form-section">
             <Controller
               name="image"
@@ -363,14 +371,15 @@ export function CompanyForm(props: {
                     fullWidth
                     type="number"
                     value={value}
-                    onChange={(event) =>
-                      onChange(parseFloat(event.target.value) || null)
-                    }
+                    onChange={onChange}
                     error={!!error}
                     helperText={error ? error.message : null}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
+                rules={{
+                  validate: (value) => !isNaN(value!),
+                }}
               />
             </Grid>
           </Grid>

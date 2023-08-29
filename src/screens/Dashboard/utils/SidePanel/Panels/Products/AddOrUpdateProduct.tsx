@@ -10,6 +10,7 @@ import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
   FarmInputProductDepotInfoInput,
+  IBug,
   IDepot,
   IFarmInputProduct,
   IFarmInputProductInput,
@@ -19,11 +20,13 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
+  apiGetBugs,
   apiGetInputProduct,
   apiGetInputProductSubCategories,
   apiGetInputProductSubSubCategories,
   apiGetProductDepotInfo,
   apiGetProvinces,
+  apiProductExistsWithStockCode,
   apiSaveProductDepotInfo,
   apiUpdateInputProduct,
 } from 'constants/Api';
@@ -53,6 +56,8 @@ export default function AddOrUpdateProduct(props: {
   >([]);
   const [isLoadingProvinces, setIsLoadingProvinces] = useState(false);
   const [provinces, setProvinces] = useState<IProvince[]>([]);
+  const [isLoadingBugs, setIsLoadingBugs] = useState(false);
+  const [bugs, setBugs] = useState<IBug[]>([]);
 
   const isAdding = !props.product;
   // const isUpdating = !isAdding;
@@ -98,6 +103,18 @@ export default function AddOrUpdateProduct(props: {
       .finally(() => setIsLoadingProvinces(false));
   }, []);
 
+  // todo should fetch bugs globally
+  useEffect(() => {
+    setIsLoadingBugs(true);
+    apiGetBugs()
+      .then(setBugs)
+      .catch((err) => {
+        alert('Failed to load bugs at the moment. Please try again later');
+        console.error('Failed to load bugs', err);
+      })
+      .finally(() => setIsLoadingBugs(false));
+  }, []);
+
   const sortSubSubCategories = (
     a: IFarmInputProductSubSubCategory,
     b: IFarmInputProductSubSubCategory,
@@ -136,8 +153,20 @@ export default function AddOrUpdateProduct(props: {
       weightKg: submission.weightKg,
       description: submission.description,
       relatedProducts: submission.relatedProducts,
+      bugs: submission.bugs,
     };
-    apiUpdateInputProduct(product)
+    Promise.resolve()
+      .then(async () => {
+        if (!isAdding && !props.isCopy) return;
+        const productExists = await apiProductExistsWithStockCode(
+          product.stockCode,
+        );
+        if (productExists) {
+          alert('Product with stock code already exists on system');
+          throw new Error('Product with stock code already exists on system');
+        }
+      })
+      .then(() => apiUpdateInputProduct(product))
       .then((productUpdate) => {
         isAdding || props.isCopy
           ? reduxAddProduct(productUpdate)
@@ -229,6 +258,8 @@ export default function AddOrUpdateProduct(props: {
       isLoadingCategories={isLoadingCategories}
       isLoadingProvinces={isLoadingProvinces}
       provinces={provinces}
+      isLoadingBugs={isLoadingBugs}
+      bugs={bugs}
       allProducts={props.allProducts}
       submitButtonTitle={isAdding || props.isCopy ? 'Add' : 'Update'}
       onSubmit={onSubmitProduct}

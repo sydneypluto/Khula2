@@ -66,7 +66,7 @@ export const teamTableRows = (
 ): Row[] =>
   team.map((teamMember) => ({
     ...teamMember,
-    depotName: teamMember.isAdmin ? 'Admin' : teamMember.depot?.name,
+    depotName: getDepotName(teamMember),
     image: <Avatar src={teamMember.pictureUrl} className={'farmer-avatar'} />,
     actions: (
       <TeamMemberRowIcons
@@ -76,6 +76,13 @@ export const teamTableRows = (
       />
     ),
   }));
+
+function getDepotName(teamMember: ISupplierUserProfile) {
+  if (teamMember.isAdmin) return 'Admin';
+  // @ts-ignore
+  if (teamMember.depots?.length > 1) return 'Multiple Depots';
+  return teamMember.depots?.[0]?.name;
+}
 
 function TeamMemberRowIcons(props: {
   onEdit: () => any;
