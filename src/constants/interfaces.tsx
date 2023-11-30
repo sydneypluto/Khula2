@@ -443,6 +443,7 @@ export interface FarmInputProductDepotInfoInput {
   minOrderQuantityFreeDelivery?: number;
   minOrderQuantity?: number;
   price?: number;
+  costPrice?: number;
 }
 
 export interface IFarmInputProductInput {
