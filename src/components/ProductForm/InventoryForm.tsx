@@ -218,7 +218,7 @@ export function InventoryForm(props: {
                 Delivery Details
               </Typography>
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
                 name="minOrderQuantity"
                 control={control}
@@ -241,7 +241,7 @@ export function InventoryForm(props: {
                 )}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
                 name="minOrderQuantityFreeDelivery"
                 control={control}
