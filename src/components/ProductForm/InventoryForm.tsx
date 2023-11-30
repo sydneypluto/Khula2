@@ -95,7 +95,7 @@ export function InventoryForm(props: {
   };
 
   return (
-    <div className="generic-form-container depot-product-form">
+    <div className="generic-form-container inventory-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           {props.user?.company?.depotPriceList && (

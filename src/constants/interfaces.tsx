@@ -449,6 +449,7 @@ export interface IFarmInputProductInput {
   id?: number | string;
   name: string;
   price: number;
+  costPrice?: number;
   category: string; // sub_category.code
   stockCode: string;
   size: number;
