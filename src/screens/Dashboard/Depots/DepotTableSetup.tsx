@@ -71,6 +71,7 @@ export const depotTableRows = (
 ): Row[] =>
   depots.map((depot) => ({
     ...depot,
+    id: parseInt(depot.id as any),
     formattedAddress: formattedDepotAddress(depot),
     formattedLatLong: `${depot.latitude}, ${depot.longitude}`,
     isActiveFormatted: depot.isActive ? <CheckIcon /> : <CloseIcon />,
