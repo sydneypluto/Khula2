@@ -428,6 +428,7 @@ export interface IFarmInputProductDepotInfo {
   depot: IDepot;
   productId: string;
   product: IFarmInputProduct;
+  costPrice?: number;
   price?: number;
   minOrderQuantity?: number;
   minOrderQuantityFreeDelivery?: number;

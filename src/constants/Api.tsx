@@ -2563,6 +2563,7 @@ export async function apiGetProductDepotInfo(args: {
                   minOrderQuantityFreeDelivery
                   minOrderQuantity
                   price
+                  costPrice
               }
           }`;
       graphqlRequestHandler(
