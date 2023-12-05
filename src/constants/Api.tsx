@@ -1408,6 +1408,7 @@ export async function apiGetInputProduct(
               farmInputProduct (id: $id){
                   id
                   name
+                  costPrice
                   price
                   category
                   stockCode
@@ -1498,6 +1499,7 @@ export async function apiUpdateInputProduct(
               farmInputProductSave(input: $input){
                   id
                   name
+                  costPrice
                   price
                   category
                   stockCode

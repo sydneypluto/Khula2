@@ -395,6 +395,7 @@ export interface IFarmInputOrder {
 export interface IFarmInputProduct {
   id: number;
   name: string;
+  costPrice?: number;
   price: number;
   category: string;
   stockCode: string;
