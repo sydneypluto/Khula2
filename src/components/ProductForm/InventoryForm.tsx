@@ -14,6 +14,8 @@ import {
   Typography,
 } from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
+import {CalculatePriceDialog} from 'components/ProductForm/CalculatePriceDialog';
+import {CalculatePriceFormSubmission} from 'components/ProductForm/CalculatePriceForm';
 
 export function InventoryForm(props: {
   user: ISupplierUserProfile;
@@ -32,6 +34,7 @@ export function InventoryForm(props: {
   const {isLoading} = props;
 
   const [selectedDepots, setSelectedDepots] = useState<IDepot[]>([]);
+  const [showPriceDialog, setShowPriceDialog] = useState(false);
 
   useEffect(() => {
     const selectedDepots = props.depotIds.map(
@@ -75,7 +78,11 @@ export function InventoryForm(props: {
     };
   };
 
-  const {handleSubmit, control} = useForm<FarmInputProductDepotInfoInput>({
+  const {
+    handleSubmit,
+    control,
+    setValue,
+  } = useForm<FarmInputProductDepotInfoInput>({
     defaultValues: getDefaultValues(),
   });
 
@@ -87,6 +94,7 @@ export function InventoryForm(props: {
         minOrderQuantityFreeDelivery: input.minOrderQuantityFreeDelivery,
         minOrderQuantity: input.minOrderQuantity,
         price: parseFloat(input.price as any) || undefined,
+        costPrice: parseFloat(input.costPrice as any) || undefined,
         depotId: depot.id.toString(),
         productId: props.productId,
       }),
@@ -94,16 +102,34 @@ export function InventoryForm(props: {
     props.onSubmit(updates);
   };
 
+  const handlePriceCalculation = (
+    calculation: CalculatePriceFormSubmission,
+  ) => {
+    setValue('price', calculation.sellingPrice, {shouldTouch: true});
+    setValue('costPrice', calculation.costPrice, {shouldTouch: true});
+    setShowPriceDialog(false);
+  };
+
   return (
-    <div className="generic-form-container depot-product-form">
+    <div className="generic-form-container inventory-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           {props.user?.company?.depotPriceList && (
             <Grid container spacing={2} className="form-section">
               <Grid item sm={12}>
-                <Typography variant={'subtitle2'} gutterBottom>
-                  Depot Price
-                </Typography>
+                <div className="price-title-container">
+                  <Typography variant={'subtitle2'} gutterBottom>
+                    Depot Pricing
+                  </Typography>
+                  <Button
+                    variant="text"
+                    onClick={() => setShowPriceDialog(true)}
+                    size="small"
+                    color={'primary'}
+                  >
+                    Calculate Price
+                  </Button>
+                </div>
               </Grid>
               <Grid item xs={props.smallWidth ? 12 : 6}>
                 <Controller
@@ -112,7 +138,7 @@ export function InventoryForm(props: {
                   render={({field: {onChange, value}, fieldState: {error}}) => (
                     <TextField
                       className="input"
-                      label="Price"
+                      label="Selling Price"
                       variant="outlined"
                       fullWidth
                       type="number"
@@ -125,7 +151,31 @@ export function InventoryForm(props: {
                     />
                   )}
                   rules={{
-                    required: 'Price required',
+                    required: 'Selling price required',
+                    validate: (value) => !isNaN(value!),
+                  }}
+                />
+              </Grid>
+              <Grid item xs={props.smallWidth ? 12 : 6}>
+                <Controller
+                  name="costPrice"
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <TextField
+                      className="input"
+                      label="Cost Price (Optional)"
+                      variant="outlined"
+                      fullWidth
+                      type="number"
+                      InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                      value={value}
+                      onChange={onChange}
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.readonly || isLoading}
+                    />
+                  )}
+                  rules={{
                     validate: (value) => !isNaN(value!),
                   }}
                 />
@@ -168,7 +218,7 @@ export function InventoryForm(props: {
                 Delivery Details
               </Typography>
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
                 name="minOrderQuantity"
                 control={control}
@@ -191,7 +241,7 @@ export function InventoryForm(props: {
                 )}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
                 name="minOrderQuantityFreeDelivery"
                 control={control}
@@ -292,6 +342,11 @@ export function InventoryForm(props: {
           )}
         </form>
       </div>
+      <CalculatePriceDialog
+        open={showPriceDialog}
+        onClose={() => setShowPriceDialog(false)}
+        onSubmit={handlePriceCalculation}
+      />
     </div>
   );
 }

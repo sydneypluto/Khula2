@@ -395,6 +395,7 @@ export interface IFarmInputOrder {
 export interface IFarmInputProduct {
   id: number;
   name: string;
+  costPrice?: number;
   price: number;
   category: string;
   stockCode: string;
@@ -427,6 +428,7 @@ export interface IFarmInputProductDepotInfo {
   depot: IDepot;
   productId: string;
   product: IFarmInputProduct;
+  costPrice?: number;
   price?: number;
   minOrderQuantity?: number;
   minOrderQuantityFreeDelivery?: number;
@@ -443,12 +445,14 @@ export interface FarmInputProductDepotInfoInput {
   minOrderQuantityFreeDelivery?: number;
   minOrderQuantity?: number;
   price?: number;
+  costPrice?: number;
 }
 
 export interface IFarmInputProductInput {
   id?: number | string;
   name: string;
   price: number;
+  costPrice?: number;
   category: string; // sub_category.code
   stockCode: string;
   size: number;

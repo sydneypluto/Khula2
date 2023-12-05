@@ -28,6 +28,8 @@ import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Skeleton} from '@material-ui/lab';
 import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import PublishIcon from '@material-ui/icons/Publish';
+import {CalculatePriceDialog} from 'components/ProductForm/CalculatePriceDialog';
+import {CalculatePriceFormSubmission} from 'components/ProductForm/CalculatePriceForm';
 
 const DEFAULT_MEASUREMENTS = ['L', 'KG', 'EA', 'KL', 'PER', 'AE'];
 
@@ -79,6 +81,7 @@ export function ProductForm(props: {
 
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isUploadingLabel, setIsUploadingLabel] = useState(false);
+  const [showPriceDialog, setShowPriceDialog] = useState(false);
 
   const uploadImage = (event: any) => {
     const image = event?.target?.files?.[0];
@@ -121,6 +124,7 @@ export function ProductForm(props: {
     props.onSubmit({
       ...submission,
       price: parseFloat(submission.price as any),
+      costPrice: parseFloat(submission.costPrice as any) || undefined,
     });
   };
 
@@ -150,8 +154,16 @@ export function ProductForm(props: {
       .filter((province) => !!province) as IFarmInputProduct[];
   };
 
+  const handlePriceCalculation = (
+    calculation: CalculatePriceFormSubmission,
+  ) => {
+    setValue('price', calculation.sellingPrice, {shouldTouch: true});
+    setValue('costPrice', calculation.costPrice, {shouldTouch: true});
+    setShowPriceDialog(false);
+  };
+
   return (
-    <div className="generic-form-container">
+    <div className="generic-form-container product-form">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Box className="photo-upload-container form-section">
@@ -334,9 +346,19 @@ export function ProductForm(props: {
           </Grid>
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
-              <Typography variant={'subtitle2'} gutterBottom>
-                Retail Price
-              </Typography>
+              <div className="price-title-container">
+                <Typography variant={'subtitle2'} gutterBottom>
+                  Pricing
+                </Typography>
+                <Button
+                  variant="text"
+                  onClick={() => setShowPriceDialog(true)}
+                  size="small"
+                  color={'primary'}
+                >
+                  Calculate Price
+                </Button>
+              </div>
             </Grid>
             <Grid item xs={props.smallWidth ? 12 : 6}>
               <Controller
@@ -345,7 +367,7 @@ export function ProductForm(props: {
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
-                    label="Price"
+                    label="Selling Price"
                     variant="outlined"
                     fullWidth
                     type="number"
@@ -358,8 +380,32 @@ export function ProductForm(props: {
                   />
                 )}
                 rules={{
-                  required: 'Price required',
+                  required: 'Selling price required',
                   validate: (value) => !isNaN(value),
+                }}
+              />
+            </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="costPrice"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Cost Price (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.readonly || isLoading}
+                  />
+                )}
+                rules={{
+                  validate: (value) => !isNaN(value as number),
                 }}
               />
             </Grid>
@@ -819,6 +865,11 @@ export function ProductForm(props: {
           )}
         </form>
       </div>
+      <CalculatePriceDialog
+        open={showPriceDialog}
+        onClose={() => setShowPriceDialog(false)}
+        onSubmit={handlePriceCalculation}
+      />
     </div>
   );
 }
