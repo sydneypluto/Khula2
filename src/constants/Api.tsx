@@ -2467,6 +2467,7 @@ export async function apiGetCompany(
               areaCode
               depotPriceList
               freeDeliveryOrderTotal
+              marginPercentage
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)

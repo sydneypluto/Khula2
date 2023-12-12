@@ -143,6 +143,7 @@ export interface ISupplierCompanyProfile {
   areaCode?: string;
   depotPriceList: boolean;
   freeDeliveryOrderTotal?: number;
+  marginPercentage?: number;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
