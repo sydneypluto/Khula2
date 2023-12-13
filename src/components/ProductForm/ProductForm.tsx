@@ -866,6 +866,7 @@ export function ProductForm(props: {
         </form>
       </div>
       <CalculatePriceDialog
+        user={props.user}
         open={showPriceDialog}
         onClose={() => setShowPriceDialog(false)}
         onSubmit={handlePriceCalculation}

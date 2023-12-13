@@ -232,6 +232,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             id
                             name
                             image
+                            marginPercentage
                         }
                         companyPermissions{
                             products

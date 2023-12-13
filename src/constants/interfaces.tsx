@@ -155,6 +155,7 @@ export interface IMainSupplier {
   image: string;
   name: string;
   company?: ISupplierCompanyProfile;
+  marginPercentage?: number;
 }
 export interface IMainSupplierBrand {
   id: string;
