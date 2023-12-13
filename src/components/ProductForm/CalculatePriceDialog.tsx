@@ -6,8 +6,10 @@ import {
   CalculatePriceForm,
   CalculatePriceFormSubmission,
 } from 'components/ProductForm/CalculatePriceForm';
+import {ISupplierUserProfile} from 'constants/interfaces';
 
 export function CalculatePriceDialog(props: {
+  user: ISupplierUserProfile;
   open: boolean;
   onClose: VoidFunction;
   onSubmit: (submission: CalculatePriceFormSubmission) => any;
@@ -21,6 +23,7 @@ export function CalculatePriceDialog(props: {
       <DialogTitle>Calculate Price</DialogTitle>
       <DialogContent>
         <CalculatePriceForm
+          user={props.user}
           cancelButtonTitle="Cancel"
           onCancel={props.onClose}
           submitButtonTitle="Submit"

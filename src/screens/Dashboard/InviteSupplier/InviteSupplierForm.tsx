@@ -125,6 +125,7 @@ export function InviteSupplierForm(props: {
             onSubmit={handleCompanySubmit}
             cancelButtonTitle={'Reset'}
             onCancel={handleReset}
+            editMargin
           />
         );
       case 1:

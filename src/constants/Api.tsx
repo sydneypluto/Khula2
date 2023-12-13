@@ -232,6 +232,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             id
                             name
                             image
+                            marginPercentage
                         }
                         companyPermissions{
                             products
@@ -2467,6 +2468,7 @@ export async function apiGetCompany(
               areaCode
               depotPriceList
               freeDeliveryOrderTotal
+              marginPercentage
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)

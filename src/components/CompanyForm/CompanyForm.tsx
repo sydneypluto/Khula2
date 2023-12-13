@@ -45,6 +45,7 @@ export function CompanyForm(props: {
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
+  editMargin?: boolean;
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ISupplierCompanyProfile>({
@@ -82,6 +83,8 @@ export function CompanyForm(props: {
       ...submission,
       freeDeliveryOrderTotal:
         parseFloat(submission.freeDeliveryOrderTotal as any) || undefined,
+      marginPercentage:
+        parseFloat(submission.marginPercentage as any) || undefined,
     });
   };
 
@@ -352,6 +355,29 @@ export function CompanyForm(props: {
                 )}
               />
             </Grid>
+            <Grid item xs={props.smallWidth ? 12 : 6}>
+              <Controller
+                name="marginPercentage"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Margin (%) (Optional)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={!props.editMargin}
+                  />
+                )}
+                rules={{
+                  validate: (value) => !isNaN(value!) || value === undefined,
+                }}
+              />
+            </Grid>
           </Grid>
           <Grid container spacing={2} className="form-section">
             <Grid item sm={12}>
@@ -378,7 +404,7 @@ export function CompanyForm(props: {
                   />
                 )}
                 rules={{
-                  validate: (value) => !isNaN(value!),
+                  validate: (value) => !isNaN(value!) || value === undefined,
                 }}
               />
             </Grid>

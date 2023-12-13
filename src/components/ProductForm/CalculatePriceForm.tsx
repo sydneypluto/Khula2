@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {Button, CircularProgress, Grid, TextField} from '@material-ui/core';
+import {ISupplierUserProfile} from 'constants/interfaces';
 
 export type CalculatePriceFormSubmission = {
   costPrice: number;
@@ -8,6 +9,7 @@ export type CalculatePriceFormSubmission = {
 };
 
 export function CalculatePriceForm(props: {
+  user: ISupplierUserProfile;
   isLoading?: boolean;
   submitButtonTitle?: string;
   onSubmit: (submission: CalculatePriceFormSubmission) => any;
@@ -16,7 +18,9 @@ export function CalculatePriceForm(props: {
 }) {
   const [costPrice, setCostPrice] = useState<number>(0);
   const [costPriceError, setCostPriceError] = useState<string>();
-  const [marginPercentage, setMarginPercentage] = useState<number>(0);
+  const [marginPercentage, setMarginPercentage] = useState<number>(
+    props.user.mainSupplier?.marginPercentage || 0,
+  );
   const [marginPercentageError, setMarginPercentageError] = useState<string>();
   const [sellingPrice, setSellingPrice] = useState<number>(0);
   const [sellingPriceError, setSellingPriceError] = useState<string>();
@@ -63,10 +67,9 @@ export function CalculatePriceForm(props: {
     setSellingPrice(sellingPrice);
     setSellingPriceError(undefined);
 
-    if (costPrice) {
-      const margin = sellingPrice - costPrice;
-      const marginPercentage = (margin / costPrice) * 100;
-      setMarginPercentage(parseFloat(marginPercentage.toFixed(2)));
+    if (marginPercentage != undefined) {
+      const costPrice = sellingPrice / (1 + marginPercentage / 100.0);
+      setCostPrice(parseFloat(costPrice.toFixed(2)));
     }
   };
 
@@ -121,7 +124,9 @@ export function CalculatePriceForm(props: {
                 }
                 error={!!marginPercentageError}
                 helperText={marginPercentageError}
-                disabled={props.isLoading}
+                disabled={
+                  props.isLoading || !!props.user.mainSupplier?.marginPercentage
+                }
               />
             </Grid>
             <Grid item xs={12}>
