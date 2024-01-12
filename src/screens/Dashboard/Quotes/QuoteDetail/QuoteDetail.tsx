@@ -64,7 +64,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {LogisticsTypeId, SupplierUserPermissions} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {CreateOrderFromQuoteDialog} from 'screens/Dashboard/Quotes/QuoteDetail/CreateOrderFromQuoteDialog';
@@ -305,7 +305,7 @@ export function QuoteDetail(props: {
 
   const handleCreateOrder = (
     isVatExempt: boolean,
-    logisticsTypeId: number,
+    logisticsTypeId: LogisticsTypeId,
     logisticsCost: number,
   ) => {
     setShowCreateOrderConfirmation(false);

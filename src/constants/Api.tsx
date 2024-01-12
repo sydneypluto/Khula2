@@ -5,6 +5,7 @@ import {
   FILE_API,
   GRAPH_API,
   ANALYTICS_API,
+  LogisticsTypeId,
 } from 'constants/index';
 import {
   lshGETAUTH,
@@ -2279,7 +2280,7 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  logisticsTypeId: number,
+  logisticsTypeId: LogisticsTypeId,
   isVatExempt: boolean,
   logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {

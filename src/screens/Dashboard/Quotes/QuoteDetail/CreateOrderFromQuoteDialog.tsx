@@ -22,7 +22,7 @@ import {
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 import {Skeleton} from '@material-ui/lab';
-import {_NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces, LogisticsTypeId} from 'constants/index';
 
 export function CreateOrderFromQuoteDialog(props: {
   isOpen: boolean;
@@ -30,12 +30,12 @@ export function CreateOrderFromQuoteDialog(props: {
   onClose: () => any;
   onConfirm: (
     isVatExempt: boolean,
-    logisticsTypeId: number,
+    logisticsTypeId: LogisticsTypeId,
     logisticsCost: number,
   ) => any;
 }) {
   const [isVatExempt, setIsVatExempt] = useState(false);
-  const [logisticsTypeId, setLogisticsTypeId] = useState(1);
+  const [logisticsTypeId, setLogisticsTypeId] = useState<LogisticsTypeId>(1);
   const [logisticsCost, setLogisticsCost] = useState(0);
   const [promotedLogisticsCost, setPromotedLogisticsCost] = useState<number>();
   const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
@@ -48,7 +48,7 @@ export function CreateOrderFromQuoteDialog(props: {
 
   // calculate logistics cost
   useEffect(() => {
-    if (logisticsTypeId !== COURIER_GUY_DELIVERY) return;
+    if (logisticsTypeId !== LogisticsTypeId.COURIER_GUY_DELIVERY) return;
     setIsCalculatingLogistics(true);
     Promise.resolve()
       .then(() => {
@@ -93,12 +93,10 @@ export function CreateOrderFromQuoteDialog(props: {
   }, [logisticsTypeId]);
 
   const logisticsOptions = [
-    {id: 1, name: 'Collection'},
-    {id: 2, name: 'Free Delivery'},
-    {id: 3, name: 'Courier Guy Delivery'},
+    {id: LogisticsTypeId.COLLECTION, name: 'Collection'},
+    {id: LogisticsTypeId.FREE_DELIVERY, name: 'Free Delivery'},
+    {id: LogisticsTypeId.COURIER_GUY_DELIVERY, name: 'Courier Guy Delivery'},
   ];
-
-  const COURIER_GUY_DELIVERY = 3;
 
   return (
     <Dialog
@@ -140,7 +138,7 @@ export function CreateOrderFromQuoteDialog(props: {
               />
             )}
           />
-          {logisticsTypeId === COURIER_GUY_DELIVERY && (
+          {logisticsTypeId === LogisticsTypeId.COURIER_GUY_DELIVERY && (
             <>
               <Box marginBottom={1} />
               <LogisticsCostCard
