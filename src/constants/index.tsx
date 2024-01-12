@@ -148,4 +148,5 @@ export enum LogisticsTypeId {
   COLLECTION = 1,
   FREE_DELIVERY = 2,
   COURIER_GUY_DELIVERY = 3,
+  SUPPLIER_CUSTOM = 4,
 }

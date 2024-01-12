@@ -105,6 +105,9 @@ export function CreateOrderFromQuoteDialog(props: {
       case LogisticsTypeId.COURIER_GUY_DELIVERY:
         calculateCourierGuyLogisticsCost();
         return;
+      case LogisticsTypeId.SUPPLIER_CUSTOM:
+        setFreeDeliveryLogisticsCost();
+        return;
       default:
         throw new Error(
           'Unhandled logistics type when calculating logistics cost',
@@ -116,6 +119,7 @@ export function CreateOrderFromQuoteDialog(props: {
     {id: LogisticsTypeId.COLLECTION, name: 'Collection'},
     {id: LogisticsTypeId.FREE_DELIVERY, name: 'Free Delivery'},
     {id: LogisticsTypeId.COURIER_GUY_DELIVERY, name: 'Courier Guy Delivery'},
+    {id: LogisticsTypeId.SUPPLIER_CUSTOM, name: 'Custom'},
   ];
 
   return (
@@ -158,6 +162,23 @@ export function CreateOrderFromQuoteDialog(props: {
               />
             )}
           />
+          {logisticsTypeId === LogisticsTypeId.SUPPLIER_CUSTOM && (
+            <>
+              <Box marginBottom={2} />
+              <TextField
+                className="input"
+                label="Custom Logistics Cost (R)"
+                variant="outlined"
+                fullWidth
+                type="number"
+                size="small"
+                value={logisticsCost}
+                onChange={(event) =>
+                  setLogisticsCost(parseFloat(event.target.value))
+                }
+              />
+            </>
+          )}
           <Box marginBottom={1} />
           <LogisticsCostCard
             isLoading={isCalculatingLogistics}
@@ -183,7 +204,8 @@ export function CreateOrderFromQuoteDialog(props: {
           disabled={
             !logisticsTypeId ||
             isCalculatingLogistics ||
-            !!logisticsErrorMessage
+            !!logisticsErrorMessage ||
+            isNaN(logisticsCost)
           }
           onClick={() =>
             props.onConfirm(
@@ -229,7 +251,7 @@ function LogisticsCostCard(props: {
             }}
           >
             Estimated Courier Cost:{' '}
-            {props.errorMessage
+            {props.errorMessage || isNaN(props.estimatedCourierCost)
               ? ''
               : 'R ' + _NumberWithSpaces(props.estimatedCourierCost)}
           </Typography>
