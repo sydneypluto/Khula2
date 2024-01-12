@@ -4,7 +4,7 @@ import {
   DeliveryProductInput,
   IFarmInputQuote,
 } from 'constants/interfaces';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {apiCalculateDeliveryCost} from 'constants/Api';
 import {
   Box,
@@ -46,13 +46,12 @@ export function CreateOrderFromQuoteDialog(props: {
   const farmer = props.quote?.farmer;
   const farm = farmer?.farm;
 
-  // calculate logistics cost
-  useEffect(() => {
-    if (logisticsTypeId !== LogisticsTypeId.COURIER_GUY_DELIVERY) {
-      setLogisticsCost(0);
-      setPromotedLogisticsCost(undefined);
-      return;
-    }
+  const setFreeDeliveryLogisticsCost = useCallback(() => {
+    setLogisticsCost(0);
+    setPromotedLogisticsCost(undefined);
+  }, []);
+
+  const calculateCourierGuyLogisticsCost = useCallback(() => {
     setIsCalculatingLogistics(true);
     Promise.resolve()
       .then(() => {
@@ -94,6 +93,23 @@ export function CreateOrderFromQuoteDialog(props: {
         );
       })
       .finally(() => setIsCalculatingLogistics(false));
+  }, [props.quote?.farmer]);
+
+  // calculate logistics cost
+  useEffect(() => {
+    switch (logisticsTypeId) {
+      case LogisticsTypeId.COLLECTION:
+      case LogisticsTypeId.FREE_DELIVERY:
+        setFreeDeliveryLogisticsCost();
+        return;
+      case LogisticsTypeId.COURIER_GUY_DELIVERY:
+        calculateCourierGuyLogisticsCost();
+        return;
+      default:
+        throw new Error(
+          'Unhandled logistics type when calculating logistics cost',
+        );
+    }
   }, [logisticsTypeId]);
 
   const logisticsOptions = [
