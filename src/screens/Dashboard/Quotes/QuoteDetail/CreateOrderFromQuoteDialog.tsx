@@ -134,6 +134,19 @@ export function CreateOrderFromQuoteDialog(props: {
       </DialogTitle>
       <DialogContent className="body">
         <Box className={'create-quote-order-form'} marginBottom={2}>
+          <LogisticsCostCard
+            isLoading={isCalculatingLogistics}
+            depotAddress={
+              props.quote?.depot
+                ? formattedDepotAddress(props.quote.depot)
+                : undefined
+            }
+            farmAddress={props.quote?.farmer.address}
+            estimatedCourierCost={logisticsCost}
+            promotedCourierCost={promotedLogisticsCost}
+            errorMessage={logisticsErrorMessage}
+          />
+          <Box marginBottom={1} />
           <FormControlLabel
             control={
               <Checkbox
@@ -179,19 +192,6 @@ export function CreateOrderFromQuoteDialog(props: {
               />
             </>
           )}
-          <Box marginBottom={1} />
-          <LogisticsCostCard
-            isLoading={isCalculatingLogistics}
-            depotAddress={
-              props.quote?.depot
-                ? formattedDepotAddress(props.quote.depot)
-                : undefined
-            }
-            farmAddress={props.quote?.farmer.address}
-            estimatedCourierCost={logisticsCost}
-            promotedCourierCost={promotedLogisticsCost}
-            errorMessage={logisticsErrorMessage}
-          />
         </Box>
       </DialogContent>
       <DialogActions>
