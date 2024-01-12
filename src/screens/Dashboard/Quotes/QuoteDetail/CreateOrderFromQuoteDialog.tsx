@@ -48,7 +48,11 @@ export function CreateOrderFromQuoteDialog(props: {
 
   // calculate logistics cost
   useEffect(() => {
-    if (logisticsTypeId !== LogisticsTypeId.COURIER_GUY_DELIVERY) return;
+    if (logisticsTypeId !== LogisticsTypeId.COURIER_GUY_DELIVERY) {
+      setLogisticsCost(0);
+      setPromotedLogisticsCost(undefined);
+      return;
+    }
     setIsCalculatingLogistics(true);
     Promise.resolve()
       .then(() => {
@@ -138,23 +142,19 @@ export function CreateOrderFromQuoteDialog(props: {
               />
             )}
           />
-          {logisticsTypeId === LogisticsTypeId.COURIER_GUY_DELIVERY && (
-            <>
-              <Box marginBottom={1} />
-              <LogisticsCostCard
-                isLoading={isCalculatingLogistics}
-                depotAddress={
-                  props.quote?.depot
-                    ? formattedDepotAddress(props.quote.depot)
-                    : undefined
-                }
-                farmAddress={props.quote?.farmer.address}
-                estimatedCourierCost={logisticsCost}
-                promotedCourierCost={promotedLogisticsCost}
-                errorMessage={logisticsErrorMessage}
-              />
-            </>
-          )}
+          <Box marginBottom={1} />
+          <LogisticsCostCard
+            isLoading={isCalculatingLogistics}
+            depotAddress={
+              props.quote?.depot
+                ? formattedDepotAddress(props.quote.depot)
+                : undefined
+            }
+            farmAddress={props.quote?.farmer.address}
+            estimatedCourierCost={logisticsCost}
+            promotedCourierCost={promotedLogisticsCost}
+            errorMessage={logisticsErrorMessage}
+          />
         </Box>
       </DialogContent>
       <DialogActions>
@@ -202,7 +202,16 @@ function LogisticsCostCard(props: {
     <Paper variant={'outlined'}>
       <Box padding={2}>
         <Box marginBottom={1}>
-          <Typography variant={'subtitle2'} style={{fontWeight: 'bold'}}>
+          <Typography
+            variant={'subtitle2'}
+            style={{
+              fontWeight: 'bold',
+              ...(shouldShowPromotedCost && {
+                textDecoration: 'line-through',
+                textDecorationThickness: 1,
+              }),
+            }}
+          >
             Estimated Courier Cost:{' '}
             {props.errorMessage
               ? ''
