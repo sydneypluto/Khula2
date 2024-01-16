@@ -131,6 +131,7 @@ export default function AddOrUpdateProduct(props: {
     const product: IFarmInputProductInput = {
       ...(submission.id && !props.isCopy && {id: submission.id}),
       name: submission.name,
+      costPrice: submission.costPrice,
       price: submission.price,
       category: submission.category,
       stockCode: submission.stockCode,

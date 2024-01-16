@@ -1,0 +1,12 @@
+.inventory-form{
+  .chip-container{
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .price-title-container{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: end;
+  }
+}

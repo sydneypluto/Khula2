@@ -232,6 +232,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             id
                             name
                             image
+                            marginPercentage
                         }
                         companyPermissions{
                             products
@@ -1408,6 +1409,7 @@ export async function apiGetInputProduct(
               farmInputProduct (id: $id){
                   id
                   name
+                  costPrice
                   price
                   category
                   stockCode
@@ -1498,6 +1500,7 @@ export async function apiUpdateInputProduct(
               farmInputProductSave(input: $input){
                   id
                   name
+                  costPrice
                   price
                   category
                   stockCode
@@ -2465,6 +2468,7 @@ export async function apiGetCompany(
               areaCode
               depotPriceList
               freeDeliveryOrderTotal
+              marginPercentage
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)
@@ -2561,6 +2565,7 @@ export async function apiGetProductDepotInfo(args: {
                   minOrderQuantityFreeDelivery
                   minOrderQuantity
                   price
+                  costPrice
               }
           }`;
       graphqlRequestHandler(
