@@ -12,7 +12,7 @@ import {
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {Box, Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
   getDefaultFilters,
@@ -35,6 +35,7 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import {Skeleton} from '@material-ui/lab';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import TextField from '@material-ui/core/TextField';
+import PublishIcon from '@material-ui/icons/Publish';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -231,25 +232,38 @@ class Inventory extends React.Component<ProductsProps> {
             />
           )}
           {!isLoading && (
-            <Autocomplete
-              className="depot-select"
-              multiple
-              options={depots}
-              getOptionLabel={(depot: IDepot) => depot.name}
-              filterSelectedOptions
-              size="small"
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  size="small"
-                  variant="outlined"
-                  label="Depots"
-                />
-              )}
-              onChange={(event, selectedDepots: IDepot[]) => {
-                this.handleSelectedDepotsChange(selectedDepots);
-              }}
-            />
+            <>
+              <Autocomplete
+                className="depot-select"
+                multiple
+                options={depots}
+                getOptionLabel={(depot: IDepot) => depot.name}
+                filterSelectedOptions
+                size="small"
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    variant="outlined"
+                    label="Depots"
+                  />
+                )}
+                onChange={(event, selectedDepots: IDepot[]) => {
+                  this.handleSelectedDepotsChange(selectedDepots);
+                }}
+              />
+              <Box flex={1} />
+              <Button
+                variant="outlined"
+                startIcon={<PublishIcon />}
+                onClick={() => {}}
+                size="small"
+                color={'primary'}
+                // style={{marginRight: '0.5rem'}}
+              >
+                Upload CSV
+              </Button>
+            </>
           )}
         </Box>
         <div className="products-section">
