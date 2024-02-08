@@ -241,7 +241,7 @@ class Inventory extends React.Component<ProductsProps> {
               renderInput={(params) => (
                 <TextField
                   {...params}
-                  size="medium"
+                  size="small"
                   variant="outlined"
                   label="Depots"
                 />
