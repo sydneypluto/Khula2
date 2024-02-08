@@ -36,6 +36,7 @@ import {Skeleton} from '@material-ui/lab';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import TextField from '@material-ui/core/TextField';
 import PublishIcon from '@material-ui/icons/Publish';
+import {InventoryCsvUploadDialog} from 'screens/Dashboard/Inventory/InventoryCsvUploadDialog';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -53,11 +54,13 @@ class Inventory extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     selectedDepotIds: string[];
+    showUploadDialog: boolean;
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     selectedDepotIds: [],
+    showUploadDialog: false,
   };
 
   componentDidMount() {
@@ -211,6 +214,7 @@ class Inventory extends React.Component<ProductsProps> {
       isRefreshing,
       showRefreshedSnackbar,
       selectedDepotIds,
+      showUploadDialog,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -256,7 +260,7 @@ class Inventory extends React.Component<ProductsProps> {
               <Button
                 variant="outlined"
                 startIcon={<PublishIcon />}
-                onClick={() => {}}
+                onClick={() => this.setState({showUploadDialog: true})}
                 size="small"
                 color={'primary'}
                 // style={{marginRight: '0.5rem'}}
@@ -298,6 +302,10 @@ class Inventory extends React.Component<ProductsProps> {
             onClose={() => this.setState({showRefreshedSnackbar: false})}
             autoHideDuration={3000}
             message="Inventory refreshed"
+          />
+          <InventoryCsvUploadDialog
+            open={showUploadDialog}
+            onClose={() => this.setState({showUploadDialog: false})}
           />
         </div>
       </div>
