@@ -36,7 +36,7 @@ import {Skeleton} from '@material-ui/lab';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import TextField from '@material-ui/core/TextField';
 import PublishIcon from '@material-ui/icons/Publish';
-import {InventoryCsvUploadDialog} from 'screens/Dashboard/Inventory/InventoryCsvUploadDialog';
+import InventoryCsvUploadDialog from 'screens/Dashboard/Inventory/InventoryCsvUploadDialog';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
