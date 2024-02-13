@@ -143,3 +143,10 @@ export enum SupplierUserPermissionIds {
   'ORDER_CHAT_READ',
   'ORDER_CHAT_WRITE',
 }
+
+export enum LogisticsTypeId {
+  COLLECTION = 1,
+  FREE_DELIVERY = 2,
+  COURIER_GUY_DELIVERY = 3,
+  SUPPLIER_CUSTOM = 4,
+}

@@ -391,7 +391,11 @@ export interface IFarmInputOrder {
   price: number;
   isDelivered: boolean;
   dueDate: string;
-  logisticsTypeName?: 'Pick Up' | 'Free Delivery' | 'Courier Guy Delivery';
+  logisticsTypeName?:
+    | 'Pick Up'
+    | 'Free Delivery'
+    | 'Courier Guy Delivery'
+    | 'Supplier Custom';
 }
 
 export interface IFarmInputProduct {
