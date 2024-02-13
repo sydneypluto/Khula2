@@ -9,19 +9,32 @@ import {Button, CircularProgress} from '@material-ui/core';
 import {
   IDepot,
   IFarmInputProduct,
+  IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import moment from 'moment';
 import {ProductState} from 'appredux/reducers/reducer-products';
+import {apiGetProductDepotInfo} from 'constants/Api';
 
 const headers = [
   {label: 'Depot', key: 'depotName'},
   {label: 'Product', key: 'productName'},
+  {label: 'Cost Price', key: 'costPrice'},
+  {label: 'Selling Price', key: 'price'},
+  {label: 'Min Order QTY', key: 'minOrderQuantity'},
+  {label: 'Min Free Delivery QTY', key: 'minOrderQuantityFreeDelivery'},
+  {label: 'Stock On Hand', key: 'stockOnHand'},
+  {label: 'Active', key: 'isActive'},
 ];
 
 type InventoryTemplateRow = {
   depotName: string;
   productName: string;
+  costPrice?: number;
+  price?: number;
+  minOrderQuantity?: number;
+  minOrderQuantityFreeDelivery?: number;
+  stockOnHand?: number;
 };
 
 function InventoryCsvUploadDialog(props: {
@@ -33,19 +46,32 @@ function InventoryCsvUploadDialog(props: {
 }) {
   const [loadingTemplate, setLoadingTemplate] = useState(true);
   const [template, setTemplate] = useState<InventoryTemplateRow[]>();
+  const [, setProductDepotInfo] = useState<IFarmInputProductDepotInfo[]>();
 
   const dateFormatted = moment().format('YYYY-MM-DD');
   const templateFileName = `${dateFormatted} Inventory Template - ${props.user.company?.name}.csv`;
 
   useEffect(() => {
+    if (!props.open) return;
     setLoadingTemplate(true);
-    Promise.resolve()
-      .then(() =>
-        generateTemplate(props.depotState.depots, props.productState.products),
-      )
-      .then(setTemplate)
+    const depotIds = props.depotState.depots.map((depot) =>
+      depot.id.toString(),
+    );
+    const productIds = props.productState.products.map((product) =>
+      product.id.toString(),
+    );
+    apiGetProductDepotInfo({productIds, depotIds})
+      .then((productDepotInfo) => {
+        setProductDepotInfo(productDepotInfo);
+        const template = generateTemplate(
+          props.depotState.depots,
+          props.productState.products,
+          productDepotInfo,
+        );
+        setTemplate(template);
+      })
       .finally(() => setLoadingTemplate(false));
-  }, []);
+  }, [props.open]);
 
   return (
     <Dialog
@@ -75,18 +101,34 @@ function InventoryCsvUploadDialog(props: {
 function generateTemplate(
   depots: IDepot[],
   products: IFarmInputProduct[],
+  productDepotInfo: IFarmInputProductDepotInfo[],
 ): InventoryTemplateRow[] {
-  const depotNames = depots
-    .map((depot) => depot.name)
-    .sort((a, b) => a.localeCompare(b));
-  const productNames = products
-    .map((product) => product.name)
-    .sort((a, b) => a.localeCompare(b));
+  depots = depots.sort((a, b) => a.name.localeCompare(b.name));
+  products = products.sort((a, b) => a.name.localeCompare(b.name));
+
+  type ProductMap = {[productId: string]: IFarmInputProductDepotInfo};
+  type DepotProductMap = {[depotId: string]: ProductMap};
+
+  const depotProductMap: DepotProductMap = {};
+  for (const info of productDepotInfo) {
+    if (!depotProductMap[info.depotId]) depotProductMap[info.depotId] = {};
+    depotProductMap[info.depotId][info.productId] = info;
+  }
 
   const rows: InventoryTemplateRow[] = [];
-  for (const depotName of depotNames) {
-    for (const productName of productNames) {
-      rows.push({depotName, productName});
+  for (const depot of depots) {
+    for (const product of products) {
+      const info = depotProductMap[depot.id]?.[product.id];
+      rows.push({
+        depotName: depot.name,
+        productName: product.name,
+        costPrice: info?.costPrice,
+        price: info?.price,
+        minOrderQuantity: info?.minOrderQuantity,
+        minOrderQuantityFreeDelivery: info?.minOrderQuantityFreeDelivery,
+        stockOnHand: info?.stockOnHand,
+        // isActive: info?.isActive, // not visible on inventory form
+      });
     }
   }
   return rows;
