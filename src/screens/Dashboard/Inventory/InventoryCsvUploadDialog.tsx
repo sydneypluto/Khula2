@@ -5,37 +5,21 @@ import React, {useEffect, useState} from 'react';
 import {connect} from 'react-redux';
 import {DepotState} from 'appredux/reducers/reducer-depots';
 import {CSVLink} from 'react-csv';
-import {Button, CircularProgress} from '@material-ui/core';
+import {Box, Button, CircularProgress} from '@material-ui/core';
 import {
-  IDepot,
-  IFarmInputProduct,
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import moment from 'moment';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {apiGetProductDepotInfo} from 'constants/Api';
-
-const headers = [
-  {label: 'Depot', key: 'depotName'},
-  {label: 'Product', key: 'productName'},
-  {label: 'Cost Price', key: 'costPrice'},
-  {label: 'Selling Price', key: 'price'},
-  {label: 'Min Order QTY', key: 'minOrderQuantity'},
-  {label: 'Min Free Delivery QTY', key: 'minOrderQuantityFreeDelivery'},
-  {label: 'Stock On Hand', key: 'stockOnHand'},
-  {label: 'Active', key: 'isActive'},
-];
-
-type InventoryTemplateRow = {
-  depotName: string;
-  productName: string;
-  costPrice?: number;
-  price?: number;
-  minOrderQuantity?: number;
-  minOrderQuantityFreeDelivery?: number;
-  stockOnHand?: number;
-};
+import Papa from 'papaparse';
+import {
+  generateInventoryCsv,
+  InventoryCsvMapper,
+  InventoryCsvRow,
+} from 'screens/Dashboard/Inventory/InventoryCsvUtils';
+import {Alert, AlertTitle} from '@material-ui/lab';
 
 function InventoryCsvUploadDialog(props: {
   open: boolean;
@@ -44,16 +28,18 @@ function InventoryCsvUploadDialog(props: {
   depotState: DepotState;
   productState: ProductState;
 }) {
-  const [loadingTemplate, setLoadingTemplate] = useState(true);
-  const [template, setTemplate] = useState<InventoryTemplateRow[]>();
+  const [isLoadingCurrInventory, setIsLoadingCurrInventory] = useState(true);
+  const [currInventory, setCurrInventory] = useState<InventoryCsvRow[]>();
   const [, setProductDepotInfo] = useState<IFarmInputProductDepotInfo[]>();
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
 
   const dateFormatted = moment().format('YYYY-MM-DD');
-  const templateFileName = `${dateFormatted} Inventory Template - ${props.user.company?.name}.csv`;
+  const currInventoryFileName = `${dateFormatted} Inventory - ${props.user.company?.name}.csv`;
 
   useEffect(() => {
     if (!props.open) return;
-    setLoadingTemplate(true);
+    setIsLoadingCurrInventory(true);
     const depotIds = props.depotState.depots.map((depot) =>
       depot.id.toString(),
     );
@@ -63,15 +49,52 @@ function InventoryCsvUploadDialog(props: {
     apiGetProductDepotInfo({productIds, depotIds})
       .then((productDepotInfo) => {
         setProductDepotInfo(productDepotInfo);
-        const template = generateTemplate(
+        const template = generateInventoryCsv(
           props.depotState.depots,
           props.productState.products,
           productDepotInfo,
         );
-        setTemplate(template);
+        setCurrInventory(template);
       })
-      .finally(() => setLoadingTemplate(false));
+      .finally(() => setIsLoadingCurrInventory(false));
   }, [props.open]);
+
+  const readCsv = (file: any): Promise<any[]> => {
+    return new Promise<InventoryCsvRow[]>((resolve, reject) => {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => resolve(results.data as any[]),
+        error: (error) => reject(error),
+      });
+    });
+  };
+
+  const handleUpload = async (event: any) => {
+    const document = event?.target?.files?.[0];
+    if (!document) return;
+
+    const mapper = new InventoryCsvMapper(
+      props.depotState.depots,
+      props.productState.products,
+    );
+
+    setUploadErrors([]);
+    setIsUploading(true);
+    const rows = await readCsv(document)
+      .then((rows) => mapper.map(rows))
+      .then((mapping) => {
+        if (mapping.errors.length) {
+          setUploadErrors(mapping.errors);
+          return;
+        }
+      })
+      .finally(() => setIsUploading(false));
+
+    // todo integrate with backend
+    // todo should not work for AECI or khula admins
+    console.log(rows);
+  };
 
   return (
     <Dialog
@@ -81,57 +104,65 @@ function InventoryCsvUploadDialog(props: {
     >
       <DialogTitle>Upload Inventory</DialogTitle>
       <DialogContent>
-        {loadingTemplate && <CircularProgress size={40} thickness={4} />}
-        {!loadingTemplate && (
-          <CSVLink
-            filename={templateFileName}
-            data={template!}
-            headers={headers}
-          >
-            <Button variant="text" size="small" color="primary">
-              Download Template
-            </Button>
-          </CSVLink>
+        {(isLoadingCurrInventory || isUploading) && (
+          <Box display="flex" flexDirection="column" alignItems="center">
+            <CircularProgress size={20} thickness={6} />
+          </Box>
+        )}
+        {!isLoadingCurrInventory && (
+          <div className="generic-form-container form">
+            {!!uploadErrors.length && (
+              <Box
+                marginBottom={2}
+                maxHeight="15rem"
+                style={{overflowY: 'scroll'}}
+              >
+                <Alert variant="outlined" severity="error" icon={false}>
+                  <AlertTitle>Error Uploading CSV: </AlertTitle>
+                  <ul style={{paddingLeft: '1rem'}}>
+                    {uploadErrors.map((error, index) => (
+                      <li key={index}>{error}</li>
+                    ))}
+                  </ul>
+                </Alert>
+              </Box>
+            )}
+            <Box marginBottom={2}>
+              <CSVLink filename={currInventoryFileName} data={currInventory!}>
+                <Button
+                  variant="text"
+                  size="small"
+                  color="primary"
+                  fullWidth
+                  disabled={isLoadingCurrInventory}
+                >
+                  Download Current
+                </Button>
+              </CSVLink>
+            </Box>
+            <Box>
+              <Button
+                variant="contained"
+                size="small"
+                color="primary"
+                component="label" // important for input upload to work
+                fullWidth
+                disabled={isLoadingCurrInventory || isUploading}
+              >
+                <input
+                  type="file"
+                  accept="text/csv"
+                  hidden
+                  onChange={(event) => handleUpload(event)}
+                />
+                Upload CSV
+              </Button>
+            </Box>
+          </div>
         )}
       </DialogContent>
     </Dialog>
   );
-}
-
-function generateTemplate(
-  depots: IDepot[],
-  products: IFarmInputProduct[],
-  productDepotInfo: IFarmInputProductDepotInfo[],
-): InventoryTemplateRow[] {
-  depots = depots.sort((a, b) => a.name.localeCompare(b.name));
-  products = products.sort((a, b) => a.name.localeCompare(b.name));
-
-  type ProductMap = {[productId: string]: IFarmInputProductDepotInfo};
-  type DepotProductMap = {[depotId: string]: ProductMap};
-
-  const depotProductMap: DepotProductMap = {};
-  for (const info of productDepotInfo) {
-    if (!depotProductMap[info.depotId]) depotProductMap[info.depotId] = {};
-    depotProductMap[info.depotId][info.productId] = info;
-  }
-
-  const rows: InventoryTemplateRow[] = [];
-  for (const depot of depots) {
-    for (const product of products) {
-      const info = depotProductMap[depot.id]?.[product.id];
-      rows.push({
-        depotName: depot.name,
-        productName: product.name,
-        costPrice: info?.costPrice,
-        price: info?.price,
-        minOrderQuantity: info?.minOrderQuantity,
-        minOrderQuantityFreeDelivery: info?.minOrderQuantityFreeDelivery,
-        stockOnHand: info?.stockOnHand,
-        // isActive: info?.isActive, // not visible on inventory form
-      });
-    }
-  }
-  return rows;
 }
 
 const mapStateToProps = (state: any) => {
