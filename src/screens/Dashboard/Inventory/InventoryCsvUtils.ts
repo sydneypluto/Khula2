@@ -171,13 +171,13 @@ export class InventoryCsvMapper {
 
     if (errors.length) return {input: undefined, errors};
 
-    const isEmptyRow =
-      costPrice.value === undefined &&
-      sellingPrice.value === undefined &&
-      minOrderQty.value === undefined &&
-      minFreeDeliveryQty.value === undefined &&
-      stock.value === undefined;
-    if (isEmptyRow) return {input: undefined, errors: []};
+    // const isEmptyRow =
+    //   costPrice.value === undefined &&
+    //   sellingPrice.value === undefined &&
+    //   minOrderQty.value === undefined &&
+    //   minFreeDeliveryQty.value === undefined &&
+    //   stock.value === undefined;
+    // if (isEmptyRow) return {input: undefined, errors: []};
 
     return {
       input: [

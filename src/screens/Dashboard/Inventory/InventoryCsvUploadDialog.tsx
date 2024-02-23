@@ -12,7 +12,7 @@ import {
 } from 'constants/interfaces';
 import moment from 'moment';
 import {ProductState} from 'appredux/reducers/reducer-products';
-import {apiGetProductDepotInfo} from 'constants/Api';
+import {apiGetProductDepotInfo, apiSaveProductDepotInfo} from 'constants/Api';
 import Papa from 'papaparse';
 import {
   generateInventoryCsv,
@@ -20,10 +20,12 @@ import {
   InventoryCsvRow,
 } from 'screens/Dashboard/Inventory/InventoryCsvUtils';
 import {Alert, AlertTitle} from '@material-ui/lab';
+import {reduxUpdateProductDepotInfo} from 'appredux/actions';
 
 function InventoryCsvUploadDialog(props: {
   open: boolean;
   onClose: VoidFunction;
+  onSuccess: VoidFunction;
   user: ISupplierUserProfile;
   depotState: DepotState;
   productState: ProductState;
@@ -78,22 +80,46 @@ function InventoryCsvUploadDialog(props: {
       props.depotState.depots,
       props.productState.products,
     );
+    const refreshInventory = async () => {
+      const depotIds = props.depotState.depots.map((depot) =>
+        depot.id.toString(),
+      );
+      const productIds = props.productState.products.map((product) =>
+        product.id.toString(),
+      );
+      const updates = await apiGetProductDepotInfo({
+        productIds,
+        depotIds,
+      });
+      reduxUpdateProductDepotInfo(updates);
+    };
 
     setUploadErrors([]);
     setIsUploading(true);
-    const rows = await readCsv(document)
+    readCsv(document)
       .then((rows) => mapper.map(rows))
       .then((mapping) => {
         if (mapping.errors.length) {
           setUploadErrors(mapping.errors);
           return;
         }
+        if (!mapping.input) return;
+        return apiSaveProductDepotInfo(mapping.input)
+          .then(refreshInventory)
+          .then(() => {
+            props.onSuccess();
+            props.onClose();
+          });
+      })
+      .catch((err) => {
+        alert(
+          'Failed to update inventory at the moment. Please try again later',
+        );
+        console.error(err);
       })
       .finally(() => setIsUploading(false));
 
-    // todo integrate with backend
     // todo should not work for AECI or khula admins
-    console.log(rows);
   };
 
   return (

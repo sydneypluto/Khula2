@@ -135,7 +135,7 @@ describe('InventoryCsvMapper Misc', () => {
     expect(mapping.errors).toHaveLength(0);
   });
 
-  test('Given row without values should ignore row', () => {
+  test('Given row without values should not ignore row', () => {
     const row: InventoryCsvRow = mockRow();
     // @ts-ignore
     row['Cost Price'] = '';
@@ -151,7 +151,18 @@ describe('InventoryCsvMapper Misc', () => {
 
     const mapping = mapper.map(csvRows);
 
-    expect(mapping.input).toHaveLength(0);
+    const expected: FarmInputProductDepotInfoInput = {
+      depotId: depots[0].id.toString(),
+      productId: products[0].id.toString(),
+      costPrice: undefined,
+      price: undefined,
+      minOrderQuantity: undefined,
+      minOrderQuantityFreeDelivery: undefined,
+      stockOnHand: undefined,
+      isActive: true,
+    };
+    expect(mapping.input).toHaveLength(1);
+    expect(mapping.input?.[0]).toStrictEqual(expected);
     expect(mapping.errors).toHaveLength(0);
   });
 });

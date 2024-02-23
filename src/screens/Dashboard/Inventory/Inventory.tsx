@@ -54,12 +54,14 @@ class Inventory extends React.Component<ProductsProps> {
     showRefreshedSnackbar: boolean;
     selectedDepotIds: string[];
     showUploadDialog: boolean;
+    showUploadSuccessSnackbar: boolean;
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     selectedDepotIds: [],
     showUploadDialog: false,
+    showUploadSuccessSnackbar: false,
   };
 
   componentDidMount() {
@@ -214,6 +216,7 @@ class Inventory extends React.Component<ProductsProps> {
       showRefreshedSnackbar,
       selectedDepotIds,
       showUploadDialog,
+      showUploadSuccessSnackbar,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
@@ -304,6 +307,14 @@ class Inventory extends React.Component<ProductsProps> {
           <InventoryCsvUploadDialog
             open={showUploadDialog}
             onClose={() => this.setState({showUploadDialog: false})}
+            onSuccess={() => this.setState({showUploadSuccessSnackbar: true})}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showUploadSuccessSnackbar}
+            onClose={() => this.setState({showUploadSuccessSnackbar: false})}
+            autoHideDuration={3000}
+            message="Inventory uploaded successfully"
           />
         </div>
       </div>
