@@ -36,6 +36,7 @@ import {Skeleton} from '@material-ui/lab';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import TextField from '@material-ui/core/TextField';
 import InventoryCsvUploadDialog from 'screens/Dashboard/Inventory/InventoryCsvUploadDialog';
+import {PermissionsService} from 'services/PermissionsService';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -209,7 +210,6 @@ class Inventory extends React.Component<ProductsProps> {
   render() {
     const {user, productState, productDepotInfo, depotState} = this.props;
     const {products, lastUpdate} = productState;
-    const {depots} = depotState;
     const {
       isLoading,
       isRefreshing,
@@ -222,6 +222,10 @@ class Inventory extends React.Component<ProductsProps> {
     const mapRowToProduct = (row: Row) =>
       // @ts-ignore
       products.find((product) => product.id == row.id);
+
+    const depots = new PermissionsService(user).getEditableDepots(
+      depotState.depots,
+    );
 
     return (
       <div className="table-screen inventory-container">

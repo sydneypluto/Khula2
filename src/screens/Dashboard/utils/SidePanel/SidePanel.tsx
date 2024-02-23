@@ -22,6 +22,7 @@ import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/Pr
 import {DepotState} from 'appredux/reducers/reducer-depots';
 import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
+import {PermissionsService} from 'services/PermissionsService';
 
 type SidePanelProps = {
   children?: any;
@@ -61,6 +62,10 @@ const SidePanel = (props: SidePanelProps) => {
   const sidePanelData = sidepanel?.panelInfo?.data;
   const panelType = sidepanel?.panelInfo?.panelType;
   const isWide = panelType === ESidePanelView.CREATE_QUOTE;
+
+  const depots = new PermissionsService(props.user).getEditableDepots(
+    props.depotState.depots,
+  );
 
   function panelTitle() {
     switch (panelType) {
@@ -145,7 +150,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <AddOrUpdateProduct
             user={props.user}
-            allDepots={props.depotState.depots}
+            allDepots={depots}
             allProducts={props.productState.products}
           />
         );
@@ -153,7 +158,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <AddOrUpdateProduct
             user={props.user}
-            allDepots={props.depotState.depots}
+            allDepots={depots}
             allProducts={props.productState.products}
             product={sidePanelData}
           />
@@ -162,7 +167,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <AddOrUpdateProduct
             user={props.user}
-            allDepots={props.depotState.depots}
+            allDepots={depots}
             allProducts={props.productState.products}
             product={sidePanelData}
             isCopy
@@ -172,7 +177,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <PromoteProduct
             user={props.user}
-            depots={props.depotState.depots}
+            depots={depots}
             product={sidePanelData}
           />
         );
@@ -181,7 +186,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <AddOrUpdateInventory
             user={props.user}
-            allDepots={props.depotState.depots}
+            allDepots={depots}
             product={productData.product}
             depotIds={productData.depotIds}
           />

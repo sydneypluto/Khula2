@@ -21,6 +21,7 @@ import {
 } from 'screens/Dashboard/Inventory/InventoryCsvUtils';
 import {Alert, AlertTitle} from '@material-ui/lab';
 import {reduxUpdateProductDepotInfo} from 'appredux/actions';
+import {PermissionsService} from 'services/PermissionsService';
 
 function InventoryCsvUploadDialog(props: {
   open: boolean;
@@ -39,12 +40,14 @@ function InventoryCsvUploadDialog(props: {
   const dateFormatted = moment().format('YYYY-MM-DD');
   const currInventoryFileName = `${dateFormatted} Inventory - ${props.user.company?.name}.csv`;
 
+  const depots = new PermissionsService(props.user).getEditableDepots(
+    props.depotState.depots,
+  );
+
   useEffect(() => {
     if (!props.open) return;
     setIsLoadingCurrInventory(true);
-    const depotIds = props.depotState.depots.map((depot) =>
-      depot.id.toString(),
-    );
+    const depotIds = depots.map((depot) => depot.id.toString());
     const productIds = props.productState.products.map((product) =>
       product.id.toString(),
     );
@@ -52,7 +55,7 @@ function InventoryCsvUploadDialog(props: {
       .then((productDepotInfo) => {
         setProductDepotInfo(productDepotInfo);
         const template = generateInventoryCsv(
-          props.depotState.depots,
+          depots,
           props.productState.products,
           productDepotInfo,
         );
@@ -76,14 +79,9 @@ function InventoryCsvUploadDialog(props: {
     const document = event?.target?.files?.[0];
     if (!document) return;
 
-    const mapper = new InventoryCsvMapper(
-      props.depotState.depots,
-      props.productState.products,
-    );
+    const mapper = new InventoryCsvMapper(depots, props.productState.products);
     const refreshInventory = async () => {
-      const depotIds = props.depotState.depots.map((depot) =>
-        depot.id.toString(),
-      );
+      const depotIds = depots.map((depot) => depot.id.toString());
       const productIds = props.productState.products.map((product) =>
         product.id.toString(),
       );

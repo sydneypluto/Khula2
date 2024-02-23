@@ -1,4 +1,5 @@
 import {
+  IDepot,
   ISupplierCompanyPermissions,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -89,5 +90,12 @@ export class PermissionsService {
   shouldShowOnboard() {
     if (!this.companyPermissions) return false;
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_ONBOARD);
+  }
+
+  getEditableDepots(allDepots: IDepot[]): IDepot[] {
+    if (!this.user) return [];
+    return !this.user.isKhulaAdmin && !this.user.isAdmin
+      ? this.user.depots!
+      : allDepots;
   }
 }
