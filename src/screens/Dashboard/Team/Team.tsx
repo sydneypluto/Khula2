@@ -1,7 +1,7 @@
 import React from 'react';
 import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
-import {apiGETTEAM} from 'constants/Api';
+import {apiGetTeam} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
@@ -44,7 +44,7 @@ export class Team extends React.Component<TeamProps> {
 
   componentDidMount() {
     this.setState({isLoading: true}, () => {
-      apiGETTEAM()
+      apiGetTeam()
         .then((team: ISupplierUserProfile[]) => {
           this.setState({team, isLoading: false});
         })
@@ -58,7 +58,7 @@ export class Team extends React.Component<TeamProps> {
 
   refreshTeamMembers() {
     this.setState({isRefreshing: true}, () => {
-      apiGETTEAM()
+      apiGetTeam()
         .then((team: ISupplierUserProfile[]) => {
           this.setState({
             team,
@@ -67,7 +67,7 @@ export class Team extends React.Component<TeamProps> {
           });
         })
         .catch((err) => {
-          alert('Error loading team members');
+          alert('Failed to load team members. Please try again later');
           console.error(err);
           this.setState({team: [], isRefreshing: false});
         });

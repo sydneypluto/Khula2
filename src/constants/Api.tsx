@@ -312,7 +312,7 @@ export async function apiResetPassword(
  * Api to get user's team and save in redux
  * @return {Promise}
  */
-export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
+export async function apiGetTeam(): Promise<ISupplierUserProfile[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
