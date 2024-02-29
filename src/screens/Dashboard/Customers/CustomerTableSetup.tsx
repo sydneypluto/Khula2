@@ -4,6 +4,7 @@ import moment from 'moment';
 import React from 'react';
 import {Box, IconButton, Tooltip} from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import SwapHorizIcon from '@material-ui/icons/SwapHoriz';
 
 export const customerTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
   {
@@ -77,6 +78,7 @@ export const customerTableDefaultSortField = 'lastChatDate';
 
 export const customerTableRows = (
   customers: ISupportCustomer[],
+  onChangeAccountManager: (customer: ISupportCustomer) => any,
   onSelect: (customer: ISupportCustomer) => any,
 ): Row[] =>
   customers.map((customer) => ({
@@ -94,19 +96,40 @@ export const customerTableRows = (
       ? moment(customer.lastMessage.date).format('DD MMM YYYY HH:mm')
       : '',
     lastChatMessage: customer.lastMessage?.message,
-    actions: <CustomerRowIcons onSelect={() => onSelect(customer)} />,
+    actions: (
+      <CustomerRowIcons
+        onChangeAccountManager={() => onChangeAccountManager(customer)}
+        onSelect={() => onSelect(customer)}
+      />
+    ),
   }));
 
 export const customerTableFilters = [];
 
-function CustomerRowIcons(props: {onSelect: () => any}) {
+function CustomerRowIcons(props: {
+  onChangeAccountManager: VoidFunction;
+  onSelect: VoidFunction;
+}) {
   return (
     <Box display="flex" flexDirection="row">
+      <Tooltip
+        title="Change account manager"
+        aria-label="Change account manager"
+      >
+        <IconButton
+          aria-label="Change account manager"
+          size="small"
+          onClick={props.onChangeAccountManager}
+        >
+          <SwapHorizIcon fontSize="inherit" />
+        </IconButton>
+      </Tooltip>
       <Tooltip title="View customer" aria-label="View customer">
         <IconButton
           aria-label="view customer"
           size="small"
           onClick={props.onSelect}
+          style={{marginLeft: 8}}
         >
           <ChatBubbleOutlineIcon fontSize="inherit" />
         </IconButton>

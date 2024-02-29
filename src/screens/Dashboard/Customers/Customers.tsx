@@ -79,6 +79,12 @@ class Customers extends React.Component<CustomersProps> {
     reduxToggleSidePanel(true, type, false);
   }
 
+  openCustomerDetail(customer: ISupportCustomer) {
+    NavigationService.navigate(`/customers/${customer?.farmer?.userId}`);
+  }
+
+  onChangeAccountManager(customer: ISupportCustomer) {}
+
   render() {
     const {
       isLoading,
@@ -126,11 +132,11 @@ class Customers extends React.Component<CustomersProps> {
                 </Box>
                 <KhulaSupplierTable
                   headers={customerTableHeaders(isAdmin)}
-                  rows={customerTableRows(customers, (customer) => {
-                    NavigationService.navigate(
-                      `/customers/${customer?.farmer?.userId}`,
-                    );
-                  })}
+                  rows={customerTableRows(
+                    customers,
+                    (customer) => this.onChangeAccountManager(customer),
+                    (customer) => this.openCustomerDetail(customer),
+                  )}
                   filtersGroups={customerTableFilters}
                   defaultSortField={customerTableDefaultSortField}
                   defaultSortIsAscending={false}
@@ -140,9 +146,7 @@ class Customers extends React.Component<CustomersProps> {
                   onRowSelect={(row) => {
                     const customer = mapRowToCustomer(row);
                     if (!customer) return;
-                    NavigationService.navigate(
-                      `/customers/${customer.farmer.userId}`,
-                    );
+                    this.openCustomerDetail(customer);
                   }}
                 />
                 <Snackbar
