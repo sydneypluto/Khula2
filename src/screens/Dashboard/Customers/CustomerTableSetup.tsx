@@ -89,10 +89,10 @@ export const customerTableRows = (
     farmHectares: customer.farmer.farm?.sizeHectares || '',
     farmProvince: customer.farmer.farm?.province || '',
     farmAddress: customer.farmer.address || '',
-    lastChatDate: customer.lastMessage?.date,
-    lastChatDateFormatted: moment(customer.lastMessage?.date).format(
-      'DD MMM YYYY HH:mm',
-    ),
+    lastChatDate: customer.lastMessage?.date || '',
+    lastChatDateFormatted: customer.lastMessage?.date
+      ? moment(customer.lastMessage.date).format('DD MMM YYYY HH:mm')
+      : '',
     lastChatMessage: customer.lastMessage?.message,
     actions: <CustomerRowIcons onSelect={() => onSelect(customer)} />,
   }));
