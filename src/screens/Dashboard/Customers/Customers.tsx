@@ -22,6 +22,7 @@ import {
 import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 import {PermissionsService} from 'services/PermissionsService';
+import {ChangeAccountManagerDialog} from 'components/Farmer/ChangeAccountManagerDialog';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -33,11 +34,13 @@ class Customers extends React.Component<CustomersProps> {
     customers: ISupportCustomer[];
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
+    showChangeAccountManagerDialog: boolean;
   } = {
     isLoading: true,
     customers: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
+    showChangeAccountManagerDialog: false,
   };
 
   componentDidMount() {
@@ -83,7 +86,9 @@ class Customers extends React.Component<CustomersProps> {
     NavigationService.navigate(`/customers/${customer?.farmer?.userId}`);
   }
 
-  onChangeAccountManager(customer: ISupportCustomer) {}
+  onChangeAccountManager(customer: ISupportCustomer) {
+    this.setState({showChangeAccountManagerDialog: true});
+  }
 
   render() {
     const {
@@ -91,6 +96,7 @@ class Customers extends React.Component<CustomersProps> {
       customers,
       isRefreshing,
       showRefreshedSnackbar,
+      showChangeAccountManagerDialog,
     } = this.state;
 
     const mapRowToCustomer = (row: Row) =>
@@ -155,6 +161,16 @@ class Customers extends React.Component<CustomersProps> {
                   onClose={() => this.setState({showRefreshedSnackbar: false})}
                   autoHideDuration={3000}
                   message="Customers refreshed"
+                />
+                <ChangeAccountManagerDialog
+                  user={this.props.user}
+                  open={showChangeAccountManagerDialog}
+                  onClose={() =>
+                    this.setState({
+                      showChangeAccountManagerDialog: false,
+                    })
+                  }
+                  onSuccess={() => this.refreshCustomers()}
                 />
               </div>
             )}
