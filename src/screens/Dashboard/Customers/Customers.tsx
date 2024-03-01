@@ -35,12 +35,14 @@ class Customers extends React.Component<CustomersProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     showChangeAccountManagerDialog: boolean;
+    customerToEdit?: ISupportCustomer;
   } = {
     isLoading: true,
     customers: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
     showChangeAccountManagerDialog: false,
+    customerToEdit: undefined,
   };
 
   componentDidMount() {
@@ -87,7 +89,10 @@ class Customers extends React.Component<CustomersProps> {
   }
 
   onChangeAccountManager(customer: ISupportCustomer) {
-    this.setState({showChangeAccountManagerDialog: true});
+    this.setState({
+      customerToEdit: customer,
+      showChangeAccountManagerDialog: true,
+    });
   }
 
   render() {
@@ -97,6 +102,7 @@ class Customers extends React.Component<CustomersProps> {
       isRefreshing,
       showRefreshedSnackbar,
       showChangeAccountManagerDialog,
+      customerToEdit,
     } = this.state;
 
     const mapRowToCustomer = (row: Row) =>
@@ -164,6 +170,7 @@ class Customers extends React.Component<CustomersProps> {
                 />
                 <ChangeAccountManagerDialog
                   user={this.props.user}
+                  customer={customerToEdit}
                   open={showChangeAccountManagerDialog}
                   onClose={() =>
                     this.setState({

@@ -2101,6 +2101,36 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
   });
 }
 
+export async function apiMoveSupportCustomer(
+  farmerId: string,
+  newSupplierId: string,
+): Promise<void> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId, newSupplierId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmerId: ID!, $newSupplierId: ID!){
+            farmInputSupplierMoveCustomer(farmerId: $farmerId, newSupplierId: $newSupplierId){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierMoveCustomer',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (response.success) resolve();
+          else reject(response.message);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetSupportForms(
   farmerId: string,
 ): Promise<ICompletedSupportForm[]> {

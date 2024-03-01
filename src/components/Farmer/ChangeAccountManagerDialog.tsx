@@ -3,15 +3,16 @@ import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
 import React, {useEffect, useState} from 'react';
 
-import {ISupplierUserProfile} from 'constants/interfaces';
+import {ISupplierUserProfile, ISupportCustomer} from 'constants/interfaces';
 import {
   ChangeAccountManagerForm,
   ChangeAccountManagerFormSubmission,
 } from 'components/Farmer/ChangeAccountManagerForm';
-import {apiGetTeam} from 'constants/Api';
+import {apiGetTeam, apiMoveSupportCustomer} from 'constants/Api';
 
 export function ChangeAccountManagerDialog(props: {
   user: ISupplierUserProfile;
+  customer?: ISupportCustomer;
   open: boolean;
   onClose: VoidFunction;
   onSuccess: VoidFunction;
@@ -33,9 +34,12 @@ export function ChangeAccountManagerDialog(props: {
   }, []);
 
   const handleUpdate = (submission: ChangeAccountManagerFormSubmission) => {
+    if (!props.customer) return;
     setIsUpdating(true);
-    // todo integrate change account manager
-    Promise.resolve()
+    apiMoveSupportCustomer(
+      props.customer.farmer.id.toString(),
+      submission.supplierId,
+    )
       .then(() => {
         props.onSuccess();
         props.onClose();
