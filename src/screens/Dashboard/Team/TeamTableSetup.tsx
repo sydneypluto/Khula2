@@ -77,7 +77,7 @@ export const teamTableRows = (
     ),
   }));
 
-function getDepotName(teamMember: ISupplierUserProfile) {
+export function getDepotName(teamMember: ISupplierUserProfile) {
   if (teamMember.isAdmin) return 'Admin';
   // @ts-ignore
   if (teamMember.depots?.length > 1) return 'Multiple Depots';

@@ -7,7 +7,7 @@ import {IFarmer, ISupplierUserProfile} from 'constants/interfaces';
 import {
   CreateFarmerForm,
   CreateFarmerFormSubmission,
-} from 'components/CreateFarmer/CreateFarmerForm';
+} from 'components/Farmer/CreateFarmerForm';
 import {
   apiFarmerCreate,
   apiGetFarmer,
