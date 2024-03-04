@@ -48,7 +48,7 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {reduxAddQuote, reduxSetProducts} from 'appredux/actions';
 import AddIcon from '@material-ui/icons/Add';
-import {CreateFarmerDialog} from 'components/CreateFarmer/CreateFarmerDialog';
+import {CreateFarmerDialog} from 'components/Farmer/CreateFarmerDialog';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);

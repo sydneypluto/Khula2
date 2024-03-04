@@ -312,7 +312,7 @@ export async function apiResetPassword(
  * Api to get user's team and save in redux
  * @return {Promise}
  */
-export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
+export async function apiGetTeam(): Promise<ISupplierUserProfile[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -2095,6 +2095,36 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
             );
           });
           resolve(customers);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiMoveSupportCustomer(
+  farmerId: string,
+  newSupplierId: string,
+): Promise<void> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId, newSupplierId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmerId: ID!, $newSupplierId: ID!){
+            farmInputSupplierMoveCustomer(farmerId: $farmerId, newSupplierId: $newSupplierId){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierMoveCustomer',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (response.success) resolve();
+          else reject(response.message);
         })
         .catch((error) => reject(error));
     });
