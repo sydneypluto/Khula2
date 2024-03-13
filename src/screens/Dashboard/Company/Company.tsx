@@ -5,7 +5,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {AppBar, Snackbar, Tab, Tabs} from '@material-ui/core';
-import {Team} from 'screens/Dashboard/Team/Team';
+import Team from 'screens/Dashboard/Team/Team';
 import {Depots} from 'screens/Dashboard/Depots/Depots';
 import {apiGetCompany} from 'constants/Api';
 import NavigationService from 'services/NavigationService';

@@ -1,27 +1,18 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   IGenericType,
   ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
-import {apiUpdateCompany} from 'constants/Api';
+import {
+  apiGetBankAccountTypes,
+  apiGetBankTypes,
+  apiUpdateCompany,
+} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
-
-// todo integrate bank options
-const bankOptions: IGenericType[] = [
-  {id: '1', name: 'Absa'},
-  {id: '2', name: 'FNB'},
-  {id: '3', name: 'Discovery'},
-];
-
-// todo integrate bank account type options
-const bankAccountTypeOptions: IGenericType[] = [
-  {id: '1', name: 'Cheque'},
-  {id: '2', name: 'Savings'},
-  {id: '3', name: 'Credit'},
-];
+import {Skeleton} from '@material-ui/lab';
 
 export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
@@ -34,11 +25,27 @@ export function AddOrUpdateCompany(props: {
     SupplierUserPermissions.COMPANY_WRITE,
   );
 
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
+  const [bankAccountTypes, setBankAccountTypes] = useState<IGenericType[]>([]);
+
+  useEffect(() => {
+    setIsLoading(true);
+    apiGetBankTypes()
+      .then(setBankTypes)
+      .then(apiGetBankAccountTypes)
+      .then(setBankAccountTypes)
+      .catch((error) => {
+        alert('Failed to load bank information. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoading(false));
+  }, [props.user]);
 
   const handleSubmit = (company: ISupplierCompanyProfile) => {
     if (!canWrite) return;
-    setIsLoading(true);
+    setIsUpdating(true);
     apiUpdateCompany({
       ...company,
       id: undefined,
@@ -52,21 +59,28 @@ export function AddOrUpdateCompany(props: {
         console.error('Failed to update company', err);
       })
       .finally(() => {
-        setIsLoading(false);
+        setIsUpdating(false);
       });
   };
+
+  if (isLoading)
+    return (
+      <div className="form-outer-container">
+        <Skeleton height={600} />
+      </div>
+    );
 
   return (
     <div className="form-outer-container">
       <CompanyForm
         user={props.user}
         company={props.company}
-        isLoading={isLoading}
+        isLoading={isUpdating}
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
         readonly={!canWrite}
-        bankOptions={bankOptions}
-        bankAccountTypeOptions={bankAccountTypeOptions}
+        bankTypes={bankTypes}
+        bankAccountTypes={bankAccountTypes}
       />
     </div>
   );
