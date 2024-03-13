@@ -12,7 +12,6 @@ import {
 } from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
-import {Skeleton} from '@material-ui/lab';
 
 export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
@@ -25,13 +24,14 @@ export function AddOrUpdateCompany(props: {
     SupplierUserPermissions.COMPANY_WRITE,
   );
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
   const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
   const [bankAccountTypes, setBankAccountTypes] = useState<IGenericType[]>([]);
 
   useEffect(() => {
-    setIsLoading(true);
+    setIsLoadingBankInfo(true);
     apiGetBankTypes()
       .then(setBankTypes)
       .then(apiGetBankAccountTypes)
@@ -40,12 +40,12 @@ export function AddOrUpdateCompany(props: {
         alert('Failed to load bank information. Please try again later');
         console.error(error);
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => setIsLoadingBankInfo(false));
   }, [props.user]);
 
   const handleSubmit = (company: ISupplierCompanyProfile) => {
     if (!canWrite) return;
-    setIsUpdating(true);
+    setIsLoading(true);
     apiUpdateCompany({
       ...company,
       id: undefined,
@@ -59,26 +59,20 @@ export function AddOrUpdateCompany(props: {
         console.error('Failed to update company', err);
       })
       .finally(() => {
-        setIsUpdating(false);
+        setIsLoading(false);
       });
   };
-
-  if (isLoading)
-    return (
-      <div className="form-outer-container">
-        <Skeleton height={600} />
-      </div>
-    );
 
   return (
     <div className="form-outer-container">
       <CompanyForm
         user={props.user}
         company={props.company}
-        isLoading={isUpdating}
+        isLoading={isLoading}
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
         readonly={!canWrite}
+        isLoadingBankInfo={isLoadingBankInfo}
         bankTypes={bankTypes}
         bankAccountTypes={bankAccountTypes}
       />

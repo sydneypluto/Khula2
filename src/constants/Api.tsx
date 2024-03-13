@@ -57,6 +57,7 @@ import {
   FarmerAddressInput,
   IBug,
   ISupplierAnalytics,
+  IGenericType,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -3089,6 +3090,44 @@ export async function apiUpdateFarmerAddress(
             }`;
       graphqlRequestHandler('farmerUpdateAddress', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetBankTypes(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+              getBankTypes{
+                  id
+                  name
+              }
+            }`;
+      graphqlRequestHandler('getBankTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetBankAccountTypes(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+              getBankAccountTypes{
+                  id
+                  name
+              }
+            }`;
+      graphqlRequestHandler('getBankAccountTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
         .catch((error) => reject(error));
     });
   });
