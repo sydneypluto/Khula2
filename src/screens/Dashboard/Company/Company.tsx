@@ -91,7 +91,7 @@ class Company extends React.Component<CompanyProps> {
           depots={() => (
             <Depots user={user} depotState={this.props.depotState} hideTitle />
           )}
-          team={() => <Team user={user} hideTitle />}
+          team={() => <Team hideTitle />}
         />
         <Snackbar
           anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
