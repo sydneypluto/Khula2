@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  IGenericType,
   ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -7,6 +8,20 @@ import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {apiUpdateCompany} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
+
+// todo integrate bank options
+const bankOptions: IGenericType[] = [
+  {id: '1', name: 'Absa'},
+  {id: '2', name: 'FNB'},
+  {id: '3', name: 'Discovery'},
+];
+
+// todo integrate bank account type options
+const bankAccountTypeOptions: IGenericType[] = [
+  {id: '1', name: 'Cheque'},
+  {id: '2', name: 'Savings'},
+  {id: '3', name: 'Credit'},
+];
 
 export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
@@ -50,6 +65,8 @@ export function AddOrUpdateCompany(props: {
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
         readonly={!canWrite}
+        bankOptions={bankOptions}
+        bankAccountTypeOptions={bankAccountTypeOptions}
       />
     </div>
   );

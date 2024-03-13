@@ -9,6 +9,7 @@ import {
   ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
   ISupplierUserProfile,
+  IGenericType,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
@@ -29,6 +30,20 @@ export type InviteSupplierFormSubmission = {
   defaultDepot: IDepot;
   adminUser: ISupplierUserInput;
 };
+
+// todo integrate bank options
+const bankOptions: IGenericType[] = [
+  {id: '1', name: 'Absa'},
+  {id: '2', name: 'FNB'},
+  {id: '3', name: 'Discovery'},
+];
+
+// todo integrate bank account type options
+const bankAccountTypeOptions: IGenericType[] = [
+  {id: '1', name: 'Cheque'},
+  {id: '2', name: 'Savings'},
+  {id: '3', name: 'Credit'},
+];
 
 export function InviteSupplierForm(props: {
   user: ISupplierUserProfile;
@@ -126,6 +141,8 @@ export function InviteSupplierForm(props: {
             cancelButtonTitle={'Reset'}
             onCancel={handleReset}
             editMargin
+            bankOptions={bankOptions}
+            bankAccountTypeOptions={bankAccountTypeOptions}
           />
         );
       case 1:

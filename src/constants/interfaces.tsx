@@ -144,6 +144,10 @@ export interface ISupplierCompanyProfile {
   depotPriceList: boolean;
   freeDeliveryOrderTotal?: number;
   marginPercentage?: number;
+  bankId?: string;
+  bankAccountTypeId?: string;
+  bankAccountNumber?: string;
+  bankBranchCode?: string;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
