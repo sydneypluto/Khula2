@@ -2501,6 +2501,10 @@ export async function apiGetCompany(
               depotPriceList
               freeDeliveryOrderTotal
               marginPercentage
+              bankId
+              bankAccountTypeId
+              bankAccountNumber
+              bankBranchCode
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)
