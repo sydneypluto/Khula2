@@ -761,3 +761,22 @@ export interface IBug {
   id: string;
   name: string;
 }
+
+export interface IWalletStatement {
+  accountNumber: string;
+  fromDate: string;
+  toDate: string;
+  AccountBalance: number;
+  OutstandingRequisitions: string;
+  AvailableBalance: number;
+  Statement: IWalletTransaction[];
+}
+
+export type IWalletTransaction = {
+  TransactionDate: string;
+  SyncDate: string;
+  Description: string;
+  Reference: string;
+  SupplierBankReference?: string;
+  Amount: number;
+};
