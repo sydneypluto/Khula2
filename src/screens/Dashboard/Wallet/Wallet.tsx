@@ -51,7 +51,7 @@ class Wallet extends React.Component<WalletProps> {
       company.bankAccountNumber &&
       company.bankAccountTypeId &&
       company.bankBranchCode &&
-      company.gpayReference
+      company.gpayEntityId
     );
   }
 
