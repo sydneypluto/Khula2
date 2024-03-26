@@ -14,6 +14,7 @@ import {
   MuiPickersUtilsProvider,
 } from '@material-ui/pickers';
 import {_NumberWithSpaces} from 'constants/index';
+import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
 
 type WalletProps = {
   user: ISupplierUserProfile;
@@ -25,6 +26,8 @@ class Wallet extends React.Component<WalletProps> {
     isLoading: boolean;
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
+    showWithdrawDialog: boolean;
+    showWithdrawSuccessSnackbar: boolean;
     statement?: IWalletStatement;
     startDate: Moment;
     endDate: Moment;
@@ -32,6 +35,8 @@ class Wallet extends React.Component<WalletProps> {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
+    showWithdrawDialog: false,
+    showWithdrawSuccessSnackbar: false,
     statement: undefined,
     startDate: moment().subtract(30, 'days'),
     endDate: moment(),
@@ -61,14 +66,21 @@ class Wallet extends React.Component<WalletProps> {
         this.state.endDate || endDate,
       )
         .then((statement) => {
-          this.setState({statement, isRefreshing: false});
+          this.setState({
+            statement,
+            isRefreshing: false,
+            showRefreshedSnackbar: true,
+          });
         })
         .catch((err) => {
           alert(
             'Failed to load statement at the moment. Please try again later',
           );
           console.error(err);
-          this.setState({statement: undefined, isRefreshing: false});
+          this.setState({
+            statement: undefined,
+            isRefreshing: false,
+          });
         });
     });
   }
@@ -154,6 +166,8 @@ class Wallet extends React.Component<WalletProps> {
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
+      showWithdrawDialog,
+      showWithdrawSuccessSnackbar,
       startDate,
       endDate,
     } = this.state;
@@ -212,7 +226,9 @@ class Wallet extends React.Component<WalletProps> {
             <Button
               variant="outlined"
               // startIcon={<AddIcon />}
-              onClick={() => {}} // todo handle withdraw
+              onClick={() => {
+                this.setState({showWithdrawDialog: true});
+              }}
               size="small"
               color={'primary'}
             >
@@ -239,6 +255,25 @@ class Wallet extends React.Component<WalletProps> {
             onClose={() => this.setState({showRefreshedSnackbar: false})}
             autoHideDuration={3000}
             message="Wallet refreshed"
+          />
+          <WalletWithdrawDialog
+            open={showWithdrawDialog}
+            onConfirm={() => {
+              this.setState({
+                showWithdrawDialog: false,
+                showWithdrawSuccessSnackbar: true,
+              });
+            }}
+            onCancel={() => {
+              this.setState({showWithdrawDialog: false});
+            }}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showWithdrawSuccessSnackbar}
+            onClose={() => this.setState({showWithdrawSuccessSnackbar: false})}
+            autoHideDuration={3000}
+            message="Withdrawal succesful"
           />
         </div>
       </Box>
