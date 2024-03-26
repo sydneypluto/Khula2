@@ -58,6 +58,7 @@ import {
   IBug,
   ISupplierAnalytics,
   IGenericType,
+  IWalletStatement,
 } from 'constants/interfaces';
 import {reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -3132,6 +3133,49 @@ export async function apiGetBankAccountTypes(): Promise<IGenericType[]> {
             }`;
       graphqlRequestHandler('getBankAccountTypes', query, variables, headers)
         .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetWalletStatement(
+  user: ISupplierUserProfile,
+  startDate: Date,
+  endDate: Date,
+): Promise<IWalletStatement> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      companyId: user.company!.id,
+      period: {startDate, endDate},
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($companyId: ID, $period: StatementPeriodInput){
+              getClientWalletAccountStatement(companyId: $companyId, period: $period) {
+                  accountNumber
+                  fromDate
+                  toDate
+                  AccountBalance
+                  OutstandingRequisitions
+                  AvailableBalance
+                  Statement {
+                      TransactionDate
+                      SyncDate
+                      Description
+                      Reference
+                      SupplierBankReference
+                      Amount
+                  }
+              }
+          }`;
+      graphqlRequestHandler(
+        'getClientWalletAccountStatement',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
         .catch((error) => reject(error));
     });
   });

@@ -15,6 +15,7 @@ import {
 } from '@material-ui/pickers';
 import {_NumberWithSpaces} from 'constants/index';
 import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
+import {apiGetWalletStatement} from 'constants/Api';
 
 type WalletProps = {
   user: ISupplierUserProfile;
@@ -86,68 +87,11 @@ class Wallet extends React.Component<WalletProps> {
   }
 
   getStatement(startDate: Moment, endDate: Moment): Promise<IWalletStatement> {
-    // todo getStatement
-    return new Promise((resolve) => setTimeout(resolve, 3000)).then(() => {
-      const statement: IWalletStatement = {
-        accountNumber: '0983728877',
-        fromDate: startDate.toISOString(),
-        toDate: endDate.toISOString(),
-        AccountBalance: 1031006.4892,
-        AvailableBalance: 985113.0767,
-        OutstandingRequisitions: '',
-        Statement: [
-          {
-            TransactionDate: moment().subtract(1, 'days').toISOString(),
-            SyncDate: moment().subtract(1, 'days').toISOString(),
-            Description: 'Transaction 1 Description',
-            Reference: 'Transaction 1 Reference',
-            SupplierBankReference: 'Transaction 1 Bank Reference',
-            Amount: 100,
-          },
-          {
-            TransactionDate: moment().subtract(2, 'days').toISOString(),
-            SyncDate: moment().subtract(2, 'days').toISOString(),
-            Description: 'Transaction 2 Description',
-            Reference: 'Transaction 2 Reference',
-            SupplierBankReference: 'Transaction 2 Bank Reference',
-            Amount: 200,
-          },
-          {
-            TransactionDate: moment().subtract(3, 'days').toISOString(),
-            SyncDate: moment().subtract(3, 'days').toISOString(),
-            Description: 'Transaction 3 Description',
-            Reference: 'Transaction 3 Reference',
-            SupplierBankReference: 'Transaction 3 Bank Reference',
-            Amount: 300,
-          },
-          {
-            TransactionDate: moment().subtract(4, 'days').toISOString(),
-            SyncDate: moment().subtract(4, 'days').toISOString(),
-            Description: 'Transaction 4 Descripion',
-            Reference: 'Transaction 4 Reference',
-            SupplierBankReference: 'Transaction 4 Bank Reference',
-            Amount: 400,
-          },
-          {
-            TransactionDate: moment().subtract(5, 'days').toISOString(),
-            SyncDate: moment().subtract(5, 'days').toISOString(),
-            Description: 'Transaction 5 Description',
-            Reference: 'Transaction 5 Reference',
-            SupplierBankReference: 'Transaction 5 Bank Reference',
-            Amount: 500,
-          },
-          {
-            TransactionDate: moment().subtract(6, 'days').toISOString(),
-            SyncDate: moment().subtract(6, 'days').toISOString(),
-            Description: 'Transaction 6 Description',
-            Reference: 'Transaction 6 Reference',
-            SupplierBankReference: 'Transaction 6 Bank Reference',
-            Amount: 600,
-          },
-        ],
-      };
-      return statement;
-    });
+    return apiGetWalletStatement(
+      this.props.user,
+      startDate.toDate(),
+      endDate.toDate(),
+    );
   }
 
   handleSetStartDate(startDate: Moment | null) {
