@@ -225,6 +225,7 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             province
                             areaCode
                             depotPriceList
+                            gpayReference
                         }
                         brand{
                             id

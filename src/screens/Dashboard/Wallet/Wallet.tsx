@@ -16,6 +16,7 @@ import {
 import {_NumberWithSpaces} from 'constants/index';
 import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
 import {apiGetWalletStatement} from 'constants/Api';
+import NavigationService from 'services/NavigationService';
 
 type WalletProps = {
   user: ISupplierUserProfile;
@@ -43,7 +44,19 @@ class Wallet extends React.Component<WalletProps> {
     endDate: moment(),
   };
 
+  userCompanyDoesNotHaveWallet() {
+    const company = this.props.user.company;
+    return !(
+      company?.bankId &&
+      company.bankAccountNumber &&
+      company.bankAccountTypeId &&
+      company.bankBranchCode &&
+      company.gpayReference
+    );
+  }
+
   componentDidMount() {
+    if (this.userCompanyDoesNotHaveWallet()) return;
     const {startDate, endDate} = this.state;
     this.setState({isLoading: true}, () => {
       this.getStatement(startDate, endDate)
@@ -61,6 +74,7 @@ class Wallet extends React.Component<WalletProps> {
   }
 
   refreshWallet(startDate: Moment | null, endDate: Moment | null) {
+    if (this.userCompanyDoesNotHaveWallet()) return;
     this.setState({isRefreshing: true}, () => {
       this.getStatement(
         this.state.startDate || startDate,
@@ -115,6 +129,9 @@ class Wallet extends React.Component<WalletProps> {
       startDate,
       endDate,
     } = this.state;
+
+    if (this.userCompanyDoesNotHaveWallet())
+      return <WalletOnboarding hideTitle={this.props.hideTitle} />;
 
     return (
       <Box className="table-screen wallet-container">
@@ -223,6 +240,30 @@ class Wallet extends React.Component<WalletProps> {
       </Box>
     );
   }
+}
+
+function WalletOnboarding(props: {hideTitle?: boolean}) {
+  return (
+    <Box className="table-screen wallet-container">
+      {!props.hideTitle && (
+        <Typography variant="h5" className="page-title">
+          Wallet
+        </Typography>
+      )}
+      <Box className="onboarding-container">
+        <Typography variant="body2">
+          Update your company bank details to start using wallet
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => NavigationService.navigate(`/company`)}
+        >
+          Update
+        </Button>
+      </Box>
+    </Box>
+  );
 }
 
 const mapStateToProps = (state: any) => {

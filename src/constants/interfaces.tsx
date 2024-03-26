@@ -148,6 +148,7 @@ export interface ISupplierCompanyProfile {
   bankAccountTypeId?: string;
   bankAccountNumber?: string;
   bankBranchCode?: string;
+  gpayReference?: string;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
