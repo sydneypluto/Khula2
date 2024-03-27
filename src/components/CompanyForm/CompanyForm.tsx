@@ -466,7 +466,11 @@ export function CompanyForm(props: {
                         getOptionLabel={(bankId) => findBankName(bankId) || ''}
                         size="small"
                         value={value}
-                        disabled={props.readonly || props.isLoading}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankId
+                        }
                         onChange={(event, depot) => onChange(depot)}
                         renderInput={(params) => (
                           <TextField
@@ -505,7 +509,11 @@ export function CompanyForm(props: {
                         }
                         size="small"
                         value={value}
-                        disabled={props.readonly || props.isLoading}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankAccountTypeId
+                        }
                         onChange={(event, depot) => onChange(depot)}
                         renderInput={(params) => (
                           <TextField
@@ -545,7 +553,11 @@ export function CompanyForm(props: {
                         onChange={onChange}
                         error={!!error}
                         helperText={error ? error.message : null}
-                        disabled={props.readonly || props.isLoading}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankAccountNumber
+                        }
                       />
                     )}
                     rules={{
@@ -574,7 +586,11 @@ export function CompanyForm(props: {
                         onChange={onChange}
                         error={!!error}
                         helperText={error ? error.message : null}
-                        disabled={props.readonly || props.isLoading}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankBranchCode
+                        }
                       />
                     )}
                     rules={{
