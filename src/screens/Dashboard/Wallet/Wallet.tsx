@@ -15,7 +15,7 @@ import {
 } from '@material-ui/pickers';
 import {_NumberWithSpaces} from 'constants/index';
 import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
-import {apiGetWalletStatement} from 'constants/Api';
+import {apiCreateWallet, apiGetWalletStatement} from 'constants/Api';
 import NavigationService from 'services/NavigationService';
 
 type WalletProps = {
@@ -44,22 +44,29 @@ class Wallet extends React.Component<WalletProps> {
     endDate: moment(),
   };
 
-  userCompanyDoesNotHaveWallet() {
+  userCompanyDoesNotHaveBankInfo() {
     const company = this.props.user.company;
     return !(
       company?.bankId &&
       company.bankAccountNumber &&
       company.bankAccountTypeId &&
-      company.bankBranchCode &&
-      company.gpayEntityId
+      company.bankBranchCode
     );
   }
 
   componentDidMount() {
-    if (this.userCompanyDoesNotHaveWallet()) return;
+    if (this.userCompanyDoesNotHaveBankInfo()) return;
     const {startDate, endDate} = this.state;
     this.setState({isLoading: true}, () => {
-      this.getStatement(startDate, endDate)
+      Promise.resolve()
+        .then(async () => {
+          const hasWallet = this.props.user.company?.gpayEntityId;
+          if (!hasWallet) {
+            const createdWallet = await apiCreateWallet();
+            if (!createdWallet.success) throw new Error(createdWallet.message);
+          }
+        })
+        .then(() => this.getStatement(startDate, endDate))
         .then((statement) => {
           this.setState({statement, isLoading: false});
         })
@@ -74,7 +81,7 @@ class Wallet extends React.Component<WalletProps> {
   }
 
   refreshWallet(startDate: Moment | null, endDate: Moment | null) {
-    if (this.userCompanyDoesNotHaveWallet()) return;
+    if (this.userCompanyDoesNotHaveBankInfo()) return;
     this.setState({isRefreshing: true}, () => {
       this.getStatement(
         this.state.startDate || startDate,
@@ -130,7 +137,7 @@ class Wallet extends React.Component<WalletProps> {
       endDate,
     } = this.state;
 
-    if (this.userCompanyDoesNotHaveWallet())
+    if (this.userCompanyDoesNotHaveBankInfo())
       return <WalletOnboarding hideTitle={this.props.hideTitle} />;
 
     return (

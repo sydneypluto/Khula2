@@ -225,7 +225,11 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             province
                             areaCode
                             depotPriceList
-                            gpayReference
+                            gpayEntityId
+                            bankId
+                            bankAccountTypeId
+                            bankAccountNumber
+                            bankBranchCode
                         }
                         brand{
                             id
@@ -3172,6 +3176,30 @@ export async function apiGetWalletStatement(
           }`;
       graphqlRequestHandler(
         'getClientWalletAccountStatement',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateWallet(): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation{
+              createSupplierGpayWallet{
+                  success
+                  message
+              }
+          }`;
+      graphqlRequestHandler(
+        'createSupplierGpayWallet',
         query,
         variables,
         headers,
