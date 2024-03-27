@@ -225,6 +225,7 @@ class Wallet extends React.Component<WalletProps> {
             message="Wallet refreshed"
           />
           <WalletWithdrawDialog
+            user={this.props.user}
             open={showWithdrawDialog}
             onConfirm={() => {
               this.setState({
