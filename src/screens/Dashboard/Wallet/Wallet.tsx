@@ -226,6 +226,7 @@ class Wallet extends React.Component<WalletProps> {
           />
           <WalletWithdrawDialog
             user={this.props.user}
+            maxWithdrawalAmount={statement?.AvailableBalance || 0}
             open={showWithdrawDialog}
             onConfirm={() => {
               this.setState({

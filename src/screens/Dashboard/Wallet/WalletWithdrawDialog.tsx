@@ -16,6 +16,7 @@ import {Skeleton} from '@material-ui/lab';
 
 export function WalletWithdrawDialog(props: {
   user: ISupplierUserProfile;
+  maxWithdrawalAmount: number;
   open: boolean;
   onConfirm: () => any;
   onCancel: () => any;
@@ -81,6 +82,7 @@ export function WalletWithdrawDialog(props: {
           </Typography>
         )}
         <WalletWithdrawForm
+          maxWithdrawalAmount={props.maxWithdrawalAmount}
           isLoading={isLoading || isLoadingBankInfo}
           submitButtonTitle={'Withdraw'}
           onSubmit={handleSubmit}
@@ -97,6 +99,7 @@ export type WalletWithdrawFormSubmission = {
 };
 
 export function WalletWithdrawForm(props: {
+  maxWithdrawalAmount: number;
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (submission: WalletWithdrawFormSubmission) => any;
@@ -128,6 +131,7 @@ export function WalletWithdrawForm(props: {
                     className="input"
                     label="Amount (R)"
                     variant="outlined"
+                    type="number"
                     fullWidth
                     value={value}
                     onChange={onChange}
@@ -138,7 +142,13 @@ export function WalletWithdrawForm(props: {
                 )}
                 rules={{
                   required: 'Amount required',
-                  // todo validate max amount
+                  validate: (value) => {
+                    if (value <= 0 || isNaN(value))
+                      return 'Invalid withdrawal amount';
+                    if (value > props.maxWithdrawalAmount)
+                      return 'Withdrawal amount should be less that available balance';
+                    return true;
+                  },
                 }}
               />
             </Grid>
