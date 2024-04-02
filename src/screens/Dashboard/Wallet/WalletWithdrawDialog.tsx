@@ -11,7 +11,11 @@ import {
 import React, {useEffect, useState} from 'react';
 import {Controller, useForm} from 'react-hook-form';
 import {IGenericType, ISupplierUserProfile} from 'constants/interfaces';
-import {apiGetBankAccountTypes, apiGetBankTypes} from 'constants/Api';
+import {
+  apiGetBankAccountTypes,
+  apiGetBankTypes,
+  apiWalletWithdraw,
+} from 'constants/Api';
 import {Skeleton} from '@material-ui/lab';
 
 export function WalletWithdrawDialog(props: {
@@ -42,9 +46,13 @@ export function WalletWithdrawDialog(props: {
 
   const handleSubmit = (submission: WalletWithdrawFormSubmission) => {
     setIsLoading(true);
-    // todo withdraw api
-    new Promise((resolve) => setTimeout(resolve, 2000))
-      .then(props.onConfirm)
+    apiWalletWithdraw(submission.pin, submission.amount, submission.reference)
+      .then((response) => {
+        if (!response.success) {
+          alert(response.message);
+        }
+        if (response.success) props.onConfirm();
+      })
       .catch((err) => {
         console.log('Failed to withdraw from wallet', err);
         alert('Unable to withdraw at the moment. Please try again later');
@@ -95,7 +103,9 @@ export function WalletWithdrawDialog(props: {
 }
 
 export type WalletWithdrawFormSubmission = {
+  pin: string;
   amount: number;
+  reference: string;
 };
 
 export function WalletWithdrawForm(props: {
@@ -113,7 +123,9 @@ export function WalletWithdrawForm(props: {
 
   const onSubmit = (submission: Submission) => {
     props.onSubmit({
-      amount: submission.amount,
+      pin: submission.pin,
+      amount: parseFloat(submission.amount as any),
+      reference: submission.reference,
     });
   };
 
@@ -122,6 +134,29 @@ export function WalletWithdrawForm(props: {
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2} className="form-section">
+            <Grid item xs={12}>
+              <Controller
+                name="pin"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Pin"
+                    variant="outlined"
+                    type="password"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Pin required',
+                }}
+              />
+            </Grid>
             <Grid item xs={12}>
               <Controller
                 name="amount"
@@ -149,6 +184,28 @@ export function WalletWithdrawForm(props: {
                       return 'Withdrawal amount should be less that available balance';
                     return true;
                   },
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <Controller
+                name="reference"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Reference"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    onChange={onChange}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={props.isLoading}
+                  />
+                )}
+                rules={{
+                  required: 'Reference required',
                 }}
               />
             </Grid>
