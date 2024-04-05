@@ -15,8 +15,14 @@ import {
 } from '@material-ui/pickers';
 import {_NumberWithSpaces} from 'constants/index';
 import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
-import {apiCreateWallet, apiGetWalletStatement} from 'constants/Api';
+import {
+  apiCreateWallet,
+  apiGetWalletStatement,
+  apiUserHasWalletPinCode,
+} from 'constants/Api';
 import NavigationService from 'services/NavigationService';
+import {UpdateWalletPinCodeDialog} from 'screens/Dashboard/Wallet/UpdateWalletPinCodeDialog';
+import {Skeleton} from '@material-ui/lab';
 
 type WalletProps = {
   user: ISupplierUserProfile;
@@ -33,6 +39,9 @@ class Wallet extends React.Component<WalletProps> {
     statement?: IWalletStatement;
     startDate: Moment;
     endDate: Moment;
+    hasPinCode?: boolean;
+    showUpdatePinCodeDialog: boolean;
+    showUpdatePinCodeSuccessSnackbar: boolean;
   } = {
     isLoading: true,
     isRefreshing: false,
@@ -42,6 +51,9 @@ class Wallet extends React.Component<WalletProps> {
     statement: undefined,
     startDate: moment().subtract(30, 'days'),
     endDate: moment(),
+    hasPinCode: undefined,
+    showUpdatePinCodeDialog: false,
+    showUpdatePinCodeSuccessSnackbar: false,
   };
 
   userCompanyDoesNotHaveBankInfo() {
@@ -69,6 +81,12 @@ class Wallet extends React.Component<WalletProps> {
         .then(() => this.getStatement(startDate, endDate))
         .then((statement) => {
           this.setState({statement, isLoading: false});
+        })
+        .then(async () => {
+          const hasPinCode = await apiUserHasWalletPinCode(
+            this.props.user.userId,
+          );
+          this.setState({hasPinCode: hasPinCode});
         })
         .catch((err) => {
           alert(
@@ -135,6 +153,9 @@ class Wallet extends React.Component<WalletProps> {
       showWithdrawSuccessSnackbar,
       startDate,
       endDate,
+      hasPinCode,
+      showUpdatePinCodeDialog,
+      showUpdatePinCodeSuccessSnackbar,
     } = this.state;
 
     if (this.userCompanyDoesNotHaveBankInfo())
@@ -191,9 +212,24 @@ class Wallet extends React.Component<WalletProps> {
             />
             <Box flex={1} />
 
+            {hasPinCode === undefined && (
+              <Skeleton width={80} height={40} variant="rect" />
+            )}
+            {hasPinCode !== undefined && (
+              <Button
+                variant="outlined"
+                onClick={() => {
+                  this.setState({showUpdatePinCodeDialog: true});
+                }}
+                size="small"
+                color={'default'}
+              >
+                {hasPinCode ? 'Update' : 'Set'} Pin
+              </Button>
+            )}
+
             <Button
               variant="outlined"
-              // startIcon={<AddIcon />}
               onClick={() => {
                 this.setState({showWithdrawDialog: true});
               }}
@@ -244,6 +280,28 @@ class Wallet extends React.Component<WalletProps> {
             onClose={() => this.setState({showWithdrawSuccessSnackbar: false})}
             autoHideDuration={3000}
             message="Withdrawal succesful"
+          />
+          <UpdateWalletPinCodeDialog
+            user={this.props.user}
+            open={showUpdatePinCodeDialog}
+            onConfirm={() => {
+              this.setState({
+                showUpdatePinCodeDialog: false,
+                showUpdatePinCodeSuccessSnackbar: true,
+              });
+            }}
+            onCancel={() => {
+              this.setState({showUpdatePinCodeDialog: false});
+            }}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showUpdatePinCodeSuccessSnackbar}
+            onClose={() =>
+              this.setState({showUpdatePinCodeSuccessSnackbar: false})
+            }
+            autoHideDuration={3000}
+            message="Pin code updated"
           />
         </div>
       </Box>

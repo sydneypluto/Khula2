@@ -609,6 +609,7 @@ export interface IUser {
   image: string;
   company?: ISupplierCompanyProfile;
   farmer: IFarmer;
+  hasPin: boolean;
 }
 
 export interface ISupportCustomer {

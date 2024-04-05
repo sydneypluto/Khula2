@@ -3232,3 +3232,66 @@ export async function apiWalletWithdraw(
     });
   });
 }
+
+export async function apiUserHasWalletPinCode(
+  userId: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID){
+            user(userId: $userId){
+              id
+              hasPin
+            }
+          }`;
+      graphqlRequestHandler('user', query, variables, headers)
+        .then((user: IUser) => resolve(user.hasPin))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiConfirmUserPassword(
+  password: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {password};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($password: String!){
+            assertUserPassword(password: $password){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('assertUserPassword', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateWalletPin(
+  pinCode: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input: {pinCode}};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: userInput){
+            updateUserAttribute(input: $input){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('updateUserAttribute', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
