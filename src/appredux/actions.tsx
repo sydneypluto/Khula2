@@ -20,6 +20,9 @@ import {
   ADD_QUOTE,
   ADD_INVOICE,
   ADD_DEPOT,
+  SET_PURCHASE_ORDERS,
+  UPDATE_PURCHASE_ORDER,
+  ADD_PURCHASE_ORDER,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -32,6 +35,7 @@ import {
   IFarmInputQuote,
   IFarmInputInvoice,
   INotification,
+  IFarmInputPurchaseOrder,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -43,6 +47,7 @@ export function reduxClearAll() {
   reduxSetDepots([]);
   reduxSetQuotes([]);
   reduxSetInvoices([]);
+  reduxSetPurchaseOrders([]);
   reduxSetNotifications([]);
 }
 
@@ -195,6 +200,31 @@ export function reduxAddInvoice(invoice: IFarmInputInvoice) {
   return STORE.dispatch({
     type: ADD_INVOICE,
     payload: invoice,
+  });
+}
+
+export function reduxSetPurchaseOrders(
+  purchaseOrders: IFarmInputPurchaseOrder[],
+) {
+  return STORE.dispatch({
+    type: SET_PURCHASE_ORDERS,
+    payload: purchaseOrders,
+  });
+}
+
+export function reduxUpdatePurchaseOrders(
+  purchaseOrder: IFarmInputPurchaseOrder,
+) {
+  return STORE.dispatch({
+    type: UPDATE_PURCHASE_ORDER,
+    payload: purchaseOrder,
+  });
+}
+
+export function reduxAddPurchaseOrder(purchaseOrder: IFarmInputPurchaseOrder) {
+  return STORE.dispatch({
+    type: ADD_PURCHASE_ORDER,
+    payload: purchaseOrder,
   });
 }
 

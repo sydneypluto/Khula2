@@ -1,10 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {
-  IFarmInputInvoice,
+  IFarmInputPurchaseOrder,
   IRouteScreenProps,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {apiGetDepotOrders} from 'constants/Api';
+import {apiGetPurchaseOrders} from 'constants/Api';
 import {
   Box,
   Button,
@@ -13,28 +13,21 @@ import {
   Typography,
 } from '@material-ui/core';
 import {connect} from 'react-redux';
-import {Route, useLocation} from 'react-router-dom';
+import {Route} from 'react-router-dom';
 import NavigationService from 'services/NavigationService';
-import {
-  ActiveFilterState,
-  KhulaSupplierTable,
-  Row,
-} from 'components/Table/KhulaSupplierTable';
-import {
-  getDefaultPaidFilter,
-  orderTableFilters,
-  orderTableHeaders,
-  orderTableRows,
-} from 'screens/Dashboard/Orders/OrderTableSetup';
-import {InvoiceState} from 'appredux/reducers/reducer-invoices';
+import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import moment from 'moment';
-import {reduxSetInvoices} from 'appredux/actions';
-import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {reduxSetPurchaseOrders} from 'appredux/actions';
+import {PurchaseOrderState} from 'appredux/reducers/reducer-purchase-orders';
+import {
+  purchaseOrderTableFilters,
+  purchaseOrderTableHeaders,
+  purchaseOrderTableRows,
+} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderTableSetup';
 
 type PurchaseOrderProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
-  invoiceState: InvoiceState;
+  purchaseOrderState: PurchaseOrderState;
 };
 
 class PurchaseOrders extends React.Component<PurchaseOrderProps> {
@@ -51,34 +44,34 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
   };
 
   componentDidMount() {
-    const {invoiceState} = this.props;
-    const noInvoices = !invoiceState.invoices?.length;
+    const {purchaseOrderState} = this.props;
+    const noInvoices = !purchaseOrderState.purchaseOrders?.length;
     this.setState({isLoading: noInvoices}, () => {
-      this.loadOrders();
+      this.loadPurchaseOrders();
     });
   }
 
-  loadOrders() {
-    const {invoiceState} = this.props;
-    const {lastUpdate, invoices} = invoiceState;
+  loadPurchaseOrders() {
+    const {purchaseOrderState} = this.props;
+    const {lastUpdate, purchaseOrders} = purchaseOrderState;
 
     const invoicesAreExpired = moment(lastUpdate).isBefore(
       moment().subtract(30, 'minutes'),
     );
-    const noInvoices = !invoices?.length;
+    const noInvoices = !purchaseOrders?.length;
 
-    if (invoicesAreExpired || noInvoices) this.refreshOrders();
+    if (invoicesAreExpired || noInvoices) this.refreshPurchaseOrders();
   }
 
-  refreshOrders() {
+  refreshPurchaseOrders() {
     this.setState({isRefreshing: true}, () => {
-      apiGetDepotOrders(this.state.fetchSize)
-        .then((invoices: IFarmInputInvoice[]) => {
-          reduxSetInvoices(invoices);
+      apiGetPurchaseOrders(this.state.fetchSize)
+        .then((purchaseOrders: IFarmInputPurchaseOrder[]) => {
+          reduxSetPurchaseOrders(purchaseOrders);
           this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
-          alert('Failed to load orders. Please try again later');
+          alert('Failed to load purchase orders. Please try again later');
           console.error(err);
         })
         .finally(() => this.setState({isLoading: false, isRefreshing: false}));
@@ -87,28 +80,19 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
 
   handleFetchSizeUpdate(size?: number) {
     this.setState({fetchSize: size}, () => {
-      this.refreshOrders();
+      this.refreshPurchaseOrders();
     });
   }
 
   render() {
-    const {invoiceState} = this.props;
-    const {lastUpdate, invoices} = invoiceState;
+    const {purchaseOrderState} = this.props;
+    const {lastUpdate, purchaseOrders} = purchaseOrderState;
     const {
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
       fetchSize,
     } = this.state;
-
-    const isAdmin = this.props.user.isAdmin;
-    const permissionsService = new PermissionsService(this.props.user);
-    const canWriteOrders = permissionsService.hasPermission(
-      SupplierUserPermissions.ORDER_WRITE,
-    );
-    const canManageOrderPayments = permissionsService.hasPermission(
-      SupplierUserPermissions.ORDER_MANAGE_PAYMENTS,
-    );
 
     return (
       <>
@@ -136,14 +120,11 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
                     ))}
                   </ButtonGroup>
                 </Box>
-                <OrdersTable
-                  isAdmin={isAdmin}
-                  canWriteOrders={canWriteOrders}
-                  canManageOrderPayments={canManageOrderPayments}
-                  invoices={invoices}
+                <PurchaseOrdersTable
+                  purchaseOrders={purchaseOrders}
                   isLoading={isLoading}
                   isRefreshing={isRefreshing}
-                  onRefresh={() => this.refreshOrders()}
+                  onRefresh={() => this.refreshPurchaseOrders()}
                 />
                 <Box mt={1}>
                   <Typography variant={'caption'}>
@@ -155,7 +136,7 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
                   open={showRefreshedSnackbar}
                   onClose={() => this.setState({showRefreshedSnackbar: false})}
                   autoHideDuration={3000}
-                  message="Orders refreshed"
+                  message="Purchase orders refreshed"
                 />
               </div>
             )}
@@ -166,69 +147,32 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
   }
 }
 
-function useQuery() {
-  return new URLSearchParams(useLocation().search);
-}
-
-function OrdersTable(props: {
-  isAdmin: boolean;
-  canWriteOrders: boolean;
-  canManageOrderPayments: boolean;
-  invoices: IFarmInputInvoice[];
+function PurchaseOrdersTable(props: {
+  purchaseOrders: IFarmInputPurchaseOrder[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
 }) {
-  const {
-    invoices,
-    isAdmin,
-    canWriteOrders,
-    canManageOrderPayments,
-    isLoading,
-    isRefreshing,
-    onRefresh,
-  } = props;
+  const {purchaseOrders, isLoading, isRefreshing, onRefresh} = props;
 
-  const query = useQuery();
-  const [defaultActiveFilters, setDefaultActiveFilters] = useState<
-    ActiveFilterState[]
-  >([]);
-
-  useEffect(() => {
-    const activeFilters = [];
-    const paidString = query.get('paid');
-
-    if (paidString) {
-      activeFilters.push(getDefaultPaidFilter(paidString === '1'));
-    }
-
-    setDefaultActiveFilters(activeFilters);
-  }, [query?.get('paid')]);
-
-  const mapRowToInvoice = (row: Row) =>
+  const mapRowToPurchaseOrder = (row: Row) =>
     // @ts-ignore
-    invoices.find((invoice) => invoice.id == row.id);
+    purchaseOrders.find((invoice) => invoice.id == row.id);
 
   return (
     <KhulaSupplierTable
-      headers={orderTableHeaders(isAdmin)}
-      rows={orderTableRows(
-        canWriteOrders,
-        canManageOrderPayments,
-        invoices,
-        (invoice) => {
-          NavigationService.navigate(`/orders/${invoice.id}`);
-        },
-      )}
-      filtersGroups={orderTableFilters}
-      defaultActiveFilters={defaultActiveFilters}
+      headers={purchaseOrderTableHeaders()}
+      rows={purchaseOrderTableRows(purchaseOrders, (purchaseOrder) => {
+        NavigationService.navigate(`/purchase-orders/${purchaseOrder.id}`);
+      })}
+      filtersGroups={purchaseOrderTableFilters}
       isLoading={isLoading}
       isRefreshing={isRefreshing}
       onRefresh={onRefresh}
       onRowSelect={(row) => {
-        const invoice = mapRowToInvoice(row);
-        if (!invoice) return;
-        NavigationService.navigate(`/orders/${invoice.id}`);
+        const purchaseOrder = mapRowToPurchaseOrder(row);
+        if (!purchaseOrder) return;
+        NavigationService.navigate(`/purchase-orders/${purchaseOrder.id}`);
       }}
     />
   );
@@ -237,7 +181,7 @@ function OrdersTable(props: {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
-    invoiceState: state.invoices,
+    purchaseOrderState: state.purchaseOrders,
   };
 };
 export default connect(mapStateToProps)(PurchaseOrders);

@@ -57,8 +57,9 @@ import {
   FarmerAddressInput,
   IBug,
   ISupplierAnalytics,
+  IFarmInputPurchaseOrder,
 } from 'constants/interfaces';
-import {reduxSetUser} from 'appredux/actions';
+import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
 
 export const graphqlRequestHandler = (
@@ -90,6 +91,7 @@ export const graphqlRequestHandler = (
             if (tokenErrorMessages.includes(item.message.toLocaleLowerCase())) {
               shouldReject = true;
               lshREMOVEAUTH();
+              reduxClearAll();
               NavigationService.navigate('/token-expired');
             }
           });
@@ -3090,6 +3092,100 @@ export async function apiUpdateFarmerAddress(
       graphqlRequestHandler('farmerUpdateAddress', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetPurchaseOrders(
+  limit?: number,
+): Promise<IFarmInputPurchaseOrder[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {limit};
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($limit: Int){
+                    farmInputPurchaseOrders(limit: $limit){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrders',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrders: IFarmInputPurchaseOrder[]) => {
+          resolve(purchaseOrders);
+        })
+        .catch((error) => {
+          reject(error);
+        });
     });
   });
 }

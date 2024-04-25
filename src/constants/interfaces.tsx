@@ -114,6 +114,7 @@ export interface IDepot {
   address5: string;
   latitude: string;
   longitude: string;
+  mainSupplier: IMainSupplier;
 }
 export interface ISupplierUserInput {
   id?: string;
@@ -756,4 +757,12 @@ export interface FarmerAddressInput {
 export interface IBug {
   id: string;
   name: string;
+}
+
+export interface IFarmInputPurchaseOrder {
+  id: number;
+  createdDate: string;
+  updatedDate: string;
+  invoice: IFarmInputInvoice;
+  documentUrl?: string;
 }
