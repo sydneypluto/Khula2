@@ -2,8 +2,18 @@ import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputPurchaseOrder} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
-import React from 'react';
-import {Box, IconButton, Tooltip} from '@material-ui/core';
+import React, {useState} from 'react';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Select,
+  Tooltip,
+} from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 
 export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
@@ -52,10 +62,12 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
     isRightAligned: false,
   },
   {
-    field: 'formattedStatus',
+    field: 'purchaseOrderStatusSelect',
     title: 'Status',
-    isSortable: true,
-    isSearchable: true,
+    // isSortable: true,
+    // sortField: 'currOrderStatusDescription',
+    // isSearchable: true,
+    // searchField: 'currOrderStatusDescription',
     isRightAligned: false,
   },
   {
@@ -76,13 +88,16 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   },
 ];
 
+const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
+  `KHULA-${order.id}`;
+
 export const purchaseOrderTableRows = (
   orders: IFarmInputPurchaseOrder[],
   onSelect: (order: IFarmInputPurchaseOrder) => any,
 ): Row[] =>
   orders.map((order) => ({
     ...order,
-    formattedId: `KHULA-${order.id}`,
+    formattedId: formattedPurchaseOrderId(order),
     days: moment().diff(new Date(parseInt(order.createdDate)), 'days'),
     formattedDate: moment(new Date(parseInt(order.createdDate))).format(
       'YYYY-MM-DD',
@@ -91,6 +106,9 @@ export const purchaseOrderTableRows = (
     depotName: order.invoice.depot?.name || '',
     farmerFullName:
       order.invoice.farmer.name + ' ' + order.invoice.farmer.surname,
+    purchaseOrderStatusSelect: (
+      <PurchaseOrderStatusSelect purchaseOrder={order} />
+    ),
     formattedTotal: 'R ' + _NumberWithSpaces(order.invoice.total), // todo should be vat excl
     actions: <PurchaseOrderRowIcons onSelect={() => onSelect(order)} />,
   }));
@@ -112,3 +130,72 @@ function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
     </Box>
   );
 }
+
+const purchaseOrderStatuses = [
+  'Unconfirmed',
+  'Stock Confirmed',
+  'No Stock',
+  'Stock Updates Requested ',
+  'PO Created',
+  'Courier / Collection Arranged',
+  'Delivered',
+  'Invoiced',
+];
+
+const PurchaseOrderStatusSelect = (props: {
+  purchaseOrder: IFarmInputPurchaseOrder;
+}) => {
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const [statusIndex, setStatusIndex] = useState(0); // todo set purchase order state
+
+  const handleChange = (event: {target: {value: any}}) => {
+    setStatusIndex(parseInt(event.target.value));
+    setIsConfirmationOpen(true);
+  };
+
+  const handleAccept = async () => {
+    // todo handle status change
+    setIsConfirmationOpen(false);
+  };
+
+  const handleCancel = () => {
+    setIsConfirmationOpen(false);
+  };
+
+  return (
+    <div>
+      <Select native value={statusIndex} onChange={handleChange}>
+        {purchaseOrderStatuses.map((status, index: number) => (
+          <option key={index} value={index}>
+            {status}
+          </option>
+        ))}
+      </Select>
+      <Dialog
+        className="order-confirmation-dialog"
+        disableEscapeKeyDown
+        open={isConfirmationOpen}
+        onClose={handleCancel}
+      >
+        <DialogTitle>
+          Update Order Status: {formattedPurchaseOrderId(props.purchaseOrder)}
+        </DialogTitle>
+        <DialogContent className="body">
+          Are you sure you want to update the purchase order status?
+        </DialogContent>
+        <DialogActions>
+          <Button className="cancel-button" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button
+            className="accept-button"
+            onClick={handleAccept}
+            color={'primary'}
+          >
+            Update
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+};
