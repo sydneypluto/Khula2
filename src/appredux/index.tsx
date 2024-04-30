@@ -15,6 +15,7 @@ const persistConfig = {
     'quotes',
     'invoices',
     'purchaseOrders',
+    'purchaseOrderStatuses',
   ],
   transforms: [
     createCompressor(),

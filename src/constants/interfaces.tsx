@@ -765,4 +765,12 @@ export interface IFarmInputPurchaseOrder {
   updatedDate: string;
   invoice: IFarmInputInvoice;
   documentUrl?: string;
+  statusUpdates: IFarmInputPurchaseOrderStatusUpdate[];
+}
+
+export interface IFarmInputPurchaseOrderStatusUpdate {
+  id: number;
+  date: string;
+  user: IUser;
+  status: IGenericType;
 }

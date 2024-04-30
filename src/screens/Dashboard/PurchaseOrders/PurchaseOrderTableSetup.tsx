@@ -1,8 +1,8 @@
 import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
-import {IFarmInputPurchaseOrder} from 'constants/interfaces';
+import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   Box,
   Button,
@@ -15,6 +15,8 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import {apiUpdatePurchaseOrderStatus} from 'constants/Api';
+import {reduxUpdatePurchaseOrder} from 'appredux/actions';
 
 export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   {
@@ -93,6 +95,7 @@ const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
 
 export const purchaseOrderTableRows = (
   orders: IFarmInputPurchaseOrder[],
+  statuses: IGenericType[],
   onSelect: (order: IFarmInputPurchaseOrder) => any,
 ): Row[] =>
   orders.map((order) => ({
@@ -107,7 +110,10 @@ export const purchaseOrderTableRows = (
     farmerFullName:
       order.invoice.farmer.name + ' ' + order.invoice.farmer.surname,
     purchaseOrderStatusSelect: (
-      <PurchaseOrderStatusSelect purchaseOrder={order} />
+      <PurchaseOrderStatusSelect
+        purchaseOrder={order}
+        purchaseOrderStatuses={statuses}
+      />
     ),
     formattedTotal: 'R ' + _NumberWithSpaces(order.invoice.total), // todo should be vat excl
     actions: <PurchaseOrderRowIcons onSelect={() => onSelect(order)} />,
@@ -131,31 +137,40 @@ function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
   );
 }
 
-const purchaseOrderStatuses = [
-  'Unconfirmed',
-  'Stock Confirmed',
-  'No Stock',
-  'Stock Updates Requested ',
-  'PO Created',
-  'Courier / Collection Arranged',
-  'Delivered',
-  'Invoiced',
-];
-
 const PurchaseOrderStatusSelect = (props: {
   purchaseOrder: IFarmInputPurchaseOrder;
+  purchaseOrderStatuses: IGenericType[];
 }) => {
+  const currStatus = useMemo(() => {
+    const statusUpdates = props.purchaseOrder.statusUpdates.sort(
+      (a, b) => parseInt(a.date) - parseInt(b.date),
+    );
+    if (statusUpdates.length === 0)
+      return props.purchaseOrderStatuses.sort(
+        (a, b) => parseInt(a.id) - parseInt(b.id),
+      )[0];
+    return statusUpdates[statusUpdates.length - 1].status;
+  }, [props.purchaseOrder]);
+
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
-  const [statusIndex, setStatusIndex] = useState(0); // todo set purchase order state
+  const [statusId, setStatusId] = useState<number>(currStatus?.id);
 
   const handleChange = (event: {target: {value: any}}) => {
-    setStatusIndex(parseInt(event.target.value));
+    setStatusId(parseInt(event.target.value));
     setIsConfirmationOpen(true);
   };
 
   const handleAccept = async () => {
-    // todo handle status change
-    setIsConfirmationOpen(false);
+    apiUpdatePurchaseOrderStatus(props.purchaseOrder.id, statusId)
+      .then((updatedPurchaseOrder) =>
+        reduxUpdatePurchaseOrder(updatedPurchaseOrder),
+      )
+      .catch((error) => {
+        alert('Error updating order status');
+        console.error('Error updating order status: ', error);
+        setStatusId(currStatus.id);
+      })
+      .finally(() => setIsConfirmationOpen(false));
   };
 
   const handleCancel = () => {
@@ -164,10 +179,10 @@ const PurchaseOrderStatusSelect = (props: {
 
   return (
     <div>
-      <Select native value={statusIndex} onChange={handleChange}>
-        {purchaseOrderStatuses.map((status, index: number) => (
-          <option key={index} value={index}>
-            {status}
+      <Select native value={statusId} onChange={handleChange}>
+        {props.purchaseOrderStatuses.map((status) => (
+          <option key={status.id} value={status.id}>
+            {status.name}
           </option>
         ))}
       </Select>

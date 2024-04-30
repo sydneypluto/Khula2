@@ -58,6 +58,7 @@ import {
   IBug,
   ISupplierAnalytics,
   IFarmInputPurchaseOrder,
+  IGenericType,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -3112,6 +3113,18 @@ export async function apiGetPurchaseOrders(
                         createdDate
                         updatedDate
                         documentUrl
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
                         invoice{
                             id
                             invoiceNumber
@@ -3186,6 +3199,240 @@ export async function apiGetPurchaseOrders(
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export async function apiGetPurchaseOrder(
+  id: number,
+): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($id: ID!){
+                    farmInputPurchaseOrder(id: $id){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler('farmInputPurchaseOrder', query, variables, headers)
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUpdatePurchaseOrderStatus(
+  id: number,
+  statusId: number,
+): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id, statusId};
+    return new Promise((resolve, reject) => {
+      const query = `
+                mutation variables($id: ID!, $statusId: ID!){
+                    farmInputPurchaseOrderUpdateStatus(id: $id, statusId: $statusId){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderUpdateStatus',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetPurchaseOrderStatuses(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputPurchaseOrderStatuses{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderStatuses',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrderStatuses: IGenericType[]) =>
+          resolve(purchaseOrderStatuses),
+        )
+        .catch((error) => reject(error));
     });
   });
 }
