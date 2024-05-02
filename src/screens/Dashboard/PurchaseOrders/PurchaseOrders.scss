@@ -7,6 +7,27 @@
 
 }
 
+.purchase-order-status-select{
+  .MuiChip-root{
+    width: 100%;
+  }
+  .default{
+    background-color: #e5e7eb;
+  }
+  .success{
+    background-color: #dcfce7;
+    color: #14532d;
+  }
+  .warning{
+    background-color: #ffedd5;
+    color: #7c2d12;
+  }
+  .error{
+    background-color: #fee2e2;
+    color: #7f1d1d;
+  }
+}
+
 .order-detail-container{
   height: 100%;
   display: flex;

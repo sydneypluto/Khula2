@@ -6,11 +6,13 @@ import React, {useMemo, useState} from 'react';
 import {
   Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
+  MenuItem,
   Select,
   Tooltip,
 } from '@material-ui/core';
@@ -177,13 +179,56 @@ const PurchaseOrderStatusSelect = (props: {
     setIsConfirmationOpen(false);
   };
 
+  const findStatusName = (id: number) => {
+    return (
+      props.purchaseOrderStatuses.find((status) => status.id === id)?.name || ''
+    );
+  };
+
+  const getStatusIndicator = ():
+    | 'default'
+    | 'warning'
+    | 'error'
+    | 'success' => {
+    const days = moment().diff(
+      new Date(parseInt(props.purchaseOrder.createdDate)),
+      'days',
+    );
+    const unconfirmed = '1';
+    const noStock = '3';
+    const courierArranged = '6';
+    const invoiced = '8';
+
+    if (currStatus.id === invoiced) return 'success';
+    if (days > 7) return 'error';
+    if (
+      (days > 1 && currStatus.id === unconfirmed) ||
+      currStatus.id === noStock ||
+      (days > 3 && currStatus.id < courierArranged)
+    ) {
+      return 'warning';
+    }
+    return 'default';
+  };
+
   return (
     <div>
-      <Select native value={statusId} onChange={handleChange}>
+      <Select
+        className={'purchase-order-status-select'}
+        value={statusId}
+        onChange={handleChange}
+        renderValue={(statusId) => (
+          <Chip
+            label={findStatusName(statusId as number)}
+            size="small"
+            className={getStatusIndicator()}
+          />
+        )}
+      >
         {props.purchaseOrderStatuses.map((status) => (
-          <option key={status.id} value={status.id}>
+          <MenuItem key={status.id} value={status.id}>
             {status.name}
-          </option>
+          </MenuItem>
         ))}
       </Select>
       <Dialog
