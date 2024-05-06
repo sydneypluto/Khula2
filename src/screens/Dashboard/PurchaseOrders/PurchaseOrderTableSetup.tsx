@@ -92,7 +92,7 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   },
 ];
 
-const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
+export const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
   `KHULA-${order.id}`;
 
 export const purchaseOrderTableRows = (
