@@ -1,4 +1,8 @@
-import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
@@ -67,11 +71,11 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   },
   {
     field: 'purchaseOrderStatusSelect',
-    title: 'Status',
-    // isSortable: true,
-    // sortField: 'currOrderStatusDescription',
-    // isSearchable: true,
-    // searchField: 'currOrderStatusDescription',
+    title: 'Progress',
+    isSortable: true,
+    sortField: 'currStatusName',
+    isSearchable: true,
+    searchField: 'currStatusName',
     isRightAligned: false,
   },
   {
@@ -117,11 +121,42 @@ export const purchaseOrderTableRows = (
         purchaseOrderStatuses={statuses}
       />
     ),
+    currStatusName: getCurrentPurchaseOrderStatus(order, statuses),
+    statusIndicator: getPurchaseOrderStatusIndicator(
+      order,
+      getCurrentPurchaseOrderStatus(order, statuses),
+    ),
     formattedTotal: 'R ' + _NumberWithSpaces(order.invoice.total), // todo should be vat excl
     actions: <PurchaseOrderRowIcons onSelect={() => onSelect(order)} />,
   }));
 
-export const purchaseOrderTableFilters = [];
+const statusFilterGroup: FilterGroup = {
+  name: 'Status',
+  filters: [
+    {
+      field: 'statusIndicator',
+      value: 'default',
+      title: 'Default',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'warning',
+      title: 'Warning',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'error',
+      title: 'Failure',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'success',
+      title: 'Success',
+    },
+  ],
+};
+
+export const purchaseOrderTableFilters = [statusFilterGroup];
 
 function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
   return (
@@ -144,14 +179,10 @@ const PurchaseOrderStatusSelect = (props: {
   purchaseOrderStatuses: IGenericType[];
 }) => {
   const currStatus = useMemo(() => {
-    const statusUpdates = props.purchaseOrder.statusUpdates.sort(
-      (a, b) => parseInt(a.date) - parseInt(b.date),
+    return getCurrentPurchaseOrderStatus(
+      props.purchaseOrder,
+      props.purchaseOrderStatuses,
     );
-    if (statusUpdates.length === 0)
-      return props.purchaseOrderStatuses.sort(
-        (a, b) => parseInt(a.id) - parseInt(b.id),
-      )[0];
-    return statusUpdates[statusUpdates.length - 1].status;
   }, [props.purchaseOrder]);
 
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
@@ -179,36 +210,8 @@ const PurchaseOrderStatusSelect = (props: {
     setIsConfirmationOpen(false);
   };
 
-  const findStatusName = (id: number) => {
-    return (
-      props.purchaseOrderStatuses.find((status) => status.id === id)?.name || ''
-    );
-  };
-
-  const getStatusIndicator = ():
-    | 'default'
-    | 'warning'
-    | 'error'
-    | 'success' => {
-    const days = moment().diff(
-      new Date(parseInt(props.purchaseOrder.createdDate)),
-      'days',
-    );
-    const unconfirmed = '1';
-    const noStock = '3';
-    const courierArranged = '6';
-    const invoiced = '8';
-
-    if (currStatus.id === invoiced) return 'success';
-    if (days > 7) return 'error';
-    if (
-      (days > 1 && currStatus.id === unconfirmed) ||
-      currStatus.id === noStock ||
-      (days > 3 && currStatus.id < courierArranged)
-    ) {
-      return 'warning';
-    }
-    return 'default';
+  const findStatus = (id: number) => {
+    return props.purchaseOrderStatuses.find((status) => status.id == id);
   };
 
   return (
@@ -219,9 +222,12 @@ const PurchaseOrderStatusSelect = (props: {
         onChange={handleChange}
         renderValue={(statusId) => (
           <Chip
-            label={findStatusName(statusId as number)}
+            label={findStatus(statusId as number)?.name || ''}
             size="small"
-            className={getStatusIndicator()}
+            className={getPurchaseOrderStatusIndicator(
+              props.purchaseOrder,
+              findStatus(statusId as number)!,
+            )}
           />
         )}
       >
@@ -258,4 +264,43 @@ const PurchaseOrderStatusSelect = (props: {
       </Dialog>
     </div>
   );
+};
+
+const getPurchaseOrderStatusIndicator = (
+  purchaseOrder: IFarmInputPurchaseOrder,
+  currStatus: IGenericType,
+): 'default' | 'warning' | 'error' | 'success' => {
+  const days = moment().diff(
+    new Date(parseInt(purchaseOrder.createdDate)),
+    'days',
+  );
+  const unconfirmed = '1';
+  const noStock = '3';
+  const courierArranged = '6';
+  const invoiced = '8';
+
+  if (currStatus.id === invoiced) return 'success';
+  if (days > 7) return 'error';
+  if (
+    (days > 1 && currStatus.id === unconfirmed) ||
+    currStatus.id === noStock ||
+    (days > 3 && currStatus.id < courierArranged)
+  ) {
+    return 'warning';
+  }
+  return 'default';
+};
+
+const getCurrentPurchaseOrderStatus = (
+  purchaseOrder: IFarmInputPurchaseOrder,
+  purchaseOrderStatuses: IGenericType[],
+) => {
+  const statusUpdates = purchaseOrder.statusUpdates.sort(
+    (a, b) => parseInt(a.date) - parseInt(b.date),
+  );
+  if (statusUpdates.length === 0)
+    return purchaseOrderStatuses.sort(
+      (a, b) => parseInt(a.id) - parseInt(b.id),
+    )[0];
+  return statusUpdates[statusUpdates.length - 1].status;
 };
