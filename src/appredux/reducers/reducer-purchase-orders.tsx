@@ -1,4 +1,8 @@
-import {ADD_INVOICE, SET_PURCHASE_ORDERS, UPDATE_INVOICE} from '../actionTypes';
+import {
+  ADD_PURCHASE_ORDER,
+  SET_PURCHASE_ORDERS,
+  UPDATE_PURCHASE_ORDER,
+} from '../actionTypes';
 import {IFarmInputPurchaseOrder} from 'constants/interfaces';
 
 export type PurchaseOrderState = {
@@ -23,7 +27,7 @@ export default function (
       return stateUpdate;
     }
 
-    case UPDATE_INVOICE: {
+    case UPDATE_PURCHASE_ORDER: {
       const purchaseOrderUpdate: IFarmInputPurchaseOrder = action.payload;
       if (!purchaseOrderUpdate) return state;
 
@@ -38,7 +42,7 @@ export default function (
       return stateUpdate;
     }
 
-    case ADD_INVOICE: {
+    case ADD_PURCHASE_ORDER: {
       const purchaseOrder: IFarmInputPurchaseOrder = action.payload;
       if (!purchaseOrder) return state;
       const stateUpdate: PurchaseOrderState = {

@@ -3203,18 +3203,19 @@ export async function apiGetPurchaseOrders(
   });
 }
 
-export async function apiGetPurchaseOrder(
-  id: number,
-): Promise<IFarmInputPurchaseOrder> {
+export async function apiGetPurchaseOrder(input: {
+  id?: number;
+  invoiceId?: number;
+}): Promise<IFarmInputPurchaseOrder> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {id};
+    const variables = input;
     return new Promise((resolve, reject) => {
       const query = `
-                query variables($id: ID!){
-                    farmInputPurchaseOrder(id: $id){
+                query variables($id: ID, $invoiceId: ID){
+                    farmInputPurchaseOrder(id: $id, invoiceId: $invoiceId){
                         id
                         createdDate
                         updatedDate
@@ -3397,6 +3398,112 @@ export async function apiUpdatePurchaseOrderStatus(
                 }`;
       graphqlRequestHandler(
         'farmInputPurchaseOrderUpdateStatus',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiCreatePurchaseOrder(
+  invoiceId: number,
+): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {input: {invoiceId}};
+    return new Promise((resolve, reject) => {
+      const query = `
+                mutation variables($input: FarmInputPurchaseOrderInput!){
+                    farmInputPurchaseOrderSave(input: $input){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSave',
         query,
         variables,
         headers,

@@ -49,7 +49,7 @@ export function PurchaseOrderDetail(props: {
 
   const loadPurchaseOrder = useCallback((purchaseOrderId: number) => {
     setIsLoadingPurchaseOrder(true);
-    apiGetPurchaseOrder(purchaseOrderId)
+    apiGetPurchaseOrder({id: purchaseOrderId})
       .then(setPurchaseOrder)
       .catch((error) => {
         alert('Error loading purchase order. Please try again later');
