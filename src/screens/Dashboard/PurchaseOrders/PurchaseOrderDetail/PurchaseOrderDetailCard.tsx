@@ -1,13 +1,19 @@
 import {Box, Card, Divider, Typography} from '@material-ui/core';
 import React from 'react';
-import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
+import {
+  IFarmInputInvoice,
+  IFarmInputPurchaseOrder,
+  IGenericType,
+} from 'constants/interfaces';
 import {Skeleton} from '@material-ui/lab';
 import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
 import {Link} from 'react-router-dom';
+import {purchaseOrderTotal} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderTableSetup';
 
 export function PurchaseOrderDetailCard(props: {
   purchaseOrder?: IFarmInputPurchaseOrder;
+  invoiceExclVat?: IFarmInputInvoice;
   purchaseOrderStatuses: IGenericType[];
   isLoading?: boolean;
 }) {
@@ -40,6 +46,13 @@ export function PurchaseOrderDetailCard(props: {
       props.purchaseOrderStatuses.find((status) => status.id === id)?.name || ''
     );
   };
+  const productTotal = () => {
+    if (!props.invoiceExclVat) return '';
+    return props.invoiceExclVat.orders.reduce(
+      (total, order) => total + order.price * order.quantity,
+      0,
+    );
+  };
   return (
     <Card className="farmer-detail-card" variant="outlined">
       <Box className="row">
@@ -52,6 +65,7 @@ export function PurchaseOrderDetailCard(props: {
           </Typography>
         </Box>
       </Box>
+      <Divider />
       <Box className="row">
         <Box className="title-container">
           <Typography variant="subtitle2">Invoice</Typography>
@@ -114,6 +128,17 @@ export function PurchaseOrderDetailCard(props: {
       <Divider />
       <Box className="row">
         <Box className="title-container">
+          <Typography variant="subtitle2">Products</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            R {_NumberWithSpaces(productTotal())}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
           <Typography variant="subtitle2">Logistics</Typography>
         </Box>
         <Box className="value-container">
@@ -129,7 +154,7 @@ export function PurchaseOrderDetailCard(props: {
         </Box>
         <Box className="value-container">
           <Typography variant="body2" color="textSecondary">
-            R {_NumberWithSpaces(purchaseOrder?.invoice.total)}
+            R {_NumberWithSpaces(purchaseOrderTotal(purchaseOrder))}
           </Typography>
         </Box>
       </Box>

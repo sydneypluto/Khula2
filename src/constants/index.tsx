@@ -150,3 +150,5 @@ export enum LogisticsTypeId {
   COURIER_GUY_DELIVERY = 3,
   SUPPLIER_CUSTOM = 4,
 }
+
+export const VAT = 0.15;

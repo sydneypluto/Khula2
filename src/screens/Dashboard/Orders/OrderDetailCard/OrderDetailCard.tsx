@@ -20,6 +20,13 @@ export function OrderDetailCard(props: {
   const invoiceDate = (invoice: IFarmInputInvoice) => {
     return formatDate(new Date(parseInt(invoice.insertedDate)));
   };
+  const productTotal = () => {
+    if (!props.invoice) return '';
+    return props.invoice.orders.reduce(
+      (total, order) => total + order.price * order.quantity,
+      0,
+    );
+  };
   return (
     <Card className="farmer-detail-card" variant="outlined">
       <Box className="row">
@@ -94,6 +101,17 @@ export function OrderDetailCard(props: {
       <Divider />
       <Box className="row">
         <Box className="title-container">
+          <Typography variant="subtitle2">Products</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            R {_NumberWithSpaces(productTotal())}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
           <Typography variant="subtitle2">Logistics</Typography>
         </Box>
         <Box className="value-container">
@@ -103,6 +121,21 @@ export function OrderDetailCard(props: {
         </Box>
       </Box>
       <Divider />
+      {invoice?.vatExempt != undefined && (
+        <>
+          <Box className="row">
+            <Box className="title-container">
+              <Typography variant="subtitle2">VAT Exempt</Typography>
+            </Box>
+            <Box className="value-container">
+              <Typography variant="body2" color="textSecondary">
+                {invoice?.vatExempt ? 'Yes' : 'No'}
+              </Typography>
+            </Box>
+          </Box>
+          <Divider />
+        </>
+      )}
       <Box className="row">
         <Box className="title-container">
           <Typography variant="subtitle2">Total</Typography>

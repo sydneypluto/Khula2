@@ -583,6 +583,7 @@ export async function apiGetDepotOrders(
                         total
                         outstanding
                         deliveryType
+                        vatExempt
                         orders{
                             id
                             quantity
@@ -682,6 +683,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                         deliveryType
                         documentUrl
                         logisticsCost
+                        vatExempt
                         orders{
                             id
                             quantity
@@ -3137,6 +3139,7 @@ export async function apiGetPurchaseOrders(
                             total
                             outstanding
                             deliveryType
+                            vatExempt
                             orders{
                                 id
                                 quantity
@@ -3244,6 +3247,8 @@ export async function apiGetPurchaseOrder(input: {
                             total
                             outstanding
                             deliveryType
+                            logisticsCost
+                            vatExempt
                             orders{
                                 id
                                 quantity
@@ -3346,6 +3351,8 @@ export async function apiUpdatePurchaseOrderStatus(
                             total
                             outstanding
                             deliveryType
+                            logisticsCost
+                            vatExempt
                             orders{
                                 id
                                 quantity
@@ -3452,6 +3459,8 @@ export async function apiCreatePurchaseOrder(
                             total
                             outstanding
                             deliveryType
+                            vatExempt
+                            logisticsCost
                             orders{
                                 id
                                 quantity

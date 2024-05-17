@@ -5,7 +5,7 @@ import {
 } from 'components/Table/KhulaSupplierTable';
 import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
 import moment from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces, VAT} from 'constants/index';
 import React, {useMemo, useState} from 'react';
 import {
   Box,
@@ -81,7 +81,7 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   {
     field: 'formattedTotal',
     title: 'Total (R)',
-    sortField: 'total',
+    sortField: 'totalExclVat',
     isSortable: true,
     isSearchable: false,
     isRightAligned: true,
@@ -98,6 +98,20 @@ export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
 
 export const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
   `KHULA-${order.id}`;
+
+export const purchaseOrderTotal = (order: IFarmInputPurchaseOrder) => {
+  if (order.invoice.vatExempt) return order.invoice.total;
+  const lineItemsExclVat = order.invoice.orders.map((order) => ({
+    ...order,
+    price: order.price / (1 + VAT),
+  }));
+  const lineItemTotal = lineItemsExclVat.reduce(
+    (prev, curr) =>
+      prev + parseFloat(curr.price as any) * parseFloat(curr.quantity as any),
+    0,
+  );
+  return lineItemTotal + (order.invoice.logisticsCost || 0);
+};
 
 export const purchaseOrderTableRows = (
   orders: IFarmInputPurchaseOrder[],
@@ -126,7 +140,8 @@ export const purchaseOrderTableRows = (
       order,
       getCurrentPurchaseOrderStatus(order, statuses),
     ),
-    formattedTotal: 'R ' + _NumberWithSpaces(order.invoice.total), // todo should be vat excl
+    totalExclVat: purchaseOrderTotal(order),
+    formattedTotal: 'R ' + _NumberWithSpaces(purchaseOrderTotal(order)),
     actions: <PurchaseOrderRowIcons onSelect={() => onSelect(order)} />,
   }));
 
@@ -201,7 +216,7 @@ const PurchaseOrderStatusSelect = (props: {
       .catch((error) => {
         alert('Error updating order status');
         console.error('Error updating order status: ', error);
-        setStatusId(currStatus.id);
+        setStatusId(currStatus?.id);
       })
       .finally(() => setIsConfirmationOpen(false));
   };
@@ -268,7 +283,7 @@ const PurchaseOrderStatusSelect = (props: {
 
 const getPurchaseOrderStatusIndicator = (
   purchaseOrder: IFarmInputPurchaseOrder,
-  currStatus: IGenericType,
+  currStatus?: IGenericType,
 ): 'default' | 'warning' | 'error' | 'success' => {
   const days = moment().diff(
     new Date(parseInt(purchaseOrder.createdDate)),
@@ -279,12 +294,12 @@ const getPurchaseOrderStatusIndicator = (
   const courierArranged = '6';
   const invoiced = '8';
 
-  if (currStatus.id === invoiced) return 'success';
+  if (currStatus?.id === invoiced) return 'success';
   if (days > 7) return 'error';
   if (
-    (days > 1 && currStatus.id === unconfirmed) ||
-    currStatus.id === noStock ||
-    (days > 3 && currStatus.id < courierArranged)
+    (days > 1 && currStatus?.id === unconfirmed) ||
+    currStatus?.id === noStock ||
+    (days > 3 && currStatus?.id < courierArranged)
   ) {
     return 'warning';
   }
@@ -294,7 +309,7 @@ const getPurchaseOrderStatusIndicator = (
 const getCurrentPurchaseOrderStatus = (
   purchaseOrder: IFarmInputPurchaseOrder,
   purchaseOrderStatuses: IGenericType[],
-) => {
+): IGenericType | undefined => {
   const statusUpdates = purchaseOrder.statusUpdates.sort(
     (a, b) => parseInt(a.date) - parseInt(b.date),
   );

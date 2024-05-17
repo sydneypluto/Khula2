@@ -316,6 +316,7 @@ export interface IFarmInputInvoice {
     status: OrderStep;
     description: string;
   };
+  vatExempt?: boolean;
 }
 
 export type OrderStep = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';

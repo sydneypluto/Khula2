@@ -15,7 +15,7 @@ import {
   Tooltip,
   Typography,
 } from '@material-ui/core';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {apiGetPurchaseOrder} from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
@@ -29,6 +29,7 @@ import {PurchaseOrderDetailCard} from 'screens/Dashboard/PurchaseOrders/Purchase
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 // eslint-disable-next-line max-len
 import {PurchaseOrderStatusHistoryCard} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderStatusHistoryCard';
+import {VAT} from 'constants/index';
 
 export function PurchaseOrderDetail(props: {
   user: ISupplierUserProfile;
@@ -74,6 +75,16 @@ export function PurchaseOrderDetail(props: {
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
   }
+
+  const invoiceExclVat = useMemo(() => {
+    if (!purchaseOrder) return undefined;
+    if (purchaseOrder.invoice.vatExempt) return purchaseOrder.invoice;
+    const lineItemsExclVat = purchaseOrder.invoice.orders.map((order) => ({
+      ...order,
+      price: order.price / (1 + VAT),
+    }));
+    return {...purchaseOrder.invoice, orders: lineItemsExclVat};
+  }, [purchaseOrder]);
 
   return (
     <div
@@ -150,6 +161,7 @@ export function PurchaseOrderDetail(props: {
               <PurchaseOrderDetailCard
                 isLoading={isLoadingPurchaseOrder}
                 purchaseOrder={purchaseOrder}
+                invoiceExclVat={invoiceExclVat}
                 purchaseOrderStatuses={
                   purchaseOrderStatusesState.purchaseOrderStatuses
                 }
@@ -170,7 +182,7 @@ export function PurchaseOrderDetail(props: {
               </Box>
               <OrderProducts
                 isLoading={isLoadingPurchaseOrder}
-                invoice={purchaseOrder?.invoice}
+                invoice={invoiceExclVat}
                 allInputProducts={[]}
                 onOrderUpdate={() => null}
                 readonly={true}
