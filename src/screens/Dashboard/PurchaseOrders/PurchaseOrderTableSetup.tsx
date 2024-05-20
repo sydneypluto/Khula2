@@ -1,0 +1,321 @@
+import {
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
+import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
+import moment from 'moment';
+import {_NumberWithSpaces, VAT} from 'constants/index';
+import React, {useMemo, useState} from 'react';
+import {
+  Box,
+  Button,
+  Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  MenuItem,
+  Select,
+  Tooltip,
+} from '@material-ui/core';
+import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
+import {apiUpdatePurchaseOrderStatus} from 'constants/Api';
+import {reduxUpdatePurchaseOrder} from 'appredux/actions';
+
+export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
+  {
+    field: 'formattedId',
+    title: 'Purchase Order',
+    isSortable: true,
+    sortField: 'id',
+    isSearchable: true,
+    searchField: 'id',
+    isRightAligned: true,
+  },
+  {
+    field: 'days',
+    title: 'Days',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: true,
+  },
+  {
+    field: 'formattedDate',
+    title: 'Date',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: false,
+  },
+  {
+    field: 'mainSupplierName',
+    title: 'Supplier',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: false,
+  },
+  {
+    field: 'depotName',
+    title: 'Depot',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: false,
+  },
+  {
+    field: 'farmerFullName',
+    title: 'Farmer',
+    isSortable: true,
+    isSearchable: true,
+    isRightAligned: false,
+  },
+  {
+    field: 'purchaseOrderStatusSelect',
+    title: 'Progress',
+    isSortable: true,
+    sortField: 'currStatusName',
+    isSearchable: true,
+    searchField: 'currStatusName',
+    isRightAligned: false,
+  },
+  {
+    field: 'formattedTotal',
+    title: 'Total (R)',
+    sortField: 'totalExclVat',
+    isSortable: true,
+    isSearchable: false,
+    isRightAligned: true,
+    noWrap: true,
+  },
+  {
+    field: 'actions',
+    title: '',
+    isSortable: false,
+    isSearchable: false,
+    isRightAligned: true,
+  },
+];
+
+export const formattedPurchaseOrderId = (order: IFarmInputPurchaseOrder) =>
+  `KHULA-${order.id}`;
+
+export const purchaseOrderTotal = (order: IFarmInputPurchaseOrder) => {
+  if (order.invoice.vatExempt) return order.invoice.total;
+  const lineItemsExclVat = order.invoice.orders.map((order) => ({
+    ...order,
+    price: order.price / (1 + VAT),
+  }));
+  const lineItemTotal = lineItemsExclVat.reduce(
+    (prev, curr) =>
+      prev + parseFloat(curr.price as any) * parseFloat(curr.quantity as any),
+    0,
+  );
+  return lineItemTotal + (order.invoice.logisticsCost || 0);
+};
+
+export const purchaseOrderTableRows = (
+  orders: IFarmInputPurchaseOrder[],
+  statuses: IGenericType[],
+  onSelect: (order: IFarmInputPurchaseOrder) => any,
+): Row[] =>
+  orders.map((order) => ({
+    ...order,
+    formattedId: formattedPurchaseOrderId(order),
+    days: moment().diff(new Date(parseInt(order.createdDate)), 'days'),
+    formattedDate: moment(new Date(parseInt(order.createdDate))).format(
+      'YYYY-MM-DD',
+    ),
+    mainSupplierName: order.invoice.depot?.mainSupplier?.name || '',
+    depotName: order.invoice.depot?.name || '',
+    farmerFullName:
+      order.invoice.farmer.name + ' ' + order.invoice.farmer.surname,
+    purchaseOrderStatusSelect: (
+      <PurchaseOrderStatusSelect
+        purchaseOrder={order}
+        purchaseOrderStatuses={statuses}
+      />
+    ),
+    currStatusName: getCurrentPurchaseOrderStatus(order, statuses),
+    statusIndicator: getPurchaseOrderStatusIndicator(
+      order,
+      getCurrentPurchaseOrderStatus(order, statuses),
+    ),
+    totalExclVat: purchaseOrderTotal(order),
+    formattedTotal: 'R ' + _NumberWithSpaces(purchaseOrderTotal(order)),
+    actions: <PurchaseOrderRowIcons onSelect={() => onSelect(order)} />,
+  }));
+
+const statusFilterGroup: FilterGroup = {
+  name: 'Status',
+  filters: [
+    {
+      field: 'statusIndicator',
+      value: 'default',
+      title: 'Default',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'warning',
+      title: 'Warning',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'error',
+      title: 'Failure',
+    },
+    {
+      field: 'statusIndicator',
+      value: 'success',
+      title: 'Success',
+    },
+  ],
+};
+
+export const purchaseOrderTableFilters = [statusFilterGroup];
+
+function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
+  return (
+    <Box display="flex" flexDirection="row">
+      <Tooltip title="View purchase order" aria-label="View purchase order">
+        <IconButton
+          aria-label="view purchase order"
+          size="small"
+          onClick={props.onSelect}
+        >
+          <ChatBubbleOutlineIcon fontSize="inherit" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  );
+}
+
+const PurchaseOrderStatusSelect = (props: {
+  purchaseOrder: IFarmInputPurchaseOrder;
+  purchaseOrderStatuses: IGenericType[];
+}) => {
+  const currStatus = useMemo(() => {
+    return getCurrentPurchaseOrderStatus(
+      props.purchaseOrder,
+      props.purchaseOrderStatuses,
+    );
+  }, [props.purchaseOrder]);
+
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const [statusId, setStatusId] = useState<number>(currStatus?.id);
+
+  const handleChange = (event: {target: {value: any}}) => {
+    setStatusId(parseInt(event.target.value));
+    setIsConfirmationOpen(true);
+  };
+
+  const handleAccept = async () => {
+    apiUpdatePurchaseOrderStatus(props.purchaseOrder.id, statusId)
+      .then((updatedPurchaseOrder) =>
+        reduxUpdatePurchaseOrder(updatedPurchaseOrder),
+      )
+      .catch((error) => {
+        alert('Error updating order status');
+        console.error('Error updating order status: ', error);
+        setStatusId(currStatus?.id);
+      })
+      .finally(() => setIsConfirmationOpen(false));
+  };
+
+  const handleCancel = () => {
+    setIsConfirmationOpen(false);
+  };
+
+  const findStatus = (id: number) => {
+    return props.purchaseOrderStatuses.find((status) => status.id == id);
+  };
+
+  return (
+    <div>
+      <Select
+        className={'purchase-order-status-select'}
+        value={statusId}
+        onChange={handleChange}
+        renderValue={(statusId) => (
+          <Chip
+            label={findStatus(statusId as number)?.name || ''}
+            size="small"
+            className={getPurchaseOrderStatusIndicator(
+              props.purchaseOrder,
+              findStatus(statusId as number)!,
+            )}
+          />
+        )}
+      >
+        {props.purchaseOrderStatuses.map((status) => (
+          <MenuItem key={status.id} value={status.id}>
+            {status.name}
+          </MenuItem>
+        ))}
+      </Select>
+      <Dialog
+        className="order-confirmation-dialog"
+        disableEscapeKeyDown
+        open={isConfirmationOpen}
+        onClose={handleCancel}
+      >
+        <DialogTitle>
+          Update Order Status: {formattedPurchaseOrderId(props.purchaseOrder)}
+        </DialogTitle>
+        <DialogContent className="body">
+          Are you sure you want to update the purchase order status?
+        </DialogContent>
+        <DialogActions>
+          <Button className="cancel-button" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button
+            className="accept-button"
+            onClick={handleAccept}
+            color={'primary'}
+          >
+            Update
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </div>
+  );
+};
+
+const getPurchaseOrderStatusIndicator = (
+  purchaseOrder: IFarmInputPurchaseOrder,
+  currStatus?: IGenericType,
+): 'default' | 'warning' | 'error' | 'success' => {
+  const days = moment().diff(
+    new Date(parseInt(purchaseOrder.createdDate)),
+    'days',
+  );
+  const unconfirmed = '1';
+  const noStock = '3';
+  const courierArranged = '6';
+  const invoiced = '8';
+
+  if (currStatus?.id === invoiced) return 'success';
+  if (days > 7) return 'error';
+  if (
+    (days > 1 && currStatus?.id === unconfirmed) ||
+    currStatus?.id === noStock ||
+    (days > 3 && currStatus?.id < courierArranged)
+  ) {
+    return 'warning';
+  }
+  return 'default';
+};
+
+const getCurrentPurchaseOrderStatus = (
+  purchaseOrder: IFarmInputPurchaseOrder,
+  purchaseOrderStatuses: IGenericType[],
+): IGenericType | undefined => {
+  const statusUpdates = purchaseOrder.statusUpdates.sort(
+    (a, b) => parseInt(a.date) - parseInt(b.date),
+  );
+  if (statusUpdates.length === 0)
+    return purchaseOrderStatuses.sort(
+      (a, b) => parseInt(a.id) - parseInt(b.id),
+    )[0];
+  return statusUpdates[statusUpdates.length - 1].status;
+};

@@ -1,6 +1,7 @@
 import {
   IFarmInputInvoice,
   IFarmInputOrder,
+  IFarmInputPurchaseOrder,
   IInputMessage,
   ISupplierUserProfile,
   ISupportingDocumentInput,
@@ -11,6 +12,12 @@ import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
 import {
   Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Hidden,
   Paper,
@@ -22,11 +29,13 @@ import {
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
+  apiCreatePurchaseOrder,
   apiDeleteInvoiceSupportingDocument,
   apiGetDepotOrder,
   apiGetInputProducts,
   apiGetInvoiceSupportingDocuments,
   apiGETORDERMESSAGES,
+  apiGetPurchaseOrder,
   apiSaveInvoiceSupportingDocument,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -39,7 +48,7 @@ import GetAppIcon from '@material-ui/icons/GetApp';
 import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {NavigationService} from 'services/index';
 import moment from 'moment';
-import {reduxSetProducts} from 'appredux/actions';
+import {reduxAddPurchaseOrder, reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
@@ -47,7 +56,8 @@ import {SupplierUserPermissions} from 'constants/index';
 import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
-
+import NoteAddIcon from '@material-ui/icons/NoteAdd';
+import AssignmentIcon from '@material-ui/icons/Assignment';
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
@@ -71,6 +81,15 @@ export function OrderDetail(props: {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
     false,
   );
+  const [isLoadingPurchaseOrder, setIsLoadingPurchaseOrder] = useState<boolean>(
+    false,
+  );
+  const [purchaseOrder, setPurchaseOrder] = useState<IFarmInputPurchaseOrder>();
+  const [
+    showCreatePurchaseOrderConfirmation,
+    setShowCreatePurchaseOrderConfirmation,
+  ] = useState<boolean>(false);
+
   const {newInvoiceMessage} = useSocketEvents();
 
   const loadInvoice = useCallback((invoiceId: number) => {
@@ -98,6 +117,21 @@ export function OrderDetail(props: {
       })
       .then(() => setIsLoadingMessages(false));
   }, []);
+
+  const loadPurchaseOrder = useCallback((invoiceId: number) => {
+    setIsLoadingPurchaseOrder(true);
+    apiGetPurchaseOrder({invoiceId})
+      .then(setPurchaseOrder)
+      .catch((error) => {
+        alert('Error loading purchase order. Please try again later');
+        console.error(error);
+      })
+      .then(() => setIsLoadingPurchaseOrder(false));
+  }, []);
+
+  useEffect(() => {
+    loadPurchaseOrder(invoiceId);
+  }, [invoiceId, loadPurchaseOrder]);
 
   const refreshMessages = useCallback((invoiceId: number) => {
     setIsRefreshingMessages(true);
@@ -220,6 +254,10 @@ export function OrderDetail(props: {
     [],
   );
 
+  const handleViewPurchaseOrder = () => {
+    NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id);
+  };
+
   const permissions = new PermissionsService(props.user);
   const canWriteOrder = permissions.hasPermission(
     SupplierUserPermissions.ORDER_WRITE,
@@ -236,6 +274,7 @@ export function OrderDetail(props: {
   const canWriteDocs = permissions.hasPermission(
     SupplierUserPermissions.ORDER_MANAGE_DOCUMENTS,
   );
+  const canReadAndWritePurchaseOrders = props.user.isAECI;
 
   return (
     <div
@@ -289,6 +328,42 @@ export function OrderDetail(props: {
               </Tooltip>
             )}
           </Hidden>
+          {canReadAndWritePurchaseOrders &&
+            !isLoadingPurchaseOrder &&
+            !purchaseOrder && (
+              <Tooltip
+                title="Create Purchase Order"
+                aria-label="create purchase order"
+              >
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={() => setShowCreatePurchaseOrderConfirmation(true)}
+                  aria-label="create purchase order"
+                  style={{marginLeft: 4}}
+                >
+                  <NoteAddIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          {canReadAndWritePurchaseOrders &&
+            !isLoadingPurchaseOrder &&
+            purchaseOrder && (
+              <Tooltip
+                title="View Purchase Order"
+                aria-label="view purchase order"
+              >
+                <IconButton
+                  edge="start"
+                  color="inherit"
+                  onClick={handleViewPurchaseOrder}
+                  aria-label="view purchase order"
+                  style={{marginLeft: 4}}
+                >
+                  <AssignmentIcon />
+                </IconButton>
+              </Tooltip>
+            )}
         </Toolbar>
       </AppBar>
       <AppBar
@@ -395,6 +470,68 @@ export function OrderDetail(props: {
           )}
         </Grid>
       </Grid>
+      <CreatePurchaseOrderFromOrderDialog
+        invoiceId={invoiceId}
+        isOpen={showCreatePurchaseOrderConfirmation}
+        onClose={() => setShowCreatePurchaseOrderConfirmation(false)}
+      />
     </div>
+  );
+}
+
+function CreatePurchaseOrderFromOrderDialog(props: {
+  invoiceId: number;
+  isOpen: boolean;
+  onClose: VoidFunction;
+  // onConfirm: () => any;
+}) {
+  const [isCreating, setIsCreating] = useState(false);
+
+  const handleCreatePurchaseOrder = () => {
+    setIsCreating(true);
+    apiCreatePurchaseOrder(props.invoiceId)
+      .then((purchaseOrder) => {
+        reduxAddPurchaseOrder(purchaseOrder);
+        setTimeout(
+          () =>
+            NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id),
+          500,
+        );
+      })
+      .catch((error) => {
+        alert('Error creating purchase order. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsCreating(false));
+  };
+
+  return (
+    <Dialog
+      className="quote-line-item-remove-confirmation-dialog positive-dialog"
+      disableEscapeKeyDown
+      open={props.isOpen}
+      onClose={props.onClose}
+    >
+      <DialogTitle className="heading">Create Purchase Order</DialogTitle>
+      <DialogContent className="body">
+        Are you sure you want to create a purchase order?
+      </DialogContent>
+      <DialogActions>
+        <Button className="cancel-button" onClick={props.onClose}>
+          Cancel
+        </Button>
+        <Button
+          className="accept-button"
+          onClick={handleCreatePurchaseOrder}
+          disabled={isCreating}
+        >
+          {isCreating ? (
+            <CircularProgress color={'primary'} size={24} thickness={6} />
+          ) : (
+            'Create'
+          )}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
