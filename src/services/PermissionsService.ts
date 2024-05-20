@@ -71,6 +71,11 @@ export class PermissionsService {
     );
   }
 
+  shouldShowPurchaseOrders() {
+    if (!this.companyPermissions) return false;
+    return this.user?.isAECI;
+  }
+
   shouldShowCompany() {
     if (!this.companyPermissions) return false;
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_READ);

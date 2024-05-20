@@ -21,12 +21,15 @@ import {AppLoader} from './AppLoader';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useNotificationListener} from 'components/HeaderNotifications/NotificationsListener';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
+import {PurchaseOrderDetail} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderDetail';
+import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 
 type AppProps = {
   user: any;
   history: any;
   location: any;
   productState: ProductState;
+  purchaseOrderStatusesState: PurchaseOrderStatusesState;
   width: Breakpoint;
 };
 
@@ -92,6 +95,21 @@ class App extends React.Component<AppProps> {
           <Route path="/token-expired" exact component={TokenExpiredScreen} />
           <Route path="/login" exact component={LogIn} />
           <Route
+            path="/purchase-orders/:id"
+            exact
+            render={(props) => (
+              <PurchaseOrderDetail
+                user={this.props.user}
+                purchaseOrderId={(props.match.params.id as unknown) as number}
+                productState={this.props.productState}
+                purchaseOrderStatusesState={
+                  this.props.purchaseOrderStatusesState
+                }
+                width={this.props.width}
+              />
+            )}
+          />
+          <Route
             path="/orders/:id"
             exact
             render={(props) => (
@@ -152,6 +170,7 @@ const mapStateToProps = (state: any) => {
   return {
     user: state.user,
     productState: state.products,
+    purchaseOrderStatusesState: state.purchaseOrderStatuses,
   };
 };
 
