@@ -171,16 +171,14 @@ class Wallet extends React.Component<WalletProps> {
 
         <Box className="balances-container">
           <div>
-            <Typography variant="body2">Opening Balance:</Typography>
-            <Typography variant="body2">Closing Balance:</Typography>
+            {/* <Typography variant="body2">Opening Balance:</Typography>*/}
+            <Typography variant="body2">Available Balance:</Typography>
           </div>
           <div>
+            {/* <Typography variant="body2" align="right">*/}
+            {/*  {statement ? _NumberWithSpaces(statement.AccountBalance) : ''}*/}
+            {/* </Typography>*/}
             <Typography variant="body2" align="right">
-              {/* // todo how to get opening balance*/}R{' '}
-              {statement ? _NumberWithSpaces(statement.AccountBalance) : ''}
-            </Typography>
-            <Typography variant="body2" align="right">
-              {/* // todo how to get closing balance*/}R{' '}
               {statement ? _NumberWithSpaces(statement.AvailableBalance) : ''}
             </Typography>
           </div>
