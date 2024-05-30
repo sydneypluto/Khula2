@@ -98,7 +98,6 @@ export class PermissionsService {
 
   shouldShowWallet() {
     if (!this.companyPermissions) return false;
-    // todo wallet permissions
-    return true;
+    return !!this.user?.isAECI;
   }
 }
