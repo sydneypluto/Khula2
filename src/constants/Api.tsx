@@ -3753,3 +3753,29 @@ export async function apiUpdateWalletPin(
     });
   });
 }
+
+export async function apiGpayWalletTransfer(
+  purchaseOrderId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {purchaseOrderId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($purchaseOrderId: ID!){
+            performInputsPurchaseOrderGpayPayment(purchaseOrderId: $purchaseOrderId){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'performInputsPurchaseOrderGpayPayment',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
