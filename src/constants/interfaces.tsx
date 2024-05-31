@@ -773,6 +773,9 @@ export interface IFarmInputPurchaseOrder {
   invoice: IFarmInputInvoice;
   documentUrl?: string;
   statusUpdates: IFarmInputPurchaseOrderStatusUpdate[];
+  gpayReceiptNo?: string;
+  gpayWithdrawUser?: IUser;
+  gpayWithdrawDate?: string;
 }
 
 export interface IFarmInputPurchaseOrderStatusUpdate {
@@ -799,4 +802,5 @@ export type IWalletTransaction = {
   Reference: string;
   SupplierBankReference?: string;
   Amount: number;
+  inputsPurchaseOrder?: IFarmInputPurchaseOrder;
 };

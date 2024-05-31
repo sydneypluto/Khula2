@@ -1,6 +1,10 @@
 import React from 'react';
 import {connect} from 'react-redux';
-import {ISupplierUserProfile, IWalletStatement} from 'constants/interfaces';
+import {
+  ISupplierUserProfile,
+  IWalletStatement,
+  IWalletTransaction,
+} from 'constants/interfaces';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {KhulaSupplierTable} from 'components/Table/KhulaSupplierTable';
 import {
@@ -34,7 +38,7 @@ class Wallet extends React.Component<WalletProps> {
     isLoading: boolean;
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
-    showWithdrawDialog: boolean;
+    withdrawTransaction?: IWalletTransaction;
     showWithdrawSuccessSnackbar: boolean;
     statement?: IWalletStatement;
     startDate: Moment;
@@ -46,7 +50,7 @@ class Wallet extends React.Component<WalletProps> {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
-    showWithdrawDialog: false,
+    withdrawTransaction: undefined,
     showWithdrawSuccessSnackbar: false,
     statement: undefined,
     startDate: moment().subtract(30, 'days'),
@@ -142,14 +146,13 @@ class Wallet extends React.Component<WalletProps> {
     this.setState({endDate});
     this.refreshWallet(this.state.startDate, endDate);
   }
-
   render() {
     const {
       statement,
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
-      showWithdrawDialog,
+      withdrawTransaction,
       showWithdrawSuccessSnackbar,
       startDate,
       endDate,
@@ -179,7 +182,9 @@ class Wallet extends React.Component<WalletProps> {
             {/*  {statement ? _NumberWithSpaces(statement.AccountBalance) : ''}*/}
             {/* </Typography>*/}
             <Typography variant="body2" align="right">
-              {statement ? _NumberWithSpaces(statement.AvailableBalance) : ''}
+              {statement
+                ? 'R ' + _NumberWithSpaces(statement.AvailableBalance)
+                : ''}
             </Typography>
           </div>
         </Box>
@@ -225,31 +230,29 @@ class Wallet extends React.Component<WalletProps> {
                 {hasPinCode ? 'Update' : 'Set'} Pin
               </Button>
             )}
-
-            <Button
-              variant="outlined"
-              onClick={() => {
-                this.setState({showWithdrawDialog: true});
-              }}
-              size="small"
-              color={'primary'}
-            >
-              Withdraw
-            </Button>
           </Box>
         </MuiPickersUtilsProvider>
 
         <div className="orders-section">
           <KhulaSupplierTable
             headers={walletTableHeaders()}
-            rows={walletTableRows(statement?.Statement || [])}
+            rows={walletTableRows(statement?.Statement || [], (transaction) =>
+              this.setState({withdrawTransaction: transaction}),
+            )}
             defaultSortField={'formattedDate'}
             defaultSortIsAscending={false}
             filtersGroups={[]}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshWallet(startDate, endDate)}
-            onRowSelect={(row: any) => {}}
+            onRowSelect={(row) => {
+              const purchaseOrder =
+                statement?.Statement?.[row.id as number]?.inputsPurchaseOrder;
+              if (!purchaseOrder) return;
+              NavigationService.navigate(
+                `/purchase-orders/${purchaseOrder.id}`,
+              );
+            }}
           />
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
@@ -260,16 +263,16 @@ class Wallet extends React.Component<WalletProps> {
           />
           <WalletWithdrawDialog
             user={this.props.user}
-            maxWithdrawalAmount={statement?.AvailableBalance || 0}
-            open={showWithdrawDialog}
+            transaction={withdrawTransaction}
+            open={!!withdrawTransaction}
             onConfirm={() => {
               this.setState({
-                showWithdrawDialog: false,
+                withdrawTransaction: undefined,
                 showWithdrawSuccessSnackbar: true,
               });
             }}
             onCancel={() => {
-              this.setState({showWithdrawDialog: false});
+              this.setState({withdrawTransaction: undefined});
             }}
           />
           <Snackbar

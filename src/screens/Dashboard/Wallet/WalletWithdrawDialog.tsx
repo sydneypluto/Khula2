@@ -5,22 +5,32 @@ import {
   Button,
   CircularProgress,
   Grid,
+  InputAdornment,
   TextField,
   Typography,
 } from '@material-ui/core';
 import React, {useEffect, useState} from 'react';
 import {Controller, useForm} from 'react-hook-form';
-import {IGenericType, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IGenericType,
+  ISupplierUserProfile,
+  IWalletTransaction,
+} from 'constants/interfaces';
 import {
   apiGetBankAccountTypes,
   apiGetBankTypes,
+  apiUploadFile,
   apiWalletWithdraw,
 } from 'constants/Api';
 import {Skeleton} from '@material-ui/lab';
+import moment from 'moment';
+import {_NumberWithSpaces} from 'constants/index';
+import IconButton from '@material-ui/core/IconButton';
+import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 
 export function WalletWithdrawDialog(props: {
   user: ISupplierUserProfile;
-  maxWithdrawalAmount: number;
+  transaction?: IWalletTransaction;
   open: boolean;
   onConfirm: () => any;
   onCancel: () => any;
@@ -46,7 +56,13 @@ export function WalletWithdrawDialog(props: {
 
   const handleSubmit = (submission: WalletWithdrawFormSubmission) => {
     setIsLoading(true);
-    apiWalletWithdraw(submission.pin, submission.amount, submission.reference)
+    // todo on withdraw upload PO delivery note
+    // todo on withdraw update that po has been withdrawn
+    apiWalletWithdraw(
+      submission.pin,
+      transaction!.Amount,
+      transaction!.Reference,
+    )
       .then((response) => {
         if (!response.success) {
           alert(response.message);
@@ -68,6 +84,8 @@ export function WalletWithdrawDialog(props: {
   const bankAccountNumber = company?.bankAccountNumber;
   const bankBranchCode = company?.bankBranchCode;
 
+  const transaction = props.transaction;
+
   return (
     <Dialog
       open={props.open}
@@ -76,9 +94,21 @@ export function WalletWithdrawDialog(props: {
     >
       <DialogTitle>Withdraw From Wallet</DialogTitle>
       <DialogContent>
+        {transaction && (
+          <Typography variant="body2">
+            Transaction Date:{' '}
+            {moment(transaction.TransactionDate).format('YYYY-MM-DD')}
+            <br />
+            Reference: {transaction.Reference}
+            <br />
+            Amount: R {_NumberWithSpaces(transaction.Amount)}
+            <br />
+          </Typography>
+        )}
         {isLoadingBankInfo && <Skeleton variant="rect" height={80} />}
         {!isLoadingBankInfo && (
           <Typography variant="body2">
+            <br />
             Bank: {bankName}
             <br />
             Account Type: {bankAccountType}
@@ -90,7 +120,6 @@ export function WalletWithdrawDialog(props: {
           </Typography>
         )}
         <WalletWithdrawForm
-          maxWithdrawalAmount={props.maxWithdrawalAmount}
           isLoading={isLoading || isLoadingBankInfo}
           submitButtonTitle={'Withdraw'}
           onSubmit={handleSubmit}
@@ -104,12 +133,10 @@ export function WalletWithdrawDialog(props: {
 
 export type WalletWithdrawFormSubmission = {
   pin: string;
-  amount: number;
-  reference: string;
+  deliveryNoteUrl: string;
 };
 
 export function WalletWithdrawForm(props: {
-  maxWithdrawalAmount: number;
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (submission: WalletWithdrawFormSubmission) => any;
@@ -121,12 +148,30 @@ export function WalletWithdrawForm(props: {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<Submission>();
 
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
+
   const onSubmit = (submission: Submission) => {
     props.onSubmit({
       pin: submission.pin,
-      amount: parseFloat(submission.amount as any),
-      reference: submission.reference,
+      deliveryNoteUrl: submission.deliveryNoteUrl,
     });
+  };
+
+  const uploadDocument = (event: any) => {
+    const document = event?.target?.files?.[0];
+    if (!document) return;
+
+    const fileExtension = document.name.split('.').pop()?.substr(0, 4);
+    const fileKey = `/${new Date().getTime()}.${fileExtension}`;
+
+    setIsUploadingDocument(true);
+    return apiUploadFile(document, fileKey)
+      .catch((error) => {
+        alert('Error uploading document. Please try again later');
+        console.error(error);
+        throw error;
+      })
+      .finally(() => setIsUploadingDocument(false));
   };
 
   return (
@@ -134,6 +179,73 @@ export function WalletWithdrawForm(props: {
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Controller
+                name="deliveryNoteUrl"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Delivery Note"
+                    variant="outlined"
+                    fullWidth
+                    value={value}
+                    error={!!error}
+                    helperText={error ? error.message : null}
+                    disabled={true}
+                    InputProps={{
+                      endAdornment: (
+                        <>
+                          {value && (
+                            <InputAdornment position="end">
+                              <IconButton
+                                disabled={isUploadingDocument}
+                                href={value}
+                                target="_blank"
+                                title="Open Label Document"
+                                size="small"
+                              >
+                                <OpenInNewIcon />
+                              </IconButton>
+                            </InputAdornment>
+                          )}
+                          <InputAdornment position="end">
+                            <Button
+                              disabled={isUploadingDocument}
+                              variant={'text'}
+                              size="small"
+                              component="label" // important for input upload to work
+                            >
+                              <input
+                                type="file"
+                                accept="**"
+                                hidden
+                                onChange={(event) =>
+                                  uploadDocument(event)?.then(onChange)
+                                }
+                              />
+                              {isUploadingDocument ? (
+                                <CircularProgress
+                                  color={'primary'}
+                                  size={20}
+                                  thickness={6}
+                                  className={'avatar'}
+                                />
+                              ) : (
+                                'Upload'
+                              )}
+                            </Button>
+                          </InputAdornment>
+                        </>
+                      ),
+                    }}
+                  />
+                )}
+                rules={{
+                  required: 'Delivery note required',
+                }}
+              />
+            </Grid>
             <Grid item xs={12}>
               <Controller
                 name="pin"
@@ -154,58 +266,6 @@ export function WalletWithdrawForm(props: {
                 )}
                 rules={{
                   required: 'Pin required',
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Controller
-                name="amount"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    className="input"
-                    label="Amount (R)"
-                    variant="outlined"
-                    type="number"
-                    fullWidth
-                    value={value}
-                    onChange={onChange}
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={props.isLoading}
-                  />
-                )}
-                rules={{
-                  required: 'Amount required',
-                  validate: (value) => {
-                    if (value <= 0 || isNaN(value))
-                      return 'Invalid withdrawal amount';
-                    if (value > props.maxWithdrawalAmount)
-                      return 'Withdrawal amount should be less that available balance';
-                    return true;
-                  },
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Controller
-                name="reference"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    className="input"
-                    label="Reference"
-                    variant="outlined"
-                    fullWidth
-                    value={value}
-                    onChange={onChange}
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={props.isLoading}
-                  />
-                )}
-                rules={{
-                  required: 'Reference required',
                 }}
               />
             </Grid>

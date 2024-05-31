@@ -3125,6 +3125,13 @@ export async function apiGetPurchaseOrders(
                         createdDate
                         updatedDate
                         documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
                         statusUpdates{
                             id
                             date
@@ -3233,6 +3240,13 @@ export async function apiGetPurchaseOrder(input: {
                         createdDate
                         updatedDate
                         documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
                         statusUpdates{
                             id
                             date
@@ -3337,6 +3351,13 @@ export async function apiUpdatePurchaseOrderStatus(
                         createdDate
                         updatedDate
                         documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
                         statusUpdates{
                             id
                             date
@@ -3445,6 +3466,13 @@ export async function apiCreatePurchaseOrder(
                         createdDate
                         updatedDate
                         documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
                         statusUpdates{
                             id
                             date
@@ -3629,6 +3657,16 @@ export async function apiGetWalletStatement(
                       Reference
                       SupplierBankReference
                       Amount
+                      inputsPurchaseOrder {
+                          id
+                          gpayReceiptNo
+                          gpayWithdrawDate
+                          gpayWithdrawUser {
+                              id
+                              name
+                              surname
+                          }
+                      }
                   }
               }
           }`;
