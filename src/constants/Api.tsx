@@ -3708,21 +3708,20 @@ export async function apiCreateWallet(): Promise<IGenericResponse> {
 
 export async function apiWalletWithdraw(
   pin: string,
-  amount: number,
-  reference: string,
+  purchaseOrderId: number,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {pin, amount, reference};
+    const variables = {pin, purchaseOrderId};
     return new Promise((resolve, reject) => {
       const query = `
-          mutation variables($pin: String!, $amount: Float!, $reference: String){
-              supplierWithdrawCash(pin: $pin, amount: $amount, reference: $reference){
+          mutation variables($pin: String!, $purchaseOrderId: ID!){
+              supplierWithdraw(pin: $pin, purchaseOrderId: $purchaseOrderId){
                   success
                   message
               }
           }`;
-      graphqlRequestHandler('supplierWithdrawCash', query, variables, headers)
+      graphqlRequestHandler('supplierWithdraw', query, variables, headers)
         .then((response) => resolve(response))
         .catch((error) => reject(error));
     });

@@ -270,6 +270,7 @@ class Wallet extends React.Component<WalletProps> {
                 withdrawTransaction: undefined,
                 showWithdrawSuccessSnackbar: true,
               });
+              this.refreshWallet(startDate, endDate);
             }}
             onCancel={() => {
               this.setState({withdrawTransaction: undefined});

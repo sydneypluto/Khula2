@@ -77,9 +77,9 @@ function formattedWithdrawnBy(transaction: IWalletTransaction) {
 
 function formattedWithdrawalDate(transaction: IWalletTransaction) {
   if (!transaction.inputsPurchaseOrder?.gpayWithdrawDate) return '';
-  return moment(transaction.inputsPurchaseOrder.gpayWithdrawDate).format(
-    'YYYY-MM-DD',
-  );
+  return moment(
+    parseInt(transaction.inputsPurchaseOrder.gpayWithdrawDate),
+  ).format('YYYY-MM-DD');
 }
 
 function Actions(props: {

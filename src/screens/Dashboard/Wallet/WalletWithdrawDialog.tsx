@@ -56,13 +56,10 @@ export function WalletWithdrawDialog(props: {
 
   const handleSubmit = (submission: WalletWithdrawFormSubmission) => {
     setIsLoading(true);
+    const purchaseOrder = props.transaction?.inputsPurchaseOrder?.id;
+    if (!purchaseOrder) return;
     // todo on withdraw upload PO delivery note
-    // todo on withdraw update that po has been withdrawn
-    apiWalletWithdraw(
-      submission.pin,
-      transaction!.Amount,
-      transaction!.Reference,
-    )
+    apiWalletWithdraw(submission.pin, purchaseOrder)
       .then((response) => {
         if (!response.success) {
           alert(response.message);
@@ -241,9 +238,10 @@ export function WalletWithdrawForm(props: {
                     }}
                   />
                 )}
-                rules={{
-                  required: 'Delivery note required',
-                }}
+                // todo PO withdraw delivery note should be required
+                // rules={{
+                //   required: 'Delivery note required',
+                // }}
               />
             </Grid>
             <Grid item xs={12}>
