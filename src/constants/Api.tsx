@@ -2310,7 +2310,11 @@ export async function apiUploadFile(
   form.append('file', file);
 
   return fetch(FILE_API, {
-    headers: {Authorization: await lshGETAUTH()},
+    headers: {
+      Authorization: await lshGETAUTH(),
+      platform: 'WEB_SUPPLIER',
+      requestSourceUserType: 'supplier',
+    },
     method: 'POST',
     body: form,
   })
