@@ -19,6 +19,7 @@ import {
 import {
   apiGetBankAccountTypes,
   apiGetBankTypes,
+  apiSavePurchaseOrderSupportingDocument,
   apiUploadFile,
   apiWalletWithdraw,
 } from 'constants/Api';
@@ -56,10 +57,14 @@ export function WalletWithdrawDialog(props: {
 
   const handleSubmit = (submission: WalletWithdrawFormSubmission) => {
     setIsLoading(true);
-    const purchaseOrder = props.transaction?.inputsPurchaseOrder?.id;
+    const purchaseOrder = props.transaction?.inputsPurchaseOrder;
     if (!purchaseOrder) return;
-    // todo on withdraw upload PO delivery note
-    apiWalletWithdraw(submission.pin, purchaseOrder)
+    apiSavePurchaseOrderSupportingDocument({
+      purchaseOrderId: purchaseOrder.id,
+      title: 'Withdrawal Delivery Note',
+      url: submission.deliveryNoteUrl,
+    })
+      .then(() => apiWalletWithdraw(submission.pin, purchaseOrder.id))
       .then((response) => {
         if (!response.success) {
           alert(response.message);
@@ -238,10 +243,9 @@ export function WalletWithdrawForm(props: {
                     }}
                   />
                 )}
-                // todo PO withdraw delivery note should be required
-                // rules={{
-                //   required: 'Delivery note required',
-                // }}
+                rules={{
+                  required: 'Delivery note required',
+                }}
               />
             </Grid>
             <Grid item xs={12}>
