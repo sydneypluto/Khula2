@@ -29,7 +29,7 @@ import {
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
-  apiCreatePurchaseOrder,
+  apiSavePurchaseOrder,
   apiDeleteInvoiceSupportingDocument,
   apiGetDepotOrder,
   apiGetInputProducts,
@@ -490,7 +490,7 @@ function CreatePurchaseOrderFromOrderDialog(props: {
 
   const handleCreatePurchaseOrder = () => {
     setIsCreating(true);
-    apiCreatePurchaseOrder(props.invoiceId)
+    apiSavePurchaseOrder({invoiceId: props.invoiceId})
       .then((purchaseOrder) => {
         reduxAddPurchaseOrder(purchaseOrder);
         return purchaseOrder;

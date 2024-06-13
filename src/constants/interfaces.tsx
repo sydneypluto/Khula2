@@ -783,6 +783,7 @@ export interface IFarmInputPurchaseOrder {
   gpayReceiptNo?: string;
   gpayWithdrawUser?: IUser;
   gpayWithdrawDate?: string;
+  trackingReference?: string;
 }
 
 export interface IFarmInputPurchaseOrderStatusUpdate {

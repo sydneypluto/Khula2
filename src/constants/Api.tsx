@@ -3132,6 +3132,7 @@ export async function apiGetPurchaseOrders(
                         documentUrl
                         gpayReceiptNo
                         gpayWithdrawDate
+                        trackingReference
                         gpayWithdrawUser{
                           id
                           name
@@ -3247,6 +3248,7 @@ export async function apiGetPurchaseOrder(input: {
                         documentUrl
                         gpayReceiptNo
                         gpayWithdrawDate
+                        trackingReference
                         gpayWithdrawUser{
                           id
                           name
@@ -3358,6 +3360,7 @@ export async function apiUpdatePurchaseOrderStatus(
                         documentUrl
                         gpayReceiptNo
                         gpayWithdrawDate
+                        trackingReference
                         gpayWithdrawUser{
                           id
                           name
@@ -3455,14 +3458,16 @@ export async function apiUpdatePurchaseOrderStatus(
   });
 }
 
-export async function apiCreatePurchaseOrder(
-  invoiceId: number,
-): Promise<IFarmInputPurchaseOrder> {
+export async function apiSavePurchaseOrder(input: {
+  id?: number;
+  invoiceId?: number;
+  trackingReference?: string;
+}): Promise<IFarmInputPurchaseOrder> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {input: {invoiceId}};
+    const variables = {input};
     return new Promise((resolve, reject) => {
       const query = `
                 mutation variables($input: FarmInputPurchaseOrderInput!){
@@ -3473,6 +3478,7 @@ export async function apiCreatePurchaseOrder(
                         documentUrl
                         gpayReceiptNo
                         gpayWithdrawDate
+                        trackingReference
                         gpayWithdrawUser{
                           id
                           name
