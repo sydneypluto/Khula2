@@ -1,5 +1,12 @@
-import {Box, Card, Divider, Typography} from '@material-ui/core';
-import React from 'react';
+import {
+  Box,
+  Card,
+  Divider,
+  InputAdornment,
+  TextField,
+  Typography,
+} from '@material-ui/core';
+import React, {useEffect, useState} from 'react';
 import {
   IFarmInputInvoice,
   IFarmInputPurchaseOrder,
@@ -10,6 +17,10 @@ import moment from 'moment';
 import {_NumberWithSpaces} from 'constants/index';
 import {Link} from 'react-router-dom';
 import {purchaseOrderTotal} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderTableSetup';
+import IconButton from '@material-ui/core/IconButton';
+import SaveIcon from '@material-ui/icons/Save';
+import EditIcon from '@material-ui/icons/Edit';
+import {apiSavePurchaseOrder} from 'constants/Api';
 
 export function PurchaseOrderDetailCard(props: {
   purchaseOrder?: IFarmInputPurchaseOrder;
@@ -17,6 +28,28 @@ export function PurchaseOrderDetailCard(props: {
   purchaseOrderStatuses: IGenericType[];
   isLoading?: boolean;
 }) {
+  const [isEditingTrackingReference, setIsEditingTrackingReference] = useState(
+    false,
+  );
+  const [trackingReference, setTrackingReference] = useState<string>();
+
+  useEffect(() => {
+    setTrackingReference(props.purchaseOrder?.trackingReference);
+  }, [props.purchaseOrder]);
+
+  const handleUpdateTrackingReference = () => {
+    if (!props.purchaseOrder) return;
+    apiSavePurchaseOrder({
+      id: props.purchaseOrder.id,
+      trackingReference: trackingReference,
+    })
+      .catch((error) => {
+        alert('Error updating tracking reference. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsEditingTrackingReference(false));
+  };
+
   if (props.isLoading)
     return <Skeleton variant="rect" height={200} style={{borderRadius: 8}} />;
 
@@ -158,6 +191,58 @@ export function PurchaseOrderDetailCard(props: {
           </Typography>
         </Box>
       </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
+          <Typography variant="subtitle2">Tracking Reference</Typography>
+        </Box>
+        <Box className="value-container">
+          {!isEditingTrackingReference && (
+            <Box
+              display="flex"
+              flexDirection="row"
+              justifyContent="space-between"
+            >
+              <Typography variant="body2" color="textSecondary">
+                {trackingReference}
+              </Typography>
+              <IconButton
+                edge="end"
+                color="inherit"
+                onClick={() => setIsEditingTrackingReference(true)}
+                size="small"
+              >
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </Box>
+          )}
+          {isEditingTrackingReference && (
+            <TextField
+              className="input"
+              variant="outlined"
+              fullWidth
+              value={trackingReference}
+              onChange={(event) => setTrackingReference(event.target.value)}
+              size="small"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      edge="end"
+                      color="inherit"
+                      onClick={handleUpdateTrackingReference}
+                      size="small"
+                    >
+                      <SaveIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
+          )}
+        </Box>
+      </Box>
+      <Divider />
     </Card>
   );
 }

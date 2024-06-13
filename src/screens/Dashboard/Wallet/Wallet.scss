@@ -1,0 +1,31 @@
+.wallet-container{
+  .actions-row{
+    gap: 0.5rem;
+  }
+
+  .date-picker{
+    background-color: white;
+    .MuiOutlinedInput-notchedOutline{
+      border-color: #e0e0e0;
+    }
+  }
+
+  .balances-container{
+    //padding: 1rem;
+    //background-color: transparent;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: end;
+  }
+
+  .onboarding-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 16rem;
+    gap: 1rem;
+  }
+}

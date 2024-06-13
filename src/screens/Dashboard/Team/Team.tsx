@@ -1,7 +1,7 @@
 import React from 'react';
 import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
-import {reduxToggleSidePanel} from 'appredux/actions';
-import {apiGetTeam} from 'constants/Api';
+import {reduxSetDepots, reduxToggleSidePanel} from 'appredux/actions';
+import {apiGetDepots, apiGetTeam} from 'constants/Api';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
@@ -12,16 +12,19 @@ import {
   teamTableRows,
 } from 'screens/Dashboard/Team/TeamTableSetup';
 import {PermissionsService} from 'services/PermissionsService';
+import moment from 'moment/moment';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type TeamProps = {
   user: ISupplierUserProfile;
+  depotState: DepotState;
   hideTitle?: boolean;
 };
 
 /**
  * Component used to display team members
  */
-export class Team extends React.Component<TeamProps> {
+class Team extends React.Component<TeamProps> {
   state: {
     isLoading: boolean;
     team: ISupplierUserProfile[];
@@ -48,6 +51,7 @@ export class Team extends React.Component<TeamProps> {
         .then((team: ISupplierUserProfile[]) => {
           this.setState({team, isLoading: false});
         })
+        .then(() => this.loadDepots())
         .catch((err) => {
           alert('Error loading team members');
           console.error(err);
@@ -66,12 +70,31 @@ export class Team extends React.Component<TeamProps> {
             showRefreshedSnackbar: true,
           });
         })
+        .then(() => this.loadDepots())
         .catch((err) => {
           alert('Failed to load team members. Please try again later');
           console.error(err);
           this.setState({team: [], isRefreshing: false});
         });
     });
+  }
+
+  // todo extract depot service for loading depots and handling stale data
+  loadDepots(): Promise<void> {
+    const {user, depotState} = this.props;
+    const {lastUpdate, depots} = depotState;
+
+    const depotsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+
+    if (depotsAreExpired || noDepots)
+      return apiGetDepots(user)
+        .then((depots) => reduxSetDepots(depots))
+        .then(() => {});
+
+    return Promise.resolve();
   }
 
   editTeamMember(teamMember: ISupplierUserProfile) {
@@ -175,6 +198,7 @@ export class Team extends React.Component<TeamProps> {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    depotState: state.depots,
   };
 };
 

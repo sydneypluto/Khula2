@@ -29,13 +29,14 @@ import {
 import React, {useCallback, useEffect, useState} from 'react';
 import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
 import {
-  apiCreatePurchaseOrder,
+  apiSavePurchaseOrder,
   apiDeleteInvoiceSupportingDocument,
   apiGetDepotOrder,
   apiGetInputProducts,
   apiGetInvoiceSupportingDocuments,
   apiGETORDERMESSAGES,
   apiGetPurchaseOrder,
+  apiGpayWalletTransfer,
   apiSaveInvoiceSupportingDocument,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -489,9 +490,17 @@ function CreatePurchaseOrderFromOrderDialog(props: {
 
   const handleCreatePurchaseOrder = () => {
     setIsCreating(true);
-    apiCreatePurchaseOrder(props.invoiceId)
+    apiSavePurchaseOrder({invoiceId: props.invoiceId})
       .then((purchaseOrder) => {
         reduxAddPurchaseOrder(purchaseOrder);
+        return purchaseOrder;
+      })
+      .then(async (purchaseOrder) => {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        await apiGpayWalletTransfer(purchaseOrder.id);
+        return purchaseOrder;
+      })
+      .then((purchaseOrder) => {
         setTimeout(
           () =>
             NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id),

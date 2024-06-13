@@ -116,12 +116,18 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
       case ESidePanelView.ADD_TEAM_MEMBER:
-        return <AddOrUpdateTeamMember loggedInUser={props.user} />;
+        return (
+          <AddOrUpdateTeamMember
+            loggedInUser={props.user}
+            depots={props.depotState.depots}
+          />
+        );
       case ESidePanelView.EDIT_TEAM_MEMBER:
         return (
           <AddOrUpdateTeamMember
             loggedInUser={props.user}
             user={sidePanelData}
+            depots={props.depotState.depots}
           />
         );
       case ESidePanelView.EDIT_TEAM_MEMBER_PERMISSIONS:

@@ -32,6 +32,7 @@ export function SupportingDocuments(props: {
   ) => Promise<void>;
   removeSupportingDocument: (documentId: string | number) => Promise<void>;
   readonly: boolean;
+  appendOnly?: boolean;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -152,16 +153,18 @@ export function SupportingDocuments(props: {
                     <OpenInNewIcon />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="Remove document" aria-label="Remove document">
-                  <IconButton
-                    disabled={props.readonly}
-                    size="small"
-                    onClick={() => setDocumentToRemove(document)}
-                    style={{color: 'red', marginLeft: 8}}
-                  >
-                    <DeleteOutlineIcon />
-                  </IconButton>
-                </Tooltip>
+                {!props.appendOnly && (
+                  <Tooltip title="Remove document" aria-label="Remove document">
+                    <IconButton
+                      disabled={props.readonly}
+                      size="small"
+                      onClick={() => setDocumentToRemove(document)}
+                      style={{color: 'red', marginLeft: 8}}
+                    >
+                      <DeleteOutlineIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
               </Box>
             </div>
           </div>

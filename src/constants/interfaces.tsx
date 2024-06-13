@@ -145,6 +145,11 @@ export interface ISupplierCompanyProfile {
   depotPriceList: boolean;
   freeDeliveryOrderTotal?: number;
   marginPercentage?: number;
+  bankId?: string;
+  bankAccountTypeId?: string;
+  bankAccountNumber?: string;
+  bankBranchCode?: string;
+  gpayEntityId?: string;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
@@ -606,6 +611,7 @@ export interface IUser {
   image: string;
   company?: ISupplierCompanyProfile;
   farmer: IFarmer;
+  hasPin: boolean;
 }
 
 export interface ISupportCustomer {
@@ -720,6 +726,13 @@ export interface IInvoiceSupportingDocumentInput {
   url?: string;
 }
 
+export interface IPurchaseOrderSupportingDocumentInput {
+  id?: number;
+  purchaseOrderId?: number;
+  title?: string;
+  url?: string;
+}
+
 export interface DeliveryLocationInput {
   address?: string;
   latitude: string;
@@ -767,6 +780,10 @@ export interface IFarmInputPurchaseOrder {
   invoice: IFarmInputInvoice;
   documentUrl?: string;
   statusUpdates: IFarmInputPurchaseOrderStatusUpdate[];
+  gpayReceiptNo?: string;
+  gpayWithdrawUser?: IUser;
+  gpayWithdrawDate?: string;
+  trackingReference?: string;
 }
 
 export interface IFarmInputPurchaseOrderStatusUpdate {
@@ -775,3 +792,23 @@ export interface IFarmInputPurchaseOrderStatusUpdate {
   user: IUser;
   status: IGenericType;
 }
+
+export interface IWalletStatement {
+  accountNumber: string;
+  fromDate: string;
+  toDate: string;
+  AccountBalance: number;
+  OutstandingRequisitions: string;
+  AvailableBalance: number;
+  Statement: IWalletTransaction[];
+}
+
+export type IWalletTransaction = {
+  TransactionDate: string;
+  SyncDate: string;
+  Description: string;
+  Reference: string;
+  SupplierBankReference?: string;
+  Amount: number;
+  inputsPurchaseOrder?: IFarmInputPurchaseOrder;
+};
