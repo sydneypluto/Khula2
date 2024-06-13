@@ -726,6 +726,13 @@ export interface IInvoiceSupportingDocumentInput {
   url?: string;
 }
 
+export interface IPurchaseOrderSupportingDocumentInput {
+  id?: number;
+  purchaseOrderId?: number;
+  title?: string;
+  url?: string;
+}
+
 export interface DeliveryLocationInput {
   address?: string;
   latitude: string;

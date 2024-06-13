@@ -60,6 +60,7 @@ import {
   IFarmInputPurchaseOrder,
   IGenericType,
   IWalletStatement,
+  IPurchaseOrderSupportingDocumentInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -3816,6 +3817,97 @@ export async function apiGpayWalletTransfer(
         headers,
       )
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetPurchaseOrderSupportingDocuments(
+  purchaseOrderId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {purchaseOrderId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $purchaseOrderId: ID!
+          ){
+            farmInputPurchaseOrderSupportingDocuments(
+              purchaseOrderId: $purchaseOrderId
+            ){
+              id
+              purchaseOrderId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSavePurchaseOrderSupportingDocument(
+  input: IPurchaseOrderSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: PurchaseOrderSupportingDocumentInput!
+          ){
+            farmInputPurchaseOrderSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              purchaseOrderId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeletePurchaseOrderSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $id: ID!
+          ){
+            farmInputPurchaseOrderSupportingDocumentDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocumentDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });
