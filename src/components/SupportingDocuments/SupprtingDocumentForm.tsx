@@ -25,7 +25,7 @@ export function SupportingDocumentForm(props: {
   smallWidth?: boolean;
   readonly?: boolean;
 }) {
-  const [isUploadingLabel, setIsUploadingDocument] = useState(false);
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
 
   type Submission = ISupportingDocumentInput;
 
@@ -110,7 +110,7 @@ export function SupportingDocumentForm(props: {
                           {value && (
                             <InputAdornment position="end">
                               <IconButton
-                                disabled={isUploadingLabel}
+                                disabled={isUploadingDocument}
                                 href={value}
                                 target="_blank"
                                 title="Open Label Document"
@@ -122,7 +122,7 @@ export function SupportingDocumentForm(props: {
                           )}
                           <InputAdornment position="end">
                             <Button
-                              disabled={props.readonly || isUploadingLabel}
+                              disabled={props.readonly || isUploadingDocument}
                               variant={'text'}
                               size="small"
                               component="label" // important for input upload to work
@@ -135,7 +135,7 @@ export function SupportingDocumentForm(props: {
                                   uploadDocument(event)?.then(onChange)
                                 }
                               />
-                              {isUploadingLabel ? (
+                              {isUploadingDocument ? (
                                 <CircularProgress
                                   color={'primary'}
                                   size={20}

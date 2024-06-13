@@ -1,10 +1,15 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
+  IGenericType,
   ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
-import {apiUpdateCompany} from 'constants/Api';
+import {
+  apiGetBankAccountTypes,
+  apiGetBankTypes,
+  apiUpdateCompany,
+} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {SupplierUserPermissions} from 'constants/index';
 
@@ -20,6 +25,23 @@ export function AddOrUpdateCompany(props: {
   );
 
   const [isLoading, setIsLoading] = useState(false);
+
+  const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
+  const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
+  const [bankAccountTypes, setBankAccountTypes] = useState<IGenericType[]>([]);
+
+  useEffect(() => {
+    setIsLoadingBankInfo(true);
+    apiGetBankTypes()
+      .then(setBankTypes)
+      .then(apiGetBankAccountTypes)
+      .then(setBankAccountTypes)
+      .catch((error) => {
+        alert('Failed to load bank information. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoadingBankInfo(false));
+  }, [props.user]);
 
   const handleSubmit = (company: ISupplierCompanyProfile) => {
     if (!canWrite) return;
@@ -50,6 +72,9 @@ export function AddOrUpdateCompany(props: {
         submitButtonTitle={'Update'}
         onSubmit={handleSubmit}
         readonly={!canWrite}
+        isLoadingBankInfo={isLoadingBankInfo}
+        bankTypes={bankTypes}
+        bankAccountTypes={bankAccountTypes}
       />
     </div>
   );

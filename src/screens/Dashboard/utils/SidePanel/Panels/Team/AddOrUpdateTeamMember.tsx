@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {Button} from '@material-ui/core';
 import {NavigationService} from 'services/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
@@ -13,7 +13,6 @@ import {
 import {
   apiAddTeamMember,
   apiFindTeamMember,
-  apiGetDepots,
   apiUpdateTeamMember,
 } from 'constants/Api';
 import {UserForm} from 'components/UserForm/UserForm';
@@ -23,27 +22,12 @@ import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
 export default function AddOrUpdateTeamMember(props: {
   loggedInUser: ISupplierUserProfile;
   user?: ISupplierUserProfile;
+  depots: IDepot[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
-  const [isLoadingDepots, setIsLoadingDepots] = useState(false);
-  const [depots, setDepots] = useState<IDepot[]>([]);
 
   const isAdding = !props.user;
-
-  // todo load depots at higher level and store in async?
-  useEffect(() => {
-    if (!props.loggedInUser.isAdmin) return;
-    setIsLoadingDepots(true);
-    apiGetDepots(props.loggedInUser)
-      .then(setDepots)
-      .catch((error) => {
-        alert('Failed to load depots at the moment. Please try again later');
-        console.error(error);
-        setDepots([]);
-      })
-      .finally(() => setIsLoadingDepots(false));
-  }, []);
 
   const handleSubmit = (user: ISupplierUserInput) => {
     if (!canWrite) return;
@@ -142,8 +126,8 @@ export default function AddOrUpdateTeamMember(props: {
     <UserForm
       loggedInUser={props.loggedInUser}
       user={getUserInput(props.user)}
-      isLoadingDepots={isLoadingDepots}
-      depots={depots}
+      isLoadingDepots={false}
+      depots={props.depots}
       defaultDepots={props.loggedInUser.depots}
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}

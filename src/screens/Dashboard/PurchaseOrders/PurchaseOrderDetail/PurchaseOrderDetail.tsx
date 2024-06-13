@@ -1,6 +1,7 @@
 import {
   IFarmInputPurchaseOrder,
   ISupplierUserProfile,
+  ISupportingDocumentInput,
 } from 'constants/interfaces';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -16,7 +17,11 @@ import {
   Typography,
 } from '@material-ui/core';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {apiGetPurchaseOrder} from 'constants/Api';
+import {
+  apiGetPurchaseOrder,
+  apiGetPurchaseOrderSupportingDocuments,
+  apiSavePurchaseOrderSupportingDocument,
+} from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
 import {Route} from 'react-router-dom';
@@ -30,6 +35,7 @@ import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-ord
 // eslint-disable-next-line max-len
 import {PurchaseOrderStatusHistoryCard} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderStatusHistoryCard';
 import {VAT} from 'constants/index';
+import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 
 export function PurchaseOrderDetail(props: {
   user: ISupplierUserProfile;
@@ -85,6 +91,20 @@ export function PurchaseOrderDetail(props: {
     }));
     return {...purchaseOrder.invoice, orders: lineItemsExclVat};
   }, [purchaseOrder]);
+
+  const loadSupportingDocuments = useCallback(() => {
+    return apiGetPurchaseOrderSupportingDocuments(purchaseOrderId);
+  }, [purchaseOrderId]);
+
+  const updateSupportingDocument = useCallback(
+    (document: ISupportingDocumentInput) => {
+      return apiSavePurchaseOrderSupportingDocument({
+        purchaseOrderId,
+        ...document,
+      }).then(() => undefined);
+    },
+    [purchaseOrderId],
+  );
 
   return (
     <div
@@ -204,6 +224,20 @@ export function PurchaseOrderDetail(props: {
               <PurchaseOrderStatusHistoryCard
                 isLoading={isLoadingPurchaseOrder}
                 purchaseOrder={purchaseOrder}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">
+                  Supporting Documents
+                </Typography>
+              </Box>
+              <SupportingDocuments
+                readonly={false}
+                loadSupportingDocuments={loadSupportingDocuments}
+                updateSupportingDocument={updateSupportingDocument}
+                removeSupportingDocument={async () => {}}
+                appendOnly={true}
               />
             </Box>
           </Paper>

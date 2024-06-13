@@ -95,4 +95,9 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_ONBOARD);
   }
+
+  shouldShowWallet() {
+    if (!this.companyPermissions) return false;
+    return !!this.user?.isAECI;
+  }
 }
