@@ -3,7 +3,11 @@ import {
   HeaderConfig,
   Row,
 } from 'components/Table/KhulaSupplierTable';
-import {IFarmInputPurchaseOrder, IGenericType} from 'constants/interfaces';
+import {
+  IFarmInputPurchaseOrder,
+  IGenericType,
+  IQuoteSupportingDocumentInput,
+} from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces, VAT} from 'constants/index';
 import React, {useMemo, useState} from 'react';
@@ -21,8 +25,12 @@ import {
   Tooltip,
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
-import {apiUpdatePurchaseOrderStatus} from 'constants/Api';
+import {
+  apiSavePurchaseOrderSupportingDocument,
+  apiUpdatePurchaseOrderStatus,
+} from 'constants/Api';
 import {reduxUpdatePurchaseOrder} from 'appredux/actions';
+import {AddOrUpdateSupportingDocumentDialog} from 'components/SupportingDocuments/SupportingDocuments';
 
 export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   {
@@ -201,11 +209,18 @@ const PurchaseOrderStatusSelect = (props: {
   }, [props.purchaseOrder]);
 
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const [isDeliveryNoteUploadOpen, setIsDeliveryNoteUploadOpen] = useState(
+    false,
+  );
+  const [isUploadingDeliveryNote, setIsUploadingDeliveryNote] = useState(false);
   const [statusId, setStatusId] = useState<number>(currStatus?.id);
 
   const handleChange = (event: {target: {value: any}}) => {
-    setStatusId(parseInt(event.target.value));
-    setIsConfirmationOpen(true);
+    const statusId = parseInt(event.target.value);
+    setStatusId(statusId);
+    const delivered = 7;
+    if (statusId === delivered) setIsDeliveryNoteUploadOpen(true);
+    else setIsConfirmationOpen(true);
   };
 
   const handleAccept = async () => {
@@ -223,6 +238,25 @@ const PurchaseOrderStatusSelect = (props: {
 
   const handleCancel = () => {
     setIsConfirmationOpen(false);
+    setStatusId(currStatus?.id);
+  };
+
+  const handleDeliveryNoteUpload = async (
+    document: IQuoteSupportingDocumentInput,
+  ) => {
+    setIsUploadingDeliveryNote(true);
+    return apiSavePurchaseOrderSupportingDocument({
+      ...document,
+      purchaseOrderId: props.purchaseOrder.id,
+      title: 'Delivery Note',
+    })
+      .then(handleAccept)
+      .catch((error) => {
+        alert('Error updating order status');
+        console.error('Error updating order status: ', error);
+        setStatusId(currStatus?.id);
+      })
+      .finally(() => setIsUploadingDeliveryNote(false));
   };
 
   const findStatus = (id: number) => {
@@ -277,6 +311,15 @@ const PurchaseOrderStatusSelect = (props: {
           </Button>
         </DialogActions>
       </Dialog>
+      <AddOrUpdateSupportingDocumentDialog
+        open={isDeliveryNoteUploadOpen}
+        isLoading={isUploadingDeliveryNote}
+        document={{
+          title: 'Delivery Note',
+        }}
+        onUpdate={handleDeliveryNoteUpload}
+        onCancel={handleCancel}
+      />
     </div>
   );
 };

@@ -204,10 +204,10 @@ export function SupportingDocuments(props: {
   );
 }
 
-function AddOrUpdateSupportingDocumentDialog(props: {
+export function AddOrUpdateSupportingDocumentDialog(props: {
   open: boolean;
   isLoading: boolean;
-  document?: ISupportingDocument;
+  document?: Partial<ISupportingDocument>;
   onUpdate: (document: IQuoteSupportingDocumentInput) => any;
   onCancel: () => any;
 }) {
