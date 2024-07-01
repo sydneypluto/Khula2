@@ -15,11 +15,13 @@ import {
   IGenericType,
   ISupplierUserProfile,
   IWalletTransaction,
+  PurchaseOrderStatus,
 } from 'constants/interfaces';
 import {
   apiGetBankAccountTypes,
   apiGetBankTypes,
   apiGetPurchaseOrderSupportingDocuments,
+  apiUpdatePurchaseOrderStatus,
   apiWalletWithdraw,
 } from 'constants/Api';
 import {Alert, Skeleton} from '@material-ui/lab';
@@ -72,11 +74,16 @@ export function WalletWithdrawDialog(props: {
     const purchaseOrder = props.transaction?.inputsPurchaseOrder;
     if (!purchaseOrder) return;
     apiWalletWithdraw(submission.pin, purchaseOrder.id)
-      .then((response) => {
+      .then(async (response) => {
         if (!response.success) {
           alert(response.message);
+          return;
         }
-        if (response.success) props.onConfirm();
+        await apiUpdatePurchaseOrderStatus(
+          purchaseOrder.id,
+          PurchaseOrderStatus.Paid,
+        );
+        props.onConfirm();
       })
       .catch((err) => {
         console.log('Failed to withdraw from wallet', err);

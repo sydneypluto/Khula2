@@ -7,6 +7,7 @@ import {
   IFarmInputPurchaseOrder,
   IGenericType,
   IQuoteSupportingDocumentInput,
+  PurchaseOrderStatus,
 } from 'constants/interfaces';
 import moment from 'moment';
 import {_NumberWithSpaces, VAT} from 'constants/index';
@@ -332,17 +333,21 @@ const getPurchaseOrderStatusIndicator = (
     new Date(parseInt(purchaseOrder.createdDate)),
     'days',
   );
-  const unconfirmed = '1';
-  const noStock = '3';
-  const courierArranged = '6';
-  const invoiced = '8';
 
-  if (currStatus?.id === invoiced) return 'success';
+  const successStates = [
+    PurchaseOrderStatus.Delivered,
+    PurchaseOrderStatus.Invoiced,
+    PurchaseOrderStatus.Paid,
+  ];
+
+  const statusId = parseInt(currStatus?.id);
+
+  if (successStates.includes(statusId)) return 'success';
   if (days > 7) return 'error';
   if (
-    (days > 1 && currStatus?.id === unconfirmed) ||
-    currStatus?.id === noStock ||
-    (days > 3 && currStatus?.id < courierArranged)
+    (days > 1 && statusId === PurchaseOrderStatus.Unconfirmed) ||
+    statusId == PurchaseOrderStatus.NoStock ||
+    (days > 3 && statusId < PurchaseOrderStatus.CourierCollectionArranged)
   ) {
     return 'warning';
   }
