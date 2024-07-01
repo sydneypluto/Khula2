@@ -238,6 +238,7 @@ const PurchaseOrderStatusSelect = (props: {
 
   const handleCancel = () => {
     setIsConfirmationOpen(false);
+    setIsDeliveryNoteUploadOpen(false);
     setStatusId(currStatus?.id);
   };
 
