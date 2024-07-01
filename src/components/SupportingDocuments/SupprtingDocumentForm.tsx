@@ -16,7 +16,7 @@ import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import {apiUploadFile} from 'constants/Api';
 
 export function SupportingDocumentForm(props: {
-  document?: ISupportingDocument;
+  document?: Partial<ISupportingDocument>;
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (document: ISupportingDocumentInput) => any;

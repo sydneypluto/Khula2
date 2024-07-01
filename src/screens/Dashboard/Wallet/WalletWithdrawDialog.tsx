@@ -2,10 +2,10 @@ import Dialog from '@material-ui/core/Dialog';
 import DialogTitle from '@material-ui/core/DialogTitle';
 import DialogContent from '@material-ui/core/DialogContent';
 import {
+  Box,
   Button,
   CircularProgress,
   Grid,
-  InputAdornment,
   TextField,
   Typography,
 } from '@material-ui/core';
@@ -19,15 +19,13 @@ import {
 import {
   apiGetBankAccountTypes,
   apiGetBankTypes,
-  apiSavePurchaseOrderSupportingDocument,
-  apiUploadFile,
+  apiGetPurchaseOrderSupportingDocuments,
+  apiUpdatePurchaseOrderStatus,
   apiWalletWithdraw,
 } from 'constants/Api';
-import {Skeleton} from '@material-ui/lab';
+import {Alert, Skeleton} from '@material-ui/lab';
 import moment from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
-import IconButton from '@material-ui/core/IconButton';
-import OpenInNewIcon from '@material-ui/icons/OpenInNew';
+import {_NumberWithSpaces, PurchaseOrderStatus} from 'constants/index';
 
 export function WalletWithdrawDialog(props: {
   user: ISupplierUserProfile;
@@ -37,6 +35,7 @@ export function WalletWithdrawDialog(props: {
   onCancel: () => any;
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const [hasDeliveryNote, setHasDeliveryNote] = useState(false);
 
   const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
   const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
@@ -55,21 +54,35 @@ export function WalletWithdrawDialog(props: {
       .finally(() => setIsLoadingBankInfo(false));
   }, [props.user]);
 
+  useEffect(() => {
+    setHasDeliveryNote(false);
+    const purchaseOrder = props.transaction?.inputsPurchaseOrder;
+    if (!purchaseOrder) return;
+    apiGetPurchaseOrderSupportingDocuments(purchaseOrder.id).then(
+      (documents) => {
+        const hasDeliveryNote = documents.some(
+          (document) => document.title === 'Delivery Note',
+        );
+        setHasDeliveryNote(hasDeliveryNote);
+      },
+    );
+  }, [props.transaction]);
+
   const handleSubmit = (submission: WalletWithdrawFormSubmission) => {
     setIsLoading(true);
     const purchaseOrder = props.transaction?.inputsPurchaseOrder;
     if (!purchaseOrder) return;
-    apiSavePurchaseOrderSupportingDocument({
-      purchaseOrderId: purchaseOrder.id,
-      title: 'Withdrawal Delivery Note',
-      url: submission.deliveryNoteUrl,
-    })
-      .then(() => apiWalletWithdraw(submission.pin, purchaseOrder.id))
-      .then((response) => {
+    apiWalletWithdraw(submission.pin, purchaseOrder.id)
+      .then(async (response) => {
         if (!response.success) {
           alert(response.message);
+          return;
         }
-        if (response.success) props.onConfirm();
+        await apiUpdatePurchaseOrderStatus(
+          purchaseOrder.id,
+          PurchaseOrderStatus.Paid,
+        );
+        props.onConfirm();
       })
       .catch((err) => {
         console.log('Failed to withdraw from wallet', err);
@@ -96,7 +109,12 @@ export function WalletWithdrawDialog(props: {
     >
       <DialogTitle>Withdraw From Wallet</DialogTitle>
       <DialogContent>
-        {transaction && (
+        {!isLoading && !hasDeliveryNote && (
+          <Box marginBottom={1}>
+            <Alert severity="warning">Cannot withdraw without delivery</Alert>
+          </Box>
+        )}
+        {transaction && hasDeliveryNote && (
           <Typography variant="body2">
             Transaction Date:{' '}
             {moment(transaction.TransactionDate).format('YYYY-MM-DD')}
@@ -107,8 +125,10 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        {isLoadingBankInfo && <Skeleton variant="rect" height={80} />}
-        {!isLoadingBankInfo && (
+        {isLoadingBankInfo && hasDeliveryNote && (
+          <Skeleton variant="rect" height={80} />
+        )}
+        {!isLoadingBankInfo && hasDeliveryNote && (
           <Typography variant="body2">
             <br />
             Bank: {bankName}
@@ -121,13 +141,15 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        <WalletWithdrawForm
-          isLoading={isLoading || isLoadingBankInfo}
-          submitButtonTitle={'Withdraw'}
-          onSubmit={handleSubmit}
-          cancelButtonTitle={'Cancel'}
-          onCancel={props.onCancel}
-        />
+        {hasDeliveryNote && (
+          <WalletWithdrawForm
+            isLoading={isLoading || isLoadingBankInfo}
+            submitButtonTitle={'Withdraw'}
+            onSubmit={handleSubmit}
+            cancelButtonTitle={'Cancel'}
+            onCancel={props.onCancel}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -135,7 +157,6 @@ export function WalletWithdrawDialog(props: {
 
 export type WalletWithdrawFormSubmission = {
   pin: string;
-  deliveryNoteUrl: string;
 };
 
 export function WalletWithdrawForm(props: {
@@ -150,30 +171,10 @@ export function WalletWithdrawForm(props: {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<Submission>();
 
-  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
-
   const onSubmit = (submission: Submission) => {
     props.onSubmit({
       pin: submission.pin,
-      deliveryNoteUrl: submission.deliveryNoteUrl,
     });
-  };
-
-  const uploadDocument = (event: any) => {
-    const document = event?.target?.files?.[0];
-    if (!document) return;
-
-    const fileExtension = document.name.split('.').pop()?.substr(0, 4);
-    const fileKey = `/${new Date().getTime()}.${fileExtension}`;
-
-    setIsUploadingDocument(true);
-    return apiUploadFile(document, fileKey)
-      .catch((error) => {
-        alert('Error uploading document. Please try again later');
-        console.error(error);
-        throw error;
-      })
-      .finally(() => setIsUploadingDocument(false));
   };
 
   return (
@@ -181,73 +182,6 @@ export function WalletWithdrawForm(props: {
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2} className="form-section">
-            <Grid item sm={12}>
-              <Controller
-                name="deliveryNoteUrl"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    className="input"
-                    label="Delivery Note"
-                    variant="outlined"
-                    fullWidth
-                    value={value}
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={true}
-                    InputProps={{
-                      endAdornment: (
-                        <>
-                          {value && (
-                            <InputAdornment position="end">
-                              <IconButton
-                                disabled={isUploadingDocument}
-                                href={value}
-                                target="_blank"
-                                title="Open Label Document"
-                                size="small"
-                              >
-                                <OpenInNewIcon />
-                              </IconButton>
-                            </InputAdornment>
-                          )}
-                          <InputAdornment position="end">
-                            <Button
-                              disabled={isUploadingDocument}
-                              variant={'text'}
-                              size="small"
-                              component="label" // important for input upload to work
-                            >
-                              <input
-                                type="file"
-                                accept="**"
-                                hidden
-                                onChange={(event) =>
-                                  uploadDocument(event)?.then(onChange)
-                                }
-                              />
-                              {isUploadingDocument ? (
-                                <CircularProgress
-                                  color={'primary'}
-                                  size={20}
-                                  thickness={6}
-                                  className={'avatar'}
-                                />
-                              ) : (
-                                'Upload'
-                              )}
-                            </Button>
-                          </InputAdornment>
-                        </>
-                      ),
-                    }}
-                  />
-                )}
-                rules={{
-                  required: 'Delivery note required',
-                }}
-              />
-            </Grid>
             <Grid item xs={12}>
               <Controller
                 name="pin"
