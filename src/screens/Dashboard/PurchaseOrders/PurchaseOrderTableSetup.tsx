@@ -7,10 +7,9 @@ import {
   IFarmInputPurchaseOrder,
   IGenericType,
   IQuoteSupportingDocumentInput,
-  PurchaseOrderStatus,
 } from 'constants/interfaces';
 import moment from 'moment';
-import {_NumberWithSpaces, VAT} from 'constants/index';
+import {_NumberWithSpaces, PurchaseOrderStatus, VAT} from 'constants/index';
 import React, {useMemo, useState} from 'react';
 import {
   Box,

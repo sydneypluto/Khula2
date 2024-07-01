@@ -15,7 +15,6 @@ import {
   IGenericType,
   ISupplierUserProfile,
   IWalletTransaction,
-  PurchaseOrderStatus,
 } from 'constants/interfaces';
 import {
   apiGetBankAccountTypes,
@@ -26,7 +25,7 @@ import {
 } from 'constants/Api';
 import {Alert, Skeleton} from '@material-ui/lab';
 import moment from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
+import {_NumberWithSpaces, PurchaseOrderStatus} from 'constants/index';
 
 export function WalletWithdrawDialog(props: {
   user: ISupplierUserProfile;

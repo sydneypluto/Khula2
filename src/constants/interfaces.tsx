@@ -812,15 +812,3 @@ export type IWalletTransaction = {
   Amount: number;
   inputsPurchaseOrder?: IFarmInputPurchaseOrder;
 };
-
-export enum PurchaseOrderStatus {
-  'Unconfirmed' = 1,
-  'StockConfirmed' = 2,
-  'NoStock' = 3,
-  'StockUpdatesRequested' = 4,
-  'POCreated' = 5,
-  'CourierCollectionArranged' = 6,
-  'Delivered' = 7,
-  'Invoiced' = 8,
-  'Paid' = 9,
-}
