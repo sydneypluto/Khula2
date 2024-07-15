@@ -87,21 +87,24 @@ function Actions(props: {
   onWithdraw: VoidFunction;
 }) {
   const purchaseOrder = props.transaction.inputsPurchaseOrder;
+  const showWithdrawButton =
+    purchaseOrder &&
+    !purchaseOrder?.gpayWithdrawDate &&
+    !purchaseOrder?.gpayWithdrawUser &&
+    !props.transaction.Reference?.toLowerCase().includes('reversal');
   return (
     <Box display="flex" flexDirection="row" justifyContent="center">
-      {purchaseOrder &&
-        !purchaseOrder?.gpayWithdrawDate &&
-        !purchaseOrder?.gpayWithdrawUser && (
-          <Button
-            size="small"
-            onClick={props.onWithdraw}
-            variant={'contained'}
-            disableElevation
-            color="primary"
-          >
-            Withdraw
-          </Button>
-        )}
+      {showWithdrawButton && (
+        <Button
+          size="small"
+          onClick={props.onWithdraw}
+          variant={'contained'}
+          disableElevation
+          color="primary"
+        >
+          Withdraw
+        </Button>
+      )}
     </Box>
   );
 }
