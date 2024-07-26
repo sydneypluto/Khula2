@@ -25,7 +25,11 @@ import {
 } from 'constants/Api';
 import {Alert, Skeleton} from '@material-ui/lab';
 import moment from 'moment';
-import {_NumberWithSpaces, PurchaseOrderStatus} from 'constants/index';
+import {
+  _NumberWithSpaces,
+  PurchaseOrderStatus,
+  PurchaseOrderSupportingDocs,
+} from 'constants/index';
 
 export function WalletWithdrawDialog(props: {
   user: ISupplierUserProfile;
@@ -61,7 +65,8 @@ export function WalletWithdrawDialog(props: {
     apiGetPurchaseOrderSupportingDocuments(purchaseOrder.id).then(
       (documents) => {
         const hasDeliveryNote = documents.some(
-          (document) => document.title === 'Delivery Note',
+          (document) =>
+            document.title === PurchaseOrderSupportingDocs.DeliveryNote,
         );
         setHasDeliveryNote(hasDeliveryNote);
       },

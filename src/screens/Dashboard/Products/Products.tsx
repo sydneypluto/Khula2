@@ -196,7 +196,10 @@ class Products extends React.Component<ProductsProps> {
   }
 
   confirmCancelPromotion(product: IFarmInputProduct) {
-    const depotIds = this.props.depotState.depots.map((depot) => depot.id);
+    const depots = new PermissionsService(this.props.user).getEditableDepots(
+      this.props.depotState.depots,
+    );
+    const depotIds = depots.map((depot) => depot.id);
     this.setState({isLoadingPromotionCancel: true});
     apiCancelProductPromotion([product.id], depotIds)
       .then(() => apiGetInputProduct(product.id.toString()))

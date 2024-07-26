@@ -34,7 +34,7 @@ import {PurchaseOrderDetailCard} from 'screens/Dashboard/PurchaseOrders/Purchase
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 // eslint-disable-next-line max-len
 import {PurchaseOrderStatusHistoryCard} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderStatusHistoryCard';
-import {VAT} from 'constants/index';
+import {PurchaseOrderSupportingDocs, VAT} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 
 export function PurchaseOrderDetail(props: {
@@ -238,6 +238,10 @@ export function PurchaseOrderDetail(props: {
                 updateSupportingDocument={updateSupportingDocument}
                 removeSupportingDocument={async () => {}}
                 appendOnly={true}
+                titleOptions={[
+                  PurchaseOrderSupportingDocs.Waybill,
+                  PurchaseOrderSupportingDocs.DeliveryNote,
+                ]}
               />
             </Box>
           </Paper>

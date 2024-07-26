@@ -152,7 +152,8 @@ export function InventoryForm(props: {
                   )}
                   rules={{
                     required: 'Selling price required',
-                    validate: (value) => !isNaN(value!),
+                    validate: (value) =>
+                      !isNaN(value!) || 'Selling price should be a number',
                   }}
                 />
               </Grid>
@@ -176,7 +177,10 @@ export function InventoryForm(props: {
                     />
                   )}
                   rules={{
-                    validate: (value) => !isNaN(value!),
+                    validate: (value) =>
+                      value === undefined ||
+                      !isNaN(value!) ||
+                      'Cost price should be a number',
                   }}
                 />
               </Grid>

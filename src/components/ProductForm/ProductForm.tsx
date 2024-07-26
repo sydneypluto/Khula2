@@ -381,7 +381,8 @@ export function ProductForm(props: {
                 )}
                 rules={{
                   required: 'Selling price required',
-                  validate: (value) => !isNaN(value),
+                  validate: (value) =>
+                    !isNaN(value!) || 'Selling price should be a number',
                 }}
               />
             </Grid>
@@ -405,7 +406,10 @@ export function ProductForm(props: {
                   />
                 )}
                 rules={{
-                  validate: (value) => !isNaN(value as number),
+                  validate: (value) =>
+                    value === undefined ||
+                    !isNaN(value!) ||
+                    'Cost price should be a number',
                 }}
               />
             </Grid>
