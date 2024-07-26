@@ -114,7 +114,7 @@ export interface IDepot {
   address5: string;
   latitude: string;
   longitude: string;
-  mainSupplier: IMainSupplier;
+  mainSupplier?: IMainSupplier;
 }
 export interface ISupplierUserInput {
   id?: string;
