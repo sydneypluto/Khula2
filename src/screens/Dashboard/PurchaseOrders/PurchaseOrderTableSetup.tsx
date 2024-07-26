@@ -9,7 +9,12 @@ import {
   IQuoteSupportingDocumentInput,
 } from 'constants/interfaces';
 import moment from 'moment';
-import {_NumberWithSpaces, PurchaseOrderStatus, VAT} from 'constants/index';
+import {
+  _NumberWithSpaces,
+  PurchaseOrderStatus,
+  PurchaseOrderSupportingDocs,
+  VAT,
+} from 'constants/index';
 import React, {useMemo, useState} from 'react';
 import {
   Box,
@@ -249,7 +254,7 @@ const PurchaseOrderStatusSelect = (props: {
     return apiSavePurchaseOrderSupportingDocument({
       ...document,
       purchaseOrderId: props.purchaseOrder.id,
-      title: 'Delivery Note',
+      title: PurchaseOrderSupportingDocs.DeliveryNote,
     })
       .then(handleAccept)
       .catch((error) => {
@@ -316,10 +321,11 @@ const PurchaseOrderStatusSelect = (props: {
         open={isDeliveryNoteUploadOpen}
         isLoading={isUploadingDeliveryNote}
         document={{
-          title: 'Delivery Note',
+          title: PurchaseOrderSupportingDocs.DeliveryNote,
         }}
         onUpdate={handleDeliveryNoteUpload}
         onCancel={handleCancel}
+        titleOptions={[PurchaseOrderSupportingDocs.DeliveryNote]}
       />
     </div>
   );

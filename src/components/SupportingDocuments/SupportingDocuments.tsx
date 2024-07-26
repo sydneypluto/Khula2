@@ -33,6 +33,7 @@ export function SupportingDocuments(props: {
   removeSupportingDocument: (documentId: string | number) => Promise<void>;
   readonly: boolean;
   appendOnly?: boolean;
+  titleOptions?: string[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -193,6 +194,7 @@ export function SupportingDocuments(props: {
         document={documentToUpdate}
         onUpdate={handleUpdateDocument}
         onCancel={handleCloseUpdateDialog}
+        titleOptions={props.titleOptions}
       />
       <RemoveSupportingDocumentDialog
         open={!!documentToRemove}
@@ -210,6 +212,7 @@ export function AddOrUpdateSupportingDocumentDialog(props: {
   document?: Partial<ISupportingDocument>;
   onUpdate: (document: IQuoteSupportingDocumentInput) => any;
   onCancel: () => any;
+  titleOptions?: string[];
 }) {
   const isAdding = !props.document?.id;
   const submitTitle = isAdding ? 'Add' : 'Update';
@@ -233,6 +236,7 @@ export function AddOrUpdateSupportingDocumentDialog(props: {
           isLoading={props.isLoading}
           submitButtonTitle={submitTitle}
           onSubmit={props.onUpdate}
+          titleOptions={props.titleOptions}
           // cancelButtonTitle={'Cancel'}
           // onCancel={props.onCancel}
         />
