@@ -12,7 +12,7 @@ import {
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {Box, Snackbar, Typography} from '@material-ui/core';
+import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
   getDefaultFilters,
@@ -35,6 +35,8 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import {Skeleton} from '@material-ui/lab';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import TextField from '@material-ui/core/TextField';
+import InventoryCsvUploadDialog from 'screens/Dashboard/Inventory/InventoryCsvUploadDialog';
+import {PermissionsService} from 'services/PermissionsService';
 
 type ProductsProps = {
   user: ISupplierUserProfile;
@@ -52,11 +54,15 @@ class Inventory extends React.Component<ProductsProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     selectedDepotIds: string[];
+    showUploadDialog: boolean;
+    showUploadSuccessSnackbar: boolean;
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     selectedDepotIds: [],
+    showUploadDialog: false,
+    showUploadSuccessSnackbar: false,
   };
 
   componentDidMount() {
@@ -204,17 +210,22 @@ class Inventory extends React.Component<ProductsProps> {
   render() {
     const {user, productState, productDepotInfo, depotState} = this.props;
     const {products, lastUpdate} = productState;
-    const {depots} = depotState;
     const {
       isLoading,
       isRefreshing,
       showRefreshedSnackbar,
       selectedDepotIds,
+      showUploadDialog,
+      showUploadSuccessSnackbar,
     } = this.state;
 
     const mapRowToProduct = (row: Row) =>
       // @ts-ignore
       products.find((product) => product.id == row.id);
+
+    const depots = new PermissionsService(user).getEditableDepots(
+      depotState.depots,
+    );
 
     return (
       <div className="table-screen inventory-container">
@@ -231,25 +242,37 @@ class Inventory extends React.Component<ProductsProps> {
             />
           )}
           {!isLoading && (
-            <Autocomplete
-              className="depot-select"
-              multiple
-              options={depots}
-              getOptionLabel={(depot: IDepot) => depot.name}
-              filterSelectedOptions
-              size="small"
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  size="medium"
-                  variant="outlined"
-                  label="Depots"
-                />
-              )}
-              onChange={(event, selectedDepots: IDepot[]) => {
-                this.handleSelectedDepotsChange(selectedDepots);
-              }}
-            />
+            <>
+              <Autocomplete
+                className="depot-select"
+                multiple
+                options={depots}
+                getOptionLabel={(depot: IDepot) => depot.name}
+                filterSelectedOptions
+                size="small"
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    variant="outlined"
+                    label="Depots"
+                  />
+                )}
+                onChange={(event, selectedDepots: IDepot[]) => {
+                  this.handleSelectedDepotsChange(selectedDepots);
+                }}
+              />
+              <Box flex={1} />
+              <Button
+                variant="outlined"
+                // startIcon={<PublishIcon />}
+                onClick={() => this.setState({showUploadDialog: true})}
+                size="small"
+                color={'primary'}
+              >
+                Upload
+              </Button>
+            </>
           )}
         </Box>
         <div className="products-section">
@@ -284,6 +307,18 @@ class Inventory extends React.Component<ProductsProps> {
             onClose={() => this.setState({showRefreshedSnackbar: false})}
             autoHideDuration={3000}
             message="Inventory refreshed"
+          />
+          <InventoryCsvUploadDialog
+            open={showUploadDialog}
+            onClose={() => this.setState({showUploadDialog: false})}
+            onSuccess={() => this.setState({showUploadSuccessSnackbar: true})}
+          />
+          <Snackbar
+            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+            open={showUploadSuccessSnackbar}
+            onClose={() => this.setState({showUploadSuccessSnackbar: false})}
+            autoHideDuration={3000}
+            message="Inventory uploaded successfully"
           />
         </div>
       </div>
