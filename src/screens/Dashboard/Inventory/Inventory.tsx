@@ -263,15 +263,17 @@ class Inventory extends React.Component<ProductsProps> {
                 }}
               />
               <Box flex={1} />
-              <Button
-                variant="outlined"
-                // startIcon={<PublishIcon />}
-                onClick={() => this.setState({showUploadDialog: true})}
-                size="small"
-                color={'primary'}
-              >
-                Upload
-              </Button>
+              {!user.isAECI && (
+                <Button
+                  variant="outlined"
+                  // startIcon={<PublishIcon />}
+                  onClick={() => this.setState({showUploadDialog: true})}
+                  size="small"
+                  color={'primary'}
+                >
+                  Upload
+                </Button>
+              )}
             </>
           )}
         </Box>
