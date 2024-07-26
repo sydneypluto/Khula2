@@ -1,5 +1,6 @@
 import configFile from '../config.json';
 import dotenv from 'dotenv';
+
 dotenv.config();
 const config: any = configFile;
 const environment: any = process.env.REACT_APP_ENV ?? 'development';
@@ -142,4 +143,30 @@ export enum SupplierUserPermissionIds {
 
   'ORDER_CHAT_READ',
   'ORDER_CHAT_WRITE',
+}
+
+export enum LogisticsTypeId {
+  COLLECTION = 1,
+  FREE_DELIVERY = 2,
+  COURIER_GUY_DELIVERY = 3,
+  SUPPLIER_CUSTOM = 4,
+}
+
+export const VAT = 0.15;
+
+export enum PurchaseOrderStatus {
+  'Unconfirmed' = 1,
+  'StockConfirmed' = 2,
+  'NoStock' = 3,
+  'StockUpdatesRequested' = 4,
+  'POCreated' = 5,
+  'CourierCollectionArranged' = 6,
+  'Delivered' = 7,
+  'Invoiced' = 8,
+  'Paid' = 9,
+}
+
+export enum PurchaseOrderSupportingDocs {
+  'Waybill' = 'Waybill',
+  'DeliveryNote' = 'Delivery Note',
 }

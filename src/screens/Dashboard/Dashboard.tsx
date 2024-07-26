@@ -18,6 +18,7 @@ import Team from './Team/Team';
 import {PermissionsService} from 'services/PermissionsService';
 import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import {useLocation} from 'react-router';
+import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 
 type DashboardProps = {
   history?: any;
@@ -75,6 +76,13 @@ class Dashboard extends React.Component<DashboardProps> {
               )}
               {permissionsService.shouldShowOrders() && (
                 <Route path="/orders" exact component={Orders} />
+              )}
+              {permissionsService.shouldShowPurchaseOrders() && (
+                <Route
+                  path="/purchase-orders"
+                  exact
+                  component={PurchaseOrders}
+                />
               )}
               {!permissionsService.shouldShowCompany() && (
                 <Route path="/team" component={Team} />

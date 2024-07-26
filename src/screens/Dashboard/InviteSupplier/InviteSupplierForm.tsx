@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import Stepper from '@material-ui/core/Stepper';
 import Step from '@material-ui/core/Step';
 import StepLabel from '@material-ui/core/StepLabel';
@@ -9,12 +9,14 @@ import {
   ISupplierCompanyPermissionsInput,
   ISupplierUserInput,
   ISupplierUserProfile,
+  IGenericType,
 } from 'constants/interfaces';
 import {CompanyForm} from 'components/CompanyForm/CompanyForm';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {UserForm} from 'components/UserForm/UserForm';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {CompanyPermissionsForm} from 'components/CompanyForm/CompanyPermissionsForm';
+import {apiGetBankAccountTypes, apiGetBankTypes} from 'constants/Api';
 
 const steps = [
   'Create Company',
@@ -45,6 +47,23 @@ export function InviteSupplierForm(props: {
   ] = React.useState<ISupplierCompanyPermissionsInput>();
   const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
+
+  const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
+  const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
+  const [bankAccountTypes, setBankAccountTypes] = useState<IGenericType[]>([]);
+
+  useEffect(() => {
+    setIsLoadingBankInfo(true);
+    apiGetBankTypes()
+      .then(setBankTypes)
+      .then(apiGetBankAccountTypes)
+      .then(setBankAccountTypes)
+      .catch((error) => {
+        alert('Failed to load bank information. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoadingBankInfo(false));
+  }, [props.user]);
 
   useEffect(() => {
     if (props.isSuccess) setActiveStep(-1);
@@ -126,6 +145,9 @@ export function InviteSupplierForm(props: {
             cancelButtonTitle={'Reset'}
             onCancel={handleReset}
             editMargin
+            isLoadingBankInfo={isLoadingBankInfo}
+            bankTypes={bankTypes}
+            bankAccountTypes={bankAccountTypes}
           />
         );
       case 1:

@@ -114,6 +114,7 @@ export interface IDepot {
   address5: string;
   latitude: string;
   longitude: string;
+  mainSupplier: IMainSupplier;
 }
 export interface ISupplierUserInput {
   id?: string;
@@ -144,6 +145,11 @@ export interface ISupplierCompanyProfile {
   depotPriceList: boolean;
   freeDeliveryOrderTotal?: number;
   marginPercentage?: number;
+  bankId?: string;
+  bankAccountTypeId?: string;
+  bankAccountNumber?: string;
+  bankBranchCode?: string;
+  gpayEntityId?: string;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
@@ -315,6 +321,7 @@ export interface IFarmInputInvoice {
     status: OrderStep;
     description: string;
   };
+  vatExempt?: boolean;
 }
 
 export type OrderStep = 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
@@ -391,7 +398,11 @@ export interface IFarmInputOrder {
   price: number;
   isDelivered: boolean;
   dueDate: string;
-  logisticsTypeName?: 'Pick Up' | 'Free Delivery' | 'Courier Guy Delivery';
+  logisticsTypeName?:
+    | 'Pick Up'
+    | 'Free Delivery'
+    | 'Courier Guy Delivery'
+    | 'Supplier Custom';
 }
 
 export interface IFarmInputProduct {
@@ -600,6 +611,7 @@ export interface IUser {
   image: string;
   company?: ISupplierCompanyProfile;
   farmer: IFarmer;
+  hasPin: boolean;
 }
 
 export interface ISupportCustomer {
@@ -714,6 +726,13 @@ export interface IInvoiceSupportingDocumentInput {
   url?: string;
 }
 
+export interface IPurchaseOrderSupportingDocumentInput {
+  id?: number;
+  purchaseOrderId?: number;
+  title?: string;
+  url?: string;
+}
+
 export interface DeliveryLocationInput {
   address?: string;
   latitude: string;
@@ -753,3 +772,43 @@ export interface IBug {
   id: string;
   name: string;
 }
+
+export interface IFarmInputPurchaseOrder {
+  id: number;
+  createdDate: string;
+  updatedDate: string;
+  invoice: IFarmInputInvoice;
+  documentUrl?: string;
+  statusUpdates: IFarmInputPurchaseOrderStatusUpdate[];
+  gpayReceiptNo?: string;
+  gpayWithdrawUser?: IUser;
+  gpayWithdrawDate?: string;
+  trackingReference?: string;
+}
+
+export interface IFarmInputPurchaseOrderStatusUpdate {
+  id: number;
+  date: string;
+  user: IUser;
+  status: IGenericType;
+}
+
+export interface IWalletStatement {
+  accountNumber: string;
+  fromDate: string;
+  toDate: string;
+  AccountBalance: number;
+  OutstandingRequisitions: string;
+  AvailableBalance: number;
+  Statement: IWalletTransaction[];
+}
+
+export type IWalletTransaction = {
+  TransactionDate: string;
+  SyncDate: string;
+  Description: string;
+  Reference: string;
+  SupplierBankReference?: string;
+  Amount: number;
+  inputsPurchaseOrder?: IFarmInputPurchaseOrder;
+};

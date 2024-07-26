@@ -5,6 +5,7 @@ import {
   FILE_API,
   GRAPH_API,
   ANALYTICS_API,
+  LogisticsTypeId,
 } from 'constants/index';
 import {
   lshGETAUTH,
@@ -56,8 +57,12 @@ import {
   FarmerAddressInput,
   IBug,
   ISupplierAnalytics,
+  IFarmInputPurchaseOrder,
+  IGenericType,
+  IWalletStatement,
+  IPurchaseOrderSupportingDocumentInput,
 } from 'constants/interfaces';
-import {reduxSetUser} from 'appredux/actions';
+import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
 
 export const graphqlRequestHandler = (
@@ -89,6 +94,7 @@ export const graphqlRequestHandler = (
             if (tokenErrorMessages.includes(item.message.toLocaleLowerCase())) {
               shouldReject = true;
               lshREMOVEAUTH();
+              reduxClearAll();
               NavigationService.navigate('/token-expired');
             }
           });
@@ -222,6 +228,11 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             province
                             areaCode
                             depotPriceList
+                            gpayEntityId
+                            bankId
+                            bankAccountTypeId
+                            bankAccountNumber
+                            bankBranchCode
                         }
                         brand{
                             id
@@ -311,7 +322,7 @@ export async function apiResetPassword(
  * Api to get user's team and save in redux
  * @return {Promise}
  */
-export async function apiGETTEAM(): Promise<ISupplierUserProfile[]> {
+export async function apiGetTeam(): Promise<ISupplierUserProfile[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -579,6 +590,7 @@ export async function apiGetDepotOrders(
                         total
                         outstanding
                         deliveryType
+                        vatExempt
                         orders{
                             id
                             quantity
@@ -678,6 +690,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
                         deliveryType
                         documentUrl
                         logisticsCost
+                        vatExempt
                         orders{
                             id
                             quantity
@@ -2100,6 +2113,36 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
   });
 }
 
+export async function apiMoveSupportCustomer(
+  farmerId: string,
+  newSupplierId: string,
+): Promise<void> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmerId, newSupplierId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmerId: ID!, $newSupplierId: ID!){
+            farmInputSupplierMoveCustomer(farmerId: $farmerId, newSupplierId: $newSupplierId){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputSupplierMoveCustomer',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => {
+          if (response.success) resolve();
+          else reject(response.message);
+        })
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetSupportForms(
   farmerId: string,
 ): Promise<ICompletedSupportForm[]> {
@@ -2268,7 +2311,11 @@ export async function apiUploadFile(
   form.append('file', file);
 
   return fetch(FILE_API, {
-    headers: {Authorization: await lshGETAUTH()},
+    headers: {
+      Authorization: await lshGETAUTH(),
+      platform: 'WEB_SUPPLIER',
+      requestSourceUserType: 'supplier',
+    },
     method: 'POST',
     body: form,
   })
@@ -2279,7 +2326,7 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  logisticsTypeId: number,
+  logisticsTypeId: LogisticsTypeId,
   isVatExempt: boolean,
   logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {
@@ -2469,6 +2516,10 @@ export async function apiGetCompany(
               depotPriceList
               freeDeliveryOrderTotal
               marginPercentage
+              bankId
+              bankAccountTypeId
+              bankAccountNumber
+              bankBranchCode
             }
           }`;
       graphqlRequestHandler('getSupplierCompany', query, variables, headers)
@@ -3058,6 +3109,811 @@ export async function apiUpdateFarmerAddress(
             }`;
       graphqlRequestHandler('farmerUpdateAddress', query, variables, headers)
         .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetPurchaseOrders(
+  limit?: number,
+): Promise<IFarmInputPurchaseOrder[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {limit};
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($limit: Int){
+                    farmInputPurchaseOrders(limit: $limit){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        trackingReference
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            vatExempt
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrders',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrders: IFarmInputPurchaseOrder[]) => {
+          resolve(purchaseOrders);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetPurchaseOrder(input: {
+  id?: number;
+  invoiceId?: number;
+}): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = input;
+    return new Promise((resolve, reject) => {
+      const query = `
+                query variables($id: ID, $invoiceId: ID){
+                    farmInputPurchaseOrder(id: $id, invoiceId: $invoiceId){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        trackingReference
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            logisticsCost
+                            vatExempt
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler('farmInputPurchaseOrder', query, variables, headers)
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiUpdatePurchaseOrderStatus(
+  id: number,
+  statusId: number,
+): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {id, statusId};
+    return new Promise((resolve, reject) => {
+      const query = `
+                mutation variables($id: ID!, $statusId: ID!){
+                    farmInputPurchaseOrderUpdateStatus(id: $id, statusId: $statusId){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        trackingReference
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            logisticsCost
+                            vatExempt
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderUpdateStatus',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiSavePurchaseOrder(input: {
+  id?: number;
+  invoiceId?: number;
+  trackingReference?: string;
+}): Promise<IFarmInputPurchaseOrder> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+                mutation variables($input: FarmInputPurchaseOrderInput!){
+                    farmInputPurchaseOrderSave(input: $input){
+                        id
+                        createdDate
+                        updatedDate
+                        documentUrl
+                        gpayReceiptNo
+                        gpayWithdrawDate
+                        trackingReference
+                        gpayWithdrawUser{
+                          id
+                          name
+                          surname
+                        }
+                        statusUpdates{
+                            id
+                            date
+                            status{
+                                id
+                                name
+                            }
+                            user{
+                                name
+                                surname
+                            }
+                        }
+                        invoice{
+                            id
+                            invoiceNumber
+                            insertedDate
+                            updatedDate
+                            isPaid
+                            latitude
+                            longitude
+                            address
+                            total
+                            outstanding
+                            deliveryType
+                            vatExempt
+                            logisticsCost
+                            orders{
+                                id
+                                quantity
+                                price
+                                isDelivered
+                                dueDate
+                                logisticsType
+                                logisticsTypeName
+                                product{
+                                    id
+                                    name
+                                    category
+                                    stockCode
+                                    size
+                                    price
+                                    measurement
+                                    grade
+                                    activeIngredient
+                                    tradeName
+                                    image
+                                }
+                            }
+                            farmer{
+                                id
+                                name
+                                surname
+                                email
+                                phone
+                                image
+                                address
+                                farm{
+                                    id
+                                    name
+                                    sizeHectares
+                                    type
+                                    turnover
+                                    numberOfEmployees
+                                    province
+                                    latLong
+                                }
+                            }
+                            depot{
+                                name
+                                mainSupplier{
+                                    name
+                                }
+                            }
+                        }
+                    } 
+                }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrder: IFarmInputPurchaseOrder) => {
+          resolve(purchaseOrder);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetPurchaseOrderStatuses(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            farmInputPurchaseOrderStatuses{
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderStatuses',
+        query,
+        variables,
+        headers,
+      )
+        .then((purchaseOrderStatuses: IGenericType[]) =>
+          resolve(purchaseOrderStatuses),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetBankTypes(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+              getBankTypes{
+                  id
+                  name
+              }
+            }`;
+      graphqlRequestHandler('getBankTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetBankAccountTypes(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+              getBankAccountTypes{
+                  id
+                  name
+              }
+            }`;
+      graphqlRequestHandler('getBankAccountTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetWalletStatement(
+  user: ISupplierUserProfile,
+  startDate: Date,
+  endDate: Date,
+): Promise<IWalletStatement> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {
+      companyId: user.company!.id,
+      period: {startDate, endDate},
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($companyId: ID, $period: StatementPeriodInput){
+              getClientWalletAccountStatement(companyId: $companyId, period: $period) {
+                  accountNumber
+                  fromDate
+                  toDate
+                  AccountBalance
+                  OutstandingRequisitions
+                  AvailableBalance
+                  Statement {
+                      TransactionDate
+                      SyncDate
+                      Description
+                      Reference
+                      SupplierBankReference
+                      Amount
+                      inputsPurchaseOrder {
+                          id
+                          gpayReceiptNo
+                          gpayWithdrawDate
+                          gpayWithdrawUser {
+                              id
+                              name
+                              surname
+                          }
+                      }
+                  }
+              }
+          }`;
+      graphqlRequestHandler(
+        'getClientWalletAccountStatement',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateWallet(): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation{
+              createSupplierGpayWallet{
+                  success
+                  message
+              }
+          }`;
+      graphqlRequestHandler(
+        'createSupplierGpayWallet',
+        query,
+        variables,
+        headers,
+      )
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiWalletWithdraw(
+  pin: string,
+  purchaseOrderId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {pin, purchaseOrderId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($pin: String!, $purchaseOrderId: ID!){
+              supplierWithdraw(pin: $pin, purchaseOrderId: $purchaseOrderId){
+                  success
+                  message
+              }
+          }`;
+      graphqlRequestHandler('supplierWithdraw', query, variables, headers)
+        .then((response) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUserHasWalletPinCode(
+  userId: string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID){
+            user(userId: $userId){
+              id
+              hasPin
+            }
+          }`;
+      graphqlRequestHandler('user', query, variables, headers)
+        .then((user: IUser) => resolve(user.hasPin))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiConfirmUserPassword(
+  password: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {password};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($password: String!){
+            assertUserPassword(password: $password){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('assertUserPassword', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateWalletPin(
+  pinCode: string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input: {pinCode}};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: userInput){
+            updateUserAttribute(input: $input){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler('updateUserAttribute', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGpayWalletTransfer(
+  purchaseOrderId: number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {purchaseOrderId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($purchaseOrderId: ID!){
+            performInputsPurchaseOrderGpayPayment(purchaseOrderId: $purchaseOrderId){
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'performInputsPurchaseOrderGpayPayment',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetPurchaseOrderSupportingDocuments(
+  purchaseOrderId: number | string,
+): Promise<ISupportingDocument[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {purchaseOrderId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables(
+            $purchaseOrderId: ID!
+          ){
+            farmInputPurchaseOrderSupportingDocuments(
+              purchaseOrderId: $purchaseOrderId
+            ){
+              id
+              purchaseOrderId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocuments',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSavePurchaseOrderSupportingDocument(
+  input: IPurchaseOrderSupportingDocumentInput,
+): Promise<ISupportingDocument> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $input: PurchaseOrderSupportingDocumentInput!
+          ){
+            farmInputPurchaseOrderSupportingDocumentSave(
+              input: $input
+            ){
+              id
+              purchaseOrderId
+              title
+              url
+              createdDate
+            }
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocumentSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: ISupportingDocument) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeletePurchaseOrderSupportingDocument(
+  documentId: number | string,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id: documentId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables(
+            $id: ID!
+          ){
+            farmInputPurchaseOrderSupportingDocumentDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputPurchaseOrderSupportingDocumentDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });

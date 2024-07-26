@@ -138,6 +138,7 @@ function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
   const orderLogisticsTypes = invoice.orders.map(
     (order) => order.logisticsTypeName,
   );
+  if (orderLogisticsTypes.includes('Supplier Custom')) return 'Custom';
   if (orderLogisticsTypes.includes('Courier Guy Delivery'))
     return 'Courier Guy Delivery';
   if (orderLogisticsTypes.includes('Free Delivery')) return 'Delivery';
@@ -148,6 +149,11 @@ function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
 const deliveryTypeFilterGroup: FilterGroup = {
   name: 'Delivery Type',
   filters: [
+    {
+      field: 'formattedDeliveryType',
+      value: 'Supplier Custom',
+      title: 'Custom',
+    },
     {
       field: 'formattedDeliveryType',
       value: 'Courier Guy Delivery',

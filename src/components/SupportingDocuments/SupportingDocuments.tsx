@@ -32,6 +32,8 @@ export function SupportingDocuments(props: {
   ) => Promise<void>;
   removeSupportingDocument: (documentId: string | number) => Promise<void>;
   readonly: boolean;
+  appendOnly?: boolean;
+  titleOptions?: string[];
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -152,16 +154,18 @@ export function SupportingDocuments(props: {
                     <OpenInNewIcon />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="Remove document" aria-label="Remove document">
-                  <IconButton
-                    disabled={props.readonly}
-                    size="small"
-                    onClick={() => setDocumentToRemove(document)}
-                    style={{color: 'red', marginLeft: 8}}
-                  >
-                    <DeleteOutlineIcon />
-                  </IconButton>
-                </Tooltip>
+                {!props.appendOnly && (
+                  <Tooltip title="Remove document" aria-label="Remove document">
+                    <IconButton
+                      disabled={props.readonly}
+                      size="small"
+                      onClick={() => setDocumentToRemove(document)}
+                      style={{color: 'red', marginLeft: 8}}
+                    >
+                      <DeleteOutlineIcon />
+                    </IconButton>
+                  </Tooltip>
+                )}
               </Box>
             </div>
           </div>
@@ -190,6 +194,7 @@ export function SupportingDocuments(props: {
         document={documentToUpdate}
         onUpdate={handleUpdateDocument}
         onCancel={handleCloseUpdateDialog}
+        titleOptions={props.titleOptions}
       />
       <RemoveSupportingDocumentDialog
         open={!!documentToRemove}
@@ -201,12 +206,13 @@ export function SupportingDocuments(props: {
   );
 }
 
-function AddOrUpdateSupportingDocumentDialog(props: {
+export function AddOrUpdateSupportingDocumentDialog(props: {
   open: boolean;
   isLoading: boolean;
-  document?: ISupportingDocument;
+  document?: Partial<ISupportingDocument>;
   onUpdate: (document: IQuoteSupportingDocumentInput) => any;
   onCancel: () => any;
+  titleOptions?: string[];
 }) {
   const isAdding = !props.document?.id;
   const submitTitle = isAdding ? 'Add' : 'Update';
@@ -230,6 +236,7 @@ function AddOrUpdateSupportingDocumentDialog(props: {
           isLoading={props.isLoading}
           submitButtonTitle={submitTitle}
           onSubmit={props.onUpdate}
+          titleOptions={props.titleOptions}
           // cancelButtonTitle={'Cancel'}
           // onCancel={props.onCancel}
         />

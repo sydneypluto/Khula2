@@ -72,6 +72,11 @@ export class PermissionsService {
     );
   }
 
+  shouldShowPurchaseOrders() {
+    if (!this.companyPermissions) return false;
+    return this.user?.isAECI;
+  }
+
   shouldShowCompany() {
     if (!this.companyPermissions) return false;
     return this.userPermissions.has(SupplierUserPermissions.COMPANY_READ);
@@ -97,5 +102,10 @@ export class PermissionsService {
     return !this.user.isKhulaAdmin && !this.user.isAdmin
       ? this.user.depots!
       : allDepots;
+  }
+
+  shouldShowWallet() {
+    if (!this.companyPermissions) return false;
+    return !!this.user?.isAECI;
   }
 }

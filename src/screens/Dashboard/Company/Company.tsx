@@ -5,7 +5,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {AppBar, Snackbar, Tab, Tabs} from '@material-ui/core';
-import {Team} from 'screens/Dashboard/Team/Team';
+import Team from 'screens/Dashboard/Team/Team';
 import {Depots} from 'screens/Dashboard/Depots/Depots';
 import {apiGetCompany} from 'constants/Api';
 import NavigationService from 'services/NavigationService';
@@ -15,6 +15,7 @@ import {AddOrUpdateCompany} from 'screens/Dashboard/Company/AddOrUpdateCompany';
 import {RouteComponentProps, useLocation} from 'react-router';
 import {DepotState} from 'appredux/reducers/reducer-depots';
 import {PermissionsService} from 'services/PermissionsService';
+import Wallet from '../Wallet/Wallet';
 
 type CompanyProps = {
   user: ISupplierUserProfile;
@@ -91,7 +92,8 @@ class Company extends React.Component<CompanyProps> {
           depots={() => (
             <Depots user={user} depotState={this.props.depotState} hideTitle />
           )}
-          team={() => <Team user={user} hideTitle />}
+          team={() => <Team hideTitle />}
+          wallet={() => <Wallet hideTitle />}
         />
         <Snackbar
           anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
@@ -118,6 +120,7 @@ function CompanyTabs(props: {
   overview: ReactRouterDomComponent;
   depots: ReactRouterDomComponent;
   team: ReactRouterDomComponent;
+  wallet: ReactRouterDomComponent;
 }) {
   const {path, url} = useRouteMatch();
   const location = useLocation();
@@ -126,7 +129,9 @@ function CompanyTabs(props: {
   const permissions = new PermissionsService(props.user);
 
   useEffect(() => {
-    const currentTabIndex = location.pathname.includes('/team')
+    const currentTabIndex = location.pathname.includes('/wallet')
+      ? 3
+      : location.pathname.includes('/team')
       ? 2
       : location.pathname.includes('/depots')
       ? 1
@@ -153,6 +158,8 @@ function CompanyTabs(props: {
                 return NavigationService.navigate(`${url}/depots`);
               case 2:
                 return NavigationService.navigate(`${url}/team`);
+              case 3:
+                return NavigationService.navigate(`${url}/wallet`);
             }
           }}
           indicatorColor="primary"
@@ -163,6 +170,7 @@ function CompanyTabs(props: {
           )}
           {permissions.shouldShowDepots() && <Tab value={1} label="Depots" />}
           {permissions.shouldShowTeam() && <Tab value={2} label="Team" />}
+          {permissions.shouldShowWallet() && <Tab value={3} label="Wallet" />}
         </Tabs>
       </AppBar>
       <Switch>
@@ -174,6 +182,9 @@ function CompanyTabs(props: {
         )}
         {permissions.shouldShowTeam() && (
           <Route path={`${path}/team`} component={props.team} />
+        )}
+        {permissions.shouldShowWallet() && (
+          <Route path={`${path}/wallet`} component={props.wallet} />
         )}
       </Switch>
     </>

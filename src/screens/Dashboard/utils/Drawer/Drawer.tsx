@@ -33,6 +33,7 @@ import BusinessIcon from '@material-ui/icons/Business';
 import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import StoreIcon from '@material-ui/icons/Store';
+import AssignmentIcon from '@material-ui/icons/Assignment';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
@@ -182,6 +183,12 @@ class Drawer extends React.Component<DrawerProps> {
               title={'Orders'}
               icon={<LocalShippingIcon />}
               hidden={!permissionsService.shouldShowOrders()}
+            />
+            <DrawerListItem
+              to={'/purchase-orders'}
+              title={'Purchase Orders'}
+              icon={<AssignmentIcon />}
+              hidden={!permissionsService.shouldShowPurchaseOrders()}
             />
             <DrawerListItem
               to={'/team'}

@@ -5,11 +5,13 @@
 @import "./Inventory/Inventory.scss";
 @import "./InviteSupplier/InviteSupplier.scss";
 @import "./Orders/Orders.scss";
+@import "./PurchaseOrders/PurchaseOrders.scss";
 @import "./Overview/Overview.scss";
 @import "./Products/Products.scss";
 @import "./Quotes/Quotes.scss";
 @import "./Team/Team.scss";
 @import "./utils/index.scss";
+@import "./Wallet/Wallet.scss";
 
 .dashboard-container{
     background-color: $bg-color;

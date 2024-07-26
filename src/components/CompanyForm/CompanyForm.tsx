@@ -1,4 +1,5 @@
 import {
+  IGenericType,
   ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
@@ -22,6 +23,7 @@ import {
 } from '@material-ui/core';
 import IconButton from '@material-ui/core/IconButton';
 import Autocomplete from '@material-ui/lab/Autocomplete';
+import {Skeleton} from '@material-ui/lab';
 
 const provinces = [
   'Eastern Cape',
@@ -35,6 +37,12 @@ const provinces = [
   'Western Cape',
 ];
 
+// numbers only, min 6 chars, max 20 chars
+const accountNumberRegex = /^[0-9]{6,20}$/;
+
+// numbers only, min 4 chars, max 20 chars
+const branchCodeRegex = /^[0-9]{4,20}$/;
+
 export function CompanyForm(props: {
   user: ISupplierUserProfile;
   company?: ISupplierCompanyProfile;
@@ -46,6 +54,9 @@ export function CompanyForm(props: {
   smallWidth?: boolean;
   readonly?: boolean;
   editMargin?: boolean;
+  isLoadingBankInfo?: boolean;
+  bankTypes: IGenericType[];
+  bankAccountTypes: IGenericType[];
 }) {
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
   const {handleSubmit, control} = useForm<ISupplierCompanyProfile>({
@@ -86,6 +97,24 @@ export function CompanyForm(props: {
       marginPercentage:
         parseFloat(submission.marginPercentage as any) || undefined,
     });
+  };
+
+  const bankIds = props.bankTypes
+    .sort((a, b) => a.name!.localeCompare(b.name!))
+    .map((option) => option.id);
+
+  const findBankName = (bankId: string) => {
+    return props.bankTypes.find((option) => option.id === bankId)?.name;
+  };
+
+  const bankAccountTypeIds = props.bankAccountTypes
+    .sort((a, b) => a.name!.localeCompare(b.name!))
+    .map((option) => option.id);
+
+  const findBankAccountTypeName = (bankAccountTypeId: string) => {
+    return props.bankAccountTypes.find(
+      (option) => option.id === bankAccountTypeId,
+    )?.name;
   };
 
   return (
@@ -408,6 +437,172 @@ export function CompanyForm(props: {
                 }}
               />
             </Grid>
+          </Grid>
+          <Grid container spacing={2} className="form-section">
+            <Grid item sm={12}>
+              <Typography variant={'subtitle2'} gutterBottom>
+                Bank
+              </Typography>
+            </Grid>
+            {props.isLoadingBankInfo && (
+              <Grid item sm={12}>
+                <Skeleton variant="rect" height={250} />
+              </Grid>
+            )}
+            {!props.isLoadingBankInfo && (
+              <>
+                <Grid item xs={props.smallWidth ? 12 : 6}>
+                  <Controller
+                    name="bankId"
+                    control={control}
+                    render={({
+                      field: {onChange, value},
+                      fieldState: {error},
+                    }) => (
+                      <Autocomplete
+                        id="bankId"
+                        disableClearable
+                        options={bankIds}
+                        getOptionLabel={(bankId) => findBankName(bankId) || ''}
+                        size="small"
+                        value={value}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankId
+                        }
+                        onChange={(event, depot) => onChange(depot)}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            className="input"
+                            label="Bank"
+                            variant="outlined"
+                            fullWidth
+                            error={!!error}
+                            helperText={error ? error.message : null}
+                            disabled={props.readonly || props.isLoading}
+                            size="medium"
+                          />
+                        )}
+                      />
+                    )}
+                    rules={{
+                      required: 'Bank required',
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={props.smallWidth ? 12 : 6}>
+                  <Controller
+                    name="bankAccountTypeId"
+                    control={control}
+                    render={({
+                      field: {onChange, value},
+                      fieldState: {error},
+                    }) => (
+                      <Autocomplete
+                        id="bankAccountTypeId"
+                        disableClearable
+                        options={bankAccountTypeIds}
+                        getOptionLabel={(bankAccountTypeId) =>
+                          findBankAccountTypeName(bankAccountTypeId) || ''
+                        }
+                        size="small"
+                        value={value}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankAccountTypeId
+                        }
+                        onChange={(event, depot) => onChange(depot)}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            className="input"
+                            label="Account Type"
+                            variant="outlined"
+                            fullWidth
+                            error={!!error}
+                            helperText={error ? error.message : null}
+                            disabled={props.readonly || props.isLoading}
+                            size="medium"
+                          />
+                        )}
+                      />
+                    )}
+                    rules={{
+                      required: 'Account type required',
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <Controller
+                    name="bankAccountNumber"
+                    control={control}
+                    render={({
+                      field: {onChange, value},
+                      fieldState: {error},
+                    }) => (
+                      <TextField
+                        className="input"
+                        label="Account Number"
+                        variant="outlined"
+                        fullWidth
+                        type="number"
+                        value={value}
+                        onChange={onChange}
+                        error={!!error}
+                        helperText={error ? error.message : null}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankAccountNumber
+                        }
+                      />
+                    )}
+                    rules={{
+                      required: 'Account number required',
+                      validate: (value) =>
+                        accountNumberRegex.test(value!) ||
+                        'Account number should be valid and only contain numbers',
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={props.smallWidth ? 12 : 6}>
+                  <Controller
+                    name="bankBranchCode"
+                    control={control}
+                    render={({
+                      field: {onChange, value},
+                      fieldState: {error},
+                    }) => (
+                      <TextField
+                        className="input"
+                        label="Branch Code"
+                        variant="outlined"
+                        fullWidth
+                        type="number"
+                        value={value}
+                        onChange={onChange}
+                        error={!!error}
+                        helperText={error ? error.message : null}
+                        disabled={
+                          props.readonly ||
+                          props.isLoading ||
+                          !!props.company?.bankBranchCode
+                        }
+                      />
+                    )}
+                    rules={{
+                      required: 'Branch code required',
+                      validate: (value) =>
+                        branchCodeRegex.test(value!) ||
+                        'Branch code should be valid and only contain numbers',
+                    }}
+                  />
+                </Grid>
+              </>
+            )}
           </Grid>
           {!props.readonly && (
             <Grid container spacing={2} style={{marginTop: '1rem'}}>

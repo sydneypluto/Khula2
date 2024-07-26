@@ -6,8 +6,13 @@ import {Controller, useForm} from 'react-hook-form';
 import {
   Button,
   CircularProgress,
+  FormControl,
+  FormHelperText,
   Grid,
   InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
   TextField,
 } from '@material-ui/core';
 import React, {useState} from 'react';
@@ -16,7 +21,7 @@ import OpenInNewIcon from '@material-ui/icons/OpenInNew';
 import {apiUploadFile} from 'constants/Api';
 
 export function SupportingDocumentForm(props: {
-  document?: ISupportingDocument;
+  document?: Partial<ISupportingDocument>;
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (document: ISupportingDocumentInput) => any;
@@ -24,8 +29,9 @@ export function SupportingDocumentForm(props: {
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
+  titleOptions?: string[];
 }) {
-  const [isUploadingLabel, setIsUploadingDocument] = useState(false);
+  const [isUploadingDocument, setIsUploadingDocument] = useState(false);
 
   type Submission = ISupportingDocumentInput;
 
@@ -71,20 +77,49 @@ export function SupportingDocumentForm(props: {
               <Controller
                 name="title"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    autoFocus
-                    className="input"
-                    label="Document Title"
-                    variant="outlined"
-                    fullWidth
-                    value={value}
-                    onChange={onChange}
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={props.readonly || props.isLoading}
-                  />
-                )}
+                render={({field: {onChange, value}, fieldState: {error}}) =>
+                  !props.titleOptions?.length ? (
+                    <TextField
+                      autoFocus
+                      className="input"
+                      label="Document Title"
+                      variant="outlined"
+                      fullWidth
+                      value={value}
+                      onChange={onChange}
+                      error={!!error}
+                      helperText={error?.message || null}
+                      disabled={props.readonly || props.isLoading}
+                    />
+                  ) : (
+                    <FormControl
+                      className="input"
+                      fullWidth
+                      error={!!error}
+                      disabled={props.readonly || props.isLoading}
+                      size="small"
+                    >
+                      <InputLabel id="document-title-select-label">
+                        Document Title
+                      </InputLabel>
+                      <Select
+                        labelId="document-title-select-label"
+                        id="document-title-select"
+                        value={value}
+                        onChange={onChange}
+                        fullWidth
+                        variant="outlined"
+                      >
+                        {props.titleOptions.map((title) => (
+                          <MenuItem key={title} value={title}>
+                            {title}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      <FormHelperText>{error?.message || null}</FormHelperText>
+                    </FormControl>
+                  )
+                }
                 rules={{
                   required: 'Document title required',
                 }}
@@ -110,7 +145,7 @@ export function SupportingDocumentForm(props: {
                           {value && (
                             <InputAdornment position="end">
                               <IconButton
-                                disabled={isUploadingLabel}
+                                disabled={isUploadingDocument}
                                 href={value}
                                 target="_blank"
                                 title="Open Label Document"
@@ -122,7 +157,7 @@ export function SupportingDocumentForm(props: {
                           )}
                           <InputAdornment position="end">
                             <Button
-                              disabled={props.readonly || isUploadingLabel}
+                              disabled={props.readonly || isUploadingDocument}
                               variant={'text'}
                               size="small"
                               component="label" // important for input upload to work
@@ -135,7 +170,7 @@ export function SupportingDocumentForm(props: {
                                   uploadDocument(event)?.then(onChange)
                                 }
                               />
-                              {isUploadingLabel ? (
+                              {isUploadingDocument ? (
                                 <CircularProgress
                                   color={'primary'}
                                   size={20}
