@@ -61,6 +61,7 @@ import {
   IGenericType,
   IWalletStatement,
   IPurchaseOrderSupportingDocumentInput,
+  IInvoiceBundle,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -3915,6 +3916,150 @@ export async function apiDeletePurchaseOrderSupportingDocument(
       )
         .then(() => resolve({success: true}))
         .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInvoiceBundles(
+  limit?: number,
+): Promise<IInvoiceBundle[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {limit};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($limit: Int){
+              farmInputBundledInvoices(limit: $limit){
+                  id
+                  insertedOn
+                  updatedOn
+                  total
+                  outstanding
+                  allInvoicesPaid
+                  invoices{
+                      id
+                      invoiceNumber
+                      insertedDate
+                      updatedDate
+                      isPaid
+                      latitude
+                      longitude
+                      address
+                      total
+                      outstanding
+                      deliveryType
+                      vatExempt
+                      depot{
+                          name
+                          mainSupplier{
+                              name
+                          }
+                      }
+                      farmer{
+                          id
+                          name
+                          surname
+                          email
+                          phone
+                          image
+                          address
+                          farm{
+                              id
+                              name
+                              sizeHectares
+                              type
+                              turnover
+                              numberOfEmployees
+                              province
+                              latLong
+                          }
+                      }
+                  }
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputBundledInvoices',
+        query,
+        variables,
+        headers,
+      )
+        .then((invoiceBundles: IInvoiceBundle[]) => {
+          resolve(invoiceBundles);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetInvoiceBundle(id: number): Promise<IInvoiceBundle> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: ID){
+              farmInputBundledInvoice(id: $id){
+                  id
+                  insertedOn
+                  updatedOn
+                  total
+                  outstanding
+                  allInvoicesPaid
+                  invoices{
+                      id
+                      invoiceNumber
+                      insertedDate
+                      updatedDate
+                      isPaid
+                      latitude
+                      longitude
+                      address
+                      total
+                      outstanding
+                      deliveryType
+                      vatExempt
+                      depot{
+                          name
+                          mainSupplier{
+                              name
+                          }
+                      }
+                      farmer{
+                          id
+                          name
+                          surname
+                          email
+                          phone
+                          image
+                          address
+                          farm{
+                              id
+                              name
+                              sizeHectares
+                              type
+                              turnover
+                              numberOfEmployees
+                              province
+                              latLong
+                          }
+                      }
+                  }
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputBundledInvoice',
+        query,
+        variables,
+        headers,
+      )
+        .then((invoiceBundle: IInvoiceBundle) => {
+          resolve(invoiceBundle);
+        })
+        .catch((error) => {
+          reject(error);
+        });
     });
   });
 }

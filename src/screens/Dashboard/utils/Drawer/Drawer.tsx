@@ -34,6 +34,7 @@ import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
 import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import StoreIcon from '@material-ui/icons/Store';
 import AssignmentIcon from '@material-ui/icons/Assignment';
+import AllInboxIcon from '@material-ui/icons/AllInbox';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
@@ -209,6 +210,12 @@ class Drawer extends React.Component<DrawerProps> {
               title={'Onboard Company'}
               icon={<PersonAddIcon />}
               hidden={!permissionsService.shouldShowOnboard()}
+            />
+            <DrawerListItem
+              to={'/order-bundles'}
+              title={'Order Bundles'}
+              icon={<AllInboxIcon />}
+              hidden={!permissionsService.shouldShowOrderBundles()}
             />
           </List>
           <Divider />

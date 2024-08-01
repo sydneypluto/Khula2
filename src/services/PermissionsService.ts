@@ -108,4 +108,8 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return !!this.user?.isAECI;
   }
+
+  shouldShowOrderBundles() {
+    return !!this.user?.isKhulaAdmin;
+  }
 }
