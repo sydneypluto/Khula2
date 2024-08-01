@@ -3163,6 +3163,7 @@ export async function apiGetPurchaseOrders(
                             total
                             outstanding
                             deliveryType
+                            logisticsCost
                             vatExempt
                             orders{
                                 id
