@@ -184,6 +184,7 @@ export default function AddOrUpdateProduct(props: {
               productId: productUpdate.id.toString(),
               isActive: true,
               price: productUpdate.price,
+              costPrice: productUpdate.costPrice,
             }),
           );
           await apiSaveProductDepotInfo(inventoryUpdates);

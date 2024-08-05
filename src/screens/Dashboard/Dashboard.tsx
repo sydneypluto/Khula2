@@ -19,6 +19,7 @@ import {PermissionsService} from 'services/PermissionsService';
 import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import {useLocation} from 'react-router';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
+import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 
 type DashboardProps = {
   history?: any;
@@ -92,6 +93,9 @@ class Dashboard extends React.Component<DashboardProps> {
               )}
               {permissionsService.shouldShowOnboard() && (
                 <Route path="/onboard" exact component={Invite} />
+              )}
+              {permissionsService.shouldShowOrderBundles() && (
+                <Route path="/order-bundles" exact component={OrderBundles} />
               )}
             </Switch>
           </div>

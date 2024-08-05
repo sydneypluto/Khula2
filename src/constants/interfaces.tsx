@@ -812,3 +812,14 @@ export type IWalletTransaction = {
   Amount: number;
   inputsPurchaseOrder?: IFarmInputPurchaseOrder;
 };
+
+export interface IInvoiceBundle {
+  id: number;
+  insertedOn: string;
+  updatedOn: string;
+  farmer: IFarmer;
+  total: number;
+  outstanding: number;
+  invoices: IFarmInputInvoice[];
+  allInvoicesPaid: boolean;
+}
