@@ -192,6 +192,7 @@ export function QuoteCreate(props: {
         : () => Promise.resolve(props.user.depot!);
     getDepot()
       .then((depot: IDepot) => {
+        depot = depot || props.user.depot!; // todo getNearestDepot sometimes returns undefined
         const deliveryAddress: IInputQuoteAddress = {
           address: region.address,
           latitude: region.latlong.split(',')[0].substring(0, 10),
