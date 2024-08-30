@@ -169,4 +169,5 @@ export enum PurchaseOrderStatus {
 export enum PurchaseOrderSupportingDocs {
   'Waybill' = 'Waybill',
   'DeliveryNote' = 'Delivery Note',
+  'Invoice' = 'Invoice',
 }

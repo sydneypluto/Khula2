@@ -36,7 +36,6 @@ import {
   apiGetInvoiceSupportingDocuments,
   apiGETORDERMESSAGES,
   apiGetPurchaseOrder,
-  apiGpayWalletTransfer,
   apiSaveInvoiceSupportingDocument,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -496,8 +495,9 @@ function CreatePurchaseOrderFromOrderDialog(props: {
         return purchaseOrder;
       })
       .then(async (purchaseOrder) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await apiGpayWalletTransfer(purchaseOrder.id);
+        // transfer GPAY money on PO create
+        // await new Promise((resolve) => setTimeout(resolve, 1000));
+        // await apiGpayWalletTransfer(purchaseOrder.id);
         return purchaseOrder;
       })
       .then((purchaseOrder) => {
