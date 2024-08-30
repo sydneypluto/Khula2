@@ -8,6 +8,8 @@ import {
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
 import {KhulaSupplierTable} from 'components/Table/KhulaSupplierTable';
 import {
+  defaultWalletTableActiveFilters,
+  walletTableFilters,
   walletTableHeaders,
   walletTableRows,
 } from 'screens/Dashboard/Wallet/WalletTableSetup';
@@ -241,7 +243,8 @@ class Wallet extends React.Component<WalletProps> {
             )}
             defaultSortField={'formattedDate'}
             defaultSortIsAscending={false}
-            filtersGroups={[]}
+            filtersGroups={walletTableFilters}
+            defaultActiveFilters={defaultWalletTableActiveFilters}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => this.refreshWallet(startDate, endDate)}

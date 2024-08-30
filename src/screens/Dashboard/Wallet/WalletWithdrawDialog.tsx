@@ -39,7 +39,7 @@ export function WalletWithdrawDialog(props: {
   onCancel: () => any;
 }) {
   const [isLoading, setIsLoading] = useState(false);
-  const [hasDeliveryNote, setHasDeliveryNote] = useState(false);
+  const [hasInvoice, setHasInvoice] = useState(false);
 
   const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
   const [bankTypes, setBankTypes] = useState<IGenericType[]>([]);
@@ -59,16 +59,15 @@ export function WalletWithdrawDialog(props: {
   }, [props.user]);
 
   useEffect(() => {
-    setHasDeliveryNote(false);
+    setHasInvoice(false);
     const purchaseOrder = props.transaction?.inputsPurchaseOrder;
     if (!purchaseOrder) return;
     apiGetPurchaseOrderSupportingDocuments(purchaseOrder.id).then(
       (documents) => {
-        const hasDeliveryNote = documents.some(
-          (document) =>
-            document.title === PurchaseOrderSupportingDocs.DeliveryNote,
+        const hasInvoice = documents.some(
+          (document) => document.title === PurchaseOrderSupportingDocs.Invoice,
         );
-        setHasDeliveryNote(hasDeliveryNote);
+        setHasInvoice(hasInvoice);
       },
     );
   }, [props.transaction]);
@@ -114,12 +113,12 @@ export function WalletWithdrawDialog(props: {
     >
       <DialogTitle>Withdraw From Wallet</DialogTitle>
       <DialogContent>
-        {!isLoading && !hasDeliveryNote && (
+        {!isLoading && !hasInvoice && (
           <Box marginBottom={1}>
-            <Alert severity="warning">Cannot withdraw without delivery</Alert>
+            <Alert severity="warning">Cannot withdraw without invoice</Alert>
           </Box>
         )}
-        {transaction && hasDeliveryNote && (
+        {transaction && hasInvoice && (
           <Typography variant="body2">
             Transaction Date:{' '}
             {moment(transaction.TransactionDate).format('YYYY-MM-DD')}
@@ -130,10 +129,10 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        {isLoadingBankInfo && hasDeliveryNote && (
+        {isLoadingBankInfo && hasInvoice && (
           <Skeleton variant="rect" height={80} />
         )}
-        {!isLoadingBankInfo && hasDeliveryNote && (
+        {!isLoadingBankInfo && hasInvoice && (
           <Typography variant="body2">
             <br />
             Bank: {bankName}
@@ -146,7 +145,7 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        {hasDeliveryNote && (
+        {hasInvoice && (
           <WalletWithdrawForm
             isLoading={isLoading || isLoadingBankInfo}
             submitButtonTitle={'Withdraw'}
