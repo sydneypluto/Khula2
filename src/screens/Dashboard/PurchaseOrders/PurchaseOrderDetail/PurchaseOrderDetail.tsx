@@ -121,7 +121,11 @@ export function PurchaseOrderDetail(props: {
               <IconButton
                 edge="start"
                 color="inherit"
-                onClick={() => history.replace('/purchase-orders')}
+                onClick={() =>
+                  history.location.key
+                    ? history.goBack()
+                    : history.replace('/purchase-orders')
+                }
                 aria-label="close"
               >
                 <CloseIcon />
