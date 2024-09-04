@@ -386,7 +386,11 @@ export function QuoteDetail(props: {
               <IconButton
                 edge="start"
                 color="inherit"
-                onClick={() => history.replace('/quotes')}
+                onClick={() =>
+                  history.location.key
+                    ? history.goBack()
+                    : history.replace('/quotes')
+                }
                 aria-label="close"
               >
                 <CloseIcon />
