@@ -364,6 +364,7 @@ const PurchaseOrderStatusSelect = (props: {
         isLoading={isUploadingInvoice}
         document={{
           title: PurchaseOrderSupportingDocs.Invoice,
+          // url: 'https://storage.googleapis.com/khula-farmer-profiles/nulandi-images/subcategories/CCMBRSD.png',
         }}
         onUpdate={handleInvoiceUpload}
         onCancel={handleCancel}

@@ -243,6 +243,21 @@ export function PurchaseOrderDetailCard(props: {
         </Box>
       </Box>
       <Divider />
+      <Box className="row">
+        <Box className="title-container">
+          <Typography variant="subtitle2">Expected Payment Date</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            {purchaseOrder?.expectedPaymentDate
+              ? formatDate(
+                  new Date(parseInt(purchaseOrder?.expectedPaymentDate)),
+                )
+              : ''}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
     </Card>
   );
 }

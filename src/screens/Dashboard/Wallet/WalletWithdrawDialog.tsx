@@ -105,6 +105,15 @@ export function WalletWithdrawDialog(props: {
 
   const transaction = props.transaction;
 
+  const expectedPaymentDate =
+    transaction?.inputsPurchaseOrder?.expectedPaymentDate;
+  const hasReceivedPayment = !expectedPaymentDate
+    ? true
+    : moment(parseInt(expectedPaymentDate))
+        .add(1, 'day')
+        .startOf('day')
+        .isBefore(moment());
+
   return (
     <Dialog
       open={props.open}
@@ -118,7 +127,18 @@ export function WalletWithdrawDialog(props: {
             <Alert severity="warning">Cannot withdraw without invoice</Alert>
           </Box>
         )}
-        {transaction && hasInvoice && (
+        {!isLoading &&
+          hasInvoice &&
+          !hasReceivedPayment &&
+          expectedPaymentDate && (
+            <Box marginBottom={1}>
+              <Alert severity="warning">
+                Cannot withdraw before payment date:{' '}
+                {moment(parseInt(expectedPaymentDate)).format('YYYY-MM-DD')}
+              </Alert>
+            </Box>
+          )}
+        {transaction && hasInvoice && hasReceivedPayment && (
           <Typography variant="body2">
             Transaction Date:{' '}
             {moment(transaction.TransactionDate).format('YYYY-MM-DD')}
@@ -129,10 +149,10 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        {isLoadingBankInfo && hasInvoice && (
+        {isLoadingBankInfo && hasInvoice && hasReceivedPayment && (
           <Skeleton variant="rect" height={80} />
         )}
-        {!isLoadingBankInfo && hasInvoice && (
+        {!isLoadingBankInfo && hasInvoice && hasReceivedPayment && (
           <Typography variant="body2">
             <br />
             Bank: {bankName}
@@ -145,7 +165,7 @@ export function WalletWithdrawDialog(props: {
             <br />
           </Typography>
         )}
-        {hasInvoice && (
+        {hasInvoice && hasReceivedPayment && (
           <WalletWithdrawForm
             isLoading={isLoading || isLoadingBankInfo}
             submitButtonTitle={'Withdraw'}
