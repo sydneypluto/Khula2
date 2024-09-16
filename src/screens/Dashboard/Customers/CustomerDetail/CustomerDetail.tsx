@@ -169,7 +169,11 @@ export function CustomerDetail(props: {
               <IconButton
                 edge="start"
                 color="inherit"
-                onClick={() => history.replace('/customers')}
+                onClick={() =>
+                  history.location.key
+                    ? history.goBack()
+                    : history.replace('/customers')
+                }
                 aria-label="close"
               >
                 <CloseIcon />

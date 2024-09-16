@@ -3134,6 +3134,7 @@ export async function apiGetPurchaseOrders(
                         gpayReceiptNo
                         gpayWithdrawDate
                         trackingReference
+                        expectedPaymentDate
                         gpayWithdrawUser{
                           id
                           name
@@ -3251,6 +3252,7 @@ export async function apiGetPurchaseOrder(input: {
                         gpayReceiptNo
                         gpayWithdrawDate
                         trackingReference
+                        expectedPaymentDate
                         gpayWithdrawUser{
                           id
                           name
@@ -3363,6 +3365,7 @@ export async function apiUpdatePurchaseOrderStatus(
                         gpayReceiptNo
                         gpayWithdrawDate
                         trackingReference
+                        expectedPaymentDate
                         gpayWithdrawUser{
                           id
                           name
@@ -3464,6 +3467,7 @@ export async function apiSavePurchaseOrder(input: {
   id?: number;
   invoiceId?: number;
   trackingReference?: string;
+  expectedPaymentDate?: Date;
 }): Promise<IFarmInputPurchaseOrder> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -3481,6 +3485,7 @@ export async function apiSavePurchaseOrder(input: {
                         gpayReceiptNo
                         gpayWithdrawDate
                         trackingReference
+                        expectedPaymentDate
                         gpayWithdrawUser{
                           id
                           name
@@ -3679,6 +3684,7 @@ export async function apiGetWalletStatement(
                               name
                               surname
                           }
+                          expectedPaymentDate
                       }
                   }
               }

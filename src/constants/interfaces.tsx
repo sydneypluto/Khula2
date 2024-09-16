@@ -784,6 +784,7 @@ export interface IFarmInputPurchaseOrder {
   gpayWithdrawUser?: IUser;
   gpayWithdrawDate?: string;
   trackingReference?: string;
+  expectedPaymentDate?: string;
 }
 
 export interface IFarmInputPurchaseOrderStatusUpdate {

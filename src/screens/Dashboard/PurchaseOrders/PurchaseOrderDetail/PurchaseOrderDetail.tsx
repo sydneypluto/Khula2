@@ -36,6 +36,9 @@ import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-ord
 import {PurchaseOrderStatusHistoryCard} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderStatusHistoryCard';
 import {PurchaseOrderSupportingDocs, VAT} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
+// eslint-disable-next-line max-len
+import {PurchaseOrderGpayTransfer} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderGpayTransfer';
+import {reduxUpdatePurchaseOrder} from 'appredux/actions';
 
 export function PurchaseOrderDetail(props: {
   user: ISupplierUserProfile;
@@ -57,7 +60,10 @@ export function PurchaseOrderDetail(props: {
   const loadPurchaseOrder = useCallback((purchaseOrderId: number) => {
     setIsLoadingPurchaseOrder(true);
     apiGetPurchaseOrder({id: purchaseOrderId})
-      .then(setPurchaseOrder)
+      .then((purchaseOrder) => {
+        setPurchaseOrder(purchaseOrder);
+        reduxUpdatePurchaseOrder(purchaseOrder);
+      })
       .catch((error) => {
         alert('Error loading purchase order. Please try again later');
         console.error(error);
@@ -121,7 +127,11 @@ export function PurchaseOrderDetail(props: {
               <IconButton
                 edge="start"
                 color="inherit"
-                onClick={() => history.replace('/purchase-orders')}
+                onClick={() =>
+                  history.location.key
+                    ? history.goBack()
+                    : history.replace('/purchase-orders')
+                }
                 aria-label="close"
               >
                 <CloseIcon />
@@ -242,6 +252,16 @@ export function PurchaseOrderDetail(props: {
                   PurchaseOrderSupportingDocs.Waybill,
                   PurchaseOrderSupportingDocs.DeliveryNote,
                 ]}
+              />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">GPAY</Typography>
+              </Box>
+              <PurchaseOrderGpayTransfer
+                isLoading={isLoadingPurchaseOrder}
+                purchaseOrder={purchaseOrder}
+                onTransferred={() => loadPurchaseOrder(purchaseOrderId)}
               />
             </Box>
           </Paper>
