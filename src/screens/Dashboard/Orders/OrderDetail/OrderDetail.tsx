@@ -36,7 +36,6 @@ import {
   apiGetInvoiceSupportingDocuments,
   apiGETORDERMESSAGES,
   apiGetPurchaseOrder,
-  apiGpayWalletTransfer,
   apiSaveInvoiceSupportingDocument,
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
@@ -48,7 +47,7 @@ import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDet
 import GetAppIcon from '@material-ui/icons/GetApp';
 import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
 import {NavigationService} from 'services/index';
-import moment from 'moment';
+import moment, {Moment} from 'moment';
 import {reduxAddPurchaseOrder, reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
@@ -59,6 +58,11 @@ import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocu
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import NoteAddIcon from '@material-ui/icons/NoteAdd';
 import AssignmentIcon from '@material-ui/icons/Assignment';
+import {
+  KeyboardDatePicker,
+  MuiPickersUtilsProvider,
+} from '@material-ui/pickers';
+import MomentUtils from '@date-io/moment';
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
@@ -292,7 +296,11 @@ export function OrderDetail(props: {
               <IconButton
                 edge="start"
                 color="inherit"
-                onClick={() => history.replace('/orders')}
+                onClick={() =>
+                  history.location.key
+                    ? history.goBack()
+                    : history.replace('/orders')
+                }
                 aria-label="close"
               >
                 <CloseIcon />
@@ -487,17 +495,24 @@ function CreatePurchaseOrderFromOrderDialog(props: {
   // onConfirm: () => any;
 }) {
   const [isCreating, setIsCreating] = useState(false);
+  const [expectedPaymentDate, setExpectedPaymentDate] = useState<Moment | null>(
+    null,
+  );
 
   const handleCreatePurchaseOrder = () => {
     setIsCreating(true);
-    apiSavePurchaseOrder({invoiceId: props.invoiceId})
+    apiSavePurchaseOrder({
+      invoiceId: props.invoiceId,
+      expectedPaymentDate: expectedPaymentDate?.toDate(),
+    })
       .then((purchaseOrder) => {
         reduxAddPurchaseOrder(purchaseOrder);
         return purchaseOrder;
       })
       .then(async (purchaseOrder) => {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        await apiGpayWalletTransfer(purchaseOrder.id);
+        // transfer GPAY money on PO create
+        // await new Promise((resolve) => setTimeout(resolve, 1000));
+        // await apiGpayWalletTransfer(purchaseOrder.id);
         return purchaseOrder;
       })
       .then((purchaseOrder) => {
@@ -525,6 +540,20 @@ function CreatePurchaseOrderFromOrderDialog(props: {
       <DialogContent className="body">
         Are you sure you want to create a purchase order?
       </DialogContent>
+      <Box padding={2}>
+        <MuiPickersUtilsProvider utils={MomentUtils}>
+          <KeyboardDatePicker
+            autoOk
+            variant="inline"
+            inputVariant="outlined"
+            label="Expected Payment Date (Optional)"
+            format="DD/MM/yyyy"
+            value={expectedPaymentDate}
+            onChange={setExpectedPaymentDate}
+            fullWidth
+          />
+        </MuiPickersUtilsProvider>
+      </Box>
       <DialogActions>
         <Button className="cancel-button" onClick={props.onClose}>
           Cancel

@@ -218,13 +218,17 @@ const PurchaseOrderStatusSelect = (props: {
     false,
   );
   const [isUploadingDeliveryNote, setIsUploadingDeliveryNote] = useState(false);
+  const [isInvoiceUploadOpen, setIsInvoiceUploadOpen] = useState(false);
+  const [isUploadingInvoice, setIsUploadingInvoice] = useState(false);
   const [statusId, setStatusId] = useState<number>(currStatus?.id);
 
   const handleChange = (event: {target: {value: any}}) => {
     const statusId = parseInt(event.target.value);
     setStatusId(statusId);
-    const delivered = 7;
-    if (statusId === delivered) setIsDeliveryNoteUploadOpen(true);
+    if (statusId === PurchaseOrderStatus.Delivered)
+      setIsDeliveryNoteUploadOpen(true);
+    else if (statusId === PurchaseOrderStatus.Invoiced)
+      setIsInvoiceUploadOpen(true);
     else setIsConfirmationOpen(true);
   };
 
@@ -244,6 +248,7 @@ const PurchaseOrderStatusSelect = (props: {
   const handleCancel = () => {
     setIsConfirmationOpen(false);
     setIsDeliveryNoteUploadOpen(false);
+    setIsInvoiceUploadOpen(false);
     setStatusId(currStatus?.id);
   };
 
@@ -263,6 +268,33 @@ const PurchaseOrderStatusSelect = (props: {
         setStatusId(currStatus?.id);
       })
       .finally(() => setIsUploadingDeliveryNote(false));
+  };
+
+  const handleInvoiceUpload = async (
+    document: IQuoteSupportingDocumentInput,
+  ) => {
+    setIsUploadingInvoice(true);
+    return (
+      apiSavePurchaseOrderSupportingDocument({
+        ...document,
+        purchaseOrderId: props.purchaseOrder.id,
+        title: PurchaseOrderSupportingDocs.Invoice,
+      })
+        // .then(() => {
+        // transfer GPAY money on PO invoiced
+        // if (!props.purchaseOrder.gpayReceiptNo)
+        //   return apiGpayWalletTransfer(props.purchaseOrder.id)
+        //     .then(() => apiGetPurchaseOrder({id: props.purchaseOrder.id}))
+        //     .then(reduxUpdatePurchaseOrder);
+        // })
+        .then(handleAccept)
+        .catch((error) => {
+          alert('Error updating order status');
+          console.error('Error updating order status: ', error);
+          setStatusId(currStatus?.id);
+        })
+        .finally(() => setIsUploadingInvoice(false))
+    );
   };
 
   const findStatus = (id: number) => {
@@ -326,6 +358,17 @@ const PurchaseOrderStatusSelect = (props: {
         onUpdate={handleDeliveryNoteUpload}
         onCancel={handleCancel}
         titleOptions={[PurchaseOrderSupportingDocs.DeliveryNote]}
+      />
+      <AddOrUpdateSupportingDocumentDialog
+        open={isInvoiceUploadOpen}
+        isLoading={isUploadingInvoice}
+        document={{
+          title: PurchaseOrderSupportingDocs.Invoice,
+          // url: 'https://storage.googleapis.com/khula-farmer-profiles/nulandi-images/subcategories/CCMBRSD.png',
+        }}
+        onUpdate={handleInvoiceUpload}
+        onCancel={handleCancel}
+        titleOptions={[PurchaseOrderSupportingDocs.Invoice]}
       />
     </div>
   );

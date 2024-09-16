@@ -1,4 +1,9 @@
-import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
+import {
+  ActiveFilterState,
+  FilterGroup,
+  HeaderConfig,
+  Row,
+} from 'components/Table/KhulaSupplierTable';
 import {IWalletTransaction} from 'constants/interfaces';
 import {_NumberWithSpaces} from 'constants/index';
 import moment from 'moment/moment';
@@ -58,6 +63,7 @@ export const walletTableRows = (
     formattedBalance: '',
     formattedWithdrawnBy: formattedWithdrawnBy(transaction),
     formattedWithdrawalDate: formattedWithdrawalDate(transaction),
+    isWithdrawable: isWithdrawable(transaction),
     actions: (
       <Actions
         transaction={transaction}
@@ -65,6 +71,16 @@ export const walletTableRows = (
       />
     ),
   }));
+
+function isWithdrawable(transaction: IWalletTransaction) {
+  const purchaseOrder = transaction.inputsPurchaseOrder;
+  const isWithdrawable =
+    !!purchaseOrder &&
+    !purchaseOrder?.gpayWithdrawDate &&
+    !purchaseOrder?.gpayWithdrawUser &&
+    !transaction.Reference?.toLowerCase().includes('reversal');
+  return isWithdrawable;
+}
 
 function formattedWithdrawnBy(transaction: IWalletTransaction) {
   const purchaseOrder = transaction.inputsPurchaseOrder;
@@ -86,12 +102,7 @@ function Actions(props: {
   transaction: IWalletTransaction;
   onWithdraw: VoidFunction;
 }) {
-  const purchaseOrder = props.transaction.inputsPurchaseOrder;
-  const showWithdrawButton =
-    purchaseOrder &&
-    !purchaseOrder?.gpayWithdrawDate &&
-    !purchaseOrder?.gpayWithdrawUser &&
-    !props.transaction.Reference?.toLowerCase().includes('reversal');
+  const showWithdrawButton = isWithdrawable(props.transaction);
   return (
     <Box display="flex" flexDirection="row" justifyContent="center">
       {showWithdrawButton && (
@@ -108,3 +119,23 @@ function Actions(props: {
     </Box>
   );
 }
+
+const TypeFilterGroup: FilterGroup = {
+  name: 'Type',
+  filters: [
+    {
+      field: 'isWithdrawable',
+      value: true,
+      title: 'Withdrawals',
+    },
+  ],
+};
+
+export const walletTableFilters = [TypeFilterGroup];
+
+export const defaultWalletTableActiveFilters: ActiveFilterState[] = [
+  {
+    filterGroupId: TypeFilterGroup.name,
+    filterIndex: 0,
+  },
+];
