@@ -31,8 +31,6 @@ import {
 } from '@material-ui/core';
 import ChatBubbleOutlineIcon from '@material-ui/icons/ChatBubbleOutline';
 import {
-  apiGetPurchaseOrder,
-  apiGpayWalletTransfer,
   apiSavePurchaseOrderSupportingDocument,
   apiUpdatePurchaseOrderStatus,
 } from 'constants/Api';
@@ -276,25 +274,27 @@ const PurchaseOrderStatusSelect = (props: {
     document: IQuoteSupportingDocumentInput,
   ) => {
     setIsUploadingInvoice(true);
-    return apiSavePurchaseOrderSupportingDocument({
-      ...document,
-      purchaseOrderId: props.purchaseOrder.id,
-      title: PurchaseOrderSupportingDocs.Invoice,
-    })
-      .then(() => {
+    return (
+      apiSavePurchaseOrderSupportingDocument({
+        ...document,
+        purchaseOrderId: props.purchaseOrder.id,
+        title: PurchaseOrderSupportingDocs.Invoice,
+      })
+        // .then(() => {
         // transfer GPAY money on PO invoiced
-        if (!props.purchaseOrder.gpayReceiptNo)
-          return apiGpayWalletTransfer(props.purchaseOrder.id)
-            .then(() => apiGetPurchaseOrder({id: props.purchaseOrder.id}))
-            .then(reduxUpdatePurchaseOrder);
-      })
-      .then(handleAccept)
-      .catch((error) => {
-        alert('Error updating order status');
-        console.error('Error updating order status: ', error);
-        setStatusId(currStatus?.id);
-      })
-      .finally(() => setIsUploadingInvoice(false));
+        // if (!props.purchaseOrder.gpayReceiptNo)
+        //   return apiGpayWalletTransfer(props.purchaseOrder.id)
+        //     .then(() => apiGetPurchaseOrder({id: props.purchaseOrder.id}))
+        //     .then(reduxUpdatePurchaseOrder);
+        // })
+        .then(handleAccept)
+        .catch((error) => {
+          alert('Error updating order status');
+          console.error('Error updating order status: ', error);
+          setStatusId(currStatus?.id);
+        })
+        .finally(() => setIsUploadingInvoice(false))
+    );
   };
 
   const findStatus = (id: number) => {
