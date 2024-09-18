@@ -25,6 +25,12 @@ export function PurchaseOrderGpayTransfer(props: {
 
   const handleTransfer = () => {
     if (!props.purchaseOrder || props.purchaseOrder.gpayReceiptNo) return;
+    if (!props.purchaseOrder.expectedPaymentDate) {
+      alert(
+        'Error transferring to AECI wallet. PO has no expected payment date',
+      );
+      return;
+    }
     const purchaseOrderId = props.purchaseOrder.id;
     setIsTransferring(true);
     return (
