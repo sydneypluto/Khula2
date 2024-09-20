@@ -14,11 +14,6 @@ import {
   walletTableRows,
 } from 'screens/Dashboard/Wallet/WalletTableSetup';
 import moment, {Moment} from 'moment/moment';
-import MomentUtils from '@date-io/moment';
-import {
-  KeyboardDatePicker,
-  MuiPickersUtilsProvider,
-} from '@material-ui/pickers';
 import {_NumberWithSpaces} from 'constants/index';
 import {WalletWithdrawDialog} from 'screens/Dashboard/Wallet/WalletWithdrawDialog';
 import {
@@ -29,6 +24,9 @@ import {
 import NavigationService from 'services/NavigationService';
 import {UpdateWalletPinCodeDialog} from 'screens/Dashboard/Wallet/UpdateWalletPinCodeDialog';
 import {Skeleton} from '@material-ui/lab';
+import IconButton from '@material-ui/core/IconButton';
+import ChevronLeftIcon from '@material-ui/icons/ChevronLeft';
+import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 
 type WalletProps = {
   user: ISupplierUserProfile;
@@ -55,8 +53,8 @@ class Wallet extends React.Component<WalletProps> {
     withdrawTransaction: undefined,
     showWithdrawSuccessSnackbar: false,
     statement: undefined,
-    startDate: moment().subtract(30, 'days'),
-    endDate: moment(),
+    startDate: moment().startOf('month'),
+    endDate: moment().endOf('month'),
     hasPinCode: undefined,
     showUpdatePinCodeDialog: false,
     showUpdatePinCodeSuccessSnackbar: false,
@@ -148,6 +146,27 @@ class Wallet extends React.Component<WalletProps> {
     this.setState({endDate});
     this.refreshWallet(this.state.startDate, endDate);
   }
+
+  handleDecrementMonth() {
+    const newStartDate = this.state.startDate
+      .subtract(1, 'month')
+      .startOf('month');
+    const newEndDate = this.state.endDate.subtract(1, 'month').endOf('month');
+    this.setState({startDate: newStartDate, endDate: newEndDate});
+    this.refreshWallet(newStartDate, newEndDate);
+  }
+
+  handleIncrementMonth() {
+    const newStartDate = this.state.startDate.add(1, 'month').startOf('month');
+    const newEndDate = this.state.endDate.add(1, 'month').endOf('month');
+    this.setState({startDate: newStartDate, endDate: newEndDate});
+    this.refreshWallet(newStartDate, newEndDate);
+  }
+
+  isCurrMonth() {
+    return moment().isBetween(this.state.startDate, this.state.endDate);
+  }
+
   render() {
     const {
       statement,
@@ -191,49 +210,39 @@ class Wallet extends React.Component<WalletProps> {
           </div>
         </Box>
 
-        <MuiPickersUtilsProvider utils={MomentUtils}>
-          <Box className="actions-row">
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="Start Date"
-              format="DD/MM/yyyy"
-              value={startDate}
-              onChange={(date) => this.handleSetStartDate(date)}
-              className={'date-picker'}
-              size="small"
-            />
-            <KeyboardDatePicker
-              autoOk
-              variant="inline"
-              inputVariant="outlined"
-              label="End Date"
-              format="DD/MM/yyyy"
-              value={endDate}
-              onChange={(date) => this.handleSetEndDate(date)}
-              className={'date-picker'}
-              size="small"
-            />
-            <Box flex={1} />
+        <Box className="actions-row">
+          <IconButton size="small" onClick={() => this.handleDecrementMonth()}>
+            <ChevronLeftIcon />
+          </IconButton>
+          <Typography variant="body1">
+            {startDate.format('MMMM YYYY')}
+          </Typography>
+          <IconButton
+            size="small"
+            onClick={() => this.handleIncrementMonth()}
+            disabled={this.isCurrMonth()}
+          >
+            <ChevronRightIcon />
+          </IconButton>
 
-            {hasPinCode === undefined && (
-              <Skeleton width={80} height={40} variant="rect" />
-            )}
-            {hasPinCode !== undefined && (
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  this.setState({showUpdatePinCodeDialog: true});
-                }}
-                size="small"
-                color={'default'}
-              >
-                {hasPinCode ? 'Update' : 'Set'} Pin
-              </Button>
-            )}
-          </Box>
-        </MuiPickersUtilsProvider>
+          <Box flex={1} />
+
+          {hasPinCode === undefined && (
+            <Skeleton width={80} height={40} variant="rect" />
+          )}
+          {hasPinCode !== undefined && (
+            <Button
+              variant="outlined"
+              onClick={() => {
+                this.setState({showUpdatePinCodeDialog: true});
+              }}
+              size="small"
+              color={'default'}
+            >
+              {hasPinCode ? 'Update' : 'Set'} Pin
+            </Button>
+          )}
+        </Box>
 
         <div className="orders-section">
           <KhulaSupplierTable
