@@ -90,7 +90,7 @@ export function QuoteCreate(props: {
     const {lastUpdate, products} = productState;
 
     const productsAreExpired = moment(lastUpdate).isBefore(
-      moment().subtract(24, 'hours'),
+      moment().subtract(8, 'hours'),
     );
     const noProducts = !products?.length;
 
