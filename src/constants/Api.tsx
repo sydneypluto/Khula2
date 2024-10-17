@@ -1867,18 +1867,22 @@ export async function apiGetSupplierAnalytics(
   return fetch(url).then((response) => response.json());
 }
 
-export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {
+export async function apiSearchFarmers(
+  searchQuery: string,
+  limit = 10,
+): Promise<IFarmer[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
     const variables = {
-      searchName: searchTerm,
+      searchQuery: searchQuery,
+      limit: limit,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($searchName:String){
-              searchFarmer(searchName:$searchName){
+          query variables($searchQuery: String!, $limit: Int){
+              farmersBySearchQuery(searchQuery: $searchQuery, limit: $limit){
                   id
                   name
                   surname
@@ -1898,7 +1902,7 @@ export async function apiSearchFarmers(searchTerm: string): Promise<IFarmer[]> {
                   }
                 }
             }`;
-      graphqlRequestHandler('searchFarmer', query, variables, headers)
+      graphqlRequestHandler('farmersBySearchQuery', query, variables, headers)
         .then((farmers: IFarmer[]) => {
           return resolve(farmers);
         })

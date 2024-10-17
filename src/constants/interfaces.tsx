@@ -760,6 +760,7 @@ export interface FarmerSignUpInput {
   phone: string;
   registrationId: string;
   inviteCode?: string;
+  farmName?: string;
 }
 
 export interface FarmerAddressInput {

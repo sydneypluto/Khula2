@@ -24,6 +24,7 @@ export type CreateFarmerFormSubmission = {
   latlng: string;
   province: string;
   country: string;
+  farmName: string;
 };
 
 export function CreateFarmerForm(props: {
@@ -59,6 +60,7 @@ export function CreateFarmerForm(props: {
       latlng: submission.latlng,
       province: submission.province,
       country: submission.country,
+      farmName: submission.farmName,
     });
   };
 
@@ -188,6 +190,28 @@ export function CreateFarmerForm(props: {
                 }}
               />
             </Grid>
+          </Grid>
+          <Grid item xs={12}>
+            <Controller
+              name="farmName"
+              control={control}
+              render={({field: {onChange, value}, fieldState: {error}}) => (
+                <TextField
+                  className="input"
+                  label="Company Name"
+                  variant="outlined"
+                  fullWidth
+                  value={value}
+                  onChange={onChange}
+                  error={!!error}
+                  helperText={error ? error.message : null}
+                  disabled={props.isLoading}
+                />
+              )}
+              rules={{
+                required: 'Company name required',
+              }}
+            />
           </Grid>
           <Grid
             container
