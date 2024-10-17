@@ -33,6 +33,7 @@ export function CreateFarmerDialog(props: {
       phone: submission.phone,
       registrationId: '',
       inviteCode: props.user.invitationCode,
+      farmName: submission.farmName,
     })
       .then(async (response) => {
         if (!response.success) throw new Error(response.message);
