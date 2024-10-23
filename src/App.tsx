@@ -23,12 +23,14 @@ import {useNotificationListener} from 'components/HeaderNotifications/Notificati
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {PurchaseOrderDetail} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderDetail';
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 type AppProps = {
   user: any;
   history: any;
   location: any;
   productState: ProductState;
+  depotState: DepotState;
   purchaseOrderStatusesState: PurchaseOrderStatusesState;
   width: Breakpoint;
 };
@@ -151,6 +153,7 @@ class App extends React.Component<AppProps> {
               <QuoteCreate
                 user={this.props.user}
                 productState={this.props.productState}
+                depotState={this.props.depotState}
               />
             )}
           />
@@ -170,6 +173,7 @@ const mapStateToProps = (state: any) => {
   return {
     user: state.user,
     productState: state.products,
+    depotState: state.depots,
     purchaseOrderStatusesState: state.purchaseOrderStatuses,
   };
 };
