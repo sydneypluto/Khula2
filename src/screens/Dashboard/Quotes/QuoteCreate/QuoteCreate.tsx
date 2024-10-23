@@ -17,6 +17,7 @@ import {
   ListItemText,
   Paper,
   Snackbar,
+  TextField,
   Typography,
 } from '@material-ui/core';
 import AppBar from '@material-ui/core/AppBar';
@@ -35,20 +36,27 @@ import {
   apiCreateQuote,
   apiGetDepotOrder,
   apiGetDepotQuote,
+  apiGetDepots,
   apiGetInputProducts,
   apiGetNearestDepots,
   apiSearchFarmers,
 } from 'constants/Api';
 import GooglePlacesLocationSearch from 'components/GooglePlacesLocationSearch/GooglePlacesLocationSearch';
-import {GOOGLE_API_KEY} from 'constants/index';
+import {_ToTitleCase, GOOGLE_API_KEY} from 'constants/index';
 import {QuoteProductInfo} from 'screens/Dashboard/Quotes/QuoteProducts/QuoteProducts';
 import SearchIcon from '@material-ui/icons/Search';
 import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
-import {reduxAddQuote, reduxSetProducts} from 'appredux/actions';
+import {
+  reduxAddQuote,
+  reduxSetDepots,
+  reduxSetProducts,
+} from 'appredux/actions';
 import AddIcon from '@material-ui/icons/Add';
 import {CreateFarmerDialog} from 'components/Farmer/CreateFarmerDialog';
+import {DepotState} from 'appredux/reducers/reducer-depots';
+import Autocomplete from '@material-ui/lab/Autocomplete';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
@@ -57,8 +65,10 @@ function useQuery() {
 export function QuoteCreate(props: {
   user: ISupplierUserProfile;
   productState: ProductState;
+  depotState: DepotState;
 }) {
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
+  const [isLoadingAllDepots, setIsLoadingAllDepots] = useState(false);
 
   const query = useQuery();
   const [isLoadingQuote, setIsLoadingQuote] = useState<boolean>(false);
@@ -81,6 +91,7 @@ export function QuoteCreate(props: {
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
   const [region, setRegion] = useState<Region>();
   const [isVatExempt, setIsVatExempt] = useState(false);
+  const [depot, setDepot] = useState<IDepot | undefined>(props.user.depot);
 
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
@@ -107,6 +118,29 @@ export function QuoteCreate(props: {
   }, []);
 
   useEffect(loadAllProducts, [loadAllProducts]);
+
+  const loadAllDepots = useCallback(() => {
+    const {user, depotState} = props;
+    const {lastUpdate, depots} = depotState;
+
+    const depotsAreExpired = moment(lastUpdate).isBefore(
+      moment().subtract(24, 'hours'),
+    );
+    const noDepots = !depots?.length;
+
+    if (depotsAreExpired || noDepots) {
+      setIsLoadingAllDepots(true);
+      apiGetDepots(user)
+        .then((depots) => reduxSetDepots(depots))
+        .catch((error) => {
+          alert('Error loading depots. Please try again later');
+          console.error(error);
+        })
+        .finally(() => setIsLoadingAllDepots(false));
+    }
+  }, []);
+
+  useEffect(loadAllDepots, [loadAllDepots]);
 
   const loadFarmers = useCallback(() => {
     setIsLoadingFarmers(true);
@@ -168,6 +202,30 @@ export function QuoteCreate(props: {
     setSelectedFarmer(undefined);
   };
 
+  const loadNearestDepot = useCallback(
+    (region: Region) => {
+      const getDepot =
+        props.user.isAdmin || props.user.isKhulaAdmin
+          ? () => getNearestDepot(region)
+          : () => Promise.resolve(props.user.depot!);
+      getDepot().then((depot: IDepot) => {
+        depot = depot || props.user.depot!;
+        setDepot(depot);
+        console.log('setting nearest depot: ', depot);
+      });
+    },
+    [props.user],
+  );
+
+  useEffect(() => {
+    if (!region) return;
+    loadNearestDepot(region);
+  }, [loadNearestDepot, region]);
+
+  useEffect(() => {
+    console.log('selected depot: ', depot);
+  }, [depot]);
+
   const handleQuoteCreate = () => {
     const lineItems: IInputQuoteProductInput[] = lineItemsToAdd
       .map(
@@ -183,29 +241,21 @@ export function QuoteCreate(props: {
         quantity: line.quantity,
       }));
 
-    if (!region) return;
+    if (!region || !depot) return;
     setIsCreatingQuote(true);
 
-    const getDepot =
-      props.user.isAdmin || props.user.isKhulaAdmin
-        ? () => getNearestDepot(region)
-        : () => Promise.resolve(props.user.depot!);
-    getDepot()
-      .then((depot: IDepot) => {
-        depot = depot || props.user.depot!; // todo getNearestDepot sometimes returns undefined
-        const deliveryAddress: IInputQuoteAddress = {
-          address: region.address,
-          latitude: region.latlong.split(',')[0].substring(0, 10),
-          longitude: region.latlong.split(',')[1].substring(0, 10),
-          deportId: depot.id,
-        };
-        return apiCreateQuote(
-          selectedFarmer!.id,
-          lineItems,
-          deliveryAddress,
-          isVatExempt,
-        );
-      })
+    const deliveryAddress: IInputQuoteAddress = {
+      address: region.address,
+      latitude: region.latlong.split(',')[0].substring(0, 10),
+      longitude: region.latlong.split(',')[1].substring(0, 10),
+      deportId: depot.id,
+    };
+    return apiCreateQuote(
+      selectedFarmer!.id,
+      lineItems,
+      deliveryAddress,
+      isVatExempt,
+    )
       .then((response) => apiGetDepotQuote(response.quoteId))
       .then((quote) => reduxAddQuote(quote))
       .then(() => setShowSnackbar(true))
@@ -306,6 +356,23 @@ export function QuoteCreate(props: {
                   onSelect={setRegion}
                 />
               </div>
+              <div className="depot-section">
+                <Typography variant="subtitle1" className="add-quote-subtitle">
+                  Depot
+                </Typography>
+                <Autocomplete
+                  disableClearable
+                  options={props.depotState.depots}
+                  getOptionLabel={(depot: IDepot) => _ToTitleCase(depot.name)}
+                  getOptionSelected={(option) => option.id == depot?.id}
+                  size="small"
+                  value={depot}
+                  onChange={(event, value) => setDepot(value)}
+                  renderInput={(params) => (
+                    <TextField {...params} size="small" variant="outlined" />
+                  )}
+                />
+              </div>
               <div className="address-section">
                 <Typography variant="subtitle1" className="add-quote-subtitle">
                   VAT
@@ -359,7 +426,9 @@ export function QuoteCreate(props: {
                 Line Items
               </Typography>
               <QuoteProductInfo
-                isLoading={isLoadingAllProducts || isLoadingQuote}
+                isLoading={
+                  isLoadingAllProducts || isLoadingAllDepots || isLoadingQuote
+                }
                 quote={{...(quote || emptyQuote), state: 'PENDING'}}
                 allInputProducts={activeProducts}
                 onLineItemAdd={(newLineItem) => {
