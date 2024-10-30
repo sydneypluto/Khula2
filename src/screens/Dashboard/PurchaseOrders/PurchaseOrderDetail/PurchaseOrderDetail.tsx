@@ -251,6 +251,7 @@ export function PurchaseOrderDetail(props: {
                 titleOptions={[
                   PurchaseOrderSupportingDocs.Waybill,
                   PurchaseOrderSupportingDocs.DeliveryNote,
+                  PurchaseOrderSupportingDocs.Invoice,
                 ]}
               />
             </Box>
