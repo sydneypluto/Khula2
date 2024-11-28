@@ -20,6 +20,7 @@ import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   apiGetPurchaseOrder,
   apiGetPurchaseOrderSupportingDocuments,
+  apiGpayWalletTransfer,
   apiSavePurchaseOrderSupportingDocument,
 } from 'constants/Api';
 import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
@@ -107,9 +108,20 @@ export function PurchaseOrderDetail(props: {
       return apiSavePurchaseOrderSupportingDocument({
         purchaseOrderId,
         ...document,
-      }).then(() => undefined);
+      }).then(() => {
+        const shouldGpayTransfer =
+          !!purchaseOrder &&
+          !purchaseOrder.gpayReceiptNo &&
+          !purchaseOrder.expectedPaymentDate &&
+          document.title === PurchaseOrderSupportingDocs.Invoice;
+        if (shouldGpayTransfer) {
+          return apiGpayWalletTransfer(purchaseOrder.id).then(() =>
+            loadPurchaseOrder(purchaseOrderId),
+          );
+        }
+      });
     },
-    [purchaseOrderId],
+    [purchaseOrderId, purchaseOrder, loadPurchaseOrder],
   );
 
   return (
