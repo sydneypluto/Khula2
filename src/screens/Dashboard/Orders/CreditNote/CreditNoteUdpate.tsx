@@ -22,10 +22,8 @@ import {
 import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {DepotState} from 'appredux/reducers/reducer-depots';
-import {
-  CreditNoteEditTable,
-  LineItemState,
-} from 'screens/Dashboard/Orders/CreditNote/CreditNoteEditTable';
+import {CreditNoteEditTable} from 'screens/Dashboard/Orders/CreditNote/CreditNoteEditTable';
+import {LineItemState} from 'screens/Dashboard/Orders/CreditNote/CreditNoteEditTableState';
 
 function useQuery() {
   return new URLSearchParams(useLocation().search);
