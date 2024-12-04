@@ -62,6 +62,9 @@ import {
   IWalletStatement,
   IPurchaseOrderSupportingDocumentInput,
   IInvoiceBundle,
+  IFarmInputCreditNote,
+  IFarmInputCreditNoteLineItemInput,
+  IFarmInputCreditNoteLineItem,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4071,6 +4074,196 @@ export async function apiGetInvoiceBundle(id: number): Promise<IInvoiceBundle> {
         .catch((error) => {
           reject(error);
         });
+    });
+  });
+}
+
+export async function apiGetCreditNoteByInvoice(
+  invoiceId: number | string,
+): Promise<IFarmInputCreditNote | null> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {invoiceId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($invoiceId: ID!){
+              farmInputCreditNoteByInvoice(invoiceId: $invoiceId){
+                  id
+                  insertedDate
+                  updatedDate
+                  invoiceId
+                  documentUrl
+                  lineItems{
+                    id
+                    creditNoteId
+                    orderId
+                    quantity
+                    price
+                    order{
+                      id
+                      price
+                      quantity
+                      product{
+                        name
+                      }
+                    }
+                  }
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputCreditNoteByInvoice',
+        query,
+        variables,
+        headers,
+      )
+        .then((creditNote: IFarmInputCreditNote) => resolve(creditNote))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateCreditNote(
+  invoiceId: number | string,
+): Promise<IFarmInputCreditNote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input: {invoiceId}};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: FarmInputCreditNoteInput!){
+              farmInputCreditNoteSave(input: $input){
+                  id
+                  insertedDate
+                  updatedDate
+                  invoiceId
+                  lineItems{
+                    id
+                    creditNoteId
+                    orderId
+                    quantity
+                    price
+                    order{
+                      id
+                      price
+                      quantity
+                      product{
+                        name
+                      }
+                    }
+                  }
+              } 
+          }`;
+      graphqlRequestHandler(
+        'farmInputCreditNoteSave',
+        query,
+        variables,
+        headers,
+      )
+        .then((creditNote: IFarmInputCreditNote) => resolve(creditNote))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteCreditNoteLineItem(
+  id: number | string,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($id: ID!){
+              farmInputCreditNoteLineItemDelete(id: $id)
+          }`;
+      graphqlRequestHandler(
+        'farmInputCreditNoteLineItemDelete',
+        query,
+        variables,
+        headers,
+      )
+        .then((deleted: boolean) => resolve(deleted))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateCreditNoteLineItems(
+  input: IFarmInputCreditNoteLineItemInput[],
+): Promise<IFarmInputCreditNoteLineItem[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {input};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($input: [FarmInputCreditNoteLineItemInput!]!){
+              farmInputCreditNoteLineItemSaveAll(input: $input){
+                  id
+                  creditNoteId
+                  orderId
+                  quantity
+                  price
+                  order{
+                      id
+                      price
+                      quantity
+                      product{
+                          name
+                      }
+                  }
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputCreditNoteLineItemSaveAll',
+        query,
+        variables,
+        headers,
+      )
+        .then((lineItems: IFarmInputCreditNoteLineItem[]) => resolve(lineItems))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGenerateCreditNotePdf(
+  id: number | string,
+): Promise<IFarmInputCreditNote> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($id: ID!){
+              farmInputCreditNoteGeneratePdf(id: $id){
+                  id
+                  insertedDate
+                  updatedDate
+                  invoiceId
+                  lineItems{
+                    id
+                    creditNoteId
+                    orderId
+                    quantity
+                    price
+                    order{
+                      id
+                      price
+                      quantity
+                      product{
+                        name
+                      }
+                    }
+                  }
+              }
+          }`;
+      graphqlRequestHandler(
+        'farmInputCreditNoteGeneratePdf',
+        query,
+        variables,
+        headers,
+      )
+        .then((creditNote: IFarmInputCreditNote) => resolve(creditNote))
+        .catch((error) => reject(error));
     });
   });
 }
