@@ -63,6 +63,7 @@ import {
   MuiPickersUtilsProvider,
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
+import {CreditNoteCard} from 'screens/Dashboard/Orders/CreditNote/CreditNoteCard';
 export function OrderDetail(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
@@ -74,21 +75,15 @@ export function OrderDetail(props: {
   const [tabIndex, setTabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
 
-  const [isLoadingInvoice, setIsLoadingInvoice] = useState<boolean>(false);
+  const [isLoadingInvoice, setIsLoadingInvoice] = useState(false);
   const [invoice, setInvoice] = useState<IFarmInputInvoice>();
-  const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   // eslint-disable-next-line no-unused-vars
-  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
-    false,
-  );
+  const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IInputMessage[]>([]);
 
-  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
-    false,
-  );
-  const [isLoadingPurchaseOrder, setIsLoadingPurchaseOrder] = useState<boolean>(
-    false,
-  );
+  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
+  const [isLoadingPurchaseOrder, setIsLoadingPurchaseOrder] = useState(false);
   const [purchaseOrder, setPurchaseOrder] = useState<IFarmInputPurchaseOrder>();
   const [
     showCreatePurchaseOrderConfirmation,
@@ -105,7 +100,7 @@ export function OrderDetail(props: {
         alert('Error loading invoice. Please try again later');
         console.error(error);
       })
-      .then(() => setIsLoadingInvoice(false));
+      .finally(() => setIsLoadingInvoice(false));
   }, []);
 
   useEffect(() => {
@@ -120,7 +115,7 @@ export function OrderDetail(props: {
         alert('Error loading messages. Please try again later');
         console.error(error);
       })
-      .then(() => setIsLoadingMessages(false));
+      .finally(() => setIsLoadingMessages(false));
   }, []);
 
   const loadPurchaseOrder = useCallback((invoiceId: number) => {
@@ -131,7 +126,7 @@ export function OrderDetail(props: {
         alert('Error loading purchase order. Please try again later');
         console.error(error);
       })
-      .then(() => setIsLoadingPurchaseOrder(false));
+      .finally(() => setIsLoadingPurchaseOrder(false));
   }, []);
 
   useEffect(() => {
@@ -456,6 +451,12 @@ export function OrderDetail(props: {
                 updateSupportingDocument={updateSupportingDocument}
                 removeSupportingDocument={removeSupportingDocument}
               />
+            </Box>
+            <Box className="farm-details-container">
+              <Box className="header-container">
+                <Typography variant="subtitle1">Credit Note</Typography>
+              </Box>
+              <CreditNoteCard invoiceId={invoiceId} />
             </Box>
           </Paper>
         </Grid>

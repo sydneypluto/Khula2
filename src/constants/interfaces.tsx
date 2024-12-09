@@ -825,3 +825,29 @@ export interface IInvoiceBundle {
   invoices: IFarmInputInvoice[];
   allInvoicesPaid: boolean;
 }
+
+export interface IFarmInputCreditNote {
+  id: string;
+  invoiceId: string;
+  invoice: IFarmInputInvoice;
+  insertedDate: string;
+  updatedDate: string;
+  documentUrl?: string;
+  lineItems: IFarmInputCreditNoteLineItem[];
+}
+
+export interface IFarmInputCreditNoteLineItem {
+  id: string;
+  creditNoteId: string;
+  orderId: string;
+  order: IFarmInputOrder;
+  quantity: number;
+  price: number;
+}
+
+export interface IFarmInputCreditNoteLineItemInput {
+  creditNoteId?: number | string;
+  orderId: number | string;
+  quantity: number;
+  price: number;
+}

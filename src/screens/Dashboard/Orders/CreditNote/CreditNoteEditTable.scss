@@ -1,0 +1,49 @@
+
+.credit-note-table-container{
+  border-radius: 0.5rem ;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  .credit-note-table{
+
+    .credit-note-table-row:hover{
+      background-color: $hover-background;
+    }
+
+    .MuiTableCell-sizeSmall {
+      padding: 1rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .product-name{
+      //min-width: 10%;
+    }
+
+    .price{
+      //min-width: 10%;
+    }
+
+    .qty{
+      //width: 10%;
+      min-width: 20px;
+    }
+
+    .MuiInputBase-input{
+      font-weight: 300;
+      font-size: 0.75rem;
+      padding: 0.4rem;
+    }
+
+    .total{
+      font-weight: 500;
+    }
+
+    .footer{
+      .MuiTableCell-root{
+        border-width: 0;
+      }
+    }
+  }
+}
