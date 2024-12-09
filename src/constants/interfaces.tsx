@@ -846,7 +846,7 @@ export interface IFarmInputCreditNoteLineItem {
 }
 
 export interface IFarmInputCreditNoteLineItemInput {
-  creditNoteId: number | string;
+  creditNoteId?: number | string;
   orderId: number | string;
   quantity: number;
   price: number;

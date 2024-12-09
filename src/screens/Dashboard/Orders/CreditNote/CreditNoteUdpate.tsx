@@ -12,12 +12,9 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {
-  apiDeleteCreditNoteLineItem,
-  apiGenerateCreditNotePdf,
   apiGetCreditNoteByInvoice,
   apiGetDepotOrder,
   apiUpdateCreditNote,
-  apiUpdateCreditNoteLineItems,
 } from 'constants/Api';
 import {NavigationService} from 'services/index';
 import {ProductState} from 'appredux/reducers/reducer-products';
@@ -82,46 +79,17 @@ export function CreditNoteUdpate(props: {
   const handleCreditNoteUpdate = (lineItems: LineItemState[]) => {
     if (!invoiceId) return;
 
-    const createCreditNoteIfDoesntExist = async () =>
-      creditNote ? creditNote : apiUpdateCreditNote(invoiceId);
-
-    const lineItemsToDelete = (creditNote: IFarmInputCreditNote) =>
-      lineItems
-        .filter((item) => !item.price || !item.qty)
-        .map((item) =>
-          creditNote.lineItems.find(
-            (creditNoteLineItem) =>
-              creditNoteLineItem.orderId == (item.order.id as any),
-          ),
-        )
-        .filter((item) => !!item);
-
-    const lineItemUpdates = (
-      creditNote: IFarmInputCreditNote,
-    ): IFarmInputCreditNoteLineItemInput[] =>
+    const lineItemUpdates = (): IFarmInputCreditNoteLineItemInput[] =>
       lineItems
         .filter((item) => !!item.price && !!item.qty)
         .map((item) => ({
-          creditNoteId: creditNote.id,
           orderId: (item.order.id as any) as number,
           quantity: parseFloat(item.qty!),
           price: parseFloat(item.price!),
         }));
 
     setIsUpdatingCreditNote(true);
-    createCreditNoteIfDoesntExist()
-      .then(async (creditNote) => {
-        const deleteLineItems = lineItemsToDelete(creditNote).map((item) =>
-          apiDeleteCreditNoteLineItem(item!.id),
-        );
-        await Promise.all(deleteLineItems);
-        return creditNote;
-      })
-      .then(async (creditNote) => {
-        await apiUpdateCreditNoteLineItems(lineItemUpdates(creditNote));
-        return creditNote;
-      })
-      .then((creditNote) => apiGenerateCreditNotePdf(creditNote.id))
+    apiUpdateCreditNote(invoiceId, lineItemUpdates())
       .then(() => setShowSuccessSnackbar(true))
       .catch((err) => {
         alert(

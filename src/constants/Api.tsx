@@ -4124,10 +4124,11 @@ export async function apiGetCreditNoteByInvoice(
 
 export async function apiUpdateCreditNote(
   invoiceId: number | string,
+  lineItems: IFarmInputCreditNoteLineItemInput[],
 ): Promise<IFarmInputCreditNote> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {input: {invoiceId}};
+    const variables = {input: {invoiceId, lineItems}};
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables($input: FarmInputCreditNoteInput!){
