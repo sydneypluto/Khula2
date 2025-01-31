@@ -5,6 +5,8 @@ import {
 } from 'constants/interfaces';
 import {SupplierUserPermissions} from 'constants/index';
 
+// todo this needs to change based on campany permissions form
+
 export class PermissionsService {
   private readonly userPermissions: Set<string>;
   private readonly companyPermissions?: ISupplierCompanyPermissions;
@@ -32,6 +34,34 @@ export class PermissionsService {
     );
   }
 
+  shouldShowCustomers() {
+    if (!this.companyPermissions) return false;
+    return (
+      this.companyPermissions.customers &&
+      this.userPermissions.has(SupplierUserPermissions.CUSTOMER_READ)
+    );
+  }
+
+  shouldShowCustomerApplications() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.customerApplications;
+  }
+
+  shouldShowCustomerWallet() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.customerWallet;
+  }
+
+  shouldShowCustomerFieldsAndLayers() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.customerFieldsAndLayers;
+  }
+
+  shouldShowCustomerPrograms() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.customerPrograms;
+  }
+
   shouldShowProducts() {
     if (!this.companyPermissions) return false;
     return (
@@ -40,19 +70,16 @@ export class PermissionsService {
     );
   }
 
+  shouldShowProductsGlobalViewOnly() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.productsGlobalViewOnly;
+  }
+
   shouldShowInventory() {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.products &&
       this.userPermissions.has(SupplierUserPermissions.DEPOT_PRODUCT_READ)
-    );
-  }
-
-  shouldShowCustomers() {
-    if (!this.companyPermissions) return false;
-    return (
-      this.companyPermissions.customers &&
-      this.userPermissions.has(SupplierUserPermissions.CUSTOMER_READ)
     );
   }
 
@@ -111,5 +138,25 @@ export class PermissionsService {
 
   shouldShowOrderBundles() {
     return !!this.user?.isKhulaAdmin;
+  }
+
+  shouldShowFundingApplications() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.fundingApplications;
+  }
+
+  shouldShowFundingApplicationsViewOnly() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.fundingApplicationsViewOnly;
+  }
+
+  shouldShowPrograms() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.programs;
+  }
+
+  shouldShowProgramsViewOnly() {
+    if (!this.companyPermissions) return false;
+    return this.companyPermissions.programsViewOnly;
   }
 }

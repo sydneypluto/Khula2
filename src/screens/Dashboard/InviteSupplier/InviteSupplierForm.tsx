@@ -212,7 +212,12 @@ export function InviteSupplierForm(props: {
         })}
       </Stepper>
       <Box className="step-content-container">
-        <Box className="step-content">{getStepContent()}</Box>
+        <Box
+          className="step-content"
+          style={activeStep === 1 ? {width: '100%'} : {}}
+        >
+          {getStepContent()}
+        </Box>
       </Box>
     </Box>
   );
