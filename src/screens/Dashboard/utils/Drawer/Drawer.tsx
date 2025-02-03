@@ -218,27 +218,31 @@ class Drawer extends React.Component<DrawerProps> {
           </List>
           {(permissionsService.shouldShowPurchaseOrders() ||
             permissionsService.shouldShowOnboard() ||
-            permissionsService.shouldShowOrderBundles()) && <Divider />}
-          <List className={'drawer-list'}>
-            <DrawerListItem
-              to={'/purchase-orders'}
-              title={'Purchase Orders'}
-              icon={<AssignmentIcon />}
-              hidden={!permissionsService.shouldShowPurchaseOrders()}
-            />
-            <DrawerListItem
-              to={'/onboard'}
-              title={'Onboard Company'}
-              icon={<PersonAddIcon />}
-              hidden={!permissionsService.shouldShowOnboard()}
-            />
-            <DrawerListItem
-              to={'/order-bundles'}
-              title={'Order Bundles'}
-              icon={<AllInboxIcon />}
-              hidden={!permissionsService.shouldShowOrderBundles()}
-            />
-          </List>
+            permissionsService.shouldShowOrderBundles()) && (
+            <>
+              <Divider />
+              <List className={'drawer-list'}>
+                <DrawerListItem
+                  to={'/purchase-orders'}
+                  title={'Purchase Orders'}
+                  icon={<AssignmentIcon />}
+                  hidden={!permissionsService.shouldShowPurchaseOrders()}
+                />
+                <DrawerListItem
+                  to={'/onboard'}
+                  title={'Onboard Company'}
+                  icon={<PersonAddIcon />}
+                  hidden={!permissionsService.shouldShowOnboard()}
+                />
+                <DrawerListItem
+                  to={'/order-bundles'}
+                  title={'Order Bundles'}
+                  icon={<AllInboxIcon />}
+                  hidden={!permissionsService.shouldShowOrderBundles()}
+                />
+              </List>
+            </>
+          )}
           <Divider />
           <List className={'drawer-list'}>
             <ListItem
