@@ -26,7 +26,7 @@ function useQuery() {
   return new URLSearchParams(useLocation().search);
 }
 
-export function CreditNoteUdpate(props: {
+export function CreditNoteUpdate(props: {
   user: ISupplierUserProfile;
   productState: ProductState;
   depotState: DepotState;

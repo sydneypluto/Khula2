@@ -24,7 +24,7 @@ import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {PurchaseOrderDetail} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderDetail';
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 import {DepotState} from 'appredux/reducers/reducer-depots';
-import {CreditNoteUdpate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUdpate';
+import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUpdate';
 
 type AppProps = {
   user: any;
@@ -162,7 +162,7 @@ class App extends React.Component<AppProps> {
             path="/create-credit-note"
             exact
             render={(props) => (
-              <CreditNoteUdpate
+              <CreditNoteUpdate
                 user={this.props.user}
                 productState={this.props.productState}
                 depotState={this.props.depotState}
