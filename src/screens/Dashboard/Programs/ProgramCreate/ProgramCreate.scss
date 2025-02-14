@@ -1,0 +1,76 @@
+.create-program{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+
+  .app-bar{
+    position: relative;
+    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
+  }
+
+  .tabs-container{
+    background: white;
+  }
+
+  .title{
+    margin-left: 1rem;
+    flex: 1;
+  }
+
+  .body{
+    display: flex;
+    flex: 1;
+    height: 100%;
+
+    .sidepanel-container{
+      $container-height: calc(100vh - 64px);
+      height: $container-height;
+
+      .sidepanel-title-bar{
+        background-color: white;
+        color: $charcoal;
+      }
+
+      .sidepanel-content{
+        height: $container-height;
+      }
+    }
+
+  }
+
+  .content{
+    flex: 1;
+    background-color: $bg-color;
+    padding: 2rem;
+
+    .program-card{
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      gap: 1.5rem;
+
+      .title-row{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+
+        .actions{
+          display: flex;
+          flex-direction: row;
+          gap: 0.5rem;
+        }
+      }
+
+      .program-card-tile{
+        .title{
+          line-height: 2;
+          margin-left: 0;
+        }
+      }
+
+    }
+  }
+}
+
+

@@ -10,6 +10,7 @@ import invoices from './reducer-invoices';
 import purchaseOrders from './reducer-purchase-orders';
 import purchaseOrderStatuses from './reducer-purchase-order-statuses';
 import notifications from './reducer-notifications';
+import createProgram from './reducer-create-program';
 
 export default combineReducers({
   user,
@@ -23,4 +24,5 @@ export default combineReducers({
   purchaseOrders,
   purchaseOrderStatuses,
   notifications,
+  createProgram,
 });

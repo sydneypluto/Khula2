@@ -65,6 +65,8 @@ import {
   IFarmInputCreditNote,
   IFarmInputCreditNoteLineItemInput,
   IFarmInputCreditNoteLineItem,
+  IFarmInputProgram,
+  IProduce,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4273,6 +4275,136 @@ export async function apiGenerateCreditNotePdf(
         headers,
       )
         .then((creditNote: IFarmInputCreditNote) => resolve(creditNote))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputPrograms(
+  limit: number,
+  offset: number,
+): Promise<IFarmInputProgram[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {limit, offset};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($limit: Int, $offset: Int){
+            farmInputPrograms(limit: $limit, offset: $offset){
+              id
+              createdDate
+              updatedDate
+              active
+              farmerId
+              farmer{
+                id
+                name
+                surname
+              }
+              produceId
+              produce{
+                id
+                name
+              }
+              type
+              status
+              hectares
+              lines{
+                id
+                programId
+                productId
+                product{
+                  id
+                  name
+                }
+                when
+                quantity
+                PHI
+                applicationRate
+                applicationUnit
+                applicationType
+                applicationTypePerHectare
+                comment
+              }
+            }
+          }`;
+      graphqlRequestHandler('farmInputPrograms', query, variables, headers)
+        .then((programs: IFarmInputProgram[]) => resolve(programs))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetInputProgram(
+  id: number | string,
+): Promise<IFarmInputProgram> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: ID!){
+            farmInputProgram(id: $id){
+              id
+              createdDate
+              updatedDate
+              active
+              farmerId
+              farmer{
+                id
+                name
+                surname
+              }
+              produceId
+              produce{
+                id
+                name
+              }
+              type
+              status
+              hectares
+              lines{
+                id
+                programId
+                productId
+                product{
+                  id
+                  name
+                }
+                when
+                quantity
+                PHI
+                applicationRate
+                applicationUnit
+                applicationType
+                applicationTypePerHectare
+                comment
+              }
+            }
+          }`;
+      graphqlRequestHandler('farmInputProgram', query, variables, headers)
+        .then((program: IFarmInputProgram) => resolve(program))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProduce(
+  ids?: (number | string)[],
+): Promise<IProduce[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {produceIds: ids};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($produceIds: [ID]){
+            getAllProduce(produceIds: $produceIds){
+              id
+              name
+            }
+          }`;
+      graphqlRequestHandler('getAllProduce', query, variables, headers)
+        .then((allProduce: IProduce[]) => resolve(allProduce))
         .catch((error) => reject(error));
     });
   });

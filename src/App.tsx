@@ -25,6 +25,8 @@ import {PurchaseOrderDetail} from 'screens/Dashboard/PurchaseOrders/PurchaseOrde
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 import {DepotState} from 'appredux/reducers/reducer-depots';
 import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUpdate';
+import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
+import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
 
 type AppProps = {
   user: any;
@@ -33,6 +35,7 @@ type AppProps = {
   productState: ProductState;
   depotState: DepotState;
   purchaseOrderStatusesState: PurchaseOrderStatusesState;
+  createProgramState: CreateProgramState;
   width: Breakpoint;
 };
 
@@ -169,6 +172,17 @@ class App extends React.Component<AppProps> {
               />
             )}
           />
+          <Route
+            path="/create-program"
+            exact
+            render={(props) => (
+              <ProgramCreate
+                user={this.props.user}
+                productState={this.props.productState}
+                createProgramState={this.props.createProgramState}
+              />
+            )}
+          />
           <Route path="/" component={Dashboard} />
         </Switch>
       </>
@@ -187,6 +201,7 @@ const mapStateToProps = (state: any) => {
     productState: state.products,
     depotState: state.depots,
     purchaseOrderStatusesState: state.purchaseOrderStatuses,
+    createProgramState: state.createProgram,
   };
 };
 

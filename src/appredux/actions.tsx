@@ -24,6 +24,8 @@ import {
   UPDATE_PURCHASE_ORDER,
   ADD_PURCHASE_ORDER,
   SET_PURCHASE_ORDER_STATUSES,
+  SET_CREATE_PROGRAM_PROGRAM,
+  CLEAR_CREATE_PROGRAM,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -38,6 +40,7 @@ import {
   INotification,
   IFarmInputPurchaseOrder,
   IGenericType,
+  IFarmInputProgramInput,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -258,5 +261,18 @@ export function reduxAddNotification(notification: INotification) {
   return STORE.dispatch({
     type: ADD_NOTIFICATION,
     payload: notification,
+  });
+}
+
+export function reduxClearCreateProgram() {
+  return STORE.dispatch({
+    type: CLEAR_CREATE_PROGRAM,
+  });
+}
+
+export function reduxSetCreateProgram(program: IFarmInputProgramInput) {
+  return STORE.dispatch({
+    type: SET_CREATE_PROGRAM_PROGRAM,
+    payload: program,
   });
 }

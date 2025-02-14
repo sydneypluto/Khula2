@@ -245,6 +245,7 @@ export interface IProduceLink {
   produce: IProduce;
 }
 export interface IProduce {
+  id: string;
   name: string;
   category: string;
 }
@@ -859,4 +860,65 @@ export interface IFarmInputCreditNoteLineItemInput {
   orderId: number | string;
   quantity: number;
   price: number;
+}
+
+export interface IFarmInputProgram {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  active: boolean;
+  farmerId: string;
+  farmer: IFarmer;
+  produceId: string;
+  produce: IProduce;
+  type: string;
+  status: string;
+  hectares: number;
+  lines: IFarmInputProgramLine[];
+  // todo program select 'farm' field
+}
+
+export interface IFarmInputProgramInput {
+  id?: string;
+  active?: boolean;
+  farmerId?: string;
+  farmerEmail?: string; // todo program query farmer by farmerId
+  produceId?: string;
+  type?: string;
+  status?: string;
+  hectares?: number;
+  lines?: IFarmInputProgramLineInput[];
+}
+
+export interface IFarmInputProgramLine {
+  id: string;
+  programId: string;
+  program?: IFarmInputProgram;
+  productId: string;
+  product: IFarmInputProduct;
+
+  when: string;
+  quantity: number;
+  PHI: number;
+
+  applicationRate: number;
+  applicationUnit: string;
+  applicationType: string;
+  applicationTypePerHectare: string;
+
+  comment: string;
+}
+
+export interface IFarmInputProgramLineInput {
+  id?: string;
+  programId?: string;
+  productId?: string;
+  when?: string;
+  quantity?: number;
+  PHI?: number;
+  applicationRate?: number;
+  applicationUnit?: string;
+  applicationType?: string;
+  applicationTypePerHectare?: number;
+  comment?: string;
 }

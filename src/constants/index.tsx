@@ -61,6 +61,7 @@ export enum ESidePanelView {
   COPY_PRODUCT = 'copy_product',
   PROMOTE_PRODUCT = 'promote_product',
   EDIT_INVENTORY = 'edit_inventory',
+  ADD_PROGRAM = 'add_program',
 }
 
 export enum SupplierUserPermissions {
@@ -171,3 +172,5 @@ export enum PurchaseOrderSupportingDocs {
   'DeliveryNote' = 'Delivery Note',
   'Invoice' = 'Invoice',
 }
+
+export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];

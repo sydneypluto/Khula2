@@ -468,7 +468,7 @@ export function QuoteCreate(props: {
   );
 }
 
-function FarmerSearch(props: {
+export function FarmerSearch(props: {
   onSearchTermChange: (searchTerm: string) => any;
   isLoading?: boolean;
 }) {
@@ -492,7 +492,7 @@ function FarmerSearch(props: {
   );
 }
 
-function FarmerList(props: {
+export function FarmerList(props: {
   farmers: IFarmer[];
   isSelected?: boolean;
   onFarmerSelect: (farmer: IFarmer) => any;

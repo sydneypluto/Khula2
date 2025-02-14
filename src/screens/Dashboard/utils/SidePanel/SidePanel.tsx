@@ -23,6 +23,7 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
 import {PermissionsService} from 'services/PermissionsService';
+import AddProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddProgram';
 
 type SidePanelProps = {
   children?: any;
@@ -111,6 +112,8 @@ const SidePanel = (props: SidePanelProps) => {
         const productData = sidePanelData as InventorySidePanelData;
         return `${productData.product?.name}`;
       }
+      case ESidePanelView.ADD_PROGRAM:
+        return `Add Program`;
       default:
         return null;
     }
@@ -197,6 +200,9 @@ const SidePanel = (props: SidePanelProps) => {
             depotIds={productData.depotIds}
           />
         );
+      }
+      case ESidePanelView.ADD_PROGRAM: {
+        return <AddProgram user={props.user} program={sidePanelData} />;
       }
       default:
         return null;
