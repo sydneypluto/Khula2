@@ -11,10 +11,10 @@ import {
 
 import {Skeleton} from '@material-ui/lab';
 import {PROGRAM_TYPES} from 'constants/index';
-import {ProgramForm} from 'components/ProductForm/ProgramForm';
+import {ProgramForm} from 'components/ProgramForm/ProgramForm';
 import {apiGetProduce} from 'constants/Api';
 
-export default function AddProgram(props: {
+export default function AddOrUpdateProgram(props: {
   user: ISupplierUserProfile;
   program?: IFarmInputProgramInput;
 }) {

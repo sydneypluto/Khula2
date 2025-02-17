@@ -25,7 +25,7 @@ export function ProgramForm(props: {
   programTypes: string[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (product: IFarmInputProgramInput) => any;
+  onSubmit: (program: IFarmInputProgramInput) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;

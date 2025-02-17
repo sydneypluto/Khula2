@@ -62,6 +62,9 @@ export enum ESidePanelView {
   PROMOTE_PRODUCT = 'promote_product',
   EDIT_INVENTORY = 'edit_inventory',
   ADD_PROGRAM = 'add_program',
+  ADD_PROGRAM_LINE = 'add_program_line',
+  EDIT_PROGRAM_LINE = 'edit_program_line',
+  COPY_PROGRAM_LINE = 'copy_program_line',
 }
 
 export enum SupplierUserPermissions {
@@ -174,3 +177,30 @@ export enum PurchaseOrderSupportingDocs {
 }
 
 export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];
+export const PROGRAM_STAGES = [
+  'Planing',
+  'Pre-planting',
+  'Top Dressing',
+  'Week 1',
+  'Week 2',
+  'Week 3',
+  'Week 4',
+  'Week 5',
+  'Week 6',
+  'Week 7',
+  'Week 8',
+  'Week 9',
+  'Week 10',
+  'Week 11',
+  'Week 12',
+  'Week 13',
+  'Week 14',
+  'Week 15',
+  'Week 16',
+  'Week 17',
+  'Week 18',
+  'Week 19',
+  'Week 20',
+];
+export const PROGRAM_APPLICATION_UNIT = ['ml', 'l'];
+export const PROGRAM_APPLICATION_TYPE = ['Per Tree', 'Per 100ml'];

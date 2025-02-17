@@ -26,6 +26,11 @@ import {
   SET_PURCHASE_ORDER_STATUSES,
   SET_CREATE_PROGRAM_PROGRAM,
   CLEAR_CREATE_PROGRAM,
+  ADD_CREATE_PROGRAM_LINE,
+  UPDATE_CREATE_PROGRAM_LINE,
+  REMOVE_CREATE_PROGRAM_LINE,
+  MOVE_CREATE_PROGRAM_LINE_UP,
+  MOVE_CREATE_PROGRAM_LINE_DOWN,
 } from './actionTypes';
 import {STORE} from 'appredux';
 import {
@@ -41,6 +46,7 @@ import {
   IFarmInputPurchaseOrder,
   IGenericType,
   IFarmInputProgramInput,
+  IFarmInputProgramLineInput,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
@@ -274,5 +280,45 @@ export function reduxSetCreateProgram(program: IFarmInputProgramInput) {
   return STORE.dispatch({
     type: SET_CREATE_PROGRAM_PROGRAM,
     payload: program,
+  });
+}
+
+export function reduxAddCreateProgramLine(
+  programLine: IFarmInputProgramLineInput,
+) {
+  return STORE.dispatch({
+    type: ADD_CREATE_PROGRAM_LINE,
+    payload: programLine,
+  });
+}
+
+export function reduxUpdateCreateProgramLine(
+  programLine: IFarmInputProgramLineInput,
+  index: number,
+) {
+  return STORE.dispatch({
+    type: UPDATE_CREATE_PROGRAM_LINE,
+    payload: {data: programLine, index},
+  });
+}
+
+export function reduxRemoveCreateProgramLine(index: number) {
+  return STORE.dispatch({
+    type: REMOVE_CREATE_PROGRAM_LINE,
+    payload: {index},
+  });
+}
+
+export function reduxMoveCreateProgramLineUp(index: number) {
+  return STORE.dispatch({
+    type: MOVE_CREATE_PROGRAM_LINE_UP,
+    payload: {index},
+  });
+}
+
+export function reduxMoveCreateProgramLineDown(index: number) {
+  return STORE.dispatch({
+    type: MOVE_CREATE_PROGRAM_LINE_DOWN,
+    payload: {index},
   });
 }

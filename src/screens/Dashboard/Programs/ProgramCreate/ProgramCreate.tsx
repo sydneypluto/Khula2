@@ -1,10 +1,21 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {IFarmer, IProduce, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IFarmer,
+  IFarmInputProgramInput,
+  IProduce,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {Box, Button, Card, Grid, Snackbar, Typography} from '@material-ui/core';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment/moment';
 import {apiGetFarmer, apiGetInputProducts, apiGetProduce} from 'constants/Api';
-import {reduxSetProducts, reduxToggleSidePanel} from 'appredux/actions';
+import {
+  reduxMoveCreateProgramLineDown,
+  reduxMoveCreateProgramLineUp,
+  reduxRemoveCreateProgramLine,
+  reduxSetProducts,
+  reduxToggleSidePanel,
+} from 'appredux/actions';
 import {NavigationService} from 'services/index';
 import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
@@ -14,6 +25,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import SidePanel from 'screens/Dashboard/utils/SidePanel/SidePanel';
 import {ESidePanelView} from 'constants/index';
 import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
+import {ProgramLineTable} from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
 
 export function ProgramCreate(props: {
   user: ISupplierUserProfile;
@@ -21,6 +33,7 @@ export function ProgramCreate(props: {
   createProgramState: CreateProgramState;
 }) {
   const program = props.createProgramState.program;
+  const programLines = props.createProgramState.lines;
 
   const [, setIsLoadingAllProducts] = useState(false);
   const [, setIsLoadingProduce] = useState(false);
@@ -82,6 +95,10 @@ export function ProgramCreate(props: {
     else setFarmer(undefined);
   }, [program?.farmerEmail]);
 
+  useEffect(() => {
+    if (!program) onEditProgram();
+  }, [program]);
+
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
     new Promise((resolve) => setTimeout(resolve, 2000))
@@ -99,10 +116,6 @@ export function ProgramCreate(props: {
       });
   };
 
-  // const activeProducts = props.productState?.products.filter(
-  //   (product) => product.isActive,
-  // );
-
   const onEditProgram = () => {
     const type = {
       panelType: ESidePanelView.ADD_PROGRAM,
@@ -111,18 +124,40 @@ export function ProgramCreate(props: {
     reduxToggleSidePanel(true, type, false);
   };
 
-  const findProduce = (id: any) => {
-    return allProduce?.find((produce) => produce.id === id);
+  const onAddProgramLine = () => {
+    const type = {
+      panelType: ESidePanelView.ADD_PROGRAM_LINE,
+    };
+    reduxToggleSidePanel(true, type, false);
   };
 
-  const farmName = () => {
-    if (!farmer) return undefined;
-    return farmer.farm?.name;
+  const onEditProgramLine = (index: number) => {
+    const type = {
+      panelType: ESidePanelView.EDIT_PROGRAM_LINE,
+      data: {index, data: programLines?.[index]},
+    };
+    reduxToggleSidePanel(true, type, false);
   };
 
-  const farmerName = () => {
-    if (!farmer) return undefined;
-    return farmer.name + ' ' + farmer.surname;
+  const onCopyProgramLine = (index: number) => {
+    const type = {
+      panelType: ESidePanelView.COPY_PROGRAM_LINE,
+      data: {...programLines?.[index]},
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
+  const onRemoveProgramLine = (index: number) => {
+    // todo confirm remove
+    reduxRemoveCreateProgramLine(index);
+  };
+
+  const onMoveProgramLineUp = (index: number) => {
+    reduxMoveCreateProgramLineUp(index);
+  };
+
+  const onMoveProgramLineDown = (index: number) => {
+    reduxMoveCreateProgramLineDown(index);
   };
 
   return (
@@ -151,41 +186,32 @@ export function ProgramCreate(props: {
           <SidePanel />
         </div>
         <Box className="content">
-          <Card className="program-card" variant="outlined">
-            <Box className="title-row">
-              <Typography variant="h6">{farmName() || 'My Program'}</Typography>
-              <Box className="actions">
-                <Button
-                  color="primary"
-                  variant="outlined"
-                  disableElevation
-                  onClick={onEditProgram}
-                >
-                  Edit Program
-                </Button>
-                <Button
-                  color="primary"
-                  variant="contained"
-                  disableElevation
-                  onClick={handleProgramCreate}
-                >
-                  Save Program
-                </Button>
-              </Box>
-            </Box>
-            <Grid container={true} spacing={2}>
-              <ProgramCardTile title="Farmer" value={farmerName() || '_'} />
-              <ProgramCardTile
-                title="Crop"
-                value={findProduce(program?.produceId)?.name || '_'}
-              />
-              <ProgramCardTile title="Type" value={program?.type || '_'} />
-              <ProgramCardTile
-                title="Hectares"
-                value={program?.hectares || '_'}
-              />
-            </Grid>
-          </Card>
+          <ProgramCard
+            program={program}
+            farmer={farmer}
+            onEditProgram={onEditProgram}
+            onProgramSave={handleProgramCreate}
+            allProduce={allProduce}
+          />
+          <Box className="line-actions-row">
+            <Button
+              color="primary"
+              variant="outlined"
+              disableElevation
+              onClick={onAddProgramLine}
+            >
+              Add Line
+            </Button>
+          </Box>
+          <ProgramLineTable
+            lines={programLines || []}
+            allProducts={props.productState.products}
+            onEdit={onEditProgramLine}
+            onCopy={onCopyProgramLine}
+            onRemove={onRemoveProgramLine}
+            onMoveUp={onMoveProgramLineUp}
+            onMoveDown={onMoveProgramLineDown}
+          />
           <Snackbar
             anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
             open={showSnackbar}
@@ -196,6 +222,65 @@ export function ProgramCreate(props: {
         </Box>
       </Box>
     </Box>
+  );
+}
+
+function ProgramCard(props: {
+  farmer?: IFarmer;
+  program?: IFarmInputProgramInput;
+  onEditProgram: VoidFunction;
+  onProgramSave: VoidFunction;
+  allProduce?: IProduce[];
+}) {
+  const {farmer, program, onEditProgram, onProgramSave, allProduce} = props;
+
+  const farmName = () => {
+    if (!farmer) return undefined;
+    return farmer.farm?.name;
+  };
+
+  const farmerName = () => {
+    if (!farmer) return undefined;
+    return farmer.name + ' ' + farmer.surname;
+  };
+
+  const findProduce = (id: any) => {
+    return allProduce?.find((produce) => produce.id === id);
+  };
+
+  return (
+    <Card className="program-card" variant="outlined">
+      <Box className="title-row">
+        <Typography variant="h6">{farmName() || 'My Program'}</Typography>
+        <Box className="actions">
+          <Button
+            color="primary"
+            variant="outlined"
+            disableElevation
+            onClick={onEditProgram}
+          >
+            Edit Program
+          </Button>
+          <Button
+            color="primary"
+            variant="contained"
+            disableElevation
+            onClick={onProgramSave}
+          >
+            Save Program
+          </Button>
+        </Box>
+      </Box>
+      <Grid container={true} spacing={2}>
+        <ProgramCardTile title="Farmer" value={farmerName() || '_'} />
+        <ProgramCardTile
+          title="Crop"
+          value={findProduce(program?.produceId)?.name || '_'}
+        />
+        <ProgramCardTile title="Type" value={program?.type || '_'} />
+        <ProgramCardTile title="Hectares" value={program?.hectares || '_'} />
+      </Grid>
+    </Card>
   );
 }
 

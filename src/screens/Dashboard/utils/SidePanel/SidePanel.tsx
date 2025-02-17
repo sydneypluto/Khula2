@@ -23,7 +23,8 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
 import {PermissionsService} from 'services/PermissionsService';
-import AddProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddProgram';
+import AddOrUpdateProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgram';
+import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgramLine';
 
 type SidePanelProps = {
   children?: any;
@@ -114,6 +115,12 @@ const SidePanel = (props: SidePanelProps) => {
       }
       case ESidePanelView.ADD_PROGRAM:
         return `Add Program`;
+      case ESidePanelView.ADD_PROGRAM_LINE:
+        return `Add Program Line`;
+      case ESidePanelView.EDIT_PROGRAM_LINE:
+        return 'Edit Program Line';
+      case ESidePanelView.COPY_PROGRAM_LINE:
+        return 'Add Program Line';
       default:
         return null;
     }
@@ -202,7 +209,35 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.ADD_PROGRAM: {
-        return <AddProgram user={props.user} program={sidePanelData} />;
+        return <AddOrUpdateProgram user={props.user} program={sidePanelData} />;
+      }
+      case ESidePanelView.ADD_PROGRAM_LINE: {
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData}
+            allProducts={props.productState.products}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_PROGRAM_LINE: {
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData.data}
+            index={sidePanelData.index}
+            allProducts={props.productState.products}
+          />
+        );
+      }
+      case ESidePanelView.COPY_PROGRAM_LINE: {
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData}
+            allProducts={props.productState.products}
+          />
+        );
       }
       default:
         return null;
