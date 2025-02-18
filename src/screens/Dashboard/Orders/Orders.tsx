@@ -30,7 +30,7 @@ import {InvoiceState} from 'appredux/reducers/reducer-invoices';
 import moment from 'moment';
 import {reduxSetInvoices} from 'appredux/actions';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 type OrdersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -104,10 +104,10 @@ class Orders extends React.Component<OrdersProps> {
     const isAdmin = this.props.user.isAdmin;
     const permissionsService = new PermissionsService(this.props.user);
     const canWriteOrders = permissionsService.hasPermission(
-      SupplierUserPermissions.ORDER_WRITE,
+      ESupplierUserPermissions.ORDER_WRITE,
     );
     const canManageOrderPayments = permissionsService.hasPermission(
-      SupplierUserPermissions.ORDER_MANAGE_PAYMENTS,
+      ESupplierUserPermissions.ORDER_MANAGE_PAYMENTS,
     );
 
     return (
@@ -117,7 +117,7 @@ class Orders extends React.Component<OrdersProps> {
             Orders
           </Typography>
           <Route
-            render={({history}) => (
+            render={() => (
               <div className="orders-section">
                 <Box className="actions-row">
                   <div style={{flex: 1}} />
@@ -166,11 +166,11 @@ class Orders extends React.Component<OrdersProps> {
   }
 }
 
-function useQuery() {
+const useQuery=()=> {
   return new URLSearchParams(useLocation().search);
 }
 
-function OrdersTable(props: {
+const OrdersTable=(props: {
   isAdmin: boolean;
   canWriteOrders: boolean;
   canManageOrderPayments: boolean;
@@ -178,7 +178,7 @@ function OrdersTable(props: {
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-}) {
+})=> {
   const {
     invoices,
     isAdmin,

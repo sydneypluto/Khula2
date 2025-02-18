@@ -1,5 +1,33 @@
 import {ESidePanelView} from 'constants/index';
 
+export interface ICOA{
+  description: string;
+  _id: string;
+  account_code: string;
+  account_name: string;
+  account_type: string;
+  tax_code: string;
+  balance: number;
+  parent_account_id: string;
+  created_at: string;
+  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface IcoaTransactions {
+  _id: string;
+  description: string;
+  amount: number;
+  date: string;
+  customer_id: string;
+  account_id: string;
+  is_allocated: boolean;
+  flag_reason: string;
+  created_at: string;
+  updated_at: string;
+  createdAt: string;
+  updatedAt: string;
+}
 export interface IRouteScreenProps {
   history?: any;
   location?: any;
@@ -450,7 +478,7 @@ export interface IFarmInputProductDepotInfo {
   isActive: boolean;
 }
 
-export interface FarmInputProductDepotInfoInput {
+export interface IFarmInputProductDepotInfoInput {
   id?: string;
   isActive: boolean;
   depotId: string;
@@ -743,25 +771,25 @@ export interface IPurchaseOrderSupportingDocumentInput {
   url?: string;
 }
 
-export interface DeliveryLocationInput {
+export interface IDeliveryLocationInput {
   address?: string;
   latitude: string;
   longitude: String;
 }
 
-export interface DeliveryProductInput {
+export interface IDeliveryProductInput {
   id: number;
   quantity: number;
 }
 
-export interface DeliveryCost {
+export interface IDeliveryCost {
   success: boolean;
   message?: string;
   totalDeliveryCost?: number;
   originalTotalDeliveryCost?: number; // before discount
 }
 
-export interface FarmerSignUpInput {
+export interface IFarmerSignUpInput {
   username: string;
   password: string;
   name: string;
@@ -773,7 +801,7 @@ export interface FarmerSignUpInput {
   farmName?: string;
 }
 
-export interface FarmerAddressInput {
+export interface IFarmerAddressInput {
   address: string;
   latlng: string;
   province: string;

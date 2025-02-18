@@ -10,7 +10,7 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 import {
   apiGetSupplierPermissions,
   apiUpdateSupplierPermissions,
@@ -71,13 +71,13 @@ export default function EditTeamMemberPermissions(props: {
 
   const permissions = new PermissionsService(props.loggedInUser);
   const canWrite = permissions.hasPermission(
-    SupplierUserPermissions.TEAM_WRITE,
+    ESupplierUserPermissions.TEAM_WRITE,
   );
 
   if (hasSuccessfullyUpdated) {
     return (
       <Route
-        render={({history}) => (
+        render={() => (
           <div className="side-panel-success-container">
             <div className="mid-section">
               <div className="success-gif">

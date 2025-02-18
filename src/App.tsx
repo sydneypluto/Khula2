@@ -27,6 +27,7 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUpdate';
 import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
+import { CustomerLanding } from 'screens/Dashboard/Customers/CustomerDetail/CustomerLanding';
 
 type AppProps = {
   user: any;
@@ -95,7 +96,7 @@ class App extends React.Component<AppProps> {
       <AppLoader />
     ) : (
       <>
-        <ListenForNotifications />
+        <IListenForNotifications />
         <Switch>
           <Route path="/forgot-password" exact component={ForgotPassword} />
           <Route path="/token-expired" exact component={TokenExpiredScreen} />
@@ -143,17 +144,19 @@ class App extends React.Component<AppProps> {
             path="/customers/:id"
             exact
             render={(props) => (
-              <CustomerDetail
-                myUser={this.props.user}
+              <CustomerLanding
+                user={this.props.user}
                 customerUserId={props.match.params.id}
                 width={this.props.width}
+                productState={this.props.productState}
+                createProgramState={this.props.createProgramState}
               />
             )}
           />
           <Route
             path="/create-quote"
             exact
-            render={(props) => (
+            render={() => (
               <QuoteCreate
                 user={this.props.user}
                 productState={this.props.productState}
@@ -164,7 +167,7 @@ class App extends React.Component<AppProps> {
           <Route
             path="/create-credit-note"
             exact
-            render={(props) => (
+            render={() => (
               <CreditNoteUpdate
                 user={this.props.user}
                 productState={this.props.productState}
@@ -175,7 +178,7 @@ class App extends React.Component<AppProps> {
           <Route
             path="/create-program"
             exact
-            render={(props) => (
+            render={() => (
               <ProgramCreate
                 user={this.props.user}
                 productState={this.props.productState}
@@ -190,7 +193,7 @@ class App extends React.Component<AppProps> {
   }
 }
 
-function ListenForNotifications() {
+function IListenForNotifications() {
   useNotificationListener();
   return null;
 }

@@ -10,7 +10,7 @@ import {connect} from 'react-redux';
 import {Route} from 'react-router-dom';
 import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {KhulaSupplierTable, Row} from 'components/Table/KhulaSupplierTable';
 import {
@@ -113,7 +113,7 @@ class Customers extends React.Component<CustomersProps> {
 
     const permissions = new PermissionsService(this.props.user);
     const canAdd = permissions.hasPermission(
-      SupplierUserPermissions.CUSTOMER_ADD,
+      ESupplierUserPermissions.CUSTOMER_ADD,
     );
 
     return (

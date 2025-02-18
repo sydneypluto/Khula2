@@ -1,3 +1,4 @@
+import moment from 'moment';
 import configFile from '../config.json';
 import dotenv from 'dotenv';
 
@@ -67,7 +68,7 @@ export enum ESidePanelView {
   COPY_PROGRAM_LINE = 'copy_program_line',
 }
 
-export enum SupplierUserPermissions {
+export enum ESupplierUserPermissions {
   'COMPANY_READ' = 'COMPANY_READ',
   'COMPANY_WRITE' = 'COMPANY_WRITE',
   'COMPANY_ONBOARD' = 'COMPANY_ONBOARD',
@@ -108,7 +109,7 @@ export enum SupplierUserPermissions {
   'ORDER_CHAT_WRITE' = 'ORDER_CHAT_WRITE',
 }
 
-export enum SupplierUserPermissionIds {
+export enum ESupplierUserPermissionIds {
   'COMPANY_READ' = 1,
   'COMPANY_WRITE',
   'COMPANY_ONBOARD',
@@ -149,7 +150,7 @@ export enum SupplierUserPermissionIds {
   'ORDER_CHAT_WRITE',
 }
 
-export enum LogisticsTypeId {
+export enum IlogisticsTypeId {
   COLLECTION = 1,
   FREE_DELIVERY = 2,
   COURIER_GUY_DELIVERY = 3,
@@ -158,23 +159,27 @@ export enum LogisticsTypeId {
 
 export const VAT = 0.15;
 
-export enum PurchaseOrderStatus {
+export enum IPurchaseOrderStatus {
   'Unconfirmed' = 1,
   'StockConfirmed' = 2,
   'NoStock' = 3,
   'StockUpdatesRequested' = 4,
-  'POCreated' = 5,
+  'PoCreated' = 5,
   'CourierCollectionArranged' = 6,
   'Delivered' = 7,
   'Invoiced' = 8,
   'Paid' = 9,
 }
 
-export enum PurchaseOrderSupportingDocs {
+export enum EPurchaseOrderSupportingDocs {
   'Waybill' = 'Waybill',
   'DeliveryNote' = 'Delivery Note',
   'Invoice' = 'Invoice',
 }
+
+export const formatDate = (date: string): string => {
+  return moment.utc(date).format('YYYY-MM-DD hh:mm:ss');
+};
 
 export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];
 export const PROGRAM_STAGES = [

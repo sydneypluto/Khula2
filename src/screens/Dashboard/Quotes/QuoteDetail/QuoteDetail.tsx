@@ -64,17 +64,17 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {LogisticsTypeId, SupplierUserPermissions} from 'constants/index';
+import {IlogisticsTypeId, ESupplierUserPermissions} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {CreateOrderFromQuoteDialog} from 'screens/Dashboard/Quotes/QuoteDetail/CreateOrderFromQuoteDialog';
 
-export function QuoteDetail(props: {
+export const QuoteDetail=(props: {
   user: ISupplierUserProfile;
   quoteId: number;
   productState: ProductState;
   width: Breakpoint;
-}) {
+})=> {
   const {user, quoteId} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
@@ -293,7 +293,7 @@ export function QuoteDetail(props: {
       .then(() => setIsDownloadingQuote(false));
   };
 
-  function createCacheAvoidingUrl(url: string) {
+  const createCacheAvoidingUrl=(url: string)=> {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
@@ -305,7 +305,7 @@ export function QuoteDetail(props: {
 
   const handleCreateOrder = (
     isVatExempt: boolean,
-    logisticsTypeId: LogisticsTypeId,
+    logisticsTypeId: IlogisticsTypeId,
     logisticsCost: number,
   ) => {
     setShowCreateOrderConfirmation(false);
@@ -362,19 +362,19 @@ export function QuoteDetail(props: {
 
   const permissions = new PermissionsService(props.user);
   const canWriteQuote = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_WRITE,
+    ESupplierUserPermissions.QUOTE_WRITE,
   );
   const canWriteOrder = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_WRITE,
+    ESupplierUserPermissions.ORDER_WRITE,
   );
   const canReadChat = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_CHAT_READ,
+    ESupplierUserPermissions.QUOTE_CHAT_READ,
   );
   const canWriteChat = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_CHAT_WRITE,
+    ESupplierUserPermissions.QUOTE_CHAT_WRITE,
   );
   const canWriteDocs = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
+    ESupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
   );
 
   return (
@@ -607,11 +607,11 @@ export function QuoteDetail(props: {
   );
 }
 
-function DeleteQuoteConfirmationDialog(props: {
+const DeleteQuoteConfirmationDialog=(props: {
   isOpen: boolean;
   onClose: () => any;
   onConfirm: () => any;
-}) {
+})=> {
   return (
     <Dialog
       className="quote-line-item-remove-confirmation-dialog"

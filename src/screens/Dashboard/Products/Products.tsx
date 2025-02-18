@@ -28,7 +28,7 @@ import {
   productTableHeaders,
   productTableRows,
 } from 'screens/Dashboard/Products/ProductTableSetup';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 import {
   reduxSetDepots,
   reduxSetProducts,
@@ -257,10 +257,10 @@ class Products extends React.Component<ProductsProps> {
 
     const permissions = new PermissionsService(this.props.user);
     const canWriteProducts = permissions.hasPermission(
-      SupplierUserPermissions.PRODUCT_WRITE,
+      ESupplierUserPermissions.PRODUCT_WRITE,
     );
     const canPromote = permissions.hasPermission(
-      SupplierUserPermissions.PRODUCT_PROMOTE,
+      ESupplierUserPermissions.PRODUCT_PROMOTE,
     );
 
     return (
@@ -340,12 +340,12 @@ class Products extends React.Component<ProductsProps> {
   }
 }
 
-function RemoveProductDialog(props: {
+const RemoveProductDialog=(props: {
   open: boolean;
   product?: IFarmInputProduct;
   onConfirm: () => any;
   onCancel: () => any;
-}) {
+})=> {
   return (
     <Dialog open={props.open} onClose={props.onCancel}>
       <DialogTitle>Confirm Remove Product</DialogTitle>
@@ -365,13 +365,13 @@ function RemoveProductDialog(props: {
   );
 }
 
-function CancelPromotionDialog(props: {
+const CancelPromotionDialog=(props: {
   open: boolean;
   product?: IFarmInputProduct;
   isLoading: boolean;
   onConfirm: () => any;
   onCancel: () => any;
-}) {
+})=> {
   return (
     <Dialog open={props.open} onClose={props.onCancel}>
       <DialogTitle>Confirm Cancel Promotion</DialogTitle>

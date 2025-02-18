@@ -52,7 +52,7 @@ import {reduxAddPurchaseOrder, reduxSetProducts} from 'appredux/actions';
 import {ProductState} from 'appredux/reducers/reducer-products';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
@@ -64,12 +64,12 @@ import {
 } from '@material-ui/pickers';
 import MomentUtils from '@date-io/moment';
 import {CreditNoteCard} from 'screens/Dashboard/Orders/CreditNote/CreditNoteCard';
-export function OrderDetail(props: {
+export const OrderDetail=(props: {
   user: ISupplierUserProfile;
   invoiceId: number;
   productState: ProductState;
   width: Breakpoint;
-}) {
+})=> {
   const {user, invoiceId} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
@@ -220,7 +220,7 @@ export function OrderDetail(props: {
     if (newWindow) newWindow.opener = null;
   };
 
-  function createCacheAvoidingUrl(url: string) {
+  const createCacheAvoidingUrl=(url: string)=> {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
@@ -260,19 +260,19 @@ export function OrderDetail(props: {
 
   const permissions = new PermissionsService(props.user);
   const canWriteOrder = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_WRITE,
+    ESupplierUserPermissions.ORDER_WRITE,
   );
   const canWriteQuote = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_WRITE,
+    ESupplierUserPermissions.QUOTE_WRITE,
   );
   const canReadChat = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_CHAT_READ,
+    ESupplierUserPermissions.ORDER_CHAT_READ,
   );
   const canWriteChat = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_CHAT_WRITE,
+    ESupplierUserPermissions.ORDER_CHAT_WRITE,
   );
   const canWriteDocs = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_MANAGE_DOCUMENTS,
+    ESupplierUserPermissions.ORDER_MANAGE_DOCUMENTS,
   );
   const canReadAndWritePurchaseOrders = props.user.isAECI;
 
@@ -489,12 +489,12 @@ export function OrderDetail(props: {
   );
 }
 
-function CreatePurchaseOrderFromOrderDialog(props: {
+const CreatePurchaseOrderFromOrderDialog=(props: {
   invoiceId: number;
   isOpen: boolean;
   onClose: VoidFunction;
   // onConfirm: () => any;
-}) {
+})=> {
   const [isCreating, setIsCreating] = useState(false);
   const [expectedPaymentDate, setExpectedPaymentDate] = useState<Moment | null>(
     null,

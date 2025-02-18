@@ -30,6 +30,7 @@
     "@testing-library/react": "^9.4.0",
     "@testing-library/user-event": "^7.2.1",
     "aws-sdk": "^2.679.0",
+    "axios": "^1.7.9",
     "caesar-encrypt": "0.0.2",
     "dotenv": "^8.2.0",
     "express": "^4.17.1",

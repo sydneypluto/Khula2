@@ -17,13 +17,13 @@ import {
 } from 'constants/Api';
 import {UserForm} from 'components/UserForm/UserForm';
 import {PermissionsService} from 'services/PermissionsService';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 
-export default function AddOrUpdateTeamMember(props: {
+const  AddOrUpdateTeamMember=(props: {
   loggedInUser: ISupplierUserProfile;
   user?: ISupplierUserProfile;
   depots: IDepot[];
-}) {
+})=> {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
 
@@ -82,13 +82,13 @@ export default function AddOrUpdateTeamMember(props: {
 
   const permissions = new PermissionsService(props.loggedInUser);
   const canWrite = permissions.hasPermission(
-    SupplierUserPermissions.TEAM_WRITE,
+    ESupplierUserPermissions.TEAM_WRITE,
   );
 
   if (hasSuccessfullyUpdated) {
     return (
       <Route
-        render={({history}) => (
+        render={() => (
           <div className="side-panel-success-container">
             <div className="mid-section">
               <div className="success-gif">
@@ -140,3 +140,4 @@ export default function AddOrUpdateTeamMember(props: {
     />
   );
 }
+export  default  AddOrUpdateTeamMember

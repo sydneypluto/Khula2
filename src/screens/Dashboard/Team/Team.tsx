@@ -1,5 +1,5 @@
 import React from 'react';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 import {reduxSetDepots, reduxToggleSidePanel} from 'appredux/actions';
 import {apiGetDepots, apiGetTeam} from 'constants/Api';
 import {connect} from 'react-redux';
@@ -139,7 +139,7 @@ class Team extends React.Component<TeamProps> {
 
     const permissions = new PermissionsService(this.props.user);
     const canWrite = permissions.hasPermission(
-      SupplierUserPermissions.TEAM_WRITE,
+      ESupplierUserPermissions.TEAM_WRITE,
     );
 
     return (

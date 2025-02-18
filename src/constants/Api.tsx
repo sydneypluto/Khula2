@@ -5,7 +5,7 @@ import {
   FILE_API,
   GRAPH_API,
   ANALYTICS_API,
-  LogisticsTypeId,
+  IlogisticsTypeId,
 } from 'constants/index';
 import {
   lshGETAUTH,
@@ -14,10 +14,10 @@ import {
 } from 'services/LocalStorageService';
 import NavigationService from '../services/NavigationService';
 import {
-  DeliveryCost,
-  DeliveryLocationInput,
-  DeliveryProductInput,
-  FarmInputProductDepotInfoInput,
+  IDeliveryCost,
+  IDeliveryLocationInput,
+  IDeliveryProductInput,
+  IFarmInputProductDepotInfoInput,
   IAuthResponse,
   ICompanyInput,
   ISupplierCompanyProfile,
@@ -53,8 +53,8 @@ import {
   ISupportingDocument,
   ISupportMessage,
   IUser,
-  FarmerSignUpInput,
-  FarmerAddressInput,
+  IFarmerSignUpInput,
+  IFarmerAddressInput,
   IBug,
   ISupplierAnalytics,
   IFarmInputPurchaseOrder,
@@ -949,7 +949,7 @@ export async function apiGetDepotQuote(
   });
 }
 
-function mapQuoteResponse(quote: any): IFarmInputQuote {
+const mapQuoteResponse=(quote: any): IFarmInputQuote=> {
   if (!_IsLink(quote.farmer?.image)) {
     quote.farmer.image = '';
   }
@@ -1708,7 +1708,7 @@ const depotFields = `
   address5
 `;
 
-function mapDepotResponse(depots: IDepot[]) {
+const mapDepotResponse = (depots: IDepot[]) => {
   return depots
     .map((depot) => {
       depot.name = _ToTitleCase(depot.name);
@@ -1755,7 +1755,10 @@ export async function apiSENDQUOTETEXTMESSAGE(
             } 
         }`;
       graphqlRequestHandler('sendQuoteMessage', query, variables, headers)
-        .then((response: IQuoteMessage) => resolve(true))
+        .then((_: IQuoteMessage) => {
+
+          resolve(true);
+        })
         .catch((error) => reject(error));
     });
   });
@@ -1793,7 +1796,7 @@ export async function apiGETQUOTEMESSAGES(
   });
 }
 
-function mapQuoteMessage(response: any): IQuoteMessage {
+const mapQuoteMessage=(response: any): IQuoteMessage=> {
   response.mType = parseInt(response.mType);
   const quoteMessage: IQuoteMessage = {
     id: response.id,
@@ -2241,9 +2244,9 @@ export async function apiGetSupportMessages(
   });
 }
 
-function mapSupportMessageResponse(
+const mapSupportMessageResponse=(
   response: any,
-): ISupportMessage & {farmer: IFarmer} {
+): ISupportMessage & {farmer: IFarmer} =>{
   return {
     ...response,
     ...response?.lastMessage,
@@ -2269,7 +2272,7 @@ export async function apiSendSupportMessage(
             }
           }`;
       graphqlRequestHandler('sendSupplierMessage', query, variables, headers)
-        .then((message: ISupportMessage) => resolve({success: true}))
+        .then(() => resolve({success: true}))
         .catch((error) => reject(error));
     });
   });
@@ -2345,7 +2348,7 @@ export async function apiUploadFile(
 export async function apiCheckoutQuote(
   user: ISupplierUserProfile,
   quote: IFarmInputQuote,
-  logisticsTypeId: LogisticsTypeId,
+  logisticsTypeId: IlogisticsTypeId,
   isVatExempt: boolean,
   logisticsCost: number,
 ): Promise<ICreateInvoiceResponse> {
@@ -2651,7 +2654,7 @@ export async function apiGetProductDepotInfo(args: {
 }
 
 export async function apiSaveProductDepotInfo(
-  inputs: FarmInputProductDepotInfoInput[],
+  inputs: IFarmInputProductDepotInfoInput[],
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -3024,10 +3027,10 @@ export async function apiDeleteInvoiceSupportingDocument(
   });
 }
 export async function apiCalculateDeliveryCost(
-  startLocation: DeliveryLocationInput,
-  endLocation: DeliveryLocationInput,
-  products: DeliveryProductInput[],
-): Promise<DeliveryCost> {
+  startLocation: IDeliveryLocationInput,
+  endLocation: IDeliveryLocationInput,
+  products: IDeliveryProductInput[],
+): Promise<IDeliveryCost> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
     const variables = {startLocation, endLocation, products};
@@ -3050,16 +3053,16 @@ export async function apiCalculateDeliveryCost(
             }
           }`;
       graphqlRequestHandler('calculateDeliveryCost', query, variables, headers)
-        .then((response: DeliveryCost) => resolve(response))
+        .then((response: IDeliveryCost) => resolve(response))
         .catch((error) => reject(error));
     });
   });
 }
 
 export async function apiFarmerCreate(
-  input: FarmerSignUpInput,
+  input: IFarmerSignUpInput,
 ): Promise<IGenericResponse> {
-  return lshGETAUTH().then((data) => {
+  return lshGETAUTH().then(() => {
     const headers = {};
     const variables = {input};
     return new Promise((resolve, reject) => {
@@ -3113,7 +3116,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
 
 export async function apiUpdateFarmerAddress(
   farmerId: number | string,
-  addressInput: FarmerAddressInput,
+  addressInput: IFarmerAddressInput,
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};

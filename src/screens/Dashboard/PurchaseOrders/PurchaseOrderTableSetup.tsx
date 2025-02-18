@@ -11,8 +11,8 @@ import {
 import moment from 'moment';
 import {
   _NumberWithSpaces,
-  PurchaseOrderStatus,
-  PurchaseOrderSupportingDocs,
+  IPurchaseOrderStatus,
+  EPurchaseOrderSupportingDocs,
   VAT,
 } from 'constants/index';
 import React, {useMemo, useState} from 'react';
@@ -188,7 +188,7 @@ const statusFilterGroup: FilterGroup = {
 
 export const purchaseOrderTableFilters = [statusFilterGroup];
 
-function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
+const PurchaseOrderRowIcons=(props: {onSelect: () => any})=> {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="View purchase order" aria-label="View purchase order">
@@ -227,9 +227,9 @@ const PurchaseOrderStatusSelect = (props: {
   const handleChange = (event: {target: {value: any}}) => {
     const statusId = parseInt(event.target.value);
     setStatusId(statusId);
-    if (statusId === PurchaseOrderStatus.Delivered)
+    if (statusId === IPurchaseOrderStatus.Delivered)
       setIsDeliveryNoteUploadOpen(true);
-    else if (statusId === PurchaseOrderStatus.Invoiced)
+    else if (statusId === IPurchaseOrderStatus.Invoiced)
       setIsInvoiceUploadOpen(true);
     else setIsConfirmationOpen(true);
   };
@@ -261,7 +261,7 @@ const PurchaseOrderStatusSelect = (props: {
     return apiSavePurchaseOrderSupportingDocument({
       ...document,
       purchaseOrderId: props.purchaseOrder.id,
-      title: PurchaseOrderSupportingDocs.DeliveryNote,
+      title: EPurchaseOrderSupportingDocs.DeliveryNote,
     })
       .then(handleAccept)
       .catch((error) => {
@@ -279,7 +279,7 @@ const PurchaseOrderStatusSelect = (props: {
     return apiSavePurchaseOrderSupportingDocument({
       ...document,
       purchaseOrderId: props.purchaseOrder.id,
-      title: PurchaseOrderSupportingDocs.Invoice,
+      title: EPurchaseOrderSupportingDocs.Invoice,
     })
       .then(() => {
         // transfer GPAY money on PO invoiced
@@ -356,22 +356,22 @@ const PurchaseOrderStatusSelect = (props: {
         open={isDeliveryNoteUploadOpen}
         isLoading={isUploadingDeliveryNote}
         document={{
-          title: PurchaseOrderSupportingDocs.DeliveryNote,
+          title: EPurchaseOrderSupportingDocs.DeliveryNote,
         }}
         onUpdate={handleDeliveryNoteUpload}
         onCancel={handleCancel}
-        titleOptions={[PurchaseOrderSupportingDocs.DeliveryNote]}
+        titleOptions={[EPurchaseOrderSupportingDocs.DeliveryNote]}
       />
       <AddOrUpdateSupportingDocumentDialog
         open={isInvoiceUploadOpen}
         isLoading={isUploadingInvoice}
         document={{
-          title: PurchaseOrderSupportingDocs.Invoice,
+          title: EPurchaseOrderSupportingDocs.Invoice,
           // url: 'https://storage.googleapis.com/khula-farmer-profiles/nulandi-images/subcategories/CCMBRSD.png',
         }}
         onUpdate={handleInvoiceUpload}
         onCancel={handleCancel}
-        titleOptions={[PurchaseOrderSupportingDocs.Invoice]}
+        titleOptions={[EPurchaseOrderSupportingDocs.Invoice]}
       />
     </div>
   );
@@ -387,9 +387,9 @@ const getPurchaseOrderStatusIndicator = (
   );
 
   const successStates = [
-    PurchaseOrderStatus.Delivered,
-    PurchaseOrderStatus.Invoiced,
-    PurchaseOrderStatus.Paid,
+    IPurchaseOrderStatus.Delivered,
+    IPurchaseOrderStatus.Invoiced,
+    IPurchaseOrderStatus.Paid,
   ];
 
   const statusId = parseInt(currStatus?.id);
@@ -397,9 +397,9 @@ const getPurchaseOrderStatusIndicator = (
   if (successStates.includes(statusId)) return 'success';
   if (days > 7) return 'error';
   if (
-    (days > 1 && statusId === PurchaseOrderStatus.Unconfirmed) ||
-    statusId == PurchaseOrderStatus.NoStock ||
-    (days > 3 && statusId < PurchaseOrderStatus.CourierCollectionArranged)
+    (days > 1 && statusId === IPurchaseOrderStatus.Unconfirmed) ||
+    statusId == IPurchaseOrderStatus.NoStock ||
+    (days > 3 && statusId < IPurchaseOrderStatus.CourierCollectionArranged)
   ) {
     return 'warning';
   }

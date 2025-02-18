@@ -7,7 +7,7 @@ import {
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
-  FarmInputProductDepotInfoInput,
+  IFarmInputProductDepotInfoInput,
   IDepot,
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
@@ -17,14 +17,14 @@ import {apiGetProductDepotInfo, apiSaveProductDepotInfo} from 'constants/Api';
 import {InventoryForm} from 'components/ProductForm/InventoryForm';
 import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
-export default function AddOrUpdateInventory(props: {
+ const AddOrUpdateInventory=(props: {
   user: ISupplierUserProfile;
   allDepots: IDepot[];
   product: IFarmInputProduct;
   depotIds: string[];
-}) {
+})=> {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
 
@@ -49,7 +49,7 @@ export default function AddOrUpdateInventory(props: {
   }, [props.product?.id, props.depotIds]);
 
   const onSubmitProductDepotInfo = (
-    productDepotInfoInput: FarmInputProductDepotInfoInput[],
+    productDepotInfoInput: IFarmInputProductDepotInfoInput[],
   ) => {
     setIsLoading(true);
     apiSaveProductDepotInfo(productDepotInfoInput)
@@ -73,13 +73,13 @@ export default function AddOrUpdateInventory(props: {
 
   const permissions = new PermissionsService(props.user);
   const canWriteDepotProduct = permissions.hasPermission(
-    SupplierUserPermissions.DEPOT_PRODUCT_WRITE,
+    ESupplierUserPermissions.DEPOT_PRODUCT_WRITE,
   );
 
   if (hasSuccessfullyUpdated) {
     return (
       <Route
-        render={({history}) => (
+        render={() => (
           <div className="side-panel-success-container">
             <div className="mid-section">
               <div className="success-gif">
@@ -129,3 +129,4 @@ export default function AddOrUpdateInventory(props: {
     />
   );
 }
+export default AddOrUpdateInventory

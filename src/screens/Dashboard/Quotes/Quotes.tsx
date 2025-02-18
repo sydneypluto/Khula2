@@ -32,7 +32,7 @@ import {QuoteState} from 'appredux/reducers/reducer-quotes';
 import moment from 'moment';
 import {reduxSetQuotes} from 'appredux/actions';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 type QuotesProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -114,7 +114,7 @@ class Quotes extends React.Component<QuotesProps> {
 
     const permissions = new PermissionsService(this.props.user);
     const canWrite = permissions.hasPermission(
-      SupplierUserPermissions.QUOTE_WRITE,
+      ESupplierUserPermissions.QUOTE_WRITE,
     );
 
     return (
@@ -123,7 +123,7 @@ class Quotes extends React.Component<QuotesProps> {
           Quotes
         </Typography>
         <Route
-          render={({history}) => (
+          render={() => (
             <div className="quotes-section">
               <Box className="actions-row">
                 {canWrite && (
@@ -181,17 +181,17 @@ class Quotes extends React.Component<QuotesProps> {
   }
 }
 
-function useQuery() {
+const useQuery=()=> {
   return new URLSearchParams(useLocation().search);
 }
 
-function QuotesTable(props: {
+const QuotesTable=(props: {
   isAdmin: boolean;
   quotes: IFarmInputQuote[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-}) {
+})=> {
   const {quotes, isAdmin, isLoading, isRefreshing, onRefresh} = props;
 
   const query = useQuery();

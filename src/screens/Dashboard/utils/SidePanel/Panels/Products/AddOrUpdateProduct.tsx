@@ -9,7 +9,7 @@ import {
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Route} from 'react-router-dom';
 import {
-  FarmInputProductDepotInfoInput,
+  IFarmInputProductDepotInfoInput,
   IBug,
   IDepot,
   IFarmInputProduct,
@@ -33,7 +33,7 @@ import {
 import {ProductForm} from 'components/ProductForm/ProductForm';
 import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 export default function AddOrUpdateProduct(props: {
   user: ISupplierUserProfile;
@@ -178,7 +178,7 @@ export default function AddOrUpdateProduct(props: {
       .then(async (productUpdate) => {
         const singlePriceList = !props.user.company?.depotPriceList;
         if (singlePriceList) {
-          const inventoryUpdates: FarmInputProductDepotInfoInput[] = props.allDepots.map(
+          const inventoryUpdates: IFarmInputProductDepotInfoInput[] = props.allDepots.map(
             (depot) => ({
               depotId: depot.id.toString(),
               productId: productUpdate.id.toString(),
@@ -206,13 +206,13 @@ export default function AddOrUpdateProduct(props: {
 
   const permissions = new PermissionsService(props.user);
   const canWriteProduct = permissions.hasPermission(
-    SupplierUserPermissions.PRODUCT_WRITE,
+    ESupplierUserPermissions.PRODUCT_WRITE,
   );
 
   if (hasSuccessfullyUpdated) {
     return (
       <Route
-        render={({history}) => (
+        render={() => (
           <div className="side-panel-success-container">
             <div className="mid-section">
               <div className="success-gif">

@@ -1,5 +1,5 @@
 import {
-  FarmInputProductDepotInfoInput,
+  IFarmInputProductDepotInfoInput,
   IDepot,
   IFarmInputProduct,
   IFarmInputProductDepotInfo,
@@ -71,7 +71,7 @@ export function generateInventoryCsv(
 }
 
 type InventoryCsvMapping = {
-  input?: FarmInputProductDepotInfoInput[];
+  input?: IFarmInputProductDepotInfoInput[];
   errors: InventoryCsvMappingErrors;
 };
 
@@ -115,7 +115,7 @@ export class InventoryCsvMapper {
     const missingColumns = this.assertNoMissingColumns(rows);
     if (missingColumns) return {input: undefined, errors: missingColumns};
 
-    const input: FarmInputProductDepotInfoInput[] = [];
+    const input: IFarmInputProductDepotInfoInput[] = [];
     const errors: InventoryCsvMappingErrors = [];
     for (let i = 0; i < rows.length; i++) {
       const mappedRow = this.mapRow(i + 1, rows[i]);
