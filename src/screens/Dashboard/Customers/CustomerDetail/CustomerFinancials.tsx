@@ -88,14 +88,14 @@ export function CustomerFinancials(props: {
   const runGetData = () => {
     axios
       .get(
-        `http://localhost:3000/transactions/userHasTransactions/${customer?.id}`,
+        `http://khuladev.co.za:4010/transactions/userHasTransactions/${customer?.id}`,
       )
       .then((response) => {
         console.log(response.data);
         if (response.data) {
           setUserHasTransactions(true);
           axios
-            .get('http://localhost:3000/accounts')
+            .get('http://khuladev.co.za:4010/accounts')
             .then((response) => {
               const data = response.data as Array<ICOA>;
               setFilteredAccounts(response.data);
@@ -125,7 +125,7 @@ export function CustomerFinancials(props: {
   const handleAccountClick = (account: any) => {
     setSelectedAccount(account);
     axios
-      .get(`http://localhost:3000/accounts/transactions/${account._id}`)
+      .get(`http://khuladev.co.za:4010/accounts/transactions/${account._id}`)
       .then((response) => {
         console.log(response.data);
 
@@ -171,7 +171,7 @@ export function CustomerFinancials(props: {
         setDocStates(docStates.ANALYSING);
         axios
           .get(
-            `http://localhost:3000/transactions/openai?customerId=${customer?.id}&file=${fileUrEncode}`,
+            `http://khuladev.co.za:4010/transactions/openai?customerId=${customer?.id}&file=${fileUrEncode}`,
           )
           .then((response) => {
             console.log(response.data);
