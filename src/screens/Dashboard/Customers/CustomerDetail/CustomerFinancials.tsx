@@ -5,10 +5,7 @@ import {
   IUser,
 } from 'constants/interfaces';
 import React, {useCallback, useEffect, useState} from 'react';
-import {
-  apiGetUser,
-  apiUploadFile,
-} from 'constants/Api';
+import {apiGetUser, apiUploadFile} from 'constants/Api';
 import {
   Typography,
   Box,
@@ -52,6 +49,7 @@ export function CustomerFinancials(props: {
   const [accounts, setAccounts] = useState<Array<ICOA>>([]);
 
   const [filteredAccounts, setFilteredAccounts] = useState<Array<ICOA>>([]);
+  const [allAccounts, setAllAccounts] = useState<Array<ICOA>>([]);
   const [searchedAccounts, setSearchedAccounts] = useState<Array<ICOA>>([]);
   const [selectedAccount, setSelectedAccount] = useState<ICOA | null>(null);
   const [transactions, setTransactions] = useState<Array<IcoaTransactions>>([]);
@@ -61,8 +59,6 @@ export function CustomerFinancials(props: {
   const [userHasTransactions, setUserHasTransactions] = useState(false);
   const [docStatesUploading, setDocStates] = useState(docStates.UPLOADING);
   const [uploadDoc, setUploadDoc] = useState(false);
-
-
 
   const loadCustomer = useCallback((customerUserId: string) => {
     setIsLoadingCustomer(true);
@@ -79,12 +75,6 @@ export function CustomerFinancials(props: {
     loadCustomer(customerUserId);
   }, [customerUserId, loadCustomer]);
 
-
-
-
-
-
-
   const runGetData = () => {
     axios
       .get(
@@ -97,15 +87,23 @@ export function CustomerFinancials(props: {
           axios
             .get('http://khuladev.co.za:4010/accounts')
             .then((response) => {
-              const data = response.data as Array<ICOA>;
-              setFilteredAccounts(response.data);
-              setAccounts(response.data);
-              setSearchedAccounts(response.data);
-              const array = Array.from(
-                new Set(data.map((a) => a.account_type)),
-              ).sort();
-              array.unshift('All');
-              setAccountFilter(array);
+              setAllAccounts(response.data);
+              axios
+                .get(`http://khuladev.co.za:4010/accounts/user/${customer?.id}`)
+                .then((response) => {
+                  const data = response.data as Array<ICOA>;
+                  setFilteredAccounts(response.data);
+                  setAccounts(response.data);
+                  setSearchedAccounts(response.data);
+                  const array = Array.from(
+                    new Set(data.map((a) => a.account_type)),
+                  ).sort();
+                  array.unshift('All');
+                  setAccountFilter(array);
+                })
+                .catch((error) =>
+                  console.error('Error fetching user accounts:', error),
+                );
             })
             .catch((error) => console.error('Error fetching accounts:', error));
         } else {
@@ -116,19 +114,18 @@ export function CustomerFinancials(props: {
   useEffect(() => {
     console.log(isLoadingCustomer);
 
-    if (!isLoadingCustomer&& customer) {
+    if (!isLoadingCustomer && customer) {
       runGetData();
-
     }
   }, [isLoadingCustomer]);
 
   const handleAccountClick = (account: any) => {
     setSelectedAccount(account);
     axios
-      .get(`http://khuladev.co.za:4010/accounts/transactions/${account._id}`)
+      .get(
+        `http://khuladev.co.za:4010/accounts/transactions/${account._id}/${customer?.id}`,
+      )
       .then((response) => {
-        console.log(response.data);
-
         setTransactions(response.data);
       })
       .catch((error) => console.error('Error fetching transactions:', error));
@@ -149,8 +146,8 @@ export function CustomerFinancials(props: {
       searchQuery.trim() == ''
         ? filteredAccounts
         : filteredAccounts.filter((a) =>
-          a.account_name.toLowerCase().includes(searchQuery.toLowerCase()),
-        );
+            a.account_name.toLowerCase().includes(searchQuery.toLowerCase()),
+          );
     setSearchedAccounts(searched);
   }, [searchQuery, filteredAccounts]);
 
@@ -161,9 +158,7 @@ export function CustomerFinancials(props: {
       setUploadDoc(true);
 
       const file = event.target.files[0];
-      const fileKey = `${new Date().getTime()}_${
-        user.userId
-      }_customer_pdf.pdf`;
+      const fileKey = `${new Date().getTime()}_${user.userId}_customer_pdf.pdf`;
       try {
         const fileUrl = await apiUploadFile(file, fileKey);
         const fileUrEncode = encodeURIComponent(fileUrl);
@@ -174,7 +169,6 @@ export function CustomerFinancials(props: {
             `http://khuladev.co.za:4010/transactions/openai?customerId=${customer?.id}&file=${fileUrEncode}`,
           )
           .then((response) => {
-            console.log(response.data);
             setDocStates(docStates.DONE);
 
             setUploadDoc(false);
@@ -195,8 +189,6 @@ export function CustomerFinancials(props: {
 
   return (
     <div className="order-detail">
-    
-      
       {uploadDoc ? (
         <Paper className="upload-container" variant="outlined">
           {docStatesUploading === docStates.UPLOADING ? (
@@ -310,7 +302,6 @@ export function CustomerFinancials(props: {
                   </Table>
                 </TableContainer>
               </Box>
-           
             </Paper>
           </Grid>
           <Grid item xs={12} md={9} className="grid-column">
