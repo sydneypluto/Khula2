@@ -916,6 +916,7 @@ export interface IFarmInputProgramInput {
   status?: string;
   hectares?: number;
   lines?: IFarmInputProgramLineInput[];
+  fieldName?: string; // add this line so TS knows about fieldName
 }
 
 export interface IFarmInputProgramLine {
@@ -950,3 +951,4 @@ export interface IFarmInputProgramLineInput {
   applicationTypePerHectare?: number;
   comment?: string;
 }
+

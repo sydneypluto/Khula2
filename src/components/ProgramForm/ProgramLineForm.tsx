@@ -1,12 +1,20 @@
+import React, { useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import {
+  Button,
+  CircularProgress,
+  Grid,
+  TextField,
+} from '@material-ui/core';
+import Autocomplete from '@material-ui/lab/Autocomplete';
+import { Skeleton } from '@material-ui/lab';
+
 import {
   IFarmInputProduct,
   IFarmInputProgramLineInput,
 } from 'constants/interfaces';
-import {Controller, useForm} from 'react-hook-form';
-import React, {useMemo} from 'react';
-import {Button, CircularProgress, Grid, TextField} from '@material-ui/core';
-import Autocomplete from '@material-ui/lab/Autocomplete';
-import {Skeleton} from '@material-ui/lab';
+
+import './ProgramForm.scss'; // Contains combined .program-form-container & .program-line-form-container
 
 export function ProgramLineForm(props: {
   programLine?: IFarmInputProgramLineInput;
@@ -39,7 +47,8 @@ export function ProgramLineForm(props: {
   } = props;
 
   type Submission = IFarmInputProgramLineInput;
-  const {handleSubmit, control, watch} = useForm<Submission>({
+
+  const { handleSubmit, control, watch } = useForm<Submission>({
     defaultValues: {
       id: props.programLine?.id,
       programId: props.programLine?.programId,
@@ -66,7 +75,7 @@ export function ProgramLineForm(props: {
   };
 
   const findProduct = (id: any) => {
-    return allProducts?.find((produce) => produce.id === id);
+    return allProducts?.find((prod) => prod.id === id);
   };
 
   const getApplicationTypePerHectareLabel = (applicationType?: string) => {
@@ -81,34 +90,31 @@ export function ProgramLineForm(props: {
   };
 
   const applicationType = watch('applicationType');
-
   const applicationTypePerHectareLabel = useMemo(() => {
     return getApplicationTypePerHectareLabel(applicationType);
   }, [applicationType]);
 
   return (
-    <div className="generic-form-container">
+    <div className="program-line-form-container">
       <div className="form-container">
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           <Grid container spacing={2} className="form-section">
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              {isLoadingStages && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
+            {/* Stage */}
+            <Grid item xs={12} className="form-row">
+              <label>Stage</label>
+              {isLoadingStages && <Skeleton variant="rect" height={54} className="input" />}
               {!isLoadingStages && (
                 <Controller
                   name="when"
                   control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                  render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Autocomplete
                       id="when"
                       options={stages || []}
                       disabled={props.readonly || isLoadingStages || isLoading}
                       size="small"
                       value={value}
-                      onChange={(event, type) => {
-                        onChange(type);
-                      }}
+                      onChange={(event, type) => onChange(type)}
                       renderInput={(params) => (
                         <TextField
                           {...params}
@@ -118,9 +124,7 @@ export function ProgramLineForm(props: {
                           fullWidth
                           error={!!error}
                           helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly || isLoadingStages || isLoading
-                          }
+                          disabled={props.readonly || isLoadingStages || isLoading}
                           size="medium"
                         />
                       )}
@@ -132,29 +136,24 @@ export function ProgramLineForm(props: {
                 />
               )}
             </Grid>
-            <Grid item xs={12}>
-              {isLoadingProducts && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
+
+            {/* Product */}
+            <Grid item xs={12} className="form-row">
+              <label>Product</label>
+              {isLoadingProducts && <Skeleton variant="rect" height={54} className="input" />}
               {!isLoadingProducts && (
                 <Controller
                   name="productId"
                   control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                  render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Autocomplete
                       id="product"
                       options={allProducts || []}
-                      disabled={
-                        props.readonly || isLoadingProducts || isLoading
-                      }
-                      getOptionLabel={(produce: IFarmInputProduct) =>
-                        produce.name
-                      }
+                      disabled={props.readonly || isLoadingProducts || isLoading}
+                      getOptionLabel={(prod: IFarmInputProduct) => prod.name}
                       size="small"
                       value={findProduct(value)}
-                      onChange={(event, produce) => {
-                        onChange(produce?.id);
-                      }}
+                      onChange={(event, product) => onChange(product?.id)}
                       renderInput={(params) => (
                         <TextField
                           {...params}
@@ -164,9 +163,7 @@ export function ProgramLineForm(props: {
                           fullWidth
                           error={!!error}
                           helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly || isLoadingProducts || isLoading
-                          }
+                          disabled={props.readonly || isLoadingProducts || isLoading}
                           size="medium"
                         />
                       )}
@@ -178,18 +175,21 @@ export function ProgramLineForm(props: {
                 />
               )}
             </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
+
+            {/* Application Rate */}
+            <Grid item xs={12} className="form-row">
+              <label>Application Rate</label>
               <Controller
                 name="applicationRate"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <TextField
                     className="input"
-                    label="Application Rate"
                     variant="outlined"
                     fullWidth
                     type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    label="Application Rate"
+                    InputProps={{ inputProps: { min: 0.01, step: 0.01 } }}
                     value={value}
                     onChange={onChange}
                     error={!!error}
@@ -199,47 +199,37 @@ export function ProgramLineForm(props: {
                 )}
                 rules={{
                   required: 'Application rate required',
-                  validate: (value) =>
-                    !isNaN(value!) ||
-                    parseFloat(value as any) > 0 ||
-                    'Application rate should be a positive number',
+                  validate: (val) => !isNaN(val!) || parseFloat(val as any) > 0 || 'Positive number required',
                 }}
               />
             </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              {isLoadingApplicationUnits && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
+
+            {/* Application Unit */}
+            <Grid item xs={12} className="form-row">
+              <label>Application Unit</label>
+              {isLoadingApplicationUnits && <Skeleton variant="rect" height={54} className="input" />}
               {!isLoadingApplicationUnits && (
                 <Controller
                   name="applicationUnit"
                   control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                  render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Autocomplete
                       id="applicationUnit"
                       options={applicationUnits || []}
-                      disabled={
-                        props.readonly || isLoadingApplicationUnits || isLoading
-                      }
+                      disabled={props.readonly || isLoadingApplicationUnits || isLoading}
                       size="small"
                       value={value}
-                      onChange={(event, type) => {
-                        onChange(type);
-                      }}
+                      onChange={(event, type) => onChange(type)}
                       renderInput={(params) => (
                         <TextField
                           {...params}
                           className="input"
-                          label="Application Unit"
                           variant="outlined"
                           fullWidth
+                          label="Application Unit"
                           error={!!error}
                           helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly ||
-                            isLoadingApplicationUnits ||
-                            isLoading
-                          }
+                          disabled={props.readonly || isLoadingApplicationUnits || isLoading}
                           size="medium"
                         />
                       )}
@@ -251,40 +241,33 @@ export function ProgramLineForm(props: {
                 />
               )}
             </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              {isLoadingApplicationTypes && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
+
+            {/* Application Type */}
+            <Grid item xs={12} className="form-row">
+              <label>Application Type</label>
+              {isLoadingApplicationTypes && <Skeleton variant="rect" height={54} className="input" />}
               {!isLoadingApplicationTypes && (
                 <Controller
                   name="applicationType"
                   control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                  render={({ field: { onChange, value }, fieldState: { error } }) => (
                     <Autocomplete
                       id="applicationType"
                       options={applicationTypes || []}
-                      disabled={
-                        props.readonly || isLoadingApplicationTypes || isLoading
-                      }
+                      disabled={props.readonly || isLoadingApplicationTypes || isLoading}
                       size="small"
                       value={value}
-                      onChange={(event, type) => {
-                        onChange(type);
-                      }}
+                      onChange={(event, type) => onChange(type)}
                       renderInput={(params) => (
                         <TextField
                           {...params}
                           className="input"
-                          label="Application Type"
                           variant="outlined"
                           fullWidth
+                          label="Application Type"
                           error={!!error}
                           helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly ||
-                            isLoadingApplicationTypes ||
-                            isLoading
-                          }
+                          disabled={props.readonly || isLoadingApplicationTypes || isLoading}
                           size="medium"
                         />
                       )}
@@ -296,18 +279,21 @@ export function ProgramLineForm(props: {
                 />
               )}
             </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
+
+            {/* Application Type per Hectare */}
+            <Grid item xs={12} className="form-row">
+              <label>{applicationTypePerHectareLabel}</label>
               <Controller
                 name="applicationTypePerHectare"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <TextField
                     className="input"
-                    label={applicationTypePerHectareLabel}
                     variant="outlined"
                     fullWidth
                     type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    label={applicationTypePerHectareLabel}
+                    InputProps={{ inputProps: { min: 0.01, step: 0.01 } }}
                     value={value}
                     onChange={onChange}
                     error={!!error}
@@ -317,25 +303,26 @@ export function ProgramLineForm(props: {
                 )}
                 rules={{
                   required: 'Required',
-                  validate: (value) =>
-                    !isNaN(value!) ||
-                    parseFloat(value as any) > 0 ||
-                    'Should be a positive number',
+                  validate: (val) =>
+                    !isNaN(val!) || parseFloat(val as any) > 0 || 'Positive number required',
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+
+            {/* Quantity */}
+            <Grid item xs={12} className="form-row">
+              <label>Quantity</label>
               <Controller
                 name="quantity"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <TextField
                     className="input"
-                    label="Quantity"
                     variant="outlined"
                     fullWidth
                     type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    label="Quantity"
+                    InputProps={{ inputProps: { min: 0.01, step: 0.01 } }}
                     value={value}
                     onChange={onChange}
                     error={!!error}
@@ -345,23 +332,24 @@ export function ProgramLineForm(props: {
                 )}
                 rules={{
                   required: 'Quantity required',
-                  validate: (value) =>
-                    !isNaN(value!) ||
-                    parseFloat(value as any) > 0 ||
-                    'Quantity should be a positive number',
+                  validate: (val) =>
+                    !isNaN(val!) || parseFloat(val as any) > 0 || 'Positive number required',
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+
+            {/* Comment */}
+            <Grid item xs={12} className="form-row">
+              <label>Comment</label>
               <Controller
                 name="comment"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
                   <TextField
                     className="input"
-                    label="Comment"
                     variant="outlined"
                     fullWidth
+                    label="Comment"
                     value={value}
                     onChange={onChange}
                     error={!!error}
@@ -369,18 +357,17 @@ export function ProgramLineForm(props: {
                     disabled={props.readonly || isLoading}
                   />
                 )}
-                // rules={{
-                //   required: 'Comment required',
-                // }}
               />
             </Grid>
           </Grid>
+
+          {/* Buttons row */}
           {!props.readonly && (
-            <Grid container spacing={2} style={{marginTop: '1rem'}}>
+            <Grid container spacing={2} style={{ marginTop: '1rem' }}>
               <Grid item xs={12} sm={6}>
                 {props.cancelButtonTitle && (
                   <Button
-                    className={'secondary-btn'}
+                    className="secondary-btn"
                     variant="contained"
                     fullWidth
                     disableElevation
@@ -393,7 +380,7 @@ export function ProgramLineForm(props: {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <Button
-                  className={'primary-btn'}
+                  className="primary-btn"
                   type="submit"
                   variant="contained"
                   fullWidth
@@ -402,11 +389,7 @@ export function ProgramLineForm(props: {
                   disabled={props.isLoading || isLoadingProducts}
                 >
                   {props.isLoading ? (
-                    <CircularProgress
-                      color={'primary'}
-                      size={24}
-                      thickness={6}
-                    />
+                    <CircularProgress color="primary" size={24} thickness={6} />
                   ) : (
                     props.submitButtonTitle
                   )}

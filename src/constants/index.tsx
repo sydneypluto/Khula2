@@ -43,7 +43,8 @@ export const _GetDefaultProfileImage = () =>
   'https://khula-farmer-profiles.s3.amazonaws.com/produceImages/1586127697179_.png';
 
 export const _IsLink = (url: string) => {
-  const regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
+  const regexp =
+    /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
   return regexp.test(url);
 };
 
@@ -66,6 +67,8 @@ export enum ESidePanelView {
   ADD_PROGRAM_LINE = 'add_program_line',
   EDIT_PROGRAM_LINE = 'edit_program_line',
   COPY_PROGRAM_LINE = 'copy_program_line',
+  // New entry for soil data
+  ADD_SOIL_DATA = 'add_soil_data',
 }
 
 export enum ESupplierUserPermissions {
@@ -183,7 +186,7 @@ export const formatDate = (date: string): string => {
 
 export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];
 export const PROGRAM_STAGES = [
-  'Planing',
+  'Planting',
   'Pre-planting',
   'Top Dressing',
   'Week 1',
@@ -208,4 +211,4 @@ export const PROGRAM_STAGES = [
   'Week 20',
 ];
 export const PROGRAM_APPLICATION_UNIT = ['ml', 'l'];
-export const PROGRAM_APPLICATION_TYPE = ['Per Tree', 'Per 100ml'];
+export const PROGRAM_APPLICATION_TYPE = ['Per Hectare', 'Per Tree', 'Per 100ml'];

@@ -1,62 +1,77 @@
-.program-line-table-container{
-  border-radius: 0.5rem ;
+@import "../../../../assets/styles/colors.scss";
+
+.empty-lines-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+  text-align: center;
+
+  .seedling-icon {
+    color: #3DD78D; /* or your chosen color */
+    font-size: 3rem;
+    margin-bottom: 1rem;
+  }
+
+  .empty-heading {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #013333;
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-subheading {
+    font-size: 1rem;
+    color: #57534E;
+    max-width: 350px; /* optional to limit text width */
+  }
+}
+
+.program-line-table-container {
+  border-radius: 12px; /* 12px corners */
   flex: 1;
   display: flex;
   flex-direction: column;
+}
 
-  .program-line-table{
+/* For the entire table container */
+.program-line-table {
+  thead tr th {
+    background-color: #fff;
+    color: #267373;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid #ccc; /* optional separation line */
+  }
 
-    .program-line-table-row:hover{
-      background-color: $hover-background;
-
-      .actions{
-        visibility: visible;
-      }
+  tbody tr {
+    background-color: #E7E5E4;
+    td {
+      color: #57534E;
+      font-size: 14px;
+      border-bottom: 1px solid #ccc; /* optional separation line */
     }
+  }
 
-    .MuiTableCell-sizeSmall {
-      padding: 1rem;
-      padding-top: 0.5rem;
-      padding-bottom: 0.5rem;
+  .program-line-table-row:hover {
+    background-color: darken(#E7E5E4, 3%);
+    .actions {
+      visibility: visible;
     }
+  }
 
-    .stage{
-    }
+  .MuiTableCell-sizeSmall {
+    padding: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
 
-    .product{
-      //min-width: 10%;
-    }
-
-    .applicationRate{
-
-    }
-
-    .applicationTypePerHectare{
-
-    }
-
-    .qty{
-      //width: 10%;
-      min-width: 20px;
-    }
-
-    .comment{
-      //width: 10%;
-      min-width: 20px;
-    }
-
-    .actions{
-      visibility: hidden;
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-end;
-      gap: 0.5rem;
-    }
-
-    .MuiInputBase-input{
-      font-weight: 300;
-      font-size: 0.75rem;
-      padding: 0.4rem;
-    }
+  .actions {
+    visibility: hidden;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 0.5rem;
   }
 }

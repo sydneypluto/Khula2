@@ -1,6 +1,6 @@
-import {IFarmer, IFarmInputProgramInput, IProduce} from 'constants/interfaces';
-import {Controller, useForm} from 'react-hook-form';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { IFarmer, IFarmInputProgramInput, IProduce } from 'constants/interfaces';
+import { Controller, useForm } from 'react-hook-form';
 import {
   Button,
   CircularProgress,
@@ -10,12 +10,55 @@ import {
   TextField,
 } from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
-import {Skeleton} from '@material-ui/lab';
-import {apiGetFarmer, apiSearchFarmers} from 'constants/Api';
-import {
-  FarmerList,
-  FarmerSearch,
-} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import { Skeleton } from '@material-ui/lab';
+import { apiGetFarmer, apiSearchFarmers } from 'constants/Api';
+import { FarmerList, FarmerSearch } from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import './ProgramForm.scss';
+
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSparkles } from '@fortawesome/pro-regular-svg-icons';
+
+/**
+ * Example shape for your local FarmPolygon data (from your GraphQL schema).
+ */
+interface ProduceObject {
+  id: number;
+  name: string;
+}
+interface PolygonInfo {
+  hectares: number;
+  produce: ProduceObject;
+  fieldName: string;
+  variety?: string;
+  plantedOn?: string;
+  irrigation?: string;
+  expectedYield?: number;
+  // etc...
+}
+interface PolygonSoilData {
+  dateCollected?: string;
+  soilType?: string;
+  pH?: number;
+  p?: number;
+  k?: number;
+  mg?: number;
+  // etc...
+}
+interface FarmPolygon {
+  id: string;
+  info: PolygonInfo;
+  soilData?: PolygonSoilData;
+  createdAt?: string;
+  coordinates?: any[]; // or your coordinate type
+}
+
+/**
+ * Extend the base IFarmInputProgramInput to also keep "fieldPolygon" data
+ * so we can pass it to ProgramCreate.
+ */
+type Submission = IFarmInputProgramInput & {
+  fieldPolygon?: FarmPolygon; // added
+};
 
 export function ProgramForm(props: {
   program?: IFarmInputProgramInput;
@@ -25,11 +68,12 @@ export function ProgramForm(props: {
   programTypes: string[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (program: IFarmInputProgramInput) => any;
+  onSubmit: (program: IFarmInputProgramInput & { fieldPolygon?: FarmPolygon }) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
+  handleAIClick: () => void; // AI click handler
 }) {
   const {
     isLoading,
@@ -39,13 +83,114 @@ export function ProgramForm(props: {
     programTypes,
   } = props;
 
+  // Some DUMMY data to simulate getFarmPolygons
+  const [farmPolygons] = useState<FarmPolygon[]>(() => [
+    {
+      id: 'field1',
+      info: {
+        fieldName: 'Field #1',
+        produce: { id: 1, name: 'Maize' },
+        hectares: 10,
+        variety: 'SC701',
+        plantedOn: '2023-01-15',
+        irrigation: 'Drip',
+        // New fields
+        plantPopulation: 70000,
+        expectedYield: 15.5,
+      },
+      soilData: {
+        dateCollected: '2023-02-01',
+        soilType: 'Loamy',
+        pH: 6.1,
+        p: 40,
+        k: 25,
+        ca: 12.0,
+        mg: 5.8,
+        na: 2.5,
+        cations: 3.1,
+        anions: 1.2,
+        zn: 0.55,
+        mn: 0.75,
+        cu: 0.25,
+        exhangableAcidity: 0.5,
+      },
+      createdAt: '2023-01-01T10:00:00Z',
+      coordinates: [],
+    },
+    {
+      id: 'field2',
+      info: {
+        fieldName: 'Field #2',
+        produce: { id: 1, name: 'Potato' },
+        hectares: 5,
+        variety: 'Spunta',
+        // New fields
+        plantedOn: '2023-03-01',
+        irrigation: 'Center Pivot',
+        plantPopulation: 50000,
+        expectedYield: 8.2,
+      },
+      soilData: {
+        dateCollected: '2023-02-10',
+        soilType: 'Sandy',
+        pH: 5.5,
+        p: 30,
+        k: 20,
+        ca: 10.5,
+        mg: 4.0,
+        na: 2.2,
+        cations: 2.8,
+        anions: 1.0,
+        zn: 0.35,
+        mn: 0.5,
+        cu: 0.2,
+        exhangableAcidity: 0.3,
+      },
+      createdAt: '2023-02-15T08:30:00Z',
+      coordinates: [],
+    },
+    {
+      id: 'field3',
+      info: {
+        fieldName: 'Field #3',
+        produce: { id: 1, name: 'Celeste XL Red 1L' },
+        hectares: 12,
+        // New fields
+        variety: 'CEL-Red',
+        plantedOn: '2022-09-10',
+        irrigation: 'Sprinkler',
+        plantPopulation: 60000,
+        expectedYield: 11.0,
+      },
+      soilData: {
+        dateCollected: '2022-11-01',
+        soilType: 'Clay',
+        pH: 5.0,
+        p: 22,
+        k: 15,
+        ca: 8,
+        mg: 3.1,
+        na: 1.9,
+        cations: 1.6,
+        anions: 0.8,
+        zn: 0.2,
+        mn: 0.3,
+        cu: 0.1,
+        exhangableAcidity: 0.2,
+      },
+      createdAt: '2022-11-05T14:20:00Z',
+      coordinates: [],
+    },
+  ]);
+
+
   const [farmerSearchTerm, setFarmerSearchTerm] = useState('');
   const [isLoadingFarmers, setIsLoadingFarmers] = useState(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
 
-  type Submission = IFarmInputProgramInput;
-  const {handleSubmit, control, setValue} = useForm<Submission>({
+  // React Hook Form config
+  const { handleSubmit, control, setValue } = useForm<Submission>({
     defaultValues: {
       id: props.program?.id,
       active:
@@ -56,9 +201,11 @@ export function ProgramForm(props: {
       type: props.program?.type,
       status: props.program?.status,
       hectares: props.program?.hectares,
+      fieldPolygon: undefined, // for storing the selected polygon
     },
   });
 
+  // If there's a known farmer, load data
   useEffect(() => {
     if (!props.program?.farmerEmail) {
       setSelectedFarmer(undefined);
@@ -74,13 +221,17 @@ export function ProgramForm(props: {
       .finally(() => setIsLoadingFarmers(false));
   }, [props.program?.farmerEmail]);
 
+  // Final form submission
   const onSubmit = (submission: Submission) => {
+    // Convert hectares to float; pass fieldPolygon
     props.onSubmit({
       ...submission,
+      fieldPolygon: submission.fieldPolygon,
       hectares: parseFloat(submission.hectares as any),
     });
   };
 
+  // Debounced load farmers
   const loadFarmers = useCallback(() => {
     setIsLoadingFarmers(true);
     apiSearchFarmers(farmerSearchTerm)
@@ -89,10 +240,9 @@ export function ProgramForm(props: {
         alert('Error loading farmers. Please try again later');
         console.error(error);
       })
-      .then(() => setIsLoadingFarmers(false));
+      .finally(() => setIsLoadingFarmers(false));
   }, [farmerSearchTerm]);
 
-  // debounced search
   useEffect(() => {
     if (farmerSearchTerm.length) {
       setIsLoadingFarmers(true);
@@ -101,215 +251,264 @@ export function ProgramForm(props: {
     }
   }, [farmerSearchTerm, loadFarmers]);
 
+  // Farmer selection
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);
     setValue('farmerId', farmer.id.toString());
     setValue('farmerEmail', farmer.email);
   };
-
-  const handleFarmerDeselect = (farmer: IFarmer) => {
+  const handleFarmerDeselect = () => {
     setSelectedFarmer(undefined);
   };
 
+  // For the crop Autocomplete
   const findProduce = (id: any) => {
-    return allProduce?.find((produce) => produce.id === id);
+    return props.allProduce?.find((produce) => produce.id === id);
   };
 
   return (
-    <div className="generic-form-container add-program">
-      <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={2} className="form-section">
-            <Grid item xs={12}>
-              <Controller
-                name="farmerId"
-                control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <FormControl component="fieldset" error={!!error} fullWidth>
-                    {!selectedFarmer && (
-                      <FarmerSearch
-                        onSearchTermChange={setFarmerSearchTerm}
-                        isLoading={isLoadingFarmers}
-                      />
-                    )}
-                    {(!!selectedFarmer ||
-                      (!!farmerSearchTerm.length && !isLoadingFarmers)) && (
-                      <FarmerList
-                        farmers={selectedFarmer ? [selectedFarmer] : farmers}
-                        isSelected={!!selectedFarmer}
-                        onFarmerSelect={handleFarmerSelect}
-                        onFarmerDeselect={handleFarmerDeselect}
-                      />
-                    )}
-                    <FormHelperText>{error?.message || null}</FormHelperText>
-                  </FormControl>
-                )}
-                rules={{
-                  required: 'Farmer required',
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              {isLoadingProduce && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
-              {!isLoadingProduce && (
-                <Controller
-                  name="produceId"
-                  control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
-                    <Autocomplete
-                      id="produce"
-                      options={allProduce || []}
-                      disabled={props.readonly || isLoadingProduce || isLoading}
-                      getOptionLabel={(produce: IProduce) => produce.name}
-                      size="small"
-                      value={findProduce(value)}
-                      onChange={(event, produce) => {
-                        onChange(produce?.id);
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          className="input"
-                          label="Crop"
-                          variant="outlined"
-                          fullWidth
-                          error={!!error}
-                          helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly || isLoadingProduce || isLoading
-                          }
-                          size="medium"
-                        />
-                      )}
+    <div className="program-form-container">
+      <form className="form" onSubmit={handleSubmit(onSubmit)}>
+        <Grid container spacing={2} className="form-section">
+
+          {/* Farmer */}
+          <Grid item xs={12} className="form-row">
+            <label>Farmer</label>
+            <Controller
+              name="farmerId"
+              control={control}
+              render={({ field: { onChange }, fieldState: { error } }) => (
+                <FormControl component="fieldset" error={!!error} fullWidth>
+                  {!selectedFarmer && (
+                    <FarmerSearch
+                      onSearchTermChange={setFarmerSearchTerm}
+                      isLoading={isLoadingFarmers}
                     />
                   )}
-                  rules={{
-                    required: 'Crop required',
-                  }}
-                />
-              )}
-            </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
-              {isLoadingProgramTypes && (
-                <Skeleton variant="rect" height={54} className="input" />
-              )}
-              {!isLoadingProgramTypes && (
-                <Controller
-                  name="type"
-                  control={control}
-                  render={({field: {onChange, value}, fieldState: {error}}) => (
-                    <Autocomplete
-                      id="type"
-                      options={programTypes || []}
-                      disabled={
-                        props.readonly || isLoadingProgramTypes || isLoading
-                      }
-                      size="small"
-                      value={value}
-                      onChange={(event, type) => {
-                        onChange(type);
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          className="input"
-                          label="Type"
-                          variant="outlined"
-                          fullWidth
-                          error={!!error}
-                          helperText={error ? error.message : null}
-                          disabled={
-                            props.readonly || isLoadingProgramTypes || isLoading
-                          }
-                          size="medium"
-                        />
-                      )}
+                  {(!!selectedFarmer ||
+                    (!!farmerSearchTerm.length && !isLoadingFarmers)) && (
+                    <FarmerList
+                      farmers={selectedFarmer ? [selectedFarmer] : farmers}
+                      isSelected={!!selectedFarmer}
+                      onFarmerSelect={handleFarmerSelect}
+                      onFarmerDeselect={handleFarmerDeselect}
                     />
                   )}
-                  rules={{
-                    required: 'Type required',
+                  <FormHelperText>
+                    {error?.message || null}
+                  </FormHelperText>
+                </FormControl>
+              )}
+              rules={{
+                required: 'Farmer required',
+              }}
+            />
+          </Grid>
+
+          {/* Field => We'll store it as "fieldPolygon" in the form submission */}
+          <Grid item xs={12} className="form-row">
+            <label>Field</label>
+            <Controller
+              name="fieldPolygon"
+              control={control}
+              render={({ field: { onChange, value }, fieldState: { error } }) => (
+                <Autocomplete
+                  id="fieldPolygon"
+                  options={farmPolygons}
+                  getOptionLabel={(polygon) =>
+                    `${polygon.info.fieldName} - ${polygon.info.produce.name} - ${polygon.info.hectares}ha`
+                  }
+                  disabled={props.readonly || isLoading}
+                  size="small"
+                  value={value || null}
+                  onChange={(event, newValue) => {
+                    // store the selected polygon in the form
+                    onChange(newValue);
+
+                    // if a polygon is chosen, pre-populate Crop & Hectares
+                    if (newValue) {
+                      const { produce, hectares } = newValue.info;
+                      setValue('produceId', produce.id, {
+                        shouldDirty: true,
+                        shouldTouch: true,
+                        shouldValidate: true,
+                      });
+                      setValue('hectares', String(hectares), {
+                        shouldDirty: true,
+                        shouldTouch: true,
+                        shouldValidate: true,
+                      });
+                    }
                   }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      className="input"
+                      label="Select Field"
+                      variant="outlined"
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.readonly || isLoading}
+                      size="medium"
+                    />
+                  )}
                 />
               )}
-            </Grid>
-            <Grid item xs={props.smallWidth ? 12 : 6}>
+              rules={{
+                required: 'Field required',
+              }}
+            />
+          </Grid>
+
+          {/* Crop */}
+          <Grid item xs={12} className="form-row">
+            <label>Crop</label>
+            {props.isLoadingProduce && (
+              <Skeleton variant="rect" height={54} className="input" />
+            )}
+            {!props.isLoadingProduce && (
               <Controller
-                name="hectares"
+                name="produceId"
                 control={control}
-                render={({field: {onChange, value}, fieldState: {error}}) => (
-                  <TextField
-                    className="input"
-                    label="Hectares"
-                    variant="outlined"
-                    fullWidth
-                    type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
-                    value={value}
-                    onChange={onChange}
-                    error={!!error}
-                    helperText={error ? error.message : null}
-                    disabled={props.readonly || isLoading}
+                render={({ field: { onChange, value }, fieldState: { error } }) => (
+                  <Autocomplete
+                    id="produce"
+                    options={props.allProduce || []}
+                    disabled={props.readonly || props.isLoadingProduce || props.isLoading}
+                    getOptionLabel={(p: IProduce) => p.name}
+                    size="small"
+                    value={findProduce(value) || null}
+                    onChange={(event, produce) => {
+                      onChange(produce?.id);
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        className="input"
+                        label="Search crop"
+                        variant="outlined"
+                        error={!!error}
+                        helperText={error ? error.message : null}
+                        disabled={props.readonly || props.isLoadingProduce || props.isLoading}
+                        size="medium"
+                      />
+                    )}
                   />
                 )}
                 rules={{
-                  required: 'Hectares required',
-                  validate: (value) =>
-                    !isNaN(value!) ||
-                    parseFloat(value as any) > 0 ||
-                    'Hectares should be a positive number',
+                  required: 'Crop required',
                 }}
               />
-            </Grid>
+            )}
           </Grid>
-          {!props.readonly && (
-            <Grid container spacing={2} style={{marginTop: '1rem'}}>
-              <Grid item xs={12} sm={6}>
-                {props.cancelButtonTitle && (
-                  <Button
-                    className={'secondary-btn'}
-                    variant="contained"
-                    fullWidth
-                    disableElevation
-                    disabled={
-                      props.isLoading ||
-                      isLoadingProduce ||
-                      isLoadingProgramTypes
-                    }
-                    onClick={props.onCancel}
-                  >
-                    {props.cancelButtonTitle}
-                  </Button>
-                )}
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Button
-                  className={'primary-btn'}
-                  type="submit"
-                  variant="contained"
-                  fullWidth
-                  disableElevation
-                  color="primary"
-                  disabled={
-                    props.isLoading || isLoadingProduce || isLoadingProgramTypes
-                  }
-                >
-                  {props.isLoading ? (
-                    <CircularProgress
-                      color={'primary'}
-                      size={24}
-                      thickness={6}
+
+          {/* Hectares */}
+          <Grid item xs={12} className="form-row">
+            <label>Hectares</label>
+            <Controller
+              name="hectares"
+              control={control}
+              render={({ field: { onChange, value }, fieldState: { error } }) => (
+                <TextField
+                  className="input"
+                  label="Select hectares"
+                  variant="outlined"
+                  type="number"
+                  value={value}
+                  onChange={onChange}
+                  error={!!error}
+                  helperText={error ? error.message : null}
+                  disabled={props.readonly || props.isLoading}
+                />
+              )}
+              rules={{
+                required: 'Hectares required',
+              }}
+            />
+          </Grid>
+
+          {/* Type */}
+          <Grid item xs={12} className="form-row">
+            <label>Type</label>
+            <Controller
+              name="type"
+              control={control}
+              render={({ field: { onChange, value }, fieldState: { error } }) => (
+                <Autocomplete
+                  id="type"
+                  options={props.programTypes || []}
+                  disabled={props.readonly || props.isLoadingProgramTypes || props.isLoading}
+                  size="small"
+                  value={value || null}
+                  onChange={(event, newType) => {
+                    onChange(newType);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      className="input"
+                      label="Select Type"
+                      variant="outlined"
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={
+                        props.readonly || props.isLoadingProgramTypes || props.isLoading
+                      }
+                      size="medium"
                     />
-                  ) : (
-                    props.submitButtonTitle
                   )}
-                </Button>
-              </Grid>
-            </Grid>
-          )}
-        </form>
-      </div>
+                />
+              )}
+              rules={{
+                required: 'Type required',
+              }}
+            />
+          </Grid>
+        </Grid>
+
+        {/* Sticky Buttons */}
+        <div className="sticky-buttons">
+          <div className="left-button">
+            <Button
+              variant="contained"
+              onClick={props.onCancel}
+              className="cancel-button"
+            >
+              {props.cancelButtonTitle || 'Clear All'}
+            </Button>
+          </div>
+
+          <div className="right-button">
+            <Button
+              variant="contained"
+              onClick={props.handleAIClick}
+              className="ai-auto-create-btn"
+              startIcon={<i className="fas fa-sparkles" />}
+            >
+              <FontAwesomeIcon icon={faSparkles} className="ai-icon" />
+              AI Auto Create
+            </Button>
+
+            <Button
+              variant="contained"
+              color="primary"
+              type="submit"
+              disabled={
+                props.isLoading ||
+                props.isLoadingProduce ||
+                props.isLoadingProgramTypes
+              }
+              className="create-btn"
+            >
+              {props.isLoading ? (
+                <CircularProgress color="primary" size={24} thickness={6} />
+              ) : (
+                props.submitButtonTitle
+              )}
+            </Button>
+          </div>
+        </div>
+      </form>
     </div>
   );
 }

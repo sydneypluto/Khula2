@@ -1,4 +1,4 @@
-import {combineReducers} from 'redux';
+import { combineReducers } from 'redux';
 import user from './reducer-user';
 import sidepanel from './reducer-sidepanel';
 import products from './reducer-products';
@@ -11,6 +11,7 @@ import purchaseOrders from './reducer-purchase-orders';
 import purchaseOrderStatuses from './reducer-purchase-order-statuses';
 import notifications from './reducer-notifications';
 import createProgram from './reducer-create-program';
+import programs from './reducer-programs'; // <-- import your new file
 
 export default combineReducers({
   user,
@@ -25,4 +26,5 @@ export default combineReducers({
   purchaseOrderStatuses,
   notifications,
   createProgram,
+  programs, // <-- add to the root reducer
 });

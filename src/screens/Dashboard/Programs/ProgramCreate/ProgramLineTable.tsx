@@ -1,9 +1,15 @@
+import React from 'react';
 import {
   IFarmInputProduct,
   IFarmInputProgramLineInput,
 } from 'constants/interfaces';
-import React, {Fragment} from 'react';
-import {Box, Card, IconButton, Tooltip, Typography} from '@material-ui/core';
+import {
+  Box,
+  Card,
+  IconButton,
+  Tooltip,
+  Typography,
+} from '@material-ui/core';
 import TableContainer from '@material-ui/core/TableContainer';
 import Table from '@material-ui/core/Table';
 import TableHead from '@material-ui/core/TableHead';
@@ -16,6 +22,15 @@ import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import FileCopyOutlinedIcon from '@material-ui/icons/FileCopyOutlined';
 
+// Font Awesome
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+// If you have the Pro version, you can use something like:
+// import { faSeedling } from '@fortawesome/pro-solid-svg-icons';
+// Or from free solid:
+import { faSeedling } from '@fortawesome/pro-solid-svg-icons';
+
+import './ProgramLineTable.scss';
+
 export function ProgramLineTable(props: {
   lines: IFarmInputProgramLineInput[];
   allProducts: IFarmInputProduct[];
@@ -25,46 +40,54 @@ export function ProgramLineTable(props: {
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
 }) {
+  // If there are no lines, show an empty state instead
+  if (!props.lines || props.lines.length === 0) {
+    return (
+      <Box className="empty-lines-container">
+        <FontAwesomeIcon icon={faSeedling} className="seedling-icon" />
+        <Typography variant="h6" className="empty-heading">
+          Build Your Program
+        </Typography>
+        <Typography variant="body2" className="empty-subheading">
+          Get started by adding products to create a tailored program
+          for your farmers.
+        </Typography>
+      </Box>
+    );
+  }
+
   return (
-    <>
-      <Card variant="outlined" className="program-line-table-container">
-        <TableContainer className="program-line-table">
-          <Table
-            className="program-line-table"
-            aria-label="program line table"
-            size="small"
-          >
-            <TableHead>
-              <TableRow>
-                <TableCell>Stage</TableCell>
-                <TableCell>Product</TableCell>
-                <TableCell>Application Rate</TableCell>
-                <TableCell>Per Hectare</TableCell>
-                <TableCell>Qty</TableCell>
-                <TableCell>Comments</TableCell>
-                <TableCell>{/* actions*/}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {props.lines.map((line: IFarmInputProgramLineInput, index) => {
-                return (
-                  <ProgramLineItemRow
-                    key={index}
-                    lineItem={line}
-                    allProducts={props.allProducts}
-                    onEdit={() => props.onEdit(index)}
-                    onCopy={() => props.onCopy(index)}
-                    onMoveUp={() => props.onMoveUp(index)}
-                    onMoveDown={() => props.onMoveDown(index)}
-                    onRemove={() => props.onRemove(index)}
-                  />
-                );
-              })}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      </Card>
-    </>
+    <Card variant="outlined" className="program-line-table-container">
+      <TableContainer className="program-line-table">
+        <Table aria-label="program line table" size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Stage</TableCell>
+              <TableCell>Product</TableCell>
+              <TableCell>Application Rate</TableCell>
+              <TableCell>Per Hectare</TableCell>
+              <TableCell>Qty</TableCell>
+              <TableCell>Comments</TableCell>
+              <TableCell>{/* actions */}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {props.lines.map((line: IFarmInputProgramLineInput, index) => (
+              <ProgramLineItemRow
+                key={index}
+                lineItem={line}
+                allProducts={props.allProducts}
+                onEdit={() => props.onEdit(index)}
+                onCopy={() => props.onCopy(index)}
+                onMoveUp={() => props.onMoveUp(index)}
+                onMoveDown={() => props.onMoveDown(index)}
+                onRemove={() => props.onRemove(index)}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Card>
   );
 }
 
@@ -77,45 +100,27 @@ function ProgramLineItemRow(props: {
   onMoveUp: VoidFunction;
   onMoveDown: VoidFunction;
 }) {
-  const {lineItem} = props;
+  const { lineItem } = props;
 
   const findProduct = (id: any) => {
-    return props.allProducts?.find((product) => product.id == id);
+    return props.allProducts?.find((product) => product.id === id);
   };
 
   return (
     <TableRow className="program-line-table-row">
-      <TableCell className="stage">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.when}
-        </Typography>
-      </TableCell>
+      <TableCell className="stage">{lineItem.when}</TableCell>
       <TableCell className="product">
-        <Typography variant="body2" color="textSecondary">
-          {findProduct(lineItem.productId)?.name}
-        </Typography>
+        {findProduct(lineItem.productId)?.name}
       </TableCell>
       <TableCell className="applicationRate">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.applicationRate}
-          {lineItem.applicationUnit} {lineItem.applicationType}
-        </Typography>
+        {lineItem.applicationRate}
+        {lineItem.applicationUnit} {lineItem.applicationType}
       </TableCell>
       <TableCell className="applicationTypePerHectare">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.applicationTypePerHectare}
-        </Typography>
+        {lineItem.applicationTypePerHectare}
       </TableCell>
-      <TableCell className="qty">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.quantity}
-        </Typography>
-      </TableCell>
-      <TableCell className="comment">
-        <Typography variant="body2" color="textSecondary">
-          {lineItem.comment}
-        </Typography>
-      </TableCell>
+      <TableCell className="qty">{lineItem.quantity}</TableCell>
+      <TableCell className="comment">{lineItem.comment}</TableCell>
       <TableCell align="right" className="actions">
         <Box className="actions">
           <Tooltip title="Edit" aria-label="Edit">

@@ -1,86 +1,192 @@
-.create-program{
-  flex: 1;
+@import "../../../../assets/styles/colors.scss";
+
+.create-program {
+  background-color: #fff; // entire background white
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  padding: 2rem;
 
-  .app-bar{
-    position: relative;
-    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-  }
-
-  .tabs-container{
-    background: white;
-  }
-
-  .title{
-    margin-left: 1rem;
-    flex: 1;
-  }
-
-  .body{
+  .back-row {
     display: flex;
-    flex: 1;
-    height: 100%;
+    align-items: center;
+    cursor: pointer;
+    margin-bottom: 1.5rem;
 
-    .sidepanel-container{
-      $container-height: calc(100vh - 64px);
-      height: $container-height;
-
-      .sidepanel-title-bar{
-        background-color: white;
-        color: $charcoal;
-      }
-
-      .sidepanel-content{
-        height: $container-height;
-      }
+    .back-icon {
+      font-size: 1.25rem;
+      color: #013333;
+      margin-right: 0.5rem;
     }
 
+    .back-text {
+      font-weight: 500;
+      color: #013333;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 
-  .content{
+  .content-wrapper {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    background-color: $bg-color;
-    padding: 2rem;
+  }
 
-    .program-card{
-      display: flex;
-      flex-direction: column;
-      padding: 1.5rem;
-      gap: 1.5rem;
+  .line-actions-row {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    margin-bottom: 1rem;
 
-      .title-row{
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
+    .add-line-btn {
+      background-color: #ACECCE;
+      color: #013333;
+      font-weight: 500;
+      border-radius: 10px;
+      padding: 0.5rem 1.5rem;
 
-        .actions{
-          display: flex;
-          flex-direction: row;
-          gap: 0.5rem;
-        }
+      &:hover {
+        background-color: #015451;
+        color: white;
       }
-
-      .program-card-tile{
-        .title{
-          line-height: 2;
-          margin-left: 0;
-        }
-      }
-
     }
 
-    .line-actions-row{
+    .auto-create-btn {
+      background: linear-gradient(90deg, #DEF3C2, #ACECCE);
+      color: #013333;
+      font-weight: 500;
+      border-radius: 10px;
+      padding: 0.5rem 1.5rem;
+
+      .ai-icon {
+        margin-right: 0.5rem;
+
+      }
+
+      &:hover {
+        background: linear-gradient(180deg, #ACECCE, #DEF3C2) ;
+      }
+    }
+  }
+
+
+  /* Program Card */
+  .program-card {
+    position: relative; /* For status tag positioning */
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    border: 1px solid #E7E5E4;
+
+    .status-tag {
+      position: absolute;
+      top: 1rem;
+      left: 1rem; /* Now on the far LEFT */
+      background-color: #D5EDED;
+      color: #339999;
+      border-radius: 14px;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    .top-row {
+      /* offset top margin so the status tag doesn't overlap the name */
+      margin-top: 2rem;
       display: flex;
-      flex-direction: row;
-      gap: 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+
+      .program-name {
+        color: #013333;
+        font-size: 22px; /* 22px font size */
+        font-weight: 700;
+      }
+
+      .program-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+
+        .edit-program-btn,
+        .save-program-btn {
+          border-radius: 25px;
+          font-weight: 600;
+          padding: 0.5rem 1.25rem;
+        }
+
+        .edit-program-btn {
+          background-color: #F5F5F4;
+          color: #013333;
+          border: 1px solid #013333;
+
+          .edit-icon {
+            margin-right: 0.4rem; /* a bit of spacing from text */
+            font-size: 0.875rem; /* or whatever size you want for the icon */
+          }
+
+          &:hover {
+            background-color: #F5F5F4;
+          }
+        }
+
+        .save-program-btn {
+          background-color: #013333;
+          color: #3DD78D;
+
+          .icon-left {
+            margin-right: 0.4rem; // Provide some spacing from text
+          }
+
+          &:hover {
+            background-color: #015451;
+          }
+        }
+      }
+    }
+
+    /* Each tile line in the grid */
+    .program-card-tile {
+      .tile-title {
+        color: #57534E; /* #57534E for headers */
+        font-size: 12px; /* 12px */
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+
+      .tile-value {
+        color: #013333; /* #013333 for data */
+        font-size: 16px; /* 16px */
+        font-weight: 400;
+      }
+    }
+
+    .view-results-btn {
+      background: transparent;
+      color: #267373;
+      font-size: 0.875rem;
+      padding: 0;
+      display: inline-flex; /* ensure icon sits nicely after text */
+      align-items: center; /* vertical alignment */
+
+      &:hover {
+        text-decoration: none;
+        background: transparent;
+      }
+
+      .arrow-right-icon {
+        margin-left: 0.5rem; /* small space between text and icon */
+        font-size: 0.85rem; /* or match your button's text size */
+      }
     }
 
   }
 }
-
-

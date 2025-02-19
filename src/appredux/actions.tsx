@@ -31,8 +31,14 @@ import {
   REMOVE_CREATE_PROGRAM_LINE,
   MOVE_CREATE_PROGRAM_LINE_UP,
   MOVE_CREATE_PROGRAM_LINE_DOWN,
+  // New action types for programs list:
+  SET_PROGRAMS_LIST,
+  ADD_PROGRAM,
+  UPDATE_PROGRAM,
+  REMOVE_PROGRAM,
 } from './actionTypes';
-import {STORE} from 'appredux';
+
+import { STORE } from 'appredux';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,
@@ -111,6 +117,7 @@ export function reduxUpdateProduct(product: IFarmInputProduct) {
     payload: product,
   });
 }
+
 export function reduxAddProduct(product: IFarmInputProduct) {
   return STORE.dispatch({
     type: ADD_PRODUCT,
@@ -270,6 +277,7 @@ export function reduxAddNotification(notification: INotification) {
   });
 }
 
+/** Create Program-specific actions */
 export function reduxClearCreateProgram() {
   return STORE.dispatch({
     type: CLEAR_CREATE_PROGRAM,
@@ -298,27 +306,56 @@ export function reduxUpdateCreateProgramLine(
 ) {
   return STORE.dispatch({
     type: UPDATE_CREATE_PROGRAM_LINE,
-    payload: {data: programLine, index},
+    payload: { data: programLine, index },
   });
 }
 
 export function reduxRemoveCreateProgramLine(index: number) {
   return STORE.dispatch({
     type: REMOVE_CREATE_PROGRAM_LINE,
-    payload: {index},
+    payload: { index },
   });
 }
 
 export function reduxMoveCreateProgramLineUp(index: number) {
   return STORE.dispatch({
     type: MOVE_CREATE_PROGRAM_LINE_UP,
-    payload: {index},
+    payload: { index },
   });
 }
 
 export function reduxMoveCreateProgramLineDown(index: number) {
   return STORE.dispatch({
     type: MOVE_CREATE_PROGRAM_LINE_DOWN,
-    payload: {index},
+    payload: { index },
+  });
+}
+
+/** Programs list actions (for multiple programs) */
+export function reduxSetProgramsList(programs: IFarmInputProgramInput[]) {
+  return STORE.dispatch({
+    type: SET_PROGRAMS_LIST,
+    payload: programs,
+  });
+}
+
+export function reduxAddProgram(program: IFarmInputProgramInput) {
+  return STORE.dispatch({
+    type: ADD_PROGRAM,
+    payload: program,
+  });
+}
+
+export function reduxUpdateProgram(program: IFarmInputProgramInput) {
+  return STORE.dispatch({
+    type: UPDATE_PROGRAM,
+    payload: program,
+  });
+}
+
+export function reduxRemoveProgram(programId: string | number) {
+  return STORE.dispatch({
+    type: REMOVE_PROGRAM,
+    payload: programId,
   });
 }

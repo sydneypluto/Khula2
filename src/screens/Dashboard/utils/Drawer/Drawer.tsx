@@ -1,6 +1,7 @@
-import React, {ReactNode} from 'react';
-import {reduxClearAll} from 'appredux/actions';
-import {lshREMOVEAUTH} from 'services/LocalStorageService';
+import React, { ReactNode } from 'react';
+import './Drawer.scss';
+import { reduxClearAll } from 'appredux/actions';
+import { lshREMOVEAUTH } from 'services/LocalStorageService';
 import NavigationService from 'services/NavigationService';
 import {
   Box,
@@ -10,40 +11,50 @@ import {
   List,
   ListItem,
   ListItemIcon,
-  Toolbar,
   Typography,
-  CardContent,
   Avatar,
   Menu,
   MenuItem,
-  CardActionArea,
+  IconButton,
+  Button,
   withWidth,
-  Hidden,
 } from '@material-ui/core';
-import {ISupplierUserProfile} from 'constants/interfaces';
-import {connect} from 'react-redux';
-import AssessmentIcon from '@material-ui/icons/Assessment';
-import ExitToAppIcon from '@material-ui/icons/ExitToApp';
-import PieChartIcon from '@material-ui/icons/PieChart';
-import EmailIcon from '@material-ui/icons/Email';
-import PhoneIcon from '@material-ui/icons/Phone';
-import AccountBoxIcon from '@material-ui/icons/AccountBox';
-import LocalShippingIcon from '@material-ui/icons/LocalShipping';
-import BusinessIcon from '@material-ui/icons/Business';
-import ShoppingCartIcon from '@material-ui/icons/ShoppingCart';
-import PersonAddIcon from '@material-ui/icons/PersonAdd';
-import StoreIcon from '@material-ui/icons/Store';
-import AssignmentIcon from '@material-ui/icons/Assignment';
-import AllInboxIcon from '@material-ui/icons/AllInbox';
-import TodayIcon from '@material-ui/icons/Today';
-import AccountBalanceIcon from '@material-ui/icons/AccountBalance';
-import {NavLink} from 'react-router-dom';
-import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
-import {PERSISTOR} from 'appredux/index';
-import {PermissionsService} from 'services/PermissionsService';
-import HomeWorkIcon from '@material-ui/icons/HomeWork';
+import { UpdatePasswordDialog } from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
+import { PERSISTOR } from 'appredux/index';
+import { PermissionsService } from 'services/PermissionsService';
 import BrowserNotificationService from 'services/BrowserNotificationService';
-import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
+import { Breakpoint } from '@material-ui/core/styles/createBreakpoints';
+import { ISupplierUserProfile } from 'constants/interfaces';
+import { connect } from 'react-redux';
+import { NavLink } from 'react-router-dom';
+
+// Font Awesome icons - Regular
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faBars,
+  faBell,
+  faPenToSquare,
+  faSignOutAlt,
+  faChartLine,
+  faChartPie,
+  faUser,
+  faStore,
+  faHouse,
+  faCartShopping,
+  faTruck,
+  faCalendarDays,
+  faLandmark,
+  faBuilding,
+  faClipboard,
+  faUserPlus,
+  faBoxArchive,
+  faMoneyBillWave,
+  faCartFlatbedBoxes,
+  faBarsProgress,
+} from '@fortawesome/pro-regular-svg-icons';
+
+// **Import the SVG logo** directly
+import KhulaLogo from 'assets/images/Logo.svg';
 
 type DrawerProps = {
   user: ISupplierUserProfile;
@@ -52,17 +63,12 @@ type DrawerProps = {
   width: Breakpoint;
 };
 
-/**
- * Drawer component for navigation
- */
 class Drawer extends React.Component<DrawerProps> {
-  state: {
-    userMenuAnchorElement: any;
-    updatePasswordDialogOpen: boolean;
-  } = {
-    userMenuAnchorElement: null,
+  state = {
+    userMenuAnchorElement: null as HTMLElement | null,
     updatePasswordDialogOpen: false,
   };
+
   logout() {
     reduxClearAll();
     lshREMOVEAUTH();
@@ -70,214 +76,205 @@ class Drawer extends React.Component<DrawerProps> {
     BrowserNotificationService.setCount(0);
     NavigationService.navigate('/login');
   }
+
   handleUpdatePassword() {
-    this.setState({updatePasswordDialogOpen: true});
+    this.setState({ updatePasswordDialogOpen: true });
     this.handleMenuClose();
   }
+
   handleLogOut() {
     this.handleMenuClose();
     this.logout();
   }
-  handleMenuOpen(event: any) {
-    this.setState({userMenuAnchorElement: event.currentTarget});
+
+  handleMenuOpen(event: React.MouseEvent<HTMLElement>) {
+    this.setState({ userMenuAnchorElement: event.currentTarget });
   }
+
   handleMenuClose() {
-    this.setState({userMenuAnchorElement: null});
+    this.setState({ userMenuAnchorElement: null });
   }
+
   getDepotName(user: ISupplierUserProfile) {
     if (user.isKhulaAdmin) return 'Khula Admin';
     if (user.isAdmin) return 'All Depots';
-    if (user?.depots?.length && user.depots?.length > 1)
+    if (user?.depots?.length && user.depots?.length > 1) {
       return 'Multiple Depots';
+    }
     return user.depot?.name + ' Depot';
   }
+
+  // For the "Contact us" button that opens Intercom
+  showIntercom() {
+    if ((window as any).Intercom) {
+      (window as any).Intercom('show');
+    }
+  }
+
   render() {
-    const {user, width} = this.props;
-    const userFullName = user.name + ' ' + user.surname;
+    const { user, width } = this.props;
+    const userFullName = `${user.name} ${user.surname}`;
     const permissionsService = new PermissionsService(user);
     const isDrawerHidden = width === 'xs' || width === 'sm';
+
     return (
       <MuiDrawer
-        className={'drawer'}
+        className="drawer"
         variant={isDrawerHidden ? 'temporary' : 'permanent'}
-        anchor={'left'}
+        anchor="left"
         open={this.props.isDrawerOpen}
         onClose={this.props.onDrawerClose}
       >
-        <Hidden smDown>
-          <Toolbar />
-        </Hidden>
-        <Box className={'drawer-container'}>
-          <Box className={'user-card-container'}>
-            <Card className={'user-card'} variant="outlined">
-              <CardActionArea onClick={(e) => this.handleMenuOpen(e)}>
-                <CardContent className={'user-card-content'}>
-                  <Avatar
-                    alt={userFullName}
-                    src={user.pictureUrl}
-                    className={'avatar'}
-                  />
-                  <Box ml={'16px'}>
-                    <Typography variant="body2">{userFullName}</Typography>
-                    <Typography variant="caption">
-                      {this.getDepotName(user)}
-                    </Typography>
-                  </Box>
-                </CardContent>
-              </CardActionArea>
+        <Box className="drawer-container">
+          {/* TOP USER CARD */}
+          <Box className="user-card-container">
+            <Card className="user-card" variant="outlined">
+              <Avatar alt={userFullName} src={user.pictureUrl} className="avatar" />
+
+              <Typography className="user-name">{userFullName}</Typography>
+              <Typography className="user-depot">{this.getDepotName(user)}</Typography>
+
+              <IconButton
+                size="small"
+                onClick={(e) => this.handleMenuOpen(e)}
+                className="user-menu-button"
+              >
+                <FontAwesomeIcon icon={faBars} size="sm" />
+              </IconButton>
             </Card>
+
+            {/* User menu popover */}
             <Menu
               anchorEl={this.state.userMenuAnchorElement}
               keepMounted
-              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'center' }}
               open={Boolean(this.state.userMenuAnchorElement)}
               onClose={() => this.handleMenuClose()}
             >
-              <MenuItem onClick={() => this.handleUpdatePassword()}>
-                Update Password
+              <MenuItem
+                onClick={() => {
+                  this.handleMenuClose();
+                  console.log('TODO: show notifications');
+                }}
+              >
+                <FontAwesomeIcon icon={faBell} style={{ marginRight: 8 }} />
+                Notifications
               </MenuItem>
-              <MenuItem onClick={() => this.handleLogOut()}>Logout</MenuItem>
+              <MenuItem onClick={() => this.handleUpdatePassword()}>
+                <FontAwesomeIcon icon={faPenToSquare} style={{ marginRight: 8 }} />
+                Edit Profile
+              </MenuItem>
+              <MenuItem onClick={() => this.handleLogOut()}>
+                <FontAwesomeIcon icon={faSignOutAlt} style={{ marginRight: 8 }} />
+                Logout
+              </MenuItem>
             </Menu>
-            <UpdatePasswordDialog
-              user={user}
-              open={this.state.updatePasswordDialogOpen}
-              onClose={() => this.setState({updatePasswordDialogOpen: false})}
-            />
           </Box>
+
+          <UpdatePasswordDialog
+            user={user}
+            open={this.state.updatePasswordDialogOpen}
+            onClose={() => this.setState({ updatePasswordDialogOpen: false })}
+          />
+
           <Divider />
-          <List className={'drawer-list'}>
+
+          {/* NAV LIST */}
+          <List className="drawer-list">
             <DrawerListItem
-              to={'/'}
-              title={'Overview'}
-              icon={<AssessmentIcon />}
+              to="/"
+              title="Overview"
+              icon={<FontAwesomeIcon icon={faHouse} />}
             />
             <DrawerListItem
-              to={'/analytics'}
-              title={'Analytics'}
-              icon={<PieChartIcon />}
+              to="/analytics"
+              title="Analytics"
+              icon={<FontAwesomeIcon icon={faChartLine} />}
               hidden={!permissionsService.shouldShowAnalytics()}
             />
             <DrawerListItem
-              to={'/customers'}
-              title={'Customers'}
-              icon={<AccountBoxIcon />}
+              to="/customers"
+              title="Farmers"
+              icon={<FontAwesomeIcon icon={faUser} />}
               hidden={!permissionsService.shouldShowCustomers()}
             />
             <DrawerListItem
-              to={'/products'}
-              title={'Products'}
-              icon={<StoreIcon />}
-              hidden={!permissionsService.shouldShowProducts()}
-            />
-            <DrawerListItem
-              to={'/inventory'}
-              title={'Inventory'}
-              icon={<HomeWorkIcon />}
-              hidden={!permissionsService.shouldShowInventory()}
-            />
-            <DrawerListItem
-              to={'/quotes'}
-              title={'Quotes'}
-              icon={<ShoppingCartIcon />}
+              to="/quotes"
+              title="Applications"
+              icon={<FontAwesomeIcon icon={faMoneyBillWave} />}
               hidden={!permissionsService.shouldShowQuotes()}
             />
+
+            <Divider style={{ margin: '8px 0' }} />
+
             <DrawerListItem
-              to={'/orders'}
-              title={'Orders'}
-              icon={<LocalShippingIcon />}
-              hidden={!permissionsService.shouldShowOrders()}
-            />
-            <DrawerListItem
-              to={'/programs'}
-              title={'Programs'}
+              to="/programs"
+              title="Programs"
               notExact
-              icon={<TodayIcon />}
+              icon={<FontAwesomeIcon icon={faBarsProgress} />}
               hidden={!permissionsService.shouldShowPrograms()}
             />
             <DrawerListItem
-              to={'/funding'}
-              title={'Funding'}
+              to="/orders"
+              title="Orders"
+              icon={<FontAwesomeIcon icon={faTruck} />}
+              hidden={!permissionsService.shouldShowOrders()}
+            />
+            <DrawerListItem
+              to="/funding"
+              title="Logistics"
               notExact
-              icon={<AccountBalanceIcon />}
+              icon={<FontAwesomeIcon icon={faCartFlatbedBoxes} />}
               hidden={!permissionsService.shouldShowFundingApplications()}
             />
+
+            <Divider style={{ margin: '8px 0' }} />
+
             <DrawerListItem
-              to={'/team'}
-              title={'Team'}
-              notExact
-              icon={<BusinessIcon />}
-              hidden={permissionsService.shouldShowCompany()}
+              to="/inventory"
+              title="Inventory"
+              icon={<FontAwesomeIcon icon={faHouse} />}
+              hidden={!permissionsService.shouldShowInventory()}
             />
             <DrawerListItem
-              to={'/company'}
-              title={'Company'}
+              to="/products"
+              title="Products"
+              icon={<FontAwesomeIcon icon={faStore} />}
+              hidden={!permissionsService.shouldShowProducts()}
+            />
+            <DrawerListItem
+              to="/company"
+              title="Company"
               notExact
-              icon={<BusinessIcon />}
+              icon={<FontAwesomeIcon icon={faBuilding} />}
               hidden={!permissionsService.shouldShowCompany()}
             />
           </List>
-          {(permissionsService.shouldShowPurchaseOrders() ||
-            permissionsService.shouldShowOnboard() ||
-            permissionsService.shouldShowOrderBundles()) && (
-            <>
-              <Divider />
-              <List className={'drawer-list'}>
-                <DrawerListItem
-                  to={'/purchase-orders'}
-                  title={'Purchase Orders'}
-                  icon={<AssignmentIcon />}
-                  hidden={!permissionsService.shouldShowPurchaseOrders()}
-                />
-                <DrawerListItem
-                  to={'/onboard'}
-                  title={'Onboard Company'}
-                  icon={<PersonAddIcon />}
-                  hidden={!permissionsService.shouldShowOnboard()}
-                />
-                <DrawerListItem
-                  to={'/order-bundles'}
-                  title={'Order Bundles'}
-                  icon={<AllInboxIcon />}
-                  hidden={!permissionsService.shouldShowOrderBundles()}
-                />
-              </List>
-            </>
-          )}
-          <Divider />
-          <List className={'drawer-list'}>
-            <ListItem
-              button
-              className={'drawer-list-item'}
-              onClick={() => this.handleLogOut()}
-            >
-              <ListItemIcon>
-                <ExitToAppIcon />
-              </ListItemIcon>
-              <Typography variant={'body2'}>Log Out</Typography>
-            </ListItem>
-          </List>
+
           <Box flex={1} />
+
           <Divider />
-          <Box className="support-container">
-            <Typography variant={'caption'}>Contact us: </Typography>
-            <Box mt={1} />
-            <Box display="flex" flexDirection="row">
-              <PhoneIcon fontSize="small" />
-              <Box mr={2} />
-              <Typography variant={'caption'}>+27 72 875 5331</Typography>
-            </Box>
-            <Box mt={1} />
-            <Box display="flex" flexDirection="row">
-              <EmailIcon fontSize="small" />
-              <Box mr={2} />
-              <Typography variant={'caption'}>supplier@khula.co.za</Typography>
-            </Box>
-          </Box>
-          <Divider />
-          <Box className="copyright-container">
-            <Typography variant={'caption'}>
-              Copyright © {new Date().getFullYear()} Khula!
-            </Typography>
+
+          {/* CONTACT US CARD */}
+          <Box className="contact-us-container">
+            <Card className="contact-us-card" variant="outlined">
+              <Box className="contact-us-content">
+                {/* Use the imported SVG here */}
+                <img
+                  src={KhulaLogo}
+                  alt="Khula!"
+                  className="khula-logo"
+                />
+                <Button
+                  variant="text"
+                  className="contact-us-button"
+                  onClick={() => this.showIntercom()}
+                >
+                  Contact us
+                </Button>
+              </Box>
+            </Card>
           </Box>
         </Box>
       </MuiDrawer>
@@ -285,6 +282,7 @@ class Drawer extends React.Component<DrawerProps> {
   }
 }
 
+/** Single nav item. */
 function DrawerListItem(props: {
   to: string;
   title: string;
@@ -292,6 +290,8 @@ function DrawerListItem(props: {
   notExact?: boolean;
   hidden?: boolean;
 }) {
+  if (props.hidden) return null;
+
   return (
     <NavLink
       to={props.to}
@@ -300,17 +300,18 @@ function DrawerListItem(props: {
       activeClassName="active"
       hidden={props.hidden}
     >
-      <ListItem button key={props.title} className={'drawer-list-item'}>
-        <ListItemIcon>{props.icon}</ListItemIcon>
-        <Typography variant={'body2'}>{props.title}</Typography>
+      <ListItem button key={props.title} className="drawer-list-item">
+        <ListItemIcon>
+          <div className="icon-wrapper">{props.icon}</div>
+        </ListItemIcon>
+        <Typography variant="body2">{props.title}</Typography>
       </ListItem>
     </NavLink>
   );
 }
 
-const mapStateToProps = (state: any) => {
-  return {
-    user: state.user,
-  };
-};
+const mapStateToProps = (state: any) => ({
+  user: state.user,
+});
+
 export default connect(mapStateToProps)(withWidth()(Drawer));

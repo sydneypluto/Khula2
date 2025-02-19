@@ -1,96 +1,160 @@
-$menu-border-left: 5px;
-$item-height: 60px;
-$btn-height: 60px;
-
-$drawer-width: 240px;
+$drawer-width: 15vw;
+$drawer-bg: #F5F5F4;
+$white: #ffffff;
+$border-color-light: #E7E5E4;
+$green-primary: #267373;
+$icon-bg-active: #E9FAF2;
 
 .drawer {
-
   width: $drawer-width;
   flex-shrink: 0;
   max-height: 100vh;
 
+  .MuiPaper-root {
+    background-color: transparent;
+    box-shadow: none;  /* eliminates the drawer shadow */
+    border: none;      /* ensures no border is displayed */
+  }
+
   .drawer-container {
     width: $drawer-width;
     overflow: auto;
-    flex: 1;
     display: flex;
     flex-direction: column;
-    max-height: 100vh;
+    height: 100vh;
 
-    .user-card-container{
+    /* TOP USER CARD */
+    .user-card-container {
       padding: 16px;
-      padding-top: 8px;
 
-      .user-card{
-        background-color: $bg-color;
+      .user-card {
+        background-color: $white;
+        border-radius: 12px;
+        border: 1px solid $border-color-light;
+        padding: 14px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        .avatar {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          object-fit: cover;
+          margin-bottom: 12px;
+        }
+
+        .user-name {
+          font-weight: 600;
+          font-size: 0.9rem;
+          margin-bottom: 3px;
+          color: #013333;
+        }
+
+        .user-depot {
+          font-size: 0.8rem;
+          color: #555;
+          margin-bottom: 4px;
+        }
+
+        .user-menu-button {
+          color: $green-primary;
+          position: absolute;
+          top: 16px;
+          right: 16px;
+        }
+      }
+    }
+
+    /* NAV LIST */
+    .drawer-list {
+      padding: 8px 16px;
+    }
+
+    .drawer-list-item {
+      margin-bottom: 4px;
+      border-radius: 12px;
+      color: $green-primary;
+
+      .MuiListItemIcon-root,
+      .MuiTypography-root {
+        color: $green-primary;
+      }
+
+      .icon-wrapper {
+        width: 28px;
+        height: 28px;
         border-radius: 8px;
+        background-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-        .MuiCardContent-root:last-child {
-          padding-bottom: 16px;
+        .MuiSvgIcon-root,
+        svg {
+          fill: $green-primary;
+        }
+      }
+
+      &.active {
+        .MuiButtonBase-root {
+          background-color: $white;
+          border: 1px solid $border-color-light;
+          border-radius: 12px;
+          box-shadow: 0 2px 2px rgba(0, 0, 0, 0.02);
         }
 
-        .user-card-content{
-          display: flex;
-          flex-direction: row;
-          align-items: center;
+        .icon-wrapper {
+          background-color: $icon-bg-active;
+        }
+
+        .MuiListItemIcon-root {
+          .MuiSvgIcon-root,
+          svg {
+            fill: $green-primary !important;
+          }
+        }
+
+        .MuiTypography-root {
+          color: $green-primary;
+          font-weight: 600;
         }
       }
     }
 
-    .content {
-      flex-grow: 1;
-      padding: 3rem;
-    }
-
-    .drawer-list{
-      padding: 16px;
-    }
-
-    .drawer-list-item{
-      border-radius: 8px;
-      &.active{
-        .MuiButtonBase-root{
-          background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-          color: white;
-        }
-        .MuiSvgIcon-root{
-          color: white;
-        }
-      }
-    }
-
-    a{
+    a {
       text-decoration: none;
       color: inherit;
     }
 
-    .support-container{
-      display: flex;
-      flex-direction: column;
+    /* CONTACT US CARD */
+    .contact-us-container {
       padding: 16px;
-      padding-left: 24px;
     }
+    .contact-us-card {
+      border-radius: 12px;
+      background-color: $white;
+      border: 1px solid transparent;
 
-    .partnership-container{
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
+      .contact-us-content {
+        /* Changed to row with space-between */
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 16px; /* horizontal padding for spacing */
 
-      .aeci-logo-container img{
-        width: 100px;
+        .khula-logo {
+          height: 15px;
+          margin-bottom: 0; /* no vertical margin so it stays side by side with button */
+        }
+        .contact-us-button {
+          text-transform: none;
+          color: $green-primary;
+        }
       }
     }
-
-    .copyright-container{
-      display: flex;
-      justify-content: center;
-      padding: 8px;
-      background-color: $khula-charcoal;
-      color: white;
-    }
-
   }
-
 }
+

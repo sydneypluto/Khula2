@@ -1,111 +1,259 @@
 import React from 'react';
-import {IRouteScreenProps, ISupplierUserProfile} from 'constants/interfaces';
+import { connect } from 'react-redux';
+import { IRouteScreenProps, ISupplierUserProfile } from 'constants/interfaces';
 import {
   Box,
   Button,
-  ButtonGroup,
-  Snackbar,
+  InputBase,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Typography,
+  TablePagination,
 } from '@material-ui/core';
-import {connect} from 'react-redux';
-import AddIcon from '@material-ui/icons/Add';
-import NavigationService from 'services/NavigationService';
+import {
+  ArrowUpward,
+  ArrowDownward,
+  Search as SearchIcon,
+} from '@material-ui/icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faPenToSquare } from '@fortawesome/pro-regular-svg-icons';
+
+import { reduxToggleSidePanel } from 'appredux/actions';
+import { ESidePanelView } from 'constants/index';
+import { IFarmInputProgramInput } from 'appredux/reducers/reducer-programs';
+// import { Route, Switch } from 'react-router-dom';  // <— No longer needed for ProgramCreate route here
+// import { ProgramCreate } from './ProgramCreate/ProgramCreate'; // <— If we're deferring to Dashboard.tsx, remove or comment out
+import './Programs.scss';
 
 type ProgramsProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
+  allPrograms: IFarmInputProgramInput[]; // from Redux
+  // If ProgramCreate needs more props from Redux (productState, createProgramState, etc.),
+  // add them here.
 };
 
-class Programs extends React.Component<ProgramsProps> {
-  state: {
-    isLoading: boolean;
-    isRefreshing: boolean;
-    showRefreshedSnackbar: boolean;
-    fetchSize: number;
-  } = {
-    isLoading: true,
-    isRefreshing: false,
-    showRefreshedSnackbar: false,
-    fetchSize: 20,
+type ProgramsStateLocal = {
+  search: string;
+  sortAsc: boolean;
+  page: number;
+  rowsPerPage: number;
+  sortField: string;
+};
+
+class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
+  state: ProgramsStateLocal = {
+    search: '',
+    sortAsc: true,
+    page: 0,
+    rowsPerPage: 10,
+    sortField: 'createdDate',
   };
 
-  openCreateProgram() {
-    NavigationService.navigate('create-program');
-  }
+  /**
+   * Instead of routing to /programs/create, we open the side panel
+   * with panelType = ESidePanelView.ADD_PROGRAM
+   * This ensures the side panel with ProgramForm is shown.
+   */
+  openCreateProgram = () => {
+    reduxToggleSidePanel(
+      true,
+      { panelType: ESidePanelView.ADD_PROGRAM, data: null },
+      false
+    );
+  };
 
-  handleFetchSizeUpdate(size?: number) {
-    this.setState({fetchSize: size}, () => {
-      this.refreshPrograms();
-    });
-  }
+  handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    this.setState({ search: e.target.value, page: 0 });
+  };
 
-  refreshPrograms() {
-    this.setState({isRefreshing: true}, () => {
-      // apiGetDepotQuotes(this.state.fetchSize)
-      new Promise((resolve) => setTimeout(() => resolve([]), 1000))
-        .then(() => {
-          // reduxSetPrograms(programs);
-          this.setState({showRefreshedSnackbar: true});
-        })
-        .catch((err) => {
-          alert('Failed to load programs. Please try again later');
-          console.error(err);
-        })
-        .finally(() => this.setState({isLoading: false, isRefreshing: false}));
+  toggleSort = (field: string) => {
+    const { sortField, sortAsc } = this.state;
+    if (sortField === field) {
+      this.setState({ sortAsc: !sortAsc });
+    } else {
+      this.setState({ sortField: field, sortAsc: true });
+    }
+  };
+
+  handleChangePage = (
+    event: React.MouseEvent<HTMLButtonElement> | null,
+    newPage: number
+  ) => {
+    this.setState({ page: newPage });
+  };
+
+  handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    this.setState({
+      rowsPerPage: parseInt(event.target.value, 10),
+      page: 0,
     });
+  };
+
+  getFilteredAndSortedData(): IFarmInputProgramInput[] {
+    const { allPrograms } = this.props;
+    const { search, sortField, sortAsc } = this.state;
+
+    // 1. Filter by search
+    const filtered = allPrograms.filter((prog) => {
+      const farmName = `Farm #${prog.farmerId ?? ''}`;
+      const searchText = search.toLowerCase();
+      return (
+        farmName.toLowerCase().includes(searchText) ||
+        (prog.type || '').toLowerCase().includes(searchText) ||
+        (prog.status || '').toLowerCase().includes(searchText)
+      );
+    });
+
+    // 2. Sort
+    filtered.sort((a, b) => {
+      const aVal = (a as any)[sortField];
+      const bVal = (b as any)[sortField];
+      if (aVal < bVal) return sortAsc ? -1 : 1;
+      if (aVal > bVal) return sortAsc ? 1 : -1;
+      return 0;
+    });
+
+    return filtered;
   }
 
   render() {
-    const {
-      isLoading,
-      isRefreshing,
-      showRefreshedSnackbar,
-      fetchSize,
-    } = this.state;
-    const canWrite = true;
+    const { search, page, rowsPerPage, sortField, sortAsc } = this.state;
+
+    // Get processed data
+    const data = this.getFilteredAndSortedData();
+    const pagedData = data.slice(
+      page * rowsPerPage,
+      page * rowsPerPage + rowsPerPage
+    );
+
     return (
-      <>
-        <div className="table-screen programs-container">
-          <Typography variant="h5" className="page-title">
-            Programs
-          </Typography>
-          <Box className="actions-row">
-            {canWrite && (
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={() => this.openCreateProgram()}
-                size="small"
-                className="teams-btn"
-                color={'primary'}
-              >
-                New Program
-              </Button>
-            )}
-            <div style={{flex: 1}} />
-            <ButtonGroup variant="text">
-              {[20, 50, undefined].map((size, index) => (
-                <Button
-                  key={index}
-                  variant={fetchSize === size ? 'contained' : 'text'}
-                  disabled={isLoading || isRefreshing}
-                  disableElevation
-                  onClick={() => this.handleFetchSizeUpdate(size)}
-                  size={'small'}
-                >
-                  {size || 'All'}
-                </Button>
-              ))}
-            </ButtonGroup>
+      <Box className="programs-container">
+        <Typography variant="h4" className="heading">
+          Programs
+        </Typography>
+        <Typography variant="body1" className="subheading">
+          Tailored seed, chemical and fertiliser plans for farmers
+        </Typography>
+
+        <Box className="search-row">
+          {/* Search bar on the left */}
+          <Paper component="form" className="search-paper">
+            <SearchIcon className="search-icon" />
+            <InputBase
+              placeholder="Search farmers, programs or types..."
+              value={search}
+              onChange={this.handleSearchChange}
+              className="search-input"
+              inputProps={{ 'aria-label': 'search programs' }}
+            />
+          </Paper>
+
+          {/* Buttons on the right */}
+          <Box className="actions-right">
+            <Button variant="outlined" className="filter-button">
+              Filter
+            </Button>
+
+            <Button
+              onClick={this.openCreateProgram}
+              className="create-program-button"
+              startIcon={<FontAwesomeIcon icon={faPlus} />}
+            >
+              Create New Program
+            </Button>
           </Box>
-          <Snackbar
-            anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
-            open={showRefreshedSnackbar}
-            onClose={() => this.setState({showRefreshedSnackbar: false})}
-            autoHideDuration={3000}
-            message="Programs refreshed"
-          />
-        </div>
-      </>
+        </Box>
+
+        <TableContainer component={Paper} className="table-container">
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell
+                  onClick={() => this.toggleSort('createdDate')}
+                  className="clickable"
+                >
+                  Date
+                  {sortField === 'createdDate' &&
+                    (sortAsc ? (
+                      <ArrowUpward fontSize="inherit" />
+                    ) : (
+                      <ArrowDownward fontSize="inherit" />
+                    ))}
+                </TableCell>
+                <TableCell>Farm</TableCell>
+                <TableCell>Crop</TableCell>
+                <TableCell>Type</TableCell>
+                <TableCell># Products</TableCell>
+                <TableCell>Hectares</TableCell>
+                <TableCell>Value</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {pagedData.map((prog) => {
+                const dateStr = (prog.createdDate || '').substring(0, 10);
+                const farmName = `Farm #${prog.farmerId ?? ''}`;
+                const cropName = `Crop #${prog.produceId ?? ''}`;
+                const productsCount = prog.lines ? prog.lines.length : 0;
+                const value = 'R??'; // placeholder
+
+                // If "Approved" => show an "Edit" button; otherwise => "Add"
+                const isApproved = prog.status === 'Approved';
+                const actionLabel = isApproved ? 'Edit' : 'Add';
+                const actionIcon = isApproved ? faPenToSquare : faPlus;
+
+                return (
+                  <TableRow key={prog.id}>
+                    <TableCell>{dateStr}</TableCell>
+                    <TableCell>{farmName}</TableCell>
+                    <TableCell>{cropName}</TableCell>
+                    <TableCell>{prog.type || ''}</TableCell>
+                    <TableCell>{productsCount}</TableCell>
+                    <TableCell>{prog.hectares ?? 0}</TableCell>
+                    <TableCell>{value}</TableCell>
+                    <TableCell>{prog.status || ''}</TableCell>
+                    <TableCell>
+                      <Button className="table-action-button">
+                        <FontAwesomeIcon icon={actionIcon} />
+                        {actionLabel}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+
+              {pagedData.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={9} className="no-programs-cell">
+                    No programs found
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+
+        <TablePagination
+          component="div"
+          count={data.length}
+          page={page}
+          onChangePage={this.handleChangePage}
+          rowsPerPage={rowsPerPage}
+          onChangeRowsPerPage={this.handleChangeRowsPerPage}
+        />
+
+        {/*
+          Removed or commented out the Switch/Route for /programs/create,
+          because we want to rely on the route declared in Dashboard.tsx.
+        */}
+      </Box>
     );
   }
 }
@@ -113,6 +261,8 @@ class Programs extends React.Component<ProgramsProps> {
 const mapStateToProps = (state: any) => {
   return {
     user: state.user,
+    allPrograms: state.programs.allPrograms,
   };
 };
+
 export default connect(mapStateToProps)(Programs);
