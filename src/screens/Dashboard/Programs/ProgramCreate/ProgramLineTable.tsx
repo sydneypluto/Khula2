@@ -41,6 +41,7 @@ export function ProgramLineTable(props: {
   onMoveDown: (index: number) => void;
 }) {
   // If there are no lines, show an empty state instead
+  
   if (!props.lines || props.lines.length === 0) {
     return (
       <Box className="empty-lines-container">

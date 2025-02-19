@@ -6,6 +6,7 @@ import {
   UPDATE_PROGRAM,
   REMOVE_PROGRAM,
 } from 'appredux/actionTypes';
+import { IProductDetails } from 'constants/interfaces';
 
 /**
  * These interfaces reflect the shape from farmInputProgramSave and your GraphQL schema:
@@ -51,9 +52,11 @@ export interface IFarmInputProgramLineInput {
   applicationType?: string;
   applicationTypePerHectare?: number;
   comment?: string;
+  product?:IProductDetails
 }
 
 export interface IFarmInputProgramInput {
+  produce?: any;
   id?: string | number;
   active?: boolean;
   farmerId?: string | number;

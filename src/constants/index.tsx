@@ -180,8 +180,8 @@ export enum EPurchaseOrderSupportingDocs {
   'Invoice' = 'Invoice',
 }
 
-export const formatDate = (date: string): string => {
-  return moment.utc(date).format('YYYY-MM-DD hh:mm:ss');
+export const formatDate = (date: string,format?:string): string => {
+  return format?moment.utc(date).format(format):moment.utc(date).format('YYYY-MM-DD hh:mm:ss');
 };
 
 export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];

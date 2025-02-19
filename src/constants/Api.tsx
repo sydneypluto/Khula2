@@ -67,6 +67,8 @@ import {
   IFarmInputCreditNoteLineItem,
   IFarmInputProgram,
   IProduce,
+  ISoilSampling,
+  IFarmInputProgramInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -161,6 +163,177 @@ export async function apiLOGIN(
       .catch((error) => {
         reject(error);
       });
+  });
+}
+
+export async function apiGenerateAIProgram(
+  soilSampleData: ISoilSampling,
+): Promise<any> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const query = `
+  query variables($soilData: aiProgramInput!) {
+      generateSoilSampling(soilData: $soilData) {
+              applicationStage
+              week
+              product {
+              id
+              name
+              price
+              image
+              }
+              applicationStyle
+              applicationRate
+              notes
+          }
+  }
+
+
+`;
+
+    const variables = {
+      soilData: soilSampleData,
+    };
+    console.log('var', variables);
+
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('generateSoilSampling', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function getAllInputProducts(): Promise<IFarmInputProduct[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+              farmInputProductsActive{
+                  id
+                  name
+                  price
+                  category
+                  stockCode
+                  image
+                  size
+                  measurement
+                  productType
+                  activeIngredient
+                  tradeName
+                  labelLink
+                  subCategoryId
+                  subCategoryName
+                  isActive
+                  grade
+                  promotedPrice
+              } 
+          }`;
+      const variables = {};
+      graphqlRequestHandler(
+        'farmInputProductsActive',
+        query,
+        variables,
+        headers,
+      )
+        .then((products: IFarmInputProduct[]) => {
+          resolve(products);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGenerateKhulaProgram(
+  inputData?: IFarmInputProgramInput,
+): Promise<any> {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };    
+    const lines = inputData?.lines || [];
+    const vars = {
+      active: true,
+      farmerId: inputData?.farmerId,
+      produceId: inputData?.produceId,
+      type: inputData?.type,
+      status: 'Submitted',
+      hectares: inputData?.hectares,
+      lines: lines.map((line) => ({
+        productId: line.productId,
+        when: line.when,
+        quantity: line.quantity,
+        PHI: line.PHI||0,
+        applicationRate: line.applicationRate,
+        applicationUnit: line.applicationUnit,
+        applicationType: line.applicationType,
+        applicationTypePerHectare: line.applicationTypePerHectare,
+        comment: line.comment,
+      })),
+    };
+    const query = `
+        mutation variables($input: FarmInputProgramInput!) {
+              farmInputProgramSave(input: $input) {
+                id
+                createdDate
+                active
+                farmer {
+                  id
+                }
+                produce {
+                  id
+                }
+                type
+                status
+                lines {
+                  id
+                  programId
+                  product {
+                    id
+                    name
+                    price
+                  }
+                  when
+                  quantity
+                  PHI
+                  applicationRate
+                  applicationUnit
+                  applicationType
+                  applicationTypePerHectare
+                  comment
+                }
+              }
+        }
+
+
+
+`;
+
+    const variables = {
+      input: vars,
+    };
+    console.log('var', variables);
+
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('farmInputProgramSave', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
   });
 }
 
@@ -949,7 +1122,7 @@ export async function apiGetDepotQuote(
   });
 }
 
-const mapQuoteResponse=(quote: any): IFarmInputQuote=> {
+const mapQuoteResponse = (quote: any): IFarmInputQuote => {
   if (!_IsLink(quote.farmer?.image)) {
     quote.farmer.image = '';
   }
@@ -959,7 +1132,7 @@ const mapQuoteResponse=(quote: any): IFarmInputQuote=> {
     formattedState: _ToTitleCase(quote.state.replaceAll('_', ' ')),
     deliveryType: quote.isForDelivery ? 'Delivery' : 'Collection',
   };
-}
+};
 
 export async function apiUPDATEQUOTELINEITEM(
   lineItem: IFarmInputQuoteLineItem,
@@ -1715,7 +1888,7 @@ const mapDepotResponse = (depots: IDepot[]) => {
       return depot;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-}
+};
 
 export async function apiDepotSave(input: IDepot): Promise<IDepot> {
   return lshGETAUTH().then((data) => {
@@ -1756,7 +1929,6 @@ export async function apiSENDQUOTETEXTMESSAGE(
         }`;
       graphqlRequestHandler('sendQuoteMessage', query, variables, headers)
         .then((_: IQuoteMessage) => {
-
           resolve(true);
         })
         .catch((error) => reject(error));
@@ -1796,7 +1968,7 @@ export async function apiGETQUOTEMESSAGES(
   });
 }
 
-const mapQuoteMessage=(response: any): IQuoteMessage=> {
+const mapQuoteMessage = (response: any): IQuoteMessage => {
   response.mType = parseInt(response.mType);
   const quoteMessage: IQuoteMessage = {
     id: response.id,
@@ -1812,7 +1984,7 @@ const mapQuoteMessage=(response: any): IQuoteMessage=> {
     date: new Date(parseInt(response.sent)),
   };
   return quoteMessage;
-}
+};
 
 export async function apiGetDepotStatistics(
   startDate?: Date,
@@ -1916,6 +2088,33 @@ export async function apiSearchFarmers(
                       turnover
                       numberOfEmployees
                       province
+                        farmPolygons{
+                     info{
+                        hectares
+                        produce{
+                          id
+                          name
+                        }
+                        fieldName
+                        variety
+                        plantPopulation
+                        irrigation
+                        expectedYield
+                      }
+                      soilData{
+                        soilType
+                        P
+                        K
+                        Ca
+                        Mg
+                        Na
+                        pH
+                        cations
+                        anions
+                        exhangableAcidity
+
+                      }
+                    }
                   }
                 }
             }`;
@@ -2244,9 +2443,9 @@ export async function apiGetSupportMessages(
   });
 }
 
-const mapSupportMessageResponse=(
+const mapSupportMessageResponse = (
   response: any,
-): ISupportMessage & {farmer: IFarmer} =>{
+): ISupportMessage & {farmer: IFarmer} => {
   return {
     ...response,
     ...response?.lastMessage,
@@ -2254,7 +2453,7 @@ const mapSupportMessageResponse=(
       parseInt(response?.lastMessage?.insertedOn ?? response?.insertedOn),
     ),
   };
-}
+};
 
 export async function apiSendSupportMessage(
   customerUserId: string,
@@ -3104,6 +3303,33 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                       turnover
                       numberOfEmployees
                       province
+                        farmPolygons{
+                     info{
+                        hectares
+                        produce{
+                          id
+                          name
+                        }
+                        fieldName
+                        variety
+                        plantPopulation
+                        irrigation
+                        expectedYield
+                      }
+                      soilData{
+                        soilType
+                        P
+                        K
+                        Ca
+                        Mg
+                        Na
+                        pH
+                        cations
+                        anions
+                        exhangableAcidity
+
+                      }
+                    }
                   }
               }
             }`;
@@ -4284,8 +4510,8 @@ export async function apiGenerateCreditNotePdf(
 }
 
 export async function apiGetInputPrograms(
-  limit: number,
-  offset: number,
+  limit?: number,
+  offset?: number,
 ): Promise<IFarmInputProgram[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -4319,6 +4545,7 @@ export async function apiGetInputPrograms(
                 product{
                   id
                   name
+                  price
                 }
                 when
                 quantity

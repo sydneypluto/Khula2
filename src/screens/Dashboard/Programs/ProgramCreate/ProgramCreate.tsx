@@ -1,47 +1,47 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   IFarmer,
+  IFarmInputProduct,
   IFarmInputProgramInput,
   IProduce,
+  ISoilData,
+  ISoilSampling,
   ISupplierUserProfile,
 } from 'constants/interfaces';
+import {Box, Button, Card, Grid, Snackbar, Typography} from '@material-ui/core';
 import {
-  Box,
-  Button,
-  Card,
-  Grid,
-  Snackbar,
-  Typography,
-} from '@material-ui/core';
-import moment from 'moment';
-import {
+  apiGenerateAIProgram,
+  apiGenerateKhulaProgram,
   apiGetFarmer,
-  apiGetInputProducts,
   apiGetProduce,
+  getAllInputProducts,
 } from 'constants/Api';
 import {
+  reduxAddCreateProgramLine,
   reduxMoveCreateProgramLineDown,
   reduxMoveCreateProgramLineUp,
   reduxRemoveCreateProgramLine,
   reduxSetProducts,
   reduxToggleSidePanel,
 } from 'appredux/actions';
-import { NavigationService } from 'services/index';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {NavigationService} from 'services/index';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
   faPenToSquare,
   faSave,
   faArrowRight,
 } from '@fortawesome/pro-regular-svg-icons';
-import { faSparkles } from '@fortawesome/pro-solid-svg-icons';
+import {faSparkles} from '@fortawesome/pro-solid-svg-icons';
 
-import { ESidePanelView } from 'constants/index';
-import { ProgramLineTable } from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { CreateProgramState } from 'appredux/reducers/reducer-create-program';
+import {ESidePanelView} from 'constants/index';
+import {ProgramLineTable} from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
+import animationData from 'assets/animations/loading-ai.json';
 
 import './ProgramCreate.scss';
+import Lottie from 'react-lottie';
 
 export function ProgramCreate(props: {
   user: ISupplierUserProfile;
@@ -57,29 +57,24 @@ export function ProgramCreate(props: {
   const [, setIsLoadingFarmer] = useState(false);
   const [, setIsCreatingProgram] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
-
+  const [creatingProgramAI, setCreatingProgramAI] = useState(false);
+  const [products, setProducts] = useState<IFarmInputProduct[]>([]);
   // Load products if none or expired
-  const loadAllProducts = useCallback(() => {
-    const { user, productState } = props;
-    const { lastUpdate, products } = productState;
-    const productsAreExpired = moment(lastUpdate).isBefore(
-      moment().subtract(8, 'hours')
-    );
-    const noProducts = !products?.length;
+  const loadAllProducts = () => {
+    setIsLoadingAllProducts(true);
+    getAllInputProducts()
+      .then((loadedProducts) => {
+        setProducts(loadedProducts);
+        reduxSetProducts(loadedProducts);
+      })
+      .catch((error) => {
+        alert('Error loading products. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsLoadingAllProducts(false));
+  };
 
-    if (productsAreExpired || noProducts) {
-      setIsLoadingAllProducts(true);
-      apiGetInputProducts(user)
-        .then((loadedProducts) => reduxSetProducts(loadedProducts))
-        .catch((error) => {
-          alert('Error loading products. Please try again later');
-          console.error(error);
-        })
-        .finally(() => setIsLoadingAllProducts(false));
-    }
-  }, [props]);
-
-  useEffect(loadAllProducts, [loadAllProducts]);
+  useEffect(loadAllProducts, []);
 
   // Load produce
   const loadAllProduce = useCallback(() => {
@@ -119,43 +114,122 @@ export function ProgramCreate(props: {
   // "Save" logic
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
-    new Promise((resolve) => setTimeout(resolve, 2000))
-      .catch((err) => {
-        alert('Failed to create program at the moment. Please try again later.');
-        console.error('Failed to create program', err);
-      })
-      .then(() => {
-        setIsCreatingProgram(false);
-        setShowSnackbar(true);
-        // After 1 second, navigate back to /programs
-        setTimeout(() => {
-          NavigationService.navigate('/programs');
-        }, 1000);
-      });
+    
+    apiGenerateKhulaProgram({...program,lines:programLines}).then((res) => {
+      setIsCreatingProgram(false);
+    });
   };
 
   // "Edit Program" => side panel
   const onEditProgram = () => {
     reduxToggleSidePanel(
       true,
-      { panelType: ESidePanelView.ADD_PROGRAM, data: program },
-      false
+      {panelType: ESidePanelView.ADD_PROGRAM, data: program},
+      false,
     );
   };
 
   // Program lines management
   const onAddProgramLine = () => {
-    reduxToggleSidePanel(true, { panelType: ESidePanelView.ADD_PROGRAM_LINE }, false);
+    reduxToggleSidePanel(
+      true,
+      {panelType: ESidePanelView.ADD_PROGRAM_LINE},
+      false,
+    );
   };
   const onEditProgramLine = (index: number) => {
     reduxToggleSidePanel(
       true,
       {
         panelType: ESidePanelView.EDIT_PROGRAM_LINE,
-        data: { index, data: programLines?.[index] },
+        data: {index, data: programLines?.[index]},
       },
-      false
+      false,
     );
+  };
+  const parseApplicationRate = (rateString: string) => {
+    const parts = rateString.split(' ');
+    if (parts.length === 2) {
+      const splitUnits = parts[1].split('/');
+      return {
+        value: parseFloat(parts[0]),
+        unit: splitUnits[0],
+        coverage: splitUnits[1],
+      };
+    }
+    return {value: 0, unit: 'unit', coverage: 'unit'};
+  };
+  const createProgramAI = () => {
+
+    const soilData = program?.fieldPolygon?.soilData;
+    const soilSampleData: ISoilData = {
+      Ca: soilData?.Ca || 0,
+      K: soilData?.K || 0,
+      Mg: soilData?.Mg || 0,
+      Na: soilData?.Na || 0,
+      P: soilData?.P || 0,
+      ph: soilData?.pH || 0,
+      exchangeableAcidity: soilData?.exhangableAcidity || 0,
+      totalCations: soilData?.cations || 0,
+    };
+    const produce = allProduce.find((item) => item.id === program?.produceId);
+    const soilSendData: ISoilSampling = {
+      farmSize: program?.hectares || 1,
+      landType: 'Dry land',
+      location: 'Kwazulu natal',
+      plantDate: new Date().toISOString(),
+      produce: produce?.name || 'Maize',
+      soilData: soilSampleData,
+      soilType: 'Clay',
+      target: 10,
+      wateringType: 'Drip',
+    };
+    setCreatingProgramAI(true);
+    apiGenerateAIProgram(soilSendData).then((res) => {
+      const programAI = res;
+      // Transform data
+      programAI.map((item: any) => {
+        const product = products.find(
+          (serachItem) => serachItem.id == item.product.id,
+        );
+        if (product) {
+          const {value, unit, coverage} = parseApplicationRate(
+            item.applicationRate,
+          );
+          reduxAddCreateProgramLine({
+            productId: item.product.id,
+            when:
+              item.applicationStage.charAt(0).toUpperCase() +
+              item.applicationStage.slice(1),
+            quantity: Math.ceil(value / (product?.size || 1)),
+            applicationRate: value,
+            applicationUnit: unit,
+            applicationType: coverage.includes('ha')
+              ? 'Per Hectare'
+              : `Per ${coverage}`,
+            applicationTypePerHectare: unit.includes('ha') ? 1 : 0,
+            comment: `${item.applicationStyle}\n\nNB:${item.notes}`,
+          });
+          return {
+            productId: item.product.id,
+            when:
+              item.applicationStage.charAt(0).toUpperCase() +
+              item.applicationStage.slice(1),
+            quantity: value,
+            applicationRate: value,
+            applicationUnit: unit,
+            applicationType: coverage.includes('ha')
+              ? 'Per Hectare'
+              : `Per ${coverage}`,
+            applicationTypePerHectare: unit.includes('ha') ? 1 : 0,
+            comment: `${item.applicationStyle}\n\nNB:${item.notes}`,
+          };
+        } else {
+          console.log('product not found',item);
+        }
+      });
+      setCreatingProgramAI(false);
+    });
   };
   const onRemoveProgramLine = (index: number) => {
     reduxRemoveCreateProgramLine(index);
@@ -174,7 +248,10 @@ export function ProgramCreate(props: {
   return (
     <Box className="create-program">
       {/* "Back to Programs" row */}
-      <Box className="back-row" onClick={() => NavigationService.navigate('/programs')}>
+      <Box
+        className="back-row"
+        onClick={() => NavigationService.navigate('/programs')}
+      >
         <FontAwesomeIcon icon={faArrowLeft} className="back-icon" />
         <Typography variant="body1" className="back-text">
           Back to Programs
@@ -196,25 +273,31 @@ export function ProgramCreate(props: {
           </Button>
           <Button
             className="auto-create-btn"
-            onClick={() => alert('AI Autocreate clicked')}
+            onClick={() => {
+              createProgramAI();
+            }}
           >
             <FontAwesomeIcon icon={faSparkles} className="ai-icon" />
             AI Autocreate
           </Button>
         </Box>
 
-        <ProgramLineTable
-          lines={programLines || []}
-          allProducts={props.productState.products}
-          onEdit={onEditProgramLine}
-          onCopy={onCopyProgramLine}
-          onRemove={onRemoveProgramLine}
-          onMoveUp={onMoveProgramLineUp}
-          onMoveDown={onMoveProgramLineDown}
-        />
+        {creatingProgramAI ? (
+          <LoadingProgramAI />
+        ) : (
+          <ProgramLineTable
+            lines={programLines || []}
+            allProducts={products}
+            onEdit={onEditProgramLine}
+            onCopy={onCopyProgramLine}
+            onRemove={onRemoveProgramLine}
+            onMoveUp={onMoveProgramLineUp}
+            onMoveDown={onMoveProgramLineDown}
+          />
+        )}
 
         <Snackbar
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
           open={showSnackbar}
           onClose={() => setShowSnackbar(false)}
           autoHideDuration={3000}
@@ -237,8 +320,7 @@ function ProgramCard(props: {
   onProgramSave: VoidFunction;
   allProduce?: IProduce[];
 }) {
-  const { farmer, program, onEditProgram, onProgramSave, allProduce } = props;
-
+  const {farmer, program, onEditProgram, onProgramSave, allProduce} = props;
   const farmName = () => farmer?.farm?.name || '';
   const farmerName = () => (farmer ? farmer.name + ' ' + farmer.surname : '_');
   const findProduce = (id: any) => allProduce?.find((p) => p.id === id);
@@ -251,10 +333,14 @@ function ProgramCard(props: {
       return;
     }
     // Toggle side panel to show soil data
-    reduxToggleSidePanel(true, {
-      panelType: ESidePanelView.ADD_SOIL_DATA, // or your actual panel
-      data: soilData,
-    }, false);
+    reduxToggleSidePanel(
+      true,
+      {
+        panelType: ESidePanelView.ADD_SOIL_DATA, // or your actual panel
+        data: soilData,
+      },
+      false,
+    );
   };
 
   return (
@@ -280,7 +366,10 @@ function ProgramCard(props: {
 
       <Grid container spacing={2}>
         <ProgramCardTile title="Author" value={farmerName()} />
-        <ProgramCardTile title="Field" value={program?.fieldName || 'Field 1'} />
+        <ProgramCardTile
+          title="Field"
+          value={program?.fieldName || 'Field 1'}
+        />
         <ProgramCardTile
           title="Crop"
           value={findProduce(program?.produceId)?.name || '_'}
@@ -307,7 +396,7 @@ function ProgramCard(props: {
 }
 
 /** Each tile in the card */
-function ProgramCardTile(props: { title: string; value?: any }) {
+function ProgramCardTile(props: {title: string; value?: any}) {
   return (
     <Grid item xs={12} sm={6} md={4} className="program-card-tile">
       <Typography className="tile-title">{props.title}</Typography>
@@ -315,5 +404,21 @@ function ProgramCardTile(props: { title: string; value?: any }) {
         {props.value}
       </Typography>
     </Grid>
+  );
+}
+function LoadingProgramAI() {
+  return (
+    <Lottie
+      options={{
+        loop: true,
+        autoplay: true,
+        animationData: animationData,
+        rendererSettings: {
+          preserveAspectRatio: 'xMidYMid slice',
+        },
+      }}
+      height={300}
+      width={300}
+    />
   );
 }

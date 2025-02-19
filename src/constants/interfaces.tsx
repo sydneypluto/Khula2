@@ -418,8 +418,40 @@ export interface IFarm {
   numberOfEmployees: string;
   province: string;
   latLong: string;
+  farmPolygons: IPolygonData[];
+}
+interface IPolygonProduce {
+  id: string;
+  name: string;
 }
 
+interface IPolygonInfo {
+  hectares: number;
+  produce: IPolygonProduce;
+  fieldName: string;
+  variety: string | null;
+  plantPopulation: number;
+  irrigation: string | null;
+  expectedYield: number;
+}
+
+interface IPolygonSoilData {
+  soilType: string | null;
+  P: number;
+  K: number;
+  Ca: number;
+  Mg: number;
+  Na: number;
+  pH: number;
+  cations: number;
+  anions: number;
+  exhangableAcidity: number;
+}
+
+interface IPolygonData {
+  info: IPolygonInfo;
+  soilData: IPolygonSoilData;
+}
 export interface IFarmInputOrder {
   id: number;
   product: IFarmInputProduct;
@@ -917,6 +949,7 @@ export interface IFarmInputProgramInput {
   hectares?: number;
   lines?: IFarmInputProgramLineInput[];
   fieldName?: string; // add this line so TS knows about fieldName
+  fieldPolygon?: IPolygonData; // add this line so TS knows about fieldPolygon
 }
 
 export interface IFarmInputProgramLine {
@@ -952,3 +985,25 @@ export interface IFarmInputProgramLineInput {
   comment?: string;
 }
 
+export interface ISoilData {
+  K: number;
+  P: number;
+  Ca: number;
+  Mg: number;
+  Na: number;
+  exchangeableAcidity: number;
+  totalCations: number;
+  ph: number;
+}
+
+export interface ISoilSampling {
+  soilData: ISoilData;
+  produce: string;
+  farmSize: number;
+  target: number;
+  soilType: string;
+  plantDate: string;
+  wateringType: string;
+  landType: string;
+  location: string;
+}

@@ -1,7 +1,7 @@
 // SoilDataForm.tsx
 
 import React from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import {useForm, Controller} from 'react-hook-form';
 import {
   Box,
   Button,
@@ -20,18 +20,13 @@ const SOIL_TYPES = ['Clay', 'Loamy', 'Sandy', 'Peat', 'Chalky'];
  */
 export interface ISoilData {
   soilType?: string;
-  pH?: number;
-  p?: number;  // Phosphorus
-  k?: number;  // Potassium
-  n?: number;  // Nitrogen
-  ca?: number;
-  mg?: number;
-  na?: number;
+  ph?: number;
+  P?: number; // Phosphorus
+  K?: number; // Potassium
+  Ca?: number;
+  Mg?: number;
+  Na?: number;
   cations?: number;
-  anions?: number;
-  zn?: number;
-  mn?: number;
-  cu?: number;
   exhangableAcidity?: number;
 }
 
@@ -42,28 +37,17 @@ interface SoilDataFormProps {
 }
 
 export function SoilDataForm(props: SoilDataFormProps) {
-  const { onSubmit, onCancel, initialSoilData } = props;
-
-  const {
-    handleSubmit,
-    control,
-    reset,
-    watch,
-  } = useForm<ISoilData>({
+  const {onSubmit, onCancel, initialSoilData} = props;
+  const {handleSubmit, control, reset, watch} = useForm<ISoilData>({
     defaultValues: {
       soilType: initialSoilData?.soilType || '',
-      pH: initialSoilData?.pH,
-      p: initialSoilData?.p,
-      k: initialSoilData?.k,
-      n: initialSoilData?.n,
-      ca: initialSoilData?.ca,
-      mg: initialSoilData?.mg,
-      na: initialSoilData?.na,
+      ph: initialSoilData?.ph || (initialSoilData as any).pH,
+      P: initialSoilData?.P,
+      K: initialSoilData?.K,
+      Ca: initialSoilData?.Ca,
+      Mg: initialSoilData?.Mg,
+      Na: initialSoilData?.Na,
       cations: initialSoilData?.cations,
-      anions: initialSoilData?.anions,
-      zn: initialSoilData?.zn,
-      mn: initialSoilData?.mn,
-      cu: initialSoilData?.cu,
       exhangableAcidity: initialSoilData?.exhangableAcidity,
     },
   });
@@ -74,18 +58,13 @@ export function SoilDataForm(props: SoilDataFormProps) {
   const handleClearAll = () => {
     reset({
       soilType: '',
-      pH: undefined,
-      n: undefined,
-      p: undefined,
-      k: undefined,
-      ca: undefined,
-      mg: undefined,
-      na: undefined,
+      ph: undefined,
+      P: undefined,
+      K: undefined,
+      Ca: undefined,
+      Mg: undefined,
+      Na: undefined,
       cations: undefined,
-      anions: undefined,
-      zn: undefined,
-      mn: undefined,
-      cu: undefined,
       exhangableAcidity: undefined,
     });
   };
@@ -113,13 +92,15 @@ export function SoilDataForm(props: SoilDataFormProps) {
                   key={type}
                   name="soilType"
                   control={control}
-                  render={({ field: { onChange } }) => (
+                  render={({field: {onChange}}) => (
                     <Chip
                       label={type}
                       clickable
                       onClick={() => onChange(type)}
                       className={
-                        selectedSoilType === type ? 'soil-chip active' : 'soil-chip'
+                        selectedSoilType === type
+                          ? 'soil-chip active'
+                          : 'soil-chip'
                       }
                     />
                   )}
@@ -133,30 +114,12 @@ export function SoilDataForm(props: SoilDataFormProps) {
               Primary nutrients
             </Typography>
             <Grid container spacing={2}>
-              {/* Nitrogen (N) */}
-              <Grid item xs={12}>
-                <Controller
-                  name="n"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Nitrogen levels (N)"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter quantity"
-                    />
-                  )}
-                />
-              </Grid>
-
               {/* Phosphorus (P) */}
               <Grid item xs={12}>
                 <Controller
-                  name="p"
+                  name="P"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -172,9 +135,9 @@ export function SoilDataForm(props: SoilDataFormProps) {
               {/* Potassium (K) */}
               <Grid item xs={12}>
                 <Controller
-                  name="k"
+                  name="K"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -188,37 +151,17 @@ export function SoilDataForm(props: SoilDataFormProps) {
               </Grid>
             </Grid>
 
-            <Typography variant="subtitle2" className="optional-heading">
-              Optional fields
-            </Typography>
             <Grid container spacing={2}>
-              {/* Zinc (zn) */}
-              <Grid item xs={12}>
-                <Controller
-                  name="zn"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Zinc levels (Z)"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter quantity"
-                    />
-                  )}
-                />
-              </Grid>
               {/* Magnesium (mg) */}
               <Grid item xs={12}>
                 <Controller
-                  name="mg"
+                  name="Mg"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
-                      label="Magnesium (M)"
+                      label="Magnesium (Mg)"
                       variant="outlined"
                       fullWidth
                       placeholder="Enter quantity"
@@ -226,33 +169,11 @@ export function SoilDataForm(props: SoilDataFormProps) {
                   )}
                 />
               </Grid>
-            </Grid>
-
-            <Typography variant="subtitle2" className="optional-heading">
-              Additional
-            </Typography>
-            <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Controller
-                  name="pH"
+                  name="Ca"
                   control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="pH"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter pH"
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <Controller
-                  name="ca"
-                  control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -266,9 +187,9 @@ export function SoilDataForm(props: SoilDataFormProps) {
               </Grid>
               <Grid item xs={12}>
                 <Controller
-                  name="na"
+                  name="Na"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -284,7 +205,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
                 <Controller
                   name="cations"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -296,59 +217,12 @@ export function SoilDataForm(props: SoilDataFormProps) {
                   )}
                 />
               </Grid>
-              <Grid item xs={12}>
-                <Controller
-                  name="anions"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Anions"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter quantity"
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <Controller
-                  name="mn"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Manganese (Mn)"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter quantity"
-                    />
-                  )}
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <Controller
-                  name="cu"
-                  control={control}
-                  render={({ field }) => (
-                    <TextField
-                      {...field}
-                      type="number"
-                      label="Copper (Cu)"
-                      variant="outlined"
-                      fullWidth
-                      placeholder="Enter quantity"
-                    />
-                  )}
-                />
-              </Grid>
+
               <Grid item xs={12}>
                 <Controller
                   name="exhangableAcidity"
                   control={control}
-                  render={({ field }) => (
+                  render={({field}) => (
                     <TextField
                       {...field}
                       type="number"
@@ -356,6 +230,22 @@ export function SoilDataForm(props: SoilDataFormProps) {
                       variant="outlined"
                       fullWidth
                       placeholder="Enter quantity"
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Controller
+                  name="ph"
+                  control={control}
+                  render={({field}) => (
+                    <TextField
+                      {...field}
+                      type="number"
+                      label="pH"
+                      variant="outlined"
+                      fullWidth
+                      placeholder="Enter pH"
                     />
                   )}
                 />

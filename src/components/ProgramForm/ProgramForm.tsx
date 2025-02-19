@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { IFarmer, IFarmInputProgramInput, IProduce } from 'constants/interfaces';
-import { Controller, useForm } from 'react-hook-form';
+import React, {useCallback, useEffect, useState} from 'react';
+import {IFarmer, IFarmInputProgramInput, IProduce} from 'constants/interfaces';
+import {Controller, useForm} from 'react-hook-form';
 import {
   Button,
   CircularProgress,
@@ -10,13 +10,16 @@ import {
   TextField,
 } from '@material-ui/core';
 import Autocomplete from '@material-ui/lab/Autocomplete';
-import { Skeleton } from '@material-ui/lab';
-import { apiGetFarmer, apiSearchFarmers } from 'constants/Api';
-import { FarmerList, FarmerSearch } from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import {Skeleton} from '@material-ui/lab';
+import {apiGetFarmer, apiSearchFarmers} from 'constants/Api';
+import {
+  FarmerList,
+  FarmerSearch,
+} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import './ProgramForm.scss';
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSparkles } from '@fortawesome/pro-regular-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faSparkles} from '@fortawesome/pro-regular-svg-icons';
 
 /**
  * Example shape for your local FarmPolygon data (from your GraphQL schema).
@@ -68,7 +71,9 @@ export function ProgramForm(props: {
   programTypes: string[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (program: IFarmInputProgramInput & { fieldPolygon?: FarmPolygon }) => any;
+  onSubmit: (
+    program: IFarmInputProgramInput & {fieldPolygon?: FarmPolygon},
+  ) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
@@ -89,7 +94,7 @@ export function ProgramForm(props: {
       id: 'field1',
       info: {
         fieldName: 'Field #1',
-        produce: { id: 1, name: 'Maize' },
+        produce: {id: 1, name: 'Maize'},
         hectares: 10,
         variety: 'SC701',
         plantedOn: '2023-01-15',
@@ -121,7 +126,7 @@ export function ProgramForm(props: {
       id: 'field2',
       info: {
         fieldName: 'Field #2',
-        produce: { id: 1, name: 'Potato' },
+        produce: {id: 1, name: 'Potato'},
         hectares: 5,
         variety: 'Spunta',
         // New fields
@@ -153,7 +158,7 @@ export function ProgramForm(props: {
       id: 'field3',
       info: {
         fieldName: 'Field #3',
-        produce: { id: 1, name: 'Celeste XL Red 1L' },
+        produce: {id: 1, name: 'Celeste XL Red 1L'},
         hectares: 12,
         // New fields
         variety: 'CEL-Red',
@@ -183,14 +188,13 @@ export function ProgramForm(props: {
     },
   ]);
 
-
   const [farmerSearchTerm, setFarmerSearchTerm] = useState('');
   const [isLoadingFarmers, setIsLoadingFarmers] = useState(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
 
   // React Hook Form config
-  const { handleSubmit, control, setValue } = useForm<Submission>({
+  const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       id: props.program?.id,
       active:
@@ -250,7 +254,7 @@ export function ProgramForm(props: {
       return () => clearTimeout(timeout);
     }
   }, [farmerSearchTerm, loadFarmers]);
-
+  useEffect(() => {}, [selectedFarmer]);
   // Farmer selection
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);
@@ -270,14 +274,13 @@ export function ProgramForm(props: {
     <div className="program-form-container">
       <form className="form" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2} className="form-section">
-
           {/* Farmer */}
           <Grid item xs={12} className="form-row">
             <label>Farmer</label>
             <Controller
               name="farmerId"
               control={control}
-              render={({ field: { onChange }, fieldState: { error } }) => (
+              render={({field: {onChange}, fieldState: {error}}) => (
                 <FormControl component="fieldset" error={!!error} fullWidth>
                   {!selectedFarmer && (
                     <FarmerSearch
@@ -294,9 +297,7 @@ export function ProgramForm(props: {
                       onFarmerDeselect={handleFarmerDeselect}
                     />
                   )}
-                  <FormHelperText>
-                    {error?.message || null}
-                  </FormHelperText>
+                  <FormHelperText>{error?.message || null}</FormHelperText>
                 </FormControl>
               )}
               rules={{
@@ -311,33 +312,36 @@ export function ProgramForm(props: {
             <Controller
               name="fieldPolygon"
               control={control}
-              render={({ field: { onChange, value }, fieldState: { error } }) => (
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <Autocomplete
                   id="fieldPolygon"
-                  options={farmPolygons}
+                  options={selectedFarmer?.farm?.farmPolygons || []}
                   getOptionLabel={(polygon) =>
-                    `${polygon.info.fieldName} - ${polygon.info.produce.name} - ${polygon.info.hectares}ha`
+                    `${polygon.info.fieldName} - ${polygon.info.hectares}ha`
                   }
                   disabled={props.readonly || isLoading}
                   size="small"
-                  value={value || null}
                   onChange={(event, newValue) => {
                     // store the selected polygon in the form
                     onChange(newValue);
 
                     // if a polygon is chosen, pre-populate Crop & Hectares
                     if (newValue) {
-                      const { produce, hectares } = newValue.info;
-                      setValue('produceId', produce.id, {
-                        shouldDirty: true,
-                        shouldTouch: true,
-                        shouldValidate: true,
-                      });
-                      setValue('hectares', String(hectares), {
-                        shouldDirty: true,
-                        shouldTouch: true,
-                        shouldValidate: true,
-                      });
+                      const {produce, hectares} = newValue.info;
+                      if (produce) {
+                        setValue('produceId', String(produce.id), {
+                          shouldDirty: true,
+                          shouldTouch: true,
+                          shouldValidate: true,
+                        });
+                      }
+                      if (hectares) {
+                        setValue('hectares', hectares, {
+                          shouldDirty: true,
+                          shouldTouch: true,
+                          shouldValidate: true,
+                        });
+                      }
                     }
                   }}
                   renderInput={(params) => (
@@ -370,11 +374,15 @@ export function ProgramForm(props: {
               <Controller
                 name="produceId"
                 control={control}
-                render={({ field: { onChange, value }, fieldState: { error } }) => (
+                render={({field: {onChange, value}, fieldState: {error}}) => (
                   <Autocomplete
                     id="produce"
                     options={props.allProduce || []}
-                    disabled={props.readonly || props.isLoadingProduce || props.isLoading}
+                    disabled={
+                      props.readonly ||
+                      props.isLoadingProduce ||
+                      props.isLoading
+                    }
                     getOptionLabel={(p: IProduce) => p.name}
                     size="small"
                     value={findProduce(value) || null}
@@ -389,7 +397,11 @@ export function ProgramForm(props: {
                         variant="outlined"
                         error={!!error}
                         helperText={error ? error.message : null}
-                        disabled={props.readonly || props.isLoadingProduce || props.isLoading}
+                        disabled={
+                          props.readonly ||
+                          props.isLoadingProduce ||
+                          props.isLoading
+                        }
                         size="medium"
                       />
                     )}
@@ -408,7 +420,7 @@ export function ProgramForm(props: {
             <Controller
               name="hectares"
               control={control}
-              render={({ field: { onChange, value }, fieldState: { error } }) => (
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <TextField
                   className="input"
                   label="Select hectares"
@@ -433,11 +445,15 @@ export function ProgramForm(props: {
             <Controller
               name="type"
               control={control}
-              render={({ field: { onChange, value }, fieldState: { error } }) => (
+              render={({field: {onChange, value}, fieldState: {error}}) => (
                 <Autocomplete
                   id="type"
                   options={props.programTypes || []}
-                  disabled={props.readonly || props.isLoadingProgramTypes || props.isLoading}
+                  disabled={
+                    props.readonly ||
+                    props.isLoadingProgramTypes ||
+                    props.isLoading
+                  }
                   size="small"
                   value={value || null}
                   onChange={(event, newType) => {
@@ -452,7 +468,9 @@ export function ProgramForm(props: {
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={
-                        props.readonly || props.isLoadingProgramTypes || props.isLoading
+                        props.readonly ||
+                        props.isLoadingProgramTypes ||
+                        props.isLoading
                       }
                       size="medium"
                     />
