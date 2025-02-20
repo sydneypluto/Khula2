@@ -1,5 +1,6 @@
-import React, {useEffect} from 'react';
-import { Switch, Route } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Switch, Route, useLocation } from 'react-router-dom';
+import { connect } from 'react-redux';
 import Drawer from './utils/Drawer/Drawer';
 import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
@@ -7,31 +8,32 @@ import Orders from './Orders/Orders';
 import Analytics from './Analytics/Analytics';
 import Intercom from 'screens/Dashboard/utils/Intercom';
 import { ISupplierUserProfile } from 'constants/interfaces';
-import { connect } from 'react-redux';
+import { PermissionsService } from 'services/PermissionsService';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import Company from 'screens/Dashboard/Company/Company';
 import Products from 'screens/Dashboard/Products/Products';
 import Invite from 'screens/Dashboard/InviteSupplier/InviteSupplier';
 import Quotes from 'screens/Dashboard/Quotes/Quotes';
 import Team from './Team/Team';
-import { PermissionsService } from 'services/PermissionsService';
 import Inventory from 'screens/Dashboard/Inventory/Inventory';
-import { useLocation } from 'react-router';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 import Programs from 'screens/Dashboard/Programs/Programs';
 import Funding from 'screens/Dashboard/Funding/Funding';
-
-// Import the ProgramCreate component
 import { ProgramCreate } from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
+import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
+
+// Import FundingApplications and AIBookkeeper
+import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
+import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeeper/AIBookkeeper';
 
 import './Dashboard.scss';
 
 type DashboardProps = {
   history?: any;
   user: ISupplierUserProfile;
-  productState?: any;        // We'll map Redux "products" slice to this
-  createProgramState?: any;  // We'll map Redux "createProgram" slice to this
+  productState?: any;
+  createProgramState?: any;
 };
 
 class Dashboard extends React.Component<DashboardProps> {
@@ -49,6 +51,8 @@ class Dashboard extends React.Component<DashboardProps> {
 
   render() {
     const permissionsService = new PermissionsService(this.props.user);
+    const pathname = window.location.pathname;
+    const isMinimized = pathname.startsWith('/customers/dashboard/');
 
     return (
       <div className="dashboard-container roboto">
@@ -59,33 +63,65 @@ class Dashboard extends React.Component<DashboardProps> {
             <Drawer
               isDrawerOpen={this.state.isDrawerOpen}
               onDrawerClose={() => this.closeDrawer()}
+              isMinimized={isMinimized}
             />
             <LocationListener onLocationChange={() => this.closeDrawer()} />
           </div>
 
-          <div className="content-section open">
-            {/* MAIN CONTENT WRAPPER */}
+          <div className={`content-section open ${isMinimized ? 'minimized' : ''}`}>
             <div className="main-content-container">
               <Switch>
                 <Route path="/" exact component={Overview} />
+
                 {permissionsService.shouldShowAnalytics() && (
                   <Route path="/analytics" exact component={Analytics} />
                 )}
+
                 {permissionsService.shouldShowCustomers() && (
                   <Route path="/customers" exact component={Customers} />
                 )}
+
+                {permissionsService.shouldShowCustomers() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId"
+                    exact
+                    component={CustomerDashboard}
+                  />
+                )}
+
+                {permissionsService.shouldShowFundingApplications() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId/funding-applications"
+                    exact
+                    component={FundingApplications}
+                  />
+                )}
+
+                {/** NEW ROUTE for AI Bookkeeper */}
+                {permissionsService.shouldShowFundingApplications() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId/bookkeeping-ai"
+                    exact
+                    component={AIBookkeeper}
+                  />
+                )}
+
                 {permissionsService.shouldShowProducts() && (
                   <Route path="/products" exact component={Products} />
                 )}
+
                 {permissionsService.shouldShowInventory() && (
                   <Route path="/inventory" exact component={Inventory} />
                 )}
+
                 {permissionsService.shouldShowQuotes() && (
                   <Route path="/quotes" exact component={Quotes} />
                 )}
+
                 {permissionsService.shouldShowOrders() && (
                   <Route path="/orders" exact component={Orders} />
                 )}
+
                 {permissionsService.shouldShowPurchaseOrders() && (
                   <Route
                     path="/purchase-orders"
@@ -94,17 +130,10 @@ class Dashboard extends React.Component<DashboardProps> {
                   />
                 )}
 
-                {/* Programs list */}
                 {permissionsService.shouldShowPrograms() && (
                   <Route path="/programs" exact component={Programs} />
                 )}
 
-                {/**
-                 * Programs create view:
-                 * Instead of component={ProgramCreate}, use the "render" prop
-                 * to pass productState & createProgramState.
-                 * This ensures ProgramCreate can safely access props.productState.products
-                 */}
                 {permissionsService.shouldShowPrograms() && (
                   <Route
                     path="/programs/create"
@@ -129,9 +158,11 @@ class Dashboard extends React.Component<DashboardProps> {
                 {permissionsService.shouldShowCompany() && (
                   <Route path="/company" component={Company} />
                 )}
+
                 {permissionsService.shouldShowOnboard() && (
                   <Route path="/onboard" exact component={Invite} />
                 )}
+
                 {permissionsService.shouldShowOrderBundles() && (
                   <Route
                     path="/order-bundles"
@@ -155,28 +186,17 @@ class Dashboard extends React.Component<DashboardProps> {
 function LocationListener(props: { onLocationChange: VoidFunction }) {
   const location = useLocation();
   useEffect(() => {
-    if (location.pathname) props.onLocationChange();
+    if (location.pathname) {
+      props.onLocationChange();
+    }
   }, [location.pathname]);
   return null;
 }
 
-/**
- * mapStateToProps:
- * - "products" is the name used in your rootReducer
- * - we map it to "productState" in this component's props
- *   so ProgramCreate can do props.productState.products
- */
-const mapStateToProps = (state: any) => {
-  return {
-    user: state.user,
-
-    // This is crucial: your root reducer's "products" slice is
-    // what we pass as "productState" to the component
-    productState: state.products,
-
-    // Similarly, "createProgram" slice is passed as "createProgramState"
-    createProgramState: state.createProgram,
-  };
-};
+const mapStateToProps = (state: any) => ({
+  user: state.user,
+  productState: state.products,
+  createProgramState: state.createProgram,
+});
 
 export default connect(mapStateToProps)(Dashboard);

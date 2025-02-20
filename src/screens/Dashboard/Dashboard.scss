@@ -16,7 +16,7 @@
 @import "./Wallet/Wallet.scss";
 @import "../../assets/styles/colors.scss";
 
-$drawer-width: 15vw;
+$drawer-width: 2vw; // The width of your open drawer
 
 .dashboard-container {
     background-color: #F5F5F4;  /* entire dashboard background */
@@ -34,19 +34,30 @@ $drawer-width: 15vw;
         .content-section {
             position: relative;
             transition: all 0.3s ease-in-out;
-            width: 100%;
+            /* Instead of width: 100%, we'll let .main-content-container control width */
             overflow: auto;
             color: $khula-charcoal;
 
             &.open {
-                // if you had a margin-left for open, place it here
+                // If you have any special styling when drawer is open, place it here
+            }
+
+            /*
+              Add a "minimized" class so we can differentiate
+              the content layout when the drawer is collapsed.
+            */
+            &.minimized {
+                // We'll override .main-content-container width below
             }
 
             /* Our new container for the main page content */
             .main-content-container {
-                /* white background, border radius, and set 98% width/height */
+                /*
+                  By default (open drawer), subtract $drawer-width from 97.2vw
+                  so the content doesn't overlap the drawer.
+                */
                 background-color: #fff;
-                width: 97.2vw - $drawer-width;
+                width: 81.5vw;
                 height: 95vh;
                 border-radius: 8px;
                 margin-top: 1.1rem;
@@ -59,6 +70,16 @@ $drawer-width: 15vw;
 
                 /* overflow if needed */
                 overflow: auto;
+                transition: width 0.3s ease-in-out;
+            }
+
+            /* When .content-section has .minimized,
+               we reduce the drawer to ~80px, so let's recalc width.
+            */
+            &.minimized {
+                .main-content-container {
+                    width: calc(97.2vw - 80px);
+                }
             }
         }
 

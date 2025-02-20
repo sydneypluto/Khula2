@@ -61,6 +61,7 @@ interface FarmPolygon {
  */
 type Submission = IFarmInputProgramInput & {
   fieldPolygon?: FarmPolygon; // added
+  produceId?: string | number;
 };
 
 export function ProgramForm(props: {

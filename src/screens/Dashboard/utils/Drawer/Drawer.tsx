@@ -27,6 +27,8 @@ import { Breakpoint } from '@material-ui/core/styles/createBreakpoints';
 import { ISupplierUserProfile } from 'constants/interfaces';
 import { connect } from 'react-redux';
 import { NavLink } from 'react-router-dom';
+import smallLogo from 'assets/images/logo.png';
+
 
 // Font Awesome icons - Regular
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -36,18 +38,11 @@ import {
   faPenToSquare,
   faSignOutAlt,
   faChartLine,
-  faChartPie,
   faUser,
   faStore,
   faHouse,
-  faCartShopping,
   faTruck,
-  faCalendarDays,
-  faLandmark,
   faBuilding,
-  faClipboard,
-  faUserPlus,
-  faBoxArchive,
   faMoneyBillWave,
   faCartFlatbedBoxes,
   faBarsProgress,
@@ -61,6 +56,11 @@ type DrawerProps = {
   isDrawerOpen: boolean;
   onDrawerClose: VoidFunction;
   width: Breakpoint;
+  /**
+   * If true, we'll hide user info labels (name, depot, etc.)
+   * and drawer text labels, but keep the avatar visible.
+   */
+  isMinimized?: boolean;
 };
 
 class Drawer extends React.Component<DrawerProps> {
@@ -104,7 +104,6 @@ class Drawer extends React.Component<DrawerProps> {
     return user.depot?.name + ' Depot';
   }
 
-  // For the "Contact us" button that opens Intercom
   showIntercom() {
     if ((window as any).Intercom) {
       (window as any).Intercom('show');
@@ -112,35 +111,48 @@ class Drawer extends React.Component<DrawerProps> {
   }
 
   render() {
-    const { user, width } = this.props;
+    const { user, width, isDrawerOpen, onDrawerClose, isMinimized } = this.props;
     const userFullName = `${user.name} ${user.surname}`;
     const permissionsService = new PermissionsService(user);
     const isDrawerHidden = width === 'xs' || width === 'sm';
 
+    // Conditionally add a class if minimized
+    const drawerClassName = `drawer ${isMinimized ? 'drawer-minimized' : ''}`;
+
     return (
       <MuiDrawer
-        className="drawer"
+        className={drawerClassName}
         variant={isDrawerHidden ? 'temporary' : 'permanent'}
         anchor="left"
-        open={this.props.isDrawerOpen}
-        onClose={this.props.onDrawerClose}
+        open={isDrawerOpen}
+        onClose={onDrawerClose}
       >
         <Box className="drawer-container">
-          {/* TOP USER CARD */}
+          {/* TOP USER CARD area remains, but we hide name/depot if minimized */}
           <Box className="user-card-container">
             <Card className="user-card" variant="outlined">
-              <Avatar alt={userFullName} src={user.pictureUrl} className="avatar" />
+              <Avatar
+                alt={userFullName}
+                src={user.pictureUrl}
+                className="avatar"
+              />
 
-              <Typography className="user-name">{userFullName}</Typography>
-              <Typography className="user-depot">{this.getDepotName(user)}</Typography>
+              {!isMinimized && (
+                <>
+                  <Typography className="user-name">{userFullName}</Typography>
+                  <Typography className="user-depot">
+                    {this.getDepotName(user)}
+                  </Typography>
 
-              <IconButton
-                size="small"
-                onClick={(e) => this.handleMenuOpen(e)}
-                className="user-menu-button"
-              >
-                <FontAwesomeIcon icon={faBars} size="sm" />
-              </IconButton>
+                  <IconButton
+                    size="small"
+                    onClick={(e) => this.handleMenuOpen(e)}
+                    className="user-menu-button"
+                  >
+                    <FontAwesomeIcon icon={faBars} size="sm" />
+                  </IconButton>
+                </>
+              )}
             </Card>
 
             {/* User menu popover */}
@@ -178,7 +190,8 @@ class Drawer extends React.Component<DrawerProps> {
             onClose={() => this.setState({ updatePasswordDialogOpen: false })}
           />
 
-          <Divider />
+          {/* We only show the divider if there's text below */}
+          {!isMinimized && <Divider />}
 
           {/* NAV LIST */}
           <List className="drawer-list">
@@ -193,9 +206,16 @@ class Drawer extends React.Component<DrawerProps> {
               icon={<FontAwesomeIcon icon={faChartLine} />}
               hidden={!permissionsService.shouldShowAnalytics()}
             />
+
+            {/*
+              notExact => if the route is /customers/...
+              the link remains active, so the "Farmers" icon is
+              highlighted on sub-routes like /customers/dashboard
+            */}
             <DrawerListItem
               to="/customers"
               title="Farmers"
+              notExact
               icon={<FontAwesomeIcon icon={faUser} />}
               hidden={!permissionsService.shouldShowCustomers()}
             />
@@ -206,7 +226,7 @@ class Drawer extends React.Component<DrawerProps> {
               hidden={!permissionsService.shouldShowQuotes()}
             />
 
-            <Divider style={{ margin: '8px 0' }} />
+            {!isMinimized && <Divider style={{ margin: '8px 0' }} />}
 
             <DrawerListItem
               to="/programs"
@@ -229,7 +249,7 @@ class Drawer extends React.Component<DrawerProps> {
               hidden={!permissionsService.shouldShowFundingApplications()}
             />
 
-            <Divider style={{ margin: '8px 0' }} />
+            {!isMinimized && <Divider style={{ margin: '8px 0' }} />}
 
             <DrawerListItem
               to="/inventory"
@@ -254,28 +274,37 @@ class Drawer extends React.Component<DrawerProps> {
 
           <Box flex={1} />
 
-          <Divider />
+          {isMinimized && (
+            <div className="mini-logo-footer">
+              <img src={smallLogo} alt="Logo" />
+            </div>
+          )}
 
-          {/* CONTACT US CARD */}
-          <Box className="contact-us-container">
-            <Card className="contact-us-card" variant="outlined">
-              <Box className="contact-us-content">
-                {/* Use the imported SVG here */}
-                <img
-                  src={KhulaLogo}
-                  alt="Khula!"
-                  className="khula-logo"
-                />
-                <Button
-                  variant="text"
-                  className="contact-us-button"
-                  onClick={() => this.showIntercom()}
-                >
-                  Contact us
-                </Button>
+
+          {/* Keep the contact card at the bottom hidden if minimized */}
+          {!isMinimized && (
+            <>
+              <Divider />
+              <Box className="contact-us-container">
+                <Card className="contact-us-card" variant="outlined">
+                  <Box className="contact-us-content">
+                    <img
+                      src={KhulaLogo}
+                      alt="Khula!"
+                      className="khula-logo"
+                    />
+                    <Button
+                      variant="text"
+                      className="contact-us-button"
+                      onClick={() => this.showIntercom()}
+                    >
+                      Contact us
+                    </Button>
+                  </Box>
+                </Card>
               </Box>
-            </Card>
-          </Box>
+            </>
+          )}
         </Box>
       </MuiDrawer>
     );
@@ -304,6 +333,7 @@ function DrawerListItem(props: {
         <ListItemIcon>
           <div className="icon-wrapper">{props.icon}</div>
         </ListItemIcon>
+        {/* The text label remains in DOM, but you can hide it with SCSS when minimized */}
         <Typography variant="body2">{props.title}</Typography>
       </ListItem>
     </NavLink>

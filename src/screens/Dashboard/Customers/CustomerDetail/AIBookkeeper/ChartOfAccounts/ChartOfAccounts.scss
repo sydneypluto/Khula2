@@ -1,0 +1,110 @@
+.chart-of-accounts-container {
+  padding: 16px;
+  background-color: #fff;
+
+  .upload-container {
+    padding: 16px;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .coa-header {
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #013333;
+    font-size: 22px;
+  }
+
+  /* Subheader row for search, filter, upload button */
+  .coa-subheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    margin-top: 10px; /* adjust as needed */
+  }
+
+  .search-paper {
+    display: flex;
+    align-items: center;
+    width: 300px;
+    box-shadow: none;
+    border: 1px solid #e7e5e4;
+    border-radius: 25px;
+    padding: 2px 8px;
+  }
+
+  .search-icon {
+    color: #259d64;
+    margin-right: 8px;
+  }
+
+  .search-input {
+    flex: 1;
+    margin-left: 0;
+    font-size: 14px;
+  }
+
+  /* Plain HTML select for the filter with increased width and padding */
+  .custom-filter {
+    width: 80px;  /* increased width */
+    border: 1px solid #e7e5e4;
+    border-radius: 25px;
+    background-color: #f5f5f4;
+    color: #013333;
+    font-size: 14px;
+    padding: 8px 12px;  /* increased padding */
+    outline: none;
+    appearance: none; /* hides the default arrow in some browsers */
+    cursor: pointer;
+
+    &:focus {
+      border-color: #e7e5e4; /* or a highlight color if you prefer */
+    }
+
+    /* Option styling */
+    option {
+      color: #013333;
+      background-color: #fff;
+      font-size: 14px;
+    }
+  }
+
+  .coa-grid-container {
+    margin-top: 16px;
+  }
+
+  .grid-column {
+    padding: 8px;
+  }
+
+  .coa-paper {
+    padding: 16px;
+  }
+
+  .coa-left-panel {
+    .header-container {
+      margin-bottom: 16px;
+    }
+  }
+
+  .MuiTableCell-root {
+    font-size: 14px;
+  }
+
+  /* Button style for Upload Statement */
+  .upload-statement-btn {
+    background-color: #3dd78d !important;
+    border-radius: 25px !important;
+    color: #013333 !important;
+    text-transform: none !important;
+    font-weight: 600;
+    box-shadow: none !important;
+
+    .fa-upload {
+      color: #013333;
+      margin-right: 6px;
+    }
+  }
+}
+

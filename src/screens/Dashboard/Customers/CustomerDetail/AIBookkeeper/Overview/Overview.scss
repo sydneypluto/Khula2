@@ -1,0 +1,24 @@
+.overview-container {
+  padding: 16px;
+  // Add any additional page-level styles here
+
+  .overview-title {
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #013333; // or your chosen heading color
+    font-size: 22px;
+  }
+
+  .upload-transactions-btn {
+    background-color: #3dd78d !important;
+    border-radius: 25px !important;
+    color: #013333 !important;
+    text-transform: none !important; // keep text as is
+    box-shadow: none !important;
+    font-weight: 600;
+    .fa-upload {
+      color: #013333;
+      margin-right: 6px; // spacing between icon and text
+    }
+  }
+}
