@@ -66,7 +66,6 @@ export function ProgramLineTable(props: {
               <TableCell>Stage</TableCell>
               <TableCell>Product</TableCell>
               <TableCell>Application Rate</TableCell>
-              <TableCell>Per Hectare</TableCell>
               <TableCell>Qty</TableCell>
               <TableCell>Comments</TableCell>
               <TableCell>{/* actions */}</TableCell>
@@ -116,9 +115,6 @@ function ProgramLineItemRow(props: {
       <TableCell className="applicationRate">
         {lineItem.applicationRate}
         {lineItem.applicationUnit} {lineItem.applicationType}
-      </TableCell>
-      <TableCell className="applicationTypePerHectare">
-        {lineItem.applicationTypePerHectare}
       </TableCell>
       <TableCell className="qty">{lineItem.quantity}</TableCell>
       <TableCell className="comment">{lineItem.comment}</TableCell>

@@ -114,9 +114,10 @@ export function ProgramCreate(props: {
   // "Save" logic
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
-    
-    apiGenerateKhulaProgram({...program,lines:programLines}).then((res) => {
+
+    apiGenerateKhulaProgram({...program, lines: programLines}).then((res) => {
       setIsCreatingProgram(false);
+      NavigationService.navigate('/programs');
     });
   };
 
@@ -160,7 +161,6 @@ export function ProgramCreate(props: {
     return {value: 0, unit: 'unit', coverage: 'unit'};
   };
   const createProgramAI = () => {
-
     const soilData = program?.fieldPolygon?.soilData;
     const soilSampleData: ISoilData = {
       Ca: soilData?.Ca || 0,
@@ -185,11 +185,16 @@ export function ProgramCreate(props: {
       wateringType: 'Drip',
     };
     setCreatingProgramAI(true);
-    apiGenerateAIProgram(soilSendData).then((res) => {
+    apiGenerateAIProgram(soilSendData).then(async (res) => {
+      let useProducts = products;
+      console.log('loaded products', products);
+      if (useProducts.length === 0) {
+        useProducts = await getAllInputProducts();
+      }
       const programAI = res;
       // Transform data
       programAI.map((item: any) => {
-        const product = products.find(
+        const product = useProducts.find(
           (serachItem) => serachItem.id == item.product.id,
         );
         if (product) {
@@ -201,7 +206,9 @@ export function ProgramCreate(props: {
             when:
               item.applicationStage.charAt(0).toUpperCase() +
               item.applicationStage.slice(1),
-            quantity: Math.ceil(value / (product?.size || 1)),
+            quantity:
+              Math.ceil(value / (product?.size || 1)) *
+                (program?.hectares || 1) || 1,
             applicationRate: value,
             applicationUnit: unit,
             applicationType: coverage.includes('ha')
@@ -225,7 +232,7 @@ export function ProgramCreate(props: {
             comment: `${item.applicationStyle}\n\nNB:${item.notes}`,
           };
         } else {
-          console.log('product not found',item);
+          console.log('product not found', item);
         }
       });
       setCreatingProgramAI(false);
