@@ -2510,6 +2510,12 @@ export async function apiGetUser(userId: string): Promise<IUser> {
                     numberOfEmployees
                     province
                     latLong
+                     farmPolygons{
+                    coordinates{
+                      lat
+                      lng
+                    }
+                  }
                 }
               }
             }

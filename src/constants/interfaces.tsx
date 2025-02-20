@@ -410,6 +410,7 @@ export interface IFarmer {
 }
 
 export interface IFarm {
+  polygons: any;
   id: number;
   name: string;
   sizeHectares: string;
