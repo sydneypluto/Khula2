@@ -69,18 +69,6 @@ import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocu
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {CreateOrderFromQuoteDialog} from 'screens/Dashboard/Quotes/QuoteDetail/CreateOrderFromQuoteDialog';
 
-/**
- * A small wrapper around <Hidden> that explicitly allows `children?: React.ReactNode`.
- * This fixes the MUI v4 type bug: "Property 'children' does not exist on type 'HiddenProps'".
- */
-import {HiddenProps} from '@material-ui/core/Hidden';
-type MyHiddenProps = HiddenProps & {
-  children?: React.ReactNode;
-};
-const MyHidden: React.FC<MyHiddenProps> = ({children, ...rest}) => {
-  return <Hidden {...rest}>{children}</Hidden>;
-};
-
 export const QuoteDetail = (props: {
   user: ISupplierUserProfile;
   quoteId: number;
@@ -106,15 +94,17 @@ export const QuoteDetail = (props: {
     IFarmInputQuoteLineItem[]
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
-  const [isSubmittingQuote, setIsSubmittingQuote] = useState<boolean>(false);
-  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] =
-    useState<boolean>(false);
-  const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
-  const [showCreateOrderConfirmation, setShowCreateOrderConfirmation] =
-    useState<boolean>(false);
-  const [isCreatingOrder, setIsCreatingOrder] = useState<boolean>(false);
-  const [showDeleteConfirmation, setShowDeleteConfirmation] =
-    useState<boolean>(false);
+  const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
+  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] = useState(
+    false,
+  );
+  const [isDownloadingQuote, setIsDownloadingQuote] = useState(false);
+  const [
+    showCreateOrderConfirmation,
+    setShowCreateOrderConfirmation,
+  ] = useState(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
   const {newQuoteMessage} = useSocketEvents();
 
@@ -197,7 +187,6 @@ export const QuoteDetail = (props: {
 
   useEffect(loadAllProducts, [loadAllProducts]);
 
-  /** Submit Quote */
   const handleQuoteSubmit = (id: number) => {
     const addPromises = lineItemsToAdd.map((li) => handleAddLineItem(id, li));
     const updatePromises = lineItemsToUpdate.map((li) =>
@@ -244,7 +233,6 @@ export const QuoteDetail = (props: {
     });
   };
 
-  /** Send a chat message */
   const handleMessageSend = (id: number, text: string) => {
     return apiSENDQUOTETEXTMESSAGE(id, text)
       .then((response) => {
@@ -280,12 +268,10 @@ export const QuoteDetail = (props: {
     return `${url}${appendChar}${searchParamToAvoidCache}`;
   }
 
-  /** Copy quote => navigate to create-quote screen with ?quote=xyz */
   const handleCopyQuote = () => {
     NavigationService.navigate('/create-quote?quote=' + quoteId);
   };
 
-  /** Create order from quote */
   const handleCreateOrder = (
     isVatExempt: boolean,
     logisticsTypeId: IlogisticsTypeId,
@@ -311,10 +297,9 @@ export const QuoteDetail = (props: {
       .finally(() => setIsCreatingOrder(false));
   };
 
-  /** Delete quote */
   const handleDelete = () => {
     setShowDeleteConfirmation(false);
-    apiDeleteQuote(quoteId)
+    return apiDeleteQuote(quoteId)
       .then(() => reduxRemoveQuote(String(quoteId)))
       .catch((err) => {
         alert('Failed to delete quote. Please try again later');
@@ -402,7 +387,7 @@ export const QuoteDetail = (props: {
           </Tooltip>
 
           {/* Our custom "MyHidden" wrapper around Hidden, to fix the children type error */}
-          <MyHidden xsDown>
+          <Hidden xsDown>
             <Box display="flex" flexDirection="row" alignItems="center">
               {canWriteQuote && (
                 <Tooltip
@@ -461,7 +446,7 @@ export const QuoteDetail = (props: {
                 </Tooltip>
               )}
             </Box>
-          </MyHidden>
+          </Hidden>
         </Toolbar>
       </AppBar>
 
@@ -591,9 +576,11 @@ export const QuoteDetail = (props: {
           quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
           onConfirm={(isVatExempt, logisticsTypeId, logisticsCost) =>
-            handleCreateOrder(isVatExempt, logisticsTypeId, logisticsCost).then(
-              () => NavigationService.navigate('/orders'),
-            )
+            handleCreateOrder(
+              isVatExempt,
+              logisticsTypeId,
+              logisticsCost,
+            ).then(() => NavigationService.navigate('/orders'))
           }
         />
         <DeleteQuoteConfirmationDialog
@@ -608,7 +595,6 @@ export const QuoteDetail = (props: {
   );
 };
 
-/** Confirmation Dialog for deleting a quote */
 const DeleteQuoteConfirmationDialog = (props: {
   isOpen: boolean;
   onClose: () => any;
