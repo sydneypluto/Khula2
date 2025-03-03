@@ -108,7 +108,6 @@ export const QuoteDetail = (props: {
 
   const {newQuoteMessage} = useSocketEvents();
 
-  /** Load the quote on mount */
   const loadQuote = useCallback(
     (id: number) => {
       setIsLoadingQuote(true);
@@ -130,7 +129,6 @@ export const QuoteDetail = (props: {
     loadQuote(quoteId);
   }, [quoteId, loadQuote]);
 
-  /** Load messages */
   const loadMessages = useCallback((id: number) => {
     setIsLoadingMessages(true);
     apiGETQUOTEMESSAGES(id)
@@ -163,7 +161,6 @@ export const QuoteDetail = (props: {
     }
   }, [newQuoteMessage, quoteId]);
 
-  /** Load all products if needed */
   const loadAllProducts = useCallback(() => {
     const {user, productState} = props;
     const {lastUpdate, products} = productState;
@@ -246,7 +243,6 @@ export const QuoteDetail = (props: {
       });
   };
 
-  /** Download the quote PDF */
   const handleDownload = () => {
     setIsDownloadingQuote(true);
     apiDownloadQuote(quoteId)
@@ -308,7 +304,6 @@ export const QuoteDetail = (props: {
       });
   };
 
-  /** Load / update / remove supporting docs */
   const loadSupportingDocuments = useCallback(() => {
     return apiGetQuoteSupportingDocuments(quoteId);
   }, [quoteId]);
@@ -326,7 +321,6 @@ export const QuoteDetail = (props: {
     return apiDeleteQuoteSupportingDocument(docId).then(() => undefined);
   }, []);
 
-  /** Filter only active products */
   const activeProducts = props.productState.products.filter((p) => p.isActive);
 
   // Permissions
