@@ -48,19 +48,22 @@ export const customerTableDefaultSortField = 'farmerFullName';
 // If you have filters, define them here; empty for now
 export const customerTableFilters = [];
 
-// The row data to pass into KhulaSupplierTable
+/**
+ * The row data to pass into KhulaSupplierTable.
+ * We ONLY include fields that match `Row`—no `farmer` or `lastMessage`.
+ */
 export const customerTableRows = (
   customers: ISupportCustomer[],
   onSelect: (customer: ISupportCustomer) => any,
 ): Row[] =>
   customers.map((customer) => ({
-    ...customer,
+    // Remove the spread of customer — do NOT do ...customer here
     id: customer.farmer.id,
     farmerFullName: `${customer.farmer.name} ${customer.farmer.surname}`,
     farmName: customer.farmer.farm?.name || '',
     farmHectares: customer.farmer.farm?.sizeHectares || '',
     farmProvince: customer.farmer.farm?.province || '',
     farmAddress: customer.farmer.address || '',
-    // If you want a "hidden" field for searching, you can add it,
-    // but no extra columns are displayed.
+    // Optionally, provide a callback or custom field if needed:
+    // onRowClick: () => onSelect(customer),
   }));

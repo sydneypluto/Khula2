@@ -1,4 +1,5 @@
-@import "../../../../assets/styles/colors.scss";
+@use "sass:color";
+@use "../../../../assets/styles/colors.scss";
 
 .empty-lines-container {
   display: flex;
@@ -55,7 +56,7 @@
   }
 
   .program-line-table-row:hover {
-    background-color: darken(#E7E5E4, 3%);
+    background-color: color.adjust(#E7E5E4, $lightness: -3%);
     .actions {
       visibility: visible;
     }

@@ -45,24 +45,22 @@
     font-size: 14px;
   }
 
-  /* Plain HTML select for the filter with increased width and padding */
   .custom-filter {
-    width: 80px;  /* increased width */
+    width: 80px;
     border: 1px solid #e7e5e4;
     border-radius: 25px;
     background-color: #f5f5f4;
     color: #013333;
     font-size: 14px;
-    padding: 8px 12px;  /* increased padding */
+    padding: 8px 12px;
     outline: none;
-    appearance: none; /* hides the default arrow in some browsers */
+    appearance: none;
     cursor: pointer;
 
     &:focus {
-      border-color: #e7e5e4; /* or a highlight color if you prefer */
+      border-color: #e7e5e4;
     }
 
-    /* Option styling */
     option {
       color: #013333;
       background-color: #fff;
@@ -92,7 +90,6 @@
     font-size: 14px;
   }
 
-  /* Button style for Upload Statement */
   .upload-statement-btn {
     background-color: #3dd78d !important;
     border-radius: 25px !important;
@@ -106,5 +103,26 @@
       margin-right: 6px;
     }
   }
-}
 
+  /* Loader container for Lottie animation in the transactions area */
+  .loader-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0; /* adjust vertical spacing as needed */
+  }
+
+  /* Fading message styling with fadeInOut keyframes */
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  .fading-message {
+    margin-top: 16px;
+    font-size: 16px;
+    color: #013333;
+    animation: fadeInOut 6s linear infinite;
+  }
+}

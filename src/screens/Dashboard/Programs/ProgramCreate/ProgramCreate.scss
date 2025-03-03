@@ -1,4 +1,4 @@
-@import "../../../../assets/styles/colors.scss";
+@use "../../../../assets/styles/colors.scss";
 
 .create-program {
   background-color: #fff; // entire background white
@@ -43,7 +43,7 @@
     margin-bottom: 1rem;
 
     .add-line-btn {
-      background-color: #ACECCE;
+      background-color: #acecce;
       color: #013333;
       font-weight: 500;
       border-radius: 10px;
@@ -56,7 +56,7 @@
     }
 
     .auto-create-btn {
-      background: linear-gradient(90deg, #DEF3C2, #ACECCE);
+      background: linear-gradient(90deg, #def3c2, #acecce);
       color: #013333;
       font-weight: 500;
       border-radius: 10px;
@@ -64,19 +64,17 @@
 
       .ai-icon {
         margin-right: 0.5rem;
-
       }
 
       &:hover {
-        background: linear-gradient(180deg, #ACECCE, #DEF3C2) ;
+        background: linear-gradient(180deg, #acecce, #def3c2);
       }
     }
   }
 
-
   /* Program Card */
   .program-card {
-    position: relative; /* For status tag positioning */
+    position: relative;
     background-color: #fff;
     border-radius: 12px;
     box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
@@ -84,13 +82,13 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    border: 1px solid #E7E5E4;
+    border: 1px solid #e7e5e4;
 
     .status-tag {
       position: absolute;
       top: 1rem;
-      left: 1rem; /* Now on the far LEFT */
-      background-color: #D5EDED;
+      left: 1rem;
+      background-color: #d5eded;
       color: #339999;
       border-radius: 14px;
       padding: 0.25rem 0.75rem;
@@ -99,7 +97,6 @@
     }
 
     .top-row {
-      /* offset top margin so the status tag doesn't overlap the name */
       margin-top: 2rem;
       display: flex;
       align-items: center;
@@ -107,7 +104,7 @@
 
       .program-name {
         color: #013333;
-        font-size: 22px; /* 22px font size */
+        font-size: 22px;
         font-weight: 700;
       }
 
@@ -124,26 +121,26 @@
         }
 
         .edit-program-btn {
-          background-color: #F5F5F4;
+          background-color: #f5f5f4;
           color: #013333;
           border: 1px solid #013333;
 
           .edit-icon {
-            margin-right: 0.4rem; /* a bit of spacing from text */
-            font-size: 0.875rem; /* or whatever size you want for the icon */
+            margin-right: 0.4rem;
+            font-size: 0.875rem;
           }
 
           &:hover {
-            background-color: #F5F5F4;
+            background-color: #f5f5f4;
           }
         }
 
         .save-program-btn {
           background-color: #013333;
-          color: #3DD78D;
+          color: #3dd78d;
 
           .icon-left {
-            margin-right: 0.4rem; // Provide some spacing from text
+            margin-right: 0.4rem;
           }
 
           &:hover {
@@ -153,18 +150,17 @@
       }
     }
 
-    /* Each tile line in the grid */
     .program-card-tile {
       .tile-title {
-        color: #57534E; /* #57534E for headers */
-        font-size: 12px; /* 12px */
+        color: #57534e;
+        font-size: 12px;
         font-weight: 600;
         margin-bottom: 0.25rem;
       }
 
       .tile-value {
-        color: #013333; /* #013333 for data */
-        font-size: 16px; /* 16px */
+        color: #013333;
+        font-size: 16px;
         font-weight: 400;
       }
     }
@@ -174,8 +170,8 @@
       color: #267373;
       font-size: 0.875rem;
       padding: 0;
-      display: inline-flex; /* ensure icon sits nicely after text */
-      align-items: center; /* vertical alignment */
+      display: inline-flex;
+      align-items: center;
 
       &:hover {
         text-decoration: none;
@@ -183,10 +179,30 @@
       }
 
       .arrow-right-icon {
-        margin-left: 0.5rem; /* small space between text and icon */
-        font-size: 0.85rem; /* or match your button's text size */
+        margin-left: 0.5rem;
+        font-size: 0.85rem;
       }
     }
+  }
 
+  /* Loader container and looping message for AI program creation */
+  .ai-loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 0;
+  }
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  .ai-loader-message {
+    margin-top: 16px;
+    font-size: 16px;
+    color: #013333;
+    animation: fadeInOut 4s linear infinite;
   }
 }

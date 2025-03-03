@@ -22,6 +22,8 @@ import Programs from 'screens/Dashboard/Programs/Programs';
 import Funding from 'screens/Dashboard/Funding/Funding';
 import { ProgramCreate } from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
+import Applications from 'screens/Dashboard/Applications/Applications';
+
 
 // Import FundingApplications and AIBookkeeper
 import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
@@ -79,6 +81,12 @@ class Dashboard extends React.Component<DashboardProps> {
 
                 {permissionsService.shouldShowCustomers() && (
                   <Route path="/customers" exact component={Customers} />
+                )}
+
+
+                {permissionsService.shouldShowFundingApplications() && (
+
+                <Route path="/applications" exact component={Applications} />
                 )}
 
                 {permissionsService.shouldShowCustomers() && (

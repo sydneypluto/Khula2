@@ -1,4 +1,6 @@
-@import "QuoteCreate/QuoteCreate";
+@use "QuoteCreate/QuoteCreate";
+@use '../../../assets/styles/colors' as *;
+
 
 .quotes-container {
 

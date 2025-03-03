@@ -213,18 +213,20 @@ class Drawer extends React.Component<DrawerProps> {
               highlighted on sub-routes like /customers/dashboard
             */}
             <DrawerListItem
+              to="/applications"
+              title="Applications"
+              icon={<FontAwesomeIcon icon={faMoneyBillWave} />}
+              hidden={!permissionsService.shouldShowFundingApplications()}
+            />
+
+            <DrawerListItem
               to="/customers"
               title="Farmers"
               notExact
               icon={<FontAwesomeIcon icon={faUser} />}
               hidden={!permissionsService.shouldShowCustomers()}
             />
-            <DrawerListItem
-              to="/quotes"
-              title="Applications"
-              icon={<FontAwesomeIcon icon={faMoneyBillWave} />}
-              hidden={!permissionsService.shouldShowQuotes()}
-            />
+
 
             {!isMinimized && <Divider style={{ margin: '8px 0' }} />}
 
@@ -235,6 +237,14 @@ class Drawer extends React.Component<DrawerProps> {
               icon={<FontAwesomeIcon icon={faBarsProgress} />}
               hidden={!permissionsService.shouldShowPrograms()}
             />
+
+            <DrawerListItem
+              to="/quotes"
+              title="Quotes"
+              icon={<FontAwesomeIcon icon={faMoneyBillWave} />}
+              hidden={!permissionsService.shouldShowQuotes()}
+            />
+
             <DrawerListItem
               to="/orders"
               title="Orders"

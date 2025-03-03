@@ -1,8 +1,9 @@
-@import "./GooglePlacesLocationSearch/GooglePlacesLocationSearch.scss";
-@import "./HeaderNotifications/HeaderNotifications.scss";
-@import "./ProductForm/InventoryForm";
-@import "./ProductForm/ProductForm";
-@import "./ProgramForm/ProgramForm";
-@import "./SupportingDocuments/SupportingDocuments.scss";
-@import "./Table/KhulaSupplierTable.scss";
-@import "./UpdatePasswordDialog/UpdatePasswordDialog.scss";
+@use "GooglePlacesLocationSearch/GooglePlacesLocationSearch.scss";
+@use "HeaderNotifications/HeaderNotifications.scss";
+@use "ProductForm/InventoryForm";
+@use "ProductForm/ProductForm";
+@use "ProgramForm/ProgramForm";
+@use "SupportingDocuments/SupportingDocuments.scss";
+@use "Table/KhulaSupplierTable.scss";
+@use "UpdatePasswordDialog/UpdatePasswordDialog.scss";
+@use '../assets/styles/colors' as *;

@@ -14,16 +14,14 @@ import {Skeleton} from '@material-ui/lab';
 import {apiGetFarmer, apiSearchFarmers} from 'constants/Api';
 import {
   FarmerList,
-  FarmerSearch,
 } from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+// ^ We keep FarmerList as-is for selecting/deselecting after searching.
+
 import './ProgramForm.scss';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {faSparkles} from '@fortawesome/pro-regular-svg-icons';
+import {faSparkles, faSearch} from '@fortawesome/pro-regular-svg-icons';
 
-/**
- * Example shape for your local FarmPolygon data (from your GraphQL schema).
- */
 interface ProduceObject {
   id: number;
   name: string;
@@ -36,7 +34,6 @@ interface PolygonInfo {
   plantedOn?: string;
   irrigation?: string;
   expectedYield?: number;
-  // etc...
 }
 interface PolygonSoilData {
   dateCollected?: string;
@@ -45,24 +42,50 @@ interface PolygonSoilData {
   p?: number;
   k?: number;
   mg?: number;
-  // etc...
 }
 interface FarmPolygon {
   id: string;
   info: PolygonInfo;
   soilData?: PolygonSoilData;
   createdAt?: string;
-  coordinates?: any[]; // or your coordinate type
+  coordinates?: any[];
 }
 
-/**
- * Extend the base IFarmInputProgramInput to also keep "fieldPolygon" data
- * so we can pass it to ProgramCreate.
- */
 type Submission = IFarmInputProgramInput & {
-  fieldPolygon?: FarmPolygon; // added
+  fieldPolygon?: FarmPolygon;
   produceId?: string | number;
 };
+
+/**
+ * A brand-new search bar component that replaces FarmerSearch.
+ * It receives the same props (onSearchTermChange, isLoading)
+ * but has local styling and a Font Awesome search icon.
+ */
+function NewFarmerSearchBar(props: {
+  onSearchTermChange: (term: string) => void;
+  isLoading: boolean;
+}) {
+  const [localValue, setLocalValue] = useState('');
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLocalValue(e.target.value);
+    props.onSearchTermChange(e.target.value);
+  };
+
+  return (
+    <div className="new-farmer-search-bar">
+      <FontAwesomeIcon icon={faSearch} className="search-icon" />
+      <input
+        className="search-input"
+        type="text"
+        placeholder="Search farmers"
+        value={localValue}
+        onChange={handleChange}
+      />
+      {props.isLoading && <CircularProgress size={20} className="search-loader" />}
+    </div>
+  );
+}
 
 export function ProgramForm(props: {
   program?: IFarmInputProgramInput;
@@ -72,9 +95,7 @@ export function ProgramForm(props: {
   programTypes: string[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (
-    program: IFarmInputProgramInput & {fieldPolygon?: FarmPolygon},
-  ) => any;
+  onSubmit: (program: IFarmInputProgramInput & {fieldPolygon?: FarmPolygon}) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
@@ -89,7 +110,7 @@ export function ProgramForm(props: {
     programTypes,
   } = props;
 
-  // Some DUMMY data to simulate getFarmPolygons
+  // Example of local farmPolygons data
   const [farmPolygons] = useState<FarmPolygon[]>(() => [
     {
       id: 'field1',
@@ -100,7 +121,6 @@ export function ProgramForm(props: {
         variety: 'SC701',
         plantedOn: '2023-01-15',
         irrigation: 'Drip',
-        // New fields
         plantPopulation: 70000,
         expectedYield: 15.5,
       },
@@ -130,7 +150,6 @@ export function ProgramForm(props: {
         produce: {id: 1, name: 'Potato'},
         hectares: 5,
         variety: 'Spunta',
-        // New fields
         plantedOn: '2023-03-01',
         irrigation: 'Center Pivot',
         plantPopulation: 50000,
@@ -161,7 +180,6 @@ export function ProgramForm(props: {
         fieldName: 'Field #3',
         produce: {id: 1, name: 'Celeste XL Red 1L'},
         hectares: 12,
-        // New fields
         variety: 'CEL-Red',
         plantedOn: '2022-09-10',
         irrigation: 'Sprinkler',
@@ -194,19 +212,18 @@ export function ProgramForm(props: {
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
   const [selectedFarmer, setSelectedFarmer] = useState<IFarmer>();
 
-  // React Hook Form config
+  // React Hook Form
   const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       id: props.program?.id,
-      active:
-        props.program?.active === undefined ? true : props.program?.active,
+      active: props.program?.active === undefined ? true : props.program?.active,
       farmerId: props.program?.farmerId,
       farmerEmail: props.program?.farmerEmail,
       produceId: props.program?.produceId,
       type: props.program?.type,
       status: props.program?.status,
       hectares: props.program?.hectares,
-      fieldPolygon: undefined, // for storing the selected polygon
+      fieldPolygon: undefined,
     },
   });
 
@@ -228,7 +245,6 @@ export function ProgramForm(props: {
 
   // Final form submission
   const onSubmit = (submission: Submission) => {
-    // Convert hectares to float; pass fieldPolygon
     props.onSubmit({
       ...submission,
       fieldPolygon: submission.fieldPolygon,
@@ -255,7 +271,7 @@ export function ProgramForm(props: {
       return () => clearTimeout(timeout);
     }
   }, [farmerSearchTerm, loadFarmers]);
-  useEffect(() => {}, [selectedFarmer]);
+
   // Farmer selection
   const handleFarmerSelect = (farmer: IFarmer) => {
     setSelectedFarmer(farmer);
@@ -283,12 +299,15 @@ export function ProgramForm(props: {
               control={control}
               render={({field: {onChange}, fieldState: {error}}) => (
                 <FormControl component="fieldset" error={!!error} fullWidth>
+                  {/* Our new custom search bar if no farmer is selected */}
                   {!selectedFarmer && (
-                    <FarmerSearch
+                    <NewFarmerSearchBar
                       onSearchTermChange={setFarmerSearchTerm}
                       isLoading={isLoadingFarmers}
                     />
                   )}
+
+                  {/* If a farmer is selected, or we have results to show */}
                   {(!!selectedFarmer ||
                     (!!farmerSearchTerm.length && !isLoadingFarmers)) && (
                     <FarmerList
@@ -307,7 +326,7 @@ export function ProgramForm(props: {
             />
           </Grid>
 
-          {/* Field => We'll store it as "fieldPolygon" in the form submission */}
+          {/* Field => store as "fieldPolygon" */}
           <Grid item xs={12} className="form-row">
             <label>Field</label>
             <Controller
@@ -323,10 +342,7 @@ export function ProgramForm(props: {
                   disabled={props.readonly || isLoading}
                   size="small"
                   onChange={(event, newValue) => {
-                    // store the selected polygon in the form
                     onChange(newValue);
-
-                    // if a polygon is chosen, pre-populate Crop & Hectares
                     if (newValue) {
                       const {produce, hectares} = newValue.info;
                       if (produce) {

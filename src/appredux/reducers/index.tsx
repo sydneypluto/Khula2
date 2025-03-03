@@ -11,7 +11,8 @@ import purchaseOrders from './reducer-purchase-orders';
 import purchaseOrderStatuses from './reducer-purchase-order-statuses';
 import notifications from './reducer-notifications';
 import createProgram from './reducer-create-program';
-import programs from './reducer-programs'; // <-- import your new file
+import programs from './reducer-programs';
+import applications from './ireducer-applications'; // <-- new reducer
 
 export default combineReducers({
   user,
@@ -26,5 +27,6 @@ export default combineReducers({
   purchaseOrderStatuses,
   notifications,
   createProgram,
-  programs, // <-- add to the root reducer
+  programs,
+  applications, // <-- add new reducer here
 });

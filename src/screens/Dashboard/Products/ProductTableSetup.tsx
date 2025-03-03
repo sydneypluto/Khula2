@@ -8,7 +8,7 @@ import {
   IFarmInputProductInput,
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Badge,
   Box,
@@ -17,14 +17,15 @@ import {
   IconButton,
   Tooltip,
 } from '@material-ui/core';
-import {_NumberWithSpaces} from 'constants/index';
+import { _NumberWithSpaces } from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 import FilterNoneIcon from '@material-ui/icons/FilterNone';
-import {apiUpdateInputProduct} from 'constants/Api';
-import {reduxUpdateProduct} from 'appredux/actions';
+import { apiUpdateInputProduct } from 'constants/Api';
+import { reduxUpdateProduct } from 'appredux/actions';
 
+/** Table headers */
 export const productTableHeaders = (args: {
   canPromote: boolean;
 }): HeaderConfig[] => [
@@ -81,14 +82,14 @@ export const productTableHeaders = (args: {
   },
   ...(args.canPromote
     ? [
-        {
-          field: 'promotionActions',
-          title: 'Promotion',
-          isSortable: false,
-          isSearchable: false,
-          isCenterAligned: true,
-        },
-      ]
+      {
+        field: 'promotionActions',
+        title: 'Promotion',
+        isSortable: false,
+        isSearchable: false,
+        isCenterAligned: true,
+      },
+    ]
     : []),
   {
     field: 'productIsActiveCheckbox',
@@ -107,57 +108,96 @@ export const productTableHeaders = (args: {
   },
 ];
 
+/**
+ * Build row array for the table,
+ * removing the ...product spread and
+ * explicitly listing columns that match Row constraints.
+ */
 export const productTableRows = (
   products: IFarmInputProduct[],
   subSubCategories: IFarmInputProductSubSubCategory[],
-  onEdit: (product: IFarmInputProduct) => any,
-  onCopy: (product: IFarmInputProduct) => any,
-  onPromote: (product: IFarmInputProduct) => any,
-  onCancelPromotion: (product: IFarmInputProduct) => any,
+  onEdit: (product: IFarmInputProduct) => void,
+  onCopy: (product: IFarmInputProduct) => void,
+  onPromote: (product: IFarmInputProduct) => void,
+  onCancelPromotion: (product: IFarmInputProduct) => void,
   canWrite: boolean,
-): Row[] =>
-  products.map((product) => ({
-    ...product,
-    subCategoryName:
-      subSubCategories.find((category) => category.id === product.subCategoryId)
-        ?.name || '',
-    priceFormatted: (
-      <ProductPrice
-        retailPrice={product.price}
-        promotedPrice={product.promotedPrice}
-      />
-    ),
-    isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
-    productIsActiveCheckbox: (
-      <ProductIsActiveCheckbox product={product} disabled={!canWrite} />
-    ),
-    isInAllProducts: true,
-    isPromoted: !!product.promotedPrice,
-    promotionActions: (
-      <PromotionActions
-        isPromoted={!!product.promotedPrice}
-        onPromote={() => onPromote(product)}
-        onCancel={() => onCancelPromotion(product)}
-      />
-    ),
-    actions: (
-      <ProductRowIcons
-        onEdit={() => onEdit(product)}
-        onCopy={() => onCopy(product)}
-      />
-    ),
-  }));
+): Row[] => {
+  return products.map((product) => {
+    // Provide an explicit `id` for the Row.
+    const rowId = product.id; // numeric or string, whichever your row expects
 
-function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
+    // Lookup subcategory name
+    const subCatName =
+      subSubCategories.find((cat) => cat.id === product.subCategoryId)?.name ||
+      '';
+
+    return {
+      /** Required "id" property for Row. */
+      id: rowId,
+
+      /** Additional columns. They must be string | number | boolean | Date | ReactNode, etc. */
+      stockCode: product.stockCode,
+      name: product.name || '',
+      size: product.size || '',
+      measurement: product.measurement || '',
+      subCategoryName: subCatName,
+
+      /** A React element for the price */
+      priceFormatted: (
+        <ProductPrice
+          retailPrice={product.price}
+          promotedPrice={product.promotedPrice}
+        />
+      ),
+
+      /** A React element for the Active icon */
+      isActiveFormatted: product.isActive ? <CheckIcon /> : <CloseIcon />,
+
+      /** The checkbox for toggling active/inactive */
+      productIsActiveCheckbox: (
+        <ProductIsActiveCheckbox product={product} disabled={!canWrite} />
+      ),
+
+      /** If you need a hidden or boolean for searching/filtering by isPromoted: */
+      isPromoted: Boolean(product.promotedPrice),
+
+      /** The promotion action buttons */
+      promotionActions: (
+        <PromotionActions
+          isPromoted={!!product.promotedPrice}
+          onPromote={() => onPromote(product)}
+          onCancel={() => onCancelPromotion(product)}
+        />
+      ),
+
+      /** The row's "actions" cell with edit/copy icons */
+      actions: (
+        <ProductRowIcons onEdit={() => onEdit(product)} onCopy={() => onCopy(product)} />
+      ),
+
+      /**
+       * If you want searching/filtering by isInAllProducts or any other hidden fields,
+       * define them as strings/booleans, or skip them if not needed in the row object.
+       */
+      isInAllProducts: true,
+    };
+  });
+};
+
+/** A small React element for displaying price + discount badge */
+function ProductPrice(props: { retailPrice: number; promotedPrice?: number }) {
   const discount = !props.promotedPrice
     ? 0
     : props.retailPrice - props.promotedPrice;
   const discountPercentage =
-    (-(discount / props.retailPrice) * 100).toFixed(0) + '%';
+    discount === 0
+      ? ''
+      : (-(discount / props.retailPrice) * 100).toFixed(0) + '%';
+
   return (
     <div>
       <Badge
-        className={'discount-badge'}
+        className="discount-badge"
         invisible={!discount}
         badgeContent={discountPercentage}
       >
@@ -167,7 +207,7 @@ function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
   );
 }
 
-function ProductRowIcons(props: {onEdit: () => any; onCopy: () => any}) {
+function ProductRowIcons(props: { onEdit: () => void; onCopy: () => void }) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
@@ -179,12 +219,13 @@ function ProductRowIcons(props: {onEdit: () => any; onCopy: () => any}) {
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>
+
       <Tooltip title="Copy product" aria-label="copy product">
         <IconButton
           aria-label="copy product"
           size="small"
           onClick={props.onCopy}
-          style={{marginLeft: 8}}
+          style={{ marginLeft: 8 }}
         >
           <FilterNoneIcon fontSize="inherit" />
         </IconButton>
@@ -202,21 +243,22 @@ function PromotionActions(props: {
     <Box display="flex" flexDirection="row" justifyContent="center">
       {!props.isPromoted && (
         <Button
-          className={'promote-button'}
+          className="promote-button"
           size="small"
           onClick={props.onPromote}
-          variant={'contained'}
+          variant="contained"
           disableElevation
         >
           Promote
         </Button>
       )}
+
       {props.isPromoted && (
         <Button
-          className={'cancel-button'}
+          className="cancel-button"
           size="small"
           onClick={props.onCancel}
-          variant={'contained'}
+          variant="contained"
           disableElevation
         >
           Cancel
@@ -226,6 +268,44 @@ function PromotionActions(props: {
   );
 }
 
+/** Active/inactive checkbox that updates the product's isActive. */
+const ProductIsActiveCheckbox = (props: {
+  product: IFarmInputProduct;
+  disabled: boolean;
+}) => {
+  const [isActive, setIsActive] = useState(props.product.isActive);
+
+  const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const updatedIsActive = event.target.checked;
+    setIsActive(updatedIsActive);
+
+    const update: Partial<IFarmInputProductInput> = {
+      id: props.product.id,
+      isActive: updatedIsActive,
+    };
+
+    apiUpdateInputProduct(update)
+      .then((productUpdate) => {
+        reduxUpdateProduct(productUpdate);
+      })
+      .catch((err) => {
+        console.error('Failed to update product isActive', err);
+        alert('Failed to update product. Please try again later');
+        setIsActive(!updatedIsActive);
+      });
+  };
+
+  return (
+    <Checkbox
+      checked={isActive}
+      onChange={handleIsActiveChange}
+      color="primary"
+      disabled={props.disabled}
+    />
+  );
+};
+
+/** Filter groups for "Active" and "Promoted" */
 const activeFilterGroup: FilterGroup = {
   name: 'Status',
   filters: [
@@ -257,37 +337,3 @@ export const productTableFilters: FilterGroup[] = [
   promotedFilterGroup,
   activeFilterGroup,
 ];
-
-const ProductIsActiveCheckbox = (props: {
-  product: IFarmInputProduct;
-  disabled: boolean;
-}) => {
-  const [isActive, setIsActive] = useState(props.product.isActive);
-
-  const handleIsActiveChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const updatedIsActive = event.target.checked;
-    setIsActive(updatedIsActive);
-    const update: Partial<IFarmInputProductInput> = {
-      id: props.product.id,
-      isActive: updatedIsActive,
-    };
-    apiUpdateInputProduct(update)
-      .then((productUpdate) => {
-        reduxUpdateProduct(productUpdate);
-      })
-      .catch((err) => {
-        console.error('Failed to update product isActive', err);
-        alert('Failed to update product. Please try again later');
-        setIsActive(!updatedIsActive);
-      });
-  };
-
-  return (
-    <Checkbox
-      checked={isActive}
-      onChange={handleIsActiveChange}
-      color={'primary'}
-      disabled={props.disabled}
-    />
-  );
-};

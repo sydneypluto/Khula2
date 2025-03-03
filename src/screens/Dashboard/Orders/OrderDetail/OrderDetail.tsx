@@ -1,3 +1,4 @@
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   IFarmInputInvoice,
   IFarmInputOrder,
@@ -19,15 +20,29 @@ import {
   DialogContent,
   DialogTitle,
   Grid,
-  Hidden,
   Paper,
   Tab,
   Tabs,
   Tooltip,
   Typography,
 } from '@material-ui/core';
-import React, {useCallback, useEffect, useState} from 'react';
-import {OrderChat} from 'screens/Dashboard/Orders/OrderChat/OrderChat';
+import Hidden, { HiddenProps } from '@material-ui/core/Hidden'; // MUI v4 import
+import { Route } from 'react-router-dom';
+import moment, { Moment } from 'moment';
+import GetAppIcon from '@material-ui/icons/GetApp';
+import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
+import NoteAddIcon from '@material-ui/icons/NoteAdd';
+import AssignmentIcon from '@material-ui/icons/Assignment';
+import { Breakpoint } from '@material-ui/core/styles/createBreakpoints';
+import {
+  KeyboardDatePicker,
+  MuiPickersUtilsProvider,
+} from '@material-ui/pickers';
+import MomentUtils from '@date-io/moment';
+
+import { NavigationService } from 'services/index';
+import { PermissionsService } from 'services/PermissionsService';
+import { ESupplierUserPermissions } from 'constants/index';
 import {
   apiSavePurchaseOrder,
   apiDeleteInvoiceSupportingDocument,
@@ -40,37 +55,34 @@ import {
   apiSENDREPLACEMENTORDERMESSAGE,
   apiSENDTEXTORDERMESSAGE,
 } from 'constants/Api';
-import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
-import {OrderProducts} from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
-import {Route} from 'react-router-dom';
-import {OrderDetailCard} from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
-import GetAppIcon from '@material-ui/icons/GetApp';
-import LibraryAddIcon from '@material-ui/icons/LibraryAdd';
-import {NavigationService} from 'services/index';
-import moment, {Moment} from 'moment';
-import {reduxAddPurchaseOrder, reduxSetProducts} from 'appredux/actions';
-import {ProductState} from 'appredux/reducers/reducer-products';
-import {useSocketEvents} from 'appsockets/SocketEventProvider';
-import {PermissionsService} from 'services/PermissionsService';
-import {ESupplierUserPermissions} from 'constants/index';
-import {OrderLogisticsCard} from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
-import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
-import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
-import NoteAddIcon from '@material-ui/icons/NoteAdd';
-import AssignmentIcon from '@material-ui/icons/Assignment';
-import {
-  KeyboardDatePicker,
-  MuiPickersUtilsProvider,
-} from '@material-ui/pickers';
-import MomentUtils from '@date-io/moment';
-import {CreditNoteCard} from 'screens/Dashboard/Orders/CreditNote/CreditNoteCard';
-export const OrderDetail=(props: {
+import { reduxAddPurchaseOrder, reduxSetProducts } from 'appredux/actions';
+import { ProductState } from 'appredux/reducers/reducer-products';
+import { useSocketEvents } from 'appsockets/SocketEventProvider';
+
+import { FarmDetailCard } from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
+import { OrderProducts } from 'screens/Dashboard/Orders/OrderProducts/OrderProducts';
+import { OrderDetailCard } from 'screens/Dashboard/Orders/OrderDetailCard/OrderDetailCard';
+import { OrderLogisticsCard } from 'screens/Dashboard/Orders/OrderLogisticsCard/OrderLogisticsCard';
+import { OrderChat } from 'screens/Dashboard/Orders/OrderChat/OrderChat';
+import { SupportingDocuments } from 'components/SupportingDocuments/SupportingDocuments';
+import { CreditNoteCard } from 'screens/Dashboard/Orders/CreditNote/CreditNoteCard';
+
+/**
+ * A small wrapper around MUI v4 <Hidden> that properly types the `children`.
+ * This helps avoid the "Property 'children' does not exist on type 'HiddenProps'" error.
+ */
+type MyHiddenProps = HiddenProps & { children?: React.ReactNode };
+const MyHidden: React.FC<MyHiddenProps> = ({ children, ...rest }) => {
+  return <Hidden {...rest}>{children}</Hidden>;
+};
+
+export const OrderDetail = (props: {
   user: ISupplierUserProfile;
   invoiceId: number;
   productState: ProductState;
   width: Breakpoint;
-})=> {
-  const {user, invoiceId} = props;
+}) => {
+  const { user, invoiceId } = props;
 
   const [tabIndex, setTabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
@@ -78,7 +90,6 @@ export const OrderDetail=(props: {
   const [isLoadingInvoice, setIsLoadingInvoice] = useState(false);
   const [invoice, setInvoice] = useState<IFarmInputInvoice>();
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  // eslint-disable-next-line no-unused-vars
   const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IInputMessage[]>([]);
 
@@ -90,11 +101,14 @@ export const OrderDetail=(props: {
     setShowCreatePurchaseOrderConfirmation,
   ] = useState<boolean>(false);
 
-  const {newInvoiceMessage} = useSocketEvents();
+  const { newInvoiceMessage } = useSocketEvents();
 
-  const loadInvoice = useCallback((invoiceId: number) => {
+  /**
+   * Loads the invoice details
+   */
+  const loadInvoice = useCallback((invId: number) => {
     setIsLoadingInvoice(true);
-    apiGetDepotOrder(invoiceId)
+    apiGetDepotOrder(invId)
       .then(setInvoice)
       .catch((error) => {
         alert('Error loading invoice. Please try again later');
@@ -107,9 +121,12 @@ export const OrderDetail=(props: {
     loadInvoice(invoiceId);
   }, [invoiceId, loadInvoice]);
 
-  const loadMessages = useCallback((invoiceId: number) => {
+  /**
+   * Loads the chat messages
+   */
+  const loadMessages = useCallback((invId: number) => {
     setIsLoadingMessages(true);
-    apiGETORDERMESSAGES(invoiceId)
+    apiGETORDERMESSAGES(invId)
       .then(setMessages)
       .catch((error) => {
         alert('Error loading messages. Please try again later');
@@ -118,9 +135,23 @@ export const OrderDetail=(props: {
       .finally(() => setIsLoadingMessages(false));
   }, []);
 
-  const loadPurchaseOrder = useCallback((invoiceId: number) => {
+  const refreshMessages = useCallback((invId: number) => {
+    setIsRefreshingMessages(true);
+    apiGETORDERMESSAGES(invId)
+      .then(setMessages)
+      .catch((error) => {
+        alert('Error loading messages. Please try again later');
+        console.error(error);
+      })
+      .finally(() => setIsRefreshingMessages(false));
+  }, []);
+
+  /**
+   * Loads the purchase order if one exists
+   */
+  const loadPurchaseOrder = useCallback((invId: number) => {
     setIsLoadingPurchaseOrder(true);
-    apiGetPurchaseOrder({invoiceId})
+    apiGetPurchaseOrder({ invoiceId: invId })
       .then(setPurchaseOrder)
       .catch((error) => {
         alert('Error loading purchase order. Please try again later');
@@ -133,22 +164,14 @@ export const OrderDetail=(props: {
     loadPurchaseOrder(invoiceId);
   }, [invoiceId, loadPurchaseOrder]);
 
-  const refreshMessages = useCallback((invoiceId: number) => {
-    setIsRefreshingMessages(true);
-    apiGETORDERMESSAGES(invoiceId)
-      .then(setMessages)
-      .catch((error) => {
-        alert('Error loading messages. Please try again later');
-        console.error(error);
-      })
-      .then(() => setIsRefreshingMessages(false));
-  }, []);
-
+  /**
+   * Sends a text message in the chat
+   */
   const handleTextMessageSend = useCallback(
-    (invoiceId: number, text: string) => {
-      apiSENDTEXTORDERMESSAGE(invoiceId, text)
+    (invId: number, text: string) => {
+      apiSENDTEXTORDERMESSAGE(invId, text)
         .then((response) => {
-          if (response.success) refreshMessages(invoiceId);
+          if (response.success) refreshMessages(invId);
           else throw new Error(response.message);
         })
         .catch((error) => {
@@ -159,20 +182,24 @@ export const OrderDetail=(props: {
     [refreshMessages],
   );
 
-  // load on mount
+  // Load messages on mount
   useEffect(() => {
     loadMessages(invoiceId);
   }, [invoiceId, loadMessages]);
 
+  // Refresh messages if a new socket event arrives
   useEffect(() => {
-    if (newInvoiceMessage?.invoice.id == invoiceId) {
+    if (newInvoiceMessage?.invoice.id === invoiceId) {
       refreshMessages(invoiceId);
     }
-  }, [newInvoiceMessage]);
+  }, [newInvoiceMessage, invoiceId, refreshMessages]);
 
+  /**
+   * Loads all products if needed (stale or empty)
+   */
   const loadAllProducts = useCallback(() => {
-    const {user, productState} = props;
-    const {lastUpdate, products} = productState;
+    const { user, productState } = props;
+    const { lastUpdate, products } = productState;
 
     const productsAreExpired = moment(lastUpdate).isBefore(
       moment().subtract(8, 'hours'),
@@ -182,31 +209,32 @@ export const OrderDetail=(props: {
     if (productsAreExpired || noProducts) {
       setIsLoadingAllProducts(true);
       apiGetInputProducts(user)
-        .then((products) => reduxSetProducts(products))
+        .then((fetchedProducts) => reduxSetProducts(fetchedProducts))
         .catch((error) => {
           alert('Error loading products. Please try again later');
           console.error(error);
         })
         .finally(() => setIsLoadingAllProducts(false));
     }
-  }, []);
+  }, [props]);
 
   useEffect(loadAllProducts, [loadAllProducts]);
 
+  /**
+   * When line items are updated, we send replacements via messages
+   */
   const handleOrderUpdates = (updatedOrders: IFarmInputOrder[]) => {
-    const promises = updatedOrders
-      .map((order) => ({
-        invoiceId: invoiceId,
+    const requests = updatedOrders.map((order) => {
+      return apiSENDREPLACEMENTORDERMESSAGE({
+        invoiceId,
         orderId: order.id,
         quantity: order.quantity,
         price: order.price,
         replacementProductStockCode: order.product.stockCode,
-      }))
-      .map((orderReplacement) =>
-        apiSENDREPLACEMENTORDERMESSAGE(orderReplacement),
-      );
+      });
+    });
 
-    Promise.all(promises)
+    Promise.all(requests)
       .then(() => refreshMessages(invoiceId))
       .catch((error) => {
         alert('Error updating order');
@@ -214,51 +242,63 @@ export const OrderDetail=(props: {
       });
   };
 
+  /**
+   * Downloads the invoice PDF, with a time-based cache buster
+   */
   const handleDownload = () => {
-    const url = createCacheAvoidingUrl(invoice!.documentUrl || ''); // todo pdf cache should be fixed on BE for all apps
+    if (!invoice) return;
+    const url = createCacheAvoidingUrl(invoice.documentUrl || '');
     const newWindow = window.open(url, '_blank');
     if (newWindow) newWindow.opener = null;
   };
 
-  const createCacheAvoidingUrl=(url: string)=> {
+  const createCacheAvoidingUrl = (fileUrl: string) => {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
-    const appendChar = url.includes('?') ? '&' : '?';
-    return `${url}${appendChar}${searchParamToAvoidCache}`;
-  }
+    const appendChar = fileUrl.includes('?') ? '&' : '?';
+    return `${fileUrl}${appendChar}${searchParamToAvoidCache}`;
+  };
 
+  /**
+   * Copies invoice to a new quote
+   */
   const handleCopyQuote = () => {
     NavigationService.navigate('/create-quote?invoice=' + invoiceId);
   };
 
+  /**
+   * Access only active products
+   */
   const activeProducts = props.productState.products.filter(
     (product) => product.isActive,
   );
 
+  /**
+   * Supporting documents CRUD
+   */
   const loadSupportingDocuments = useCallback(() => {
     return apiGetInvoiceSupportingDocuments(invoiceId);
   }, [invoiceId]);
+
   const updateSupportingDocument = useCallback(
     (document: ISupportingDocumentInput) => {
-      return apiSaveInvoiceSupportingDocument({invoiceId, ...document}).then(
+      return apiSaveInvoiceSupportingDocument({ invoiceId, ...document }).then(
         () => undefined,
       );
     },
     [invoiceId],
   );
+
   const removeSupportingDocument = useCallback(
     (documentId: string | number) => {
-      return apiDeleteInvoiceSupportingDocument(documentId).then(
-        () => undefined,
-      );
+      return apiDeleteInvoiceSupportingDocument(documentId).then(() => undefined);
     },
     [],
   );
 
-  const handleViewPurchaseOrder = () => {
-    NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id);
-  };
-
-  const permissions = new PermissionsService(props.user);
+  /**
+   * Permissions
+   */
+  const [permissions] = useState(() => new PermissionsService(user));
   const canWriteOrder = permissions.hasPermission(
     ESupplierUserPermissions.ORDER_WRITE,
   );
@@ -274,20 +314,22 @@ export const OrderDetail=(props: {
   const canWriteDocs = permissions.hasPermission(
     ESupplierUserPermissions.ORDER_MANAGE_DOCUMENTS,
   );
-  const canReadAndWritePurchaseOrders = props.user.isAECI;
+  const canReadAndWritePurchaseOrders = user.isAECI;
+
+  /**
+   * Views an existing purchase order
+   */
+  const handleViewPurchaseOrder = () => {
+    if (!purchaseOrder) return;
+    NavigationService.navigate('/purchase-orders/' + purchaseOrder.id);
+  };
 
   return (
-    <div
-      // fullScreen
-      // open={isOpen}
-      // onClose={onClose}
-      // TransitionComponent={Transition}
-      className="order-detail"
-    >
+    <div className="order-detail">
       <AppBar className="app-bar" elevation={0}>
         <Toolbar>
           <Route
-            render={({history}) => (
+            render={({ history }) => (
               <IconButton
                 edge="start"
                 color="inherit"
@@ -305,6 +347,7 @@ export const OrderDetail=(props: {
           <Typography variant="h6" className="title">
             Invoice {invoice?.invoiceNumber}
           </Typography>
+
           {invoice?.documentUrl && (
             <Tooltip title="Download" aria-label="download">
               <IconButton
@@ -317,71 +360,73 @@ export const OrderDetail=(props: {
               </IconButton>
             </Tooltip>
           )}
-          <Hidden xsDown>
-            {canWriteQuote && (
-              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
+
+          {/*
+            Use MyHidden to avoid the TS error in MUI v4.
+            Return null if canWriteQuote is false, to ensure we
+            pass only valid React nodes (not 'false') as children.
+          */}
+          <MyHidden xsDown>
+            {canWriteQuote ? (
+              <Tooltip
+                title="Copy To New Quote"
+                aria-label="copy to new quote"
+              >
                 <IconButton
                   edge="start"
                   color="inherit"
                   onClick={handleCopyQuote}
                   aria-label="copy to new quote"
-                  style={{marginLeft: 4}}
+                  style={{ marginLeft: 4 }}
                 >
                   <LibraryAddIcon />
                 </IconButton>
               </Tooltip>
-            )}
-          </Hidden>
-          {canReadAndWritePurchaseOrders &&
-            !isLoadingPurchaseOrder &&
-            !purchaseOrder && (
-              <Tooltip
-                title="Create Purchase Order"
+            ) : null}
+          </MyHidden>
+
+          {canReadAndWritePurchaseOrders && !isLoadingPurchaseOrder && !purchaseOrder && (
+            <Tooltip title="Create Purchase Order" aria-label="create purchase order">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={() => setShowCreatePurchaseOrderConfirmation(true)}
                 aria-label="create purchase order"
+                style={{ marginLeft: 4 }}
               >
-                <IconButton
-                  edge="start"
-                  color="inherit"
-                  onClick={() => setShowCreatePurchaseOrderConfirmation(true)}
-                  aria-label="create purchase order"
-                  style={{marginLeft: 4}}
-                >
-                  <NoteAddIcon />
-                </IconButton>
-              </Tooltip>
-            )}
-          {canReadAndWritePurchaseOrders &&
-            !isLoadingPurchaseOrder &&
-            purchaseOrder && (
-              <Tooltip
-                title="View Purchase Order"
+                <NoteAddIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+          {canReadAndWritePurchaseOrders && !isLoadingPurchaseOrder && purchaseOrder && (
+            <Tooltip title="View Purchase Order" aria-label="view purchase order">
+              <IconButton
+                edge="start"
+                color="inherit"
+                onClick={handleViewPurchaseOrder}
                 aria-label="view purchase order"
+                style={{ marginLeft: 4 }}
               >
-                <IconButton
-                  edge="start"
-                  color="inherit"
-                  onClick={handleViewPurchaseOrder}
-                  aria-label="view purchase order"
-                  style={{marginLeft: 4}}
-                >
-                  <AssignmentIcon />
-                </IconButton>
-              </Tooltip>
-            )}
+                <AssignmentIcon />
+              </IconButton>
+            </Tooltip>
+          )}
         </Toolbar>
       </AppBar>
+
       <AppBar
         position="relative"
         elevation={0}
         variant="outlined"
         className="tabs-container"
-        style={{display: showTabs ? '' : 'none'}}
+        style={{ display: showTabs ? '' : 'none' }}
       >
         <Tabs
           value={tabIndex}
-          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
-            setTabIndex(tabIndex)
-          }
+          onChange={(
+            event: React.ChangeEvent<{}>,
+            newIndex: number,
+          ) => setTabIndex(newIndex)}
           indicatorColor="primary"
           textColor="primary"
         >
@@ -389,15 +434,15 @@ export const OrderDetail=(props: {
           <Tab value={1} label="Chat" />
         </Tabs>
       </AppBar>
+
       <Grid container className="container">
         <Grid
           item
           xs={12}
           md={5}
           className="grid-column"
-          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
+          style={{ display: showTabs && tabIndex === 1 ? 'none' : '' }}
         >
-          {' '}
           <Paper className="order-info-container" variant="outlined">
             <Box className="farm-details-container">
               <Box className="header-container">
@@ -409,6 +454,7 @@ export const OrderDetail=(props: {
                 user={user}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
                 <Typography variant="subtitle1">Farm Details</Typography>
@@ -418,6 +464,7 @@ export const OrderDetail=(props: {
                 farmer={invoice?.farmer}
               />
             </Box>
+
             <Box className="order-products-container-2">
               <Box className="header-container">
                 <Typography variant="subtitle1">Line Items</Typography>
@@ -430,6 +477,7 @@ export const OrderDetail=(props: {
                 readonly={!canWriteOrder}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
                 <Typography variant="subtitle1">Logistics</Typography>
@@ -439,11 +487,10 @@ export const OrderDetail=(props: {
                 invoice={invoice}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
-                <Typography variant="subtitle1">
-                  Supporting Documents
-                </Typography>
+                <Typography variant="subtitle1">Supporting Documents</Typography>
               </Box>
               <SupportingDocuments
                 readonly={!canWriteDocs}
@@ -452,6 +499,7 @@ export const OrderDetail=(props: {
                 removeSupportingDocument={removeSupportingDocument}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
                 <Typography variant="subtitle1">Credit Note</Typography>
@@ -460,12 +508,13 @@ export const OrderDetail=(props: {
             </Box>
           </Paper>
         </Grid>
+
         <Grid
           item
           xs={12}
           md={7}
           className="grid-column"
-          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
+          style={{ display: showTabs && tabIndex === 0 ? 'none' : '' }}
         >
           {canReadChat && (
             <OrderChat
@@ -480,6 +529,7 @@ export const OrderDetail=(props: {
           )}
         </Grid>
       </Grid>
+
       <CreatePurchaseOrderFromOrderDialog
         invoiceId={invoiceId}
         isOpen={showCreatePurchaseOrderConfirmation}
@@ -487,14 +537,16 @@ export const OrderDetail=(props: {
       />
     </div>
   );
-}
+};
 
-const CreatePurchaseOrderFromOrderDialog=(props: {
+/**
+ * Dialog component for creating a purchase order
+ */
+const CreatePurchaseOrderFromOrderDialog = (props: {
   invoiceId: number;
   isOpen: boolean;
   onClose: VoidFunction;
-  // onConfirm: () => any;
-})=> {
+}) => {
   const [isCreating, setIsCreating] = useState(false);
   const [expectedPaymentDate, setExpectedPaymentDate] = useState<Moment | null>(
     null,
@@ -510,18 +562,14 @@ const CreatePurchaseOrderFromOrderDialog=(props: {
         reduxAddPurchaseOrder(purchaseOrder);
         return purchaseOrder;
       })
-      .then(async (purchaseOrder) => {
-        // transfer GPAY money on PO create
-        // await new Promise((resolve) => setTimeout(resolve, 1000));
-        // await apiGpayWalletTransfer(purchaseOrder.id);
+      .then((purchaseOrder) => {
+        // Example: any additional logic here
         return purchaseOrder;
       })
       .then((purchaseOrder) => {
-        setTimeout(
-          () =>
-            NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id),
-          500,
-        );
+        setTimeout(() => {
+          NavigationService.navigate('/purchase-orders/' + purchaseOrder?.id);
+        }, 500);
       })
       .catch((error) => {
         alert('Error creating purchase order. Please try again later');
@@ -565,7 +613,7 @@ const CreatePurchaseOrderFromOrderDialog=(props: {
           disabled={isCreating}
         >
           {isCreating ? (
-            <CircularProgress color={'primary'} size={24} thickness={6} />
+            <CircularProgress color="primary" size={24} thickness={6} />
           ) : (
             'Create'
           )}
@@ -573,4 +621,4 @@ const CreatePurchaseOrderFromOrderDialog=(props: {
       </DialogActions>
     </Dialog>
   );
-}
+};

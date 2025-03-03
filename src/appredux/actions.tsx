@@ -36,6 +36,11 @@ import {
   ADD_PROGRAM,
   UPDATE_PROGRAM,
   REMOVE_PROGRAM,
+  // New action types for applications:
+  SET_APPLICATIONS_LIST,
+  ADD_APPLICATION,
+  UPDATE_APPLICATION,
+  SET_CURRENT_APPLICATION,
 } from './actionTypes';
 
 import { STORE } from 'appredux';
@@ -357,5 +362,34 @@ export function reduxRemoveProgram(programId: string | number) {
   return STORE.dispatch({
     type: REMOVE_PROGRAM,
     payload: programId,
+  });
+}
+
+/** Applications actions */
+export function reduxSetApplicationsList(applications: any[]) {
+  return STORE.dispatch({
+    type: SET_APPLICATIONS_LIST,
+    payload: applications,
+  });
+}
+
+export function reduxAddApplication(application: any) {
+  return STORE.dispatch({
+    type: ADD_APPLICATION,
+    payload: application,
+  });
+}
+
+export function reduxUpdateApplication(application: any) {
+  return STORE.dispatch({
+    type: UPDATE_APPLICATION,
+    payload: application,
+  });
+}
+
+export function reduxSetCurrentApplication(applicationId: string) {
+  return STORE.dispatch({
+    type: SET_CURRENT_APPLICATION,
+    payload: applicationId,
   });
 }

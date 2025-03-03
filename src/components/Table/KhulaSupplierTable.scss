@@ -1,35 +1,32 @@
 // Example variables you can keep or adjust:
 $table-font-weight: 400;
-$table-font-colour: #57534e;     // Updated to #57534E
-$table-head-colour: #267373;     // For the header
+$table-font-colour: #57534E; // Updated to #57534E
+$table-head-colour: #267373; // For the header
 $table-head-font-size: 12px;
 $table-body-font-size: 14px;
 
-@import "../../assets/styles/colors.scss";
+// Use the new Sass module system with an alias for clarity:
+@use "../../assets/styles/colors" as colors;
 
 // The main container for the supplier table
 .khula-supplier-table-container {
-
   border-radius: 15px;
   border: 1px solid #e7e5e4;
 
-
   .khula-supplier-table-header-container {
-
     padding: 20px;
-
 
     .MuiButton-root {
       border-color: rgba(0, 0, 0, 0.12);
     }
 
     .refresh-button {
-      background-color: $white;
+      background-color: #FFFFFF;
     }
 
     .select-filter {
       width: 15rem;
-      background-color: white;
+      background-color: #FFFFFF;
       margin-right: -2px;
 
       .MuiOutlinedInput-notchedOutline {
@@ -48,7 +45,7 @@ $table-body-font-size: 14px;
       margin-right: 0.5rem;
 
       .khula-supplier-table-search-input {
-        color: $charcoal;
+        color: #3e3e3e;
         font-weight: 400;
         font-size: 0.875rem;
         flex: 1;
@@ -62,9 +59,6 @@ $table-body-font-size: 14px;
   }
 
   .khula-supplier-table {
-
-
-
     .khula-supplier-table-col-heading {
       width: 100%;
       justify-content: flex-start;
@@ -72,8 +66,6 @@ $table-body-font-size: 14px;
       margin-left: -4px;
       white-space: nowrap;
       padding: 1rem;
-
-
     }
 
     .MuiButton-textSizeSmall {
@@ -94,7 +86,7 @@ $table-body-font-size: 14px;
 
     /* (3) Row text */
     .MuiTableCell-body {
-      color: $table-font-colour;         // #57534e
+      color: $table-font-colour;         // #57534E
       font-size: $table-body-font-size;  // 14px
       font-weight: $table-font-weight;   // 400
     }
@@ -116,7 +108,7 @@ $table-body-font-size: 14px;
 
     // Hover effect on rows
     .khula-supplier-table-row:hover {
-      background-color: $hover-background;
+      background-color: #FFFFFF;
       cursor: pointer;
     }
   }

@@ -19,15 +19,15 @@ import {Link, useLocation} from 'react-router-dom';
 import './Applications.scss';
 
 // 1) Define an interface for the location's state
-interface CustomLocationState {
+interface ICustomLocationState {
   origin?: string;
 }
 
 const Applications = () => {
   const [search, setSearch] = useState('');
 
-  // 2) Tell useLocation to expect a location with type CustomLocationState
-  const location = useLocation<CustomLocationState>();
+  // 2) Tell useLocation to expect a location with type ICustomLocationState
+  const location = useLocation<ICustomLocationState>();
 
   // 3) Safely read origin (fallback to 'applications' if it doesn't exist)
   const origin = location.state?.origin || 'applications';

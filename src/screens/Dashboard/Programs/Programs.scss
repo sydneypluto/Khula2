@@ -1,6 +1,6 @@
-@import "ProgramCreate/ProgramCreate";
-@import "ProgramCreate/ProgramLineTable";
-@import "../../../assets/styles/colors.scss";
+@use "ProgramCreate/ProgramCreate";
+@use "ProgramCreate/ProgramLineTable";
+@use "../../../assets/styles/colors.scss";
 
 .programs-container {
   padding: 16px;

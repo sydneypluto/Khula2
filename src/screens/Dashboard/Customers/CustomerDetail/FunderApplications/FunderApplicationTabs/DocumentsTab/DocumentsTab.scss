@@ -1,3 +1,222 @@
 .documents-tab {
+  display: flex;
+  gap: 16px;
   padding: 16px;
+
+  /* LEFT COLUMN: ~25% for Signatures Required */
+  .signatures-card {
+    width: 25%;
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 16px;
+    background-color: #fff;
+    box-sizing: border-box;
+
+    .signatures-heading {
+      color: #79716b;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .signature-item {
+      background: #fafaf9;
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      padding: 8px;
+
+      .doc-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .doc-file-icon {
+          color: #267373;
+          margin-right: 8px;
+          font-size: 16px;
+          flex-shrink: 0;
+        }
+
+        .doc-name {
+          color: #267373;
+          font-weight: 500;
+          flex: 1;
+          margin-right: 8px;
+        }
+
+        .doc-status-badge {
+          padding: 4px 8px;
+          border-radius: 50px;
+          font-size: 0.875rem;
+          font-weight: 500;
+          text-transform: capitalize;
+        }
+      }
+    }
+
+    /* The orange alert card */
+    .signature-alert-card {
+      background-color: #ffd9ad;
+      color: #cc3600;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 16px;
+
+      .alert-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+
+        .alert-icon {
+          color: #cc3600;
+          font-size: 16px;
+          margin-right: 8px;
+        }
+
+        .alert-title {
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+
+      .alert-text {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.4;
+      }
+    }
+  }
+
+  /* RIGHT COLUMN: ~75% for Supporting Docs */
+  .right-section {
+    width: 75%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    /* Heading style, matching left column heading */
+    .supporting-heading {
+      color: #79716b;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    /* "Download all" button style */
+    .download-all-btn {
+      background-color: #f5f5f4;
+      border: 1px solid #e7e5e4;
+      color: #013333;
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: none;
+      margin-bottom: 8px;
+
+      .download-icon {
+        margin-right: 8px;
+      }
+    }
+
+    .supporting-card {
+      border: 1px solid #e7e5e4;
+      border-radius: 8px;
+      padding: 16px;
+      background-color: #fff;
+      box-sizing: border-box;
+
+      /* Top row with icon, title, status badge */
+      .supporting-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+
+        .header-left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .icon-wrapper {
+            background-color: #d4f5e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+
+            .section-icon {
+              color: #259d64;
+              font-size: 20px;
+            }
+          }
+
+          .section-title {
+            color: #267373;
+            font-size: 16px;
+            font-weight: 700;
+          }
+        }
+
+        .section-status-badge {
+          font-size: 14px;
+          font-weight: 500;
+          padding: 4px 8px;
+          border-radius: 4px;
+          text-transform: capitalize;
+        }
+      }
+
+      .docs-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .doc-row {
+          display: table;
+          width: 100%;
+          background-color: #f9f9f8;
+          border-radius: 6px;
+          padding: 8px; /* or remove if you want no interior spacing */
+
+          .doc-row-name,
+          .doc-row-status,
+          .row-actions {
+            display: table-cell;
+            vertical-align: middle;   /* center vertically */
+            padding: 0 8px;          /* if you want some horizontal spacing */
+          }
+
+          .doc-row-name {
+            width: 100%; /* expands like a <td width="*"> */
+            color: #013333;
+            font-size: 14px;
+            font-weight: 500;
+          }
+
+          .doc-row-status {
+            width: 80px;             /* fixed column width */
+            text-align: center;      /* horizontal centering */
+            font-size: 12px;
+            font-weight: 500;
+            color: #a8a29d;
+          }
+
+          .row-actions {
+            width: 60px; /* or auto */
+            text-align: right;
+            .action-icon {
+              font-size: 16px;
+              cursor: pointer;
+              margin-left: 12px; /* spacing between icons */
+            }
+          }
+        }
+
+      }
+    }
+  }
 }
+

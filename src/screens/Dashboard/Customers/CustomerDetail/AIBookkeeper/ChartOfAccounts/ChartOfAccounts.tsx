@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
@@ -20,20 +20,13 @@ import { ISupplierUserProfile, IUser, ICOA, IcoaTransactions } from 'constants/i
 import { formatDate } from 'constants/index';
 import { PermissionsService } from 'services/PermissionsService';
 import { apiUploadFile } from 'constants/Api';
-import { faUpload, faChevronDown } from '@fortawesome/pro-regular-svg-icons';
+import { faUpload } from '@fortawesome/pro-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-
 import SearchIcon from '@material-ui/icons/Search';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
+
+// Lottie imports
+import Lottie from 'react-lottie';
+import intelligenceLoaderData from '../../../../../../assets/images/IntelligenceLoader.json';
 
 import './ChartOfAccounts.scss';
 
@@ -66,6 +59,45 @@ function ChartOfAccounts({
 
   const permissions = new PermissionsService(user);
 
+  // Lottie loader options
+  const defaultOptions = {
+    loop: true,
+    autoplay: true,
+    animationData: intelligenceLoaderData,
+    rendererSettings: {
+      preserveAspectRatio: 'xMidYMid slice',
+    },
+  };
+
+  // Array of messages to cycle through when analyzing
+  const messages = [
+    "Analysing your transactions",
+    "Verifying chart of accounts",
+    "Verifying the Approach",
+    "Reading through transactions",
+    "Mapping account data",
+    "Matching transactions to accounts",
+    "Optimizing data accuracy",
+    "Cross-referencing entries",
+    "Finalizing account insights"
+  ];
+
+  const [messageIndex, setMessageIndex] = useState<number>(0);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (docState === DocStates.ANALYSING) {
+      interval = setInterval(() => {
+        setMessageIndex(prev => (prev + 1) % messages.length);
+      }, 6000);
+    } else {
+      setMessageIndex(0);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [docState, messages.length]);
+
   // Handle PDF upload
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files || event.target.files.length === 0) return;
@@ -78,10 +110,15 @@ function ChartOfAccounts({
       const fileUrl = await apiUploadFile(file, fileKey);
       const fileUrlEncoded = encodeURIComponent(fileUrl);
 
+      // Switch to analyzing
       setDocState(DocStates.ANALYSING);
+
+      // Call the AI endpoint
       await axios.get(
         `http://khuladev.co.za:4010/transactions/openai?customerId=${customerData?.id}&file=${fileUrlEncoded}`
       );
+
+      // Done analyzing
       setDocState(DocStates.DONE);
       setUploadDoc(false);
     } catch (error) {
@@ -116,31 +153,19 @@ function ChartOfAccounts({
     ? allTransactions.filter((tx) => tx.account_id === selectedAccount._id)
     : [];
 
-  // Handle filter change for the plain HTML <select>
+  // Filter dropdown change
   const handleFilterChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setAccountFilter(event.target.value);
   };
 
   return (
     <Box className="chart-of-accounts-container">
-      {/* Upload status panel */}
-      {uploadDoc && (
-        <Paper className="upload-container" variant="outlined">
-          {docState === DocStates.UPLOADING && <Typography>Uploading statement...</Typography>}
-          {docState === DocStates.ANALYSING && <Typography>Analyzing transactions...</Typography>}
-          {docState === DocStates.DONE && <Typography>Statement uploaded successfully!</Typography>}
-          {docState === DocStates.ERROR && (
-            <Typography color="error">Error uploading or processing statement</Typography>
-          )}
-        </Paper>
-      )}
-
-      {/* Main header (title + spacing) */}
+      {/* Main header (title) */}
       <Box className="coa-header" display="flex" alignItems="center" justifyContent="space-between" mb={2}>
         <Typography variant="subtitle1">Chart of Accounts</Typography>
       </Box>
 
-      {/* Subheader row: Search bar (left), Filter (to the right of search, 10px margin), Upload (far right) */}
+      {/* Subheader row: Search bar + Filter + Upload */}
       <Box className="coa-subheader" display="flex" alignItems="center" justifyContent="space-between" mt={2} mb={2}>
         {/* Left grouping: search bar + filter */}
         <Box display="flex" alignItems="center">
@@ -154,10 +179,7 @@ function ChartOfAccounts({
               inputProps={{ 'aria-label': 'search accounts' }}
             />
           </Paper>
-
-          {/* 10px left margin for filter */}
           <Box ml={1}>
-            {/* A plain HTML select, with .custom-filter for styling */}
             <select
               className="custom-filter"
               value={accountFilter}
@@ -169,14 +191,9 @@ function ChartOfAccounts({
                 </option>
               ))}
             </select>
-
-
           </Box>
-
-
         </Box>
-
-        {/* Right side: Upload Statement button */}
+        {/* Upload Statement button */}
         <Box>
           <input
             accept="application/pdf"
@@ -198,9 +215,9 @@ function ChartOfAccounts({
         </Box>
       </Box>
 
-      {/* Main content: Accounts on the left, Transactions on the right */}
+      {/* Grid layout: Left (Accounts) and Right (Transactions) */}
       <Grid container className="coa-grid-container">
-        {/* Left Column: Accounts List */}
+        {/* Left: Accounts List */}
         <Grid item xs={12} md={3} className="grid-column">
           <Paper className="coa-paper" variant="outlined">
             <Box className="coa-left-panel">
@@ -220,9 +237,11 @@ function ChartOfAccounts({
                           style={{
                             cursor: 'pointer',
                             backgroundColor:
-                              selectedAccount?._id === account._id ? 'lightgreen' : 'transparent',
+                              selectedAccount?._id === account._id ? 'lightgreen' : 'transparent'
                           }}
-                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'lightgreen')}
+                          onMouseEnter={(e) =>
+                            (e.currentTarget.style.backgroundColor = 'lightgreen')
+                          }
                           onMouseLeave={(e) =>
                             (e.currentTarget.style.backgroundColor =
                               selectedAccount?._id === account._id ? 'lightgreen' : 'transparent')
@@ -240,15 +259,27 @@ function ChartOfAccounts({
           </Paper>
         </Grid>
 
-        {/* Right Column: Transactions for the selected account */}
+        {/* Right: Transactions */}
         <Grid item xs={12} md={9} className="grid-column">
           <Paper className="coa-paper" variant="outlined">
-            <Box className="header-container">
-              <Typography variant="subtitle1">
-                Transactions for {selectedAccount?.account_name || '...'}
-              </Typography>
-            </Box>
-            {selectedAccount ? (
+            {/* Only show the header if NOT analysing */}
+            {docState !== DocStates.ANALYSING && (
+              <Box className="header-container">
+                <Typography variant="subtitle1">
+                  Transactions for {selectedAccount?.account_name || '...'}
+                </Typography>
+              </Box>
+            )}
+
+            {/* When analysing, show the Lottie loader and cycling message */}
+            {docState === DocStates.ANALYSING ? (
+              <Box className="loader-container">
+                <Lottie options={defaultOptions} height={300} width={300} />
+                <Typography className="fading-message">
+                  {messages[messageIndex]}
+                </Typography>
+              </Box>
+            ) : selectedAccount ? (
               <TableContainer>
                 <Table>
                   <TableHead>

@@ -1,22 +1,25 @@
-@import "./Analytics/Analytics.scss";
-@import "./Company/Company.scss";
-@import "./Customers/Customers.scss";
-@import "./Depots/Depots.scss";
-@import "./Funding/Funding.scss";
-@import "./Inventory/Inventory.scss";
-@import "./InviteSupplier/InviteSupplier.scss";
-@import "./Orders/Orders.scss";
-@import "./Programs/Programs.scss";
-@import "./PurchaseOrders/PurchaseOrders.scss";
-@import "./Overview/Overview.scss";
-@import "./Products/Products.scss";
-@import "./Quotes/Quotes.scss";
-@import "./Team/Team.scss";
-@import "./utils/index.scss";
-@import "./Wallet/Wallet.scss";
-@import "../../assets/styles/colors.scss";
+@use "Analytics/Analytics.scss";
+@use "Company/Company.scss";
+@use "Customers/Customers.scss";
+@use "Depots/Depots.scss";
+@use "Funding/Funding.scss";
+@use "Inventory/Inventory.scss";
+@use "InviteSupplier/InviteSupplier.scss";
+@use "Orders/Orders.scss";
+@use "Programs/Programs.scss";
+@use "PurchaseOrders/PurchaseOrders.scss";
+@use "Overview/Overview.scss";
+@use "Products/Products.scss";
+@use "Quotes/Quotes.scss";
+@use "Team/Team.scss";
+@use "utils/index.scss";
+@use "Wallet/Wallet.scss";
+@use "../../assets/styles/colors.scss";
+@use "utils/Drawer/Drawer";
+@use '../../assets/styles/colors' as *;
 
-$drawer-width: 2vw; // The width of your open drawer
+
+Drawer.$drawer-width: 2vw; // The width of your open drawer
 
 .dashboard-container {
     background-color: #F5F5F4;  /* entire dashboard background */
@@ -36,7 +39,7 @@ $drawer-width: 2vw; // The width of your open drawer
             transition: all 0.3s ease-in-out;
             /* Instead of width: 100%, we'll let .main-content-container control width */
             overflow: auto;
-            color: $khula-charcoal;
+            color: colors.$khula-charcoal;
 
             &.open {
                 // If you have any special styling when drawer is open, place it here
@@ -61,7 +64,7 @@ $drawer-width: 2vw; // The width of your open drawer
                 height: 95vh;
                 border-radius: 8px;
                 margin-top: 1.1rem;
-                border: 1px solid $border-color-light;
+                border: 1px solid Drawer.$border-color-light;
                 margin-bottom: 1.1rem;
                 box-shadow: 0 2px 4px rgba(0,0,0,0.06);
 
@@ -98,12 +101,12 @@ $drawer-width: 2vw; // The width of your open drawer
 }
 
 .MuiListItem-root.Mui-selected {
-    background-color: $khula-green !important;
+    background-color: colors.$khula-green !important;
     color: white;
 }
 
 .warning-button {
-    color: $error-txt-red !important;
+    color: colors.$error-txt-red !important;
 }
 
 .table-screen {

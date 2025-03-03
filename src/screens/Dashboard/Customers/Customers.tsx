@@ -227,9 +227,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
 
     return (
       <div className="customers-container">
-        {AuthenticatedUserService.getInvitationCode()?.length > 0 && (
-          <InviteCodePanel />
-        )}
+
 
         <Typography variant="h5" className="page-title">
           Farmers

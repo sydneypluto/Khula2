@@ -70,11 +70,14 @@ export const depotTableRows = (
   onEdit: (depot: IDepot) => any,
 ): Row[] =>
   depots.map((depot) => ({
-    ...depot,
+    // Don't spread the entire `depot` object
     id: parseInt(depot.id as any),
+    name: depot.name,
     formattedAddress: formattedDepotAddress(depot),
     formattedLatLong: `${depot.latitude}, ${depot.longitude}`,
     isActiveFormatted: depot.isActive ? <CheckIcon /> : <CloseIcon />,
+    contact: depot.contact || '', // add more fields as needed
+    phone: depot.phone || '', // or convert to string if needed
     actions: <DepotRowIcons onEdit={() => onEdit(depot)} />,
   }));
 

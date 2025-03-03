@@ -7,13 +7,15 @@ import {
   Tabs,
   Tab,
 } from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
 import { connect } from 'react-redux';
 import axios from 'axios';
+
+import Lottie from 'react-lottie';
+import IntelligenceLoader from '../../../../../assets/images/IntelligenceLoader.json';
+
 import { ISupplierUserProfile, IUser, ICOA, IcoaTransactions } from 'constants/interfaces';
 import { apiGetUser } from 'constants/Api';
 
-// Import your tab components
 import Overview from './Overview/Overview';
 import ChartOfAccounts from './ChartOfAccounts/ChartOfAccounts';
 import Reports from './Reports/Reports';
@@ -83,6 +85,16 @@ function AIBookkeeper(props: AIBookkeeperProps) {
       ? `${customerData.name} ${customerData.surname}`
       : 'Customer';
 
+  // Lottie loader configuration
+  const lottieOptions = {
+    loop: true,
+    autoplay: true,
+    animationData: IntelligenceLoader,
+    rendererSettings: {
+      preserveAspectRatio: 'xMidYMid slice',
+    },
+  };
+
   return (
     <Box className="ai-bookkeeper-container">
       {/* Breadcrumb */}
@@ -101,48 +113,53 @@ function AIBookkeeper(props: AIBookkeeperProps) {
         </Typography>
       </Breadcrumbs>
 
-      {isLoading ? (
-        <Skeleton variant="rect" width="100%" height={200} />
-      ) : (
-        <Box className="ai-bookkeeper-content">
+      {/* Always render the main container (removed the top skeleton loader) */}
+      <Box className="ai-bookkeeper-content">
+        {/* Tabs */}
+        <Box className="tabs-section">
+          <Tabs
+            value={tabValue}
+            onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            className="ai-bookkeeper-tabs"
+          >
+            <Tab label="Overview" />
+            <Tab label="Chart of Accounts" />
+            <Tab label="Reports" />
+          </Tabs>
+        </Box>
 
-          {/* Tabs */}
-          <Box className="tabs-section">
-            <Tabs
-              value={tabValue}
-              onChange={handleTabChange}
-              variant="scrollable"
-              scrollButtons="auto"
-              className="ai-bookkeeper-tabs"
-            >
-              <Tab label="Overview" />
-              <Tab label="Chart of Accounts" />
-              <Tab label="Reports" />
-            </Tabs>
-          </Box>
+        {/* Tab Content */}
+        <Box className="tab-content">
+          {tabValue === 0 && (
+            <Overview
+              user={props.user}
+              customerData={customerData}
+              accounts={allAccounts}
+              transactions={allTransactions}
+            />
+          )}
 
-          {/* Tab Content */}
-          <Box className="tab-content">
-            {tabValue === 0 && (
-              <Overview
-                user={props.user}
-                customerData={customerData}
-                accounts={allAccounts}
-                transactions={allTransactions}
-              />
-            )}
-            {tabValue === 1 && (
+          {tabValue === 1 && (
+            isLoading ? (
+              // Show the Lottie loader in the transactions section
+              <Box display="flex" justifyContent="center" alignItems="center" height="300px">
+                <Lottie options={lottieOptions} height={200} width={200} />
+              </Box>
+            ) : (
               <ChartOfAccounts
                 user={props.user}
                 customerData={customerData}
                 accounts={allAccounts}
                 allTransactions={allTransactions}
               />
-            )}
-            {tabValue === 2 && <Reports />}
-          </Box>
+            )
+          )}
+
+          {tabValue === 2 && <Reports />}
         </Box>
-      )}
+      </Box>
     </Box>
   );
 }

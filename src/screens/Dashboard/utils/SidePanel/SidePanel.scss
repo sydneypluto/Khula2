@@ -1,4 +1,6 @@
-@import "./Panels/Panels.scss";
+@use "Panels/Panels.scss";
+@use '../../../../assets/styles/colors' as *;
+
 
 $panel-width: 600px;
 $panel-width-wide: 800px;

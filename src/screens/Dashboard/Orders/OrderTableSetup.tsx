@@ -109,30 +109,49 @@ export const orderTableRows = (
   orders: IFarmInputInvoice[],
   onSelect: (order: IFarmInputInvoice) => any,
 ): Row[] =>
-  orders.map((invoice) => ({
-    ...invoice,
-    depotName: invoice.depot?.name || '',
-    farmerFullName: invoice.farmer.name + ' ' + invoice.farmer.surname,
-    numInputs: invoice.orders.length || 0,
-    formattedDate: moment(new Date(parseInt(invoice.insertedDate))).format(
-      'YYYY-MM-DD',
-    ),
-    formattedTotal: 'R ' + _NumberWithSpaces(invoice.total),
-    currOrderStatusDescription: invoice.currOrderStatus.description,
-    paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
-    formattedPaymentStatus: canManageOrderPayments ? (
-      <PaymentStatusSelect invoice={invoice} />
-    ) : invoice.isPaid ? (
-      'Paid'
-    ) : (
-      'Unpaid'
-    ),
-    formattedDeliveryType: getFormattedDeliveryType(invoice),
-    orderStatusSelect: (
-      <OrderStatusSelect invoice={invoice} disabled={!canWriteOrders} />
-    ),
-    actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
-  }));
+  orders.map((invoice) => {
+    // Provide an explicit `id` for Row (string or number).
+    // Adjust as needed if your Row type doesn't require it or uses a different key.
+    const rowId = String(invoice.id);
+
+    return {
+      // The row ID for the table
+      id: rowId,
+
+      // Each column field your table needs:
+      invoiceNumber: invoice.invoiceNumber,
+      formattedDate: moment(parseInt(invoice.insertedDate, 10)).format(
+        'YYYY-MM-DD',
+      ),
+      depotName: invoice.depot?.name || '',
+      farmerFullName: invoice.farmer?.name + ' ' + invoice.farmer?.surname,
+      currOrderStatusDescription: invoice.currOrderStatus.description,
+
+      // We'll keep this as a raw string for searching/filtering:
+      paymentStatus: invoice.isPaid ? 'Paid' : 'Unpaid',
+
+      // A ReactNode for the table cell:
+      formattedPaymentStatus: canManageOrderPayments ? (
+        <PaymentStatusSelect invoice={invoice} />
+      ) : invoice.isPaid ? (
+        'Paid'
+      ) : (
+        'Unpaid'
+      ),
+
+      formattedDeliveryType: getFormattedDeliveryType(invoice),
+
+      // Another ReactNode column:
+      orderStatusSelect: (
+        <OrderStatusSelect invoice={invoice} disabled={!canWriteOrders} />
+      ),
+
+      formattedTotal: 'R ' + _NumberWithSpaces(invoice.total),
+
+      // The "actions" column with an icon:
+      actions: <OrderRowIcons onSelect={() => onSelect(invoice)} />,
+    };
+  });
 
 function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
   const orderLogisticsTypes = invoice.orders.map(
@@ -145,60 +164,6 @@ function getFormattedDeliveryType(invoice: IFarmInputInvoice) {
   if (orderLogisticsTypes.includes('Pick Up')) return 'Collection';
   return invoice.deliveryType;
 }
-
-const deliveryTypeFilterGroup: FilterGroup = {
-  name: 'Delivery Type',
-  filters: [
-    {
-      field: 'formattedDeliveryType',
-      value: 'Supplier Custom',
-      title: 'Custom',
-    },
-    {
-      field: 'formattedDeliveryType',
-      value: 'Courier Guy Delivery',
-      title: 'Courier Guy Delivery',
-    },
-    {
-      field: 'formattedDeliveryType',
-      value: 'Collection',
-      title: 'Collection',
-    },
-    {
-      field: 'formattedDeliveryType',
-      value: 'Delivery',
-      title: 'Delivery',
-    },
-  ],
-};
-
-const paymentStatusFilterGroup: FilterGroup = {
-  name: 'Payment Status',
-  filters: [
-    {
-      field: 'paymentStatus',
-      value: 'Paid',
-      title: 'Paid',
-    },
-    {
-      field: 'paymentStatus',
-      value: 'Unpaid',
-      title: 'Unpaid',
-    },
-  ],
-};
-
-export const orderTableFilters = [
-  deliveryTypeFilterGroup,
-  paymentStatusFilterGroup,
-];
-
-export const getDefaultPaidFilter = (isPaid: boolean): ActiveFilterState => {
-  return {
-    filterGroupId: paymentStatusFilterGroup.name,
-    filterIndex: isPaid ? 0 : 1,
-  };
-};
 
 function OrderRowIcons(props: {onSelect: () => any}) {
   return (
@@ -217,16 +182,14 @@ function OrderRowIcons(props: {onSelect: () => any}) {
 }
 
 /**
- * Component selector for payment status
- * @param {any} props
- * @return {any}
+ * Payment status selector component
  */
 const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   const [isPaid, setIsPaid] = React.useState(props.invoice.isPaid);
   const [tempIsPaid, setTempIsPaid] = React.useState(props.invoice.isPaid);
   const [open, setOpen] = React.useState(false);
 
-  const handleChange = (event: {target: {value: any}}) => {
+  const handleChange = (event: React.ChangeEvent<{value: unknown}>) => {
     setTempIsPaid(event.target.value === '1');
     setOpen(true);
   };
@@ -234,14 +197,13 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   const handleAccept = async () => {
     try {
       await apiUpdateInputOrderPaymentStatus(props.invoice.id, tempIsPaid);
-      await apiGetDepotOrder(props.invoice.id).then((invoice) =>
-        reduxUpdateInvoice(invoice),
-      );
+      const updatedInvoice = await apiGetDepotOrder(props.invoice.id);
+      reduxUpdateInvoice(updatedInvoice);
       setIsPaid(tempIsPaid);
       setOpen(false);
     } catch (error) {
       alert('Error updating order payment status');
-      console.error('Error updating order payment status: ', error);
+      console.error(error);
       setOpen(false);
     }
   };
@@ -253,8 +215,8 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   return (
     <div>
       <Select native value={isPaid ? '1' : '0'} onChange={handleChange}>
-        <option value={'0'}>Unpaid</option>
-        <option value={'1'}>Paid</option>
+        <option value="0">Unpaid</option>
+        <option value="1">Paid</option>
       </Select>
       <Dialog
         className="order-confirmation-dialog"
@@ -265,7 +227,7 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
         <DialogTitle>
           Update order payment status: {props.invoice.invoiceNumber}
         </DialogTitle>
-        <DialogContent className="body">
+        <DialogContent>
           Are you sure you want to update the order payment status?
         </DialogContent>
         <DialogActions>
@@ -275,7 +237,7 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
           <Button
             className="accept-button"
             onClick={handleAccept}
-            color={'primary'}
+            color="primary"
           >
             Update
           </Button>
@@ -286,50 +248,46 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
 };
 
 /**
- * Component selector for order statuses
- * @param {any} props
- * @return {any}
+ * Order status selector component
  */
 const OrderStatusSelect = (props: {
   invoice: IFarmInputInvoice;
   disabled: boolean;
 }) => {
-  const orderStatuses = props.invoice.orderStatus;
+  const {invoice, disabled} = props;
+  const orderStatuses = invoice.orderStatus;
   const firstStatus =
-    orderStatuses.find((item) => item.index === 0) ||
-    props.invoice.orderStatus[0];
-  const currStatus =
+    orderStatuses.find((item) => item.index === 0) || orderStatuses[0];
+  const currentStatus =
     orderStatuses.find((item) => item.status === 'IN_PROGRESS') ||
-    props.invoice.orderStatus[0];
+    orderStatuses[0];
+
   const [orderStatus, setOrderStatus] = React.useState(
-    currStatus ? currStatus : firstStatus,
+    currentStatus || firstStatus,
   );
   const [tempOrderStatus, setTempOrderStatus] = React.useState(orderStatus);
   const [open, setOpen] = React.useState(false);
 
-  const handleChange = (event: {target: {value: any}}) => {
-    const selectedStatusIndex = parseInt(event.target.value);
-    const selectedStatus = orderStatuses.find(
-      (status) => status.index === selectedStatusIndex,
-    );
-    setTempOrderStatus(selectedStatus || orderStatus);
+  const handleChange = (event: React.ChangeEvent<{value: unknown}>) => {
+    const selectedIndex = parseInt(event.target.value as string, 10);
+    const selectedStatus =
+      orderStatuses.find((s) => s.index === selectedIndex) || orderStatus;
+    setTempOrderStatus(selectedStatus);
     setOpen(true);
   };
 
   const handleAccept = async () => {
-    // noinspection UnnecessaryLocalVariableJS
-    const currStatus = orderStatus;
+    const prevStatus = orderStatus;
     try {
-      await apiUpdateInputOrderStatus(props.invoice.id, tempOrderStatus.index);
-      await apiGetDepotOrder(props.invoice.id).then((invoice) =>
-        reduxUpdateInvoice(invoice),
-      );
+      await apiUpdateInputOrderStatus(invoice.id, tempOrderStatus.index);
+      const updatedInvoice = await apiGetDepotOrder(invoice.id);
+      reduxUpdateInvoice(updatedInvoice);
       setOrderStatus(tempOrderStatus);
       setOpen(false);
     } catch (error) {
       alert('Error updating order status');
-      console.error('Error updating order status: ', error);
-      setOrderStatus(currStatus);
+      console.error(error);
+      setOrderStatus(prevStatus);
       setOpen(false);
     }
   };
@@ -344,7 +302,7 @@ const OrderStatusSelect = (props: {
         native
         value={orderStatus.index}
         onChange={handleChange}
-        disabled={props.disabled}
+        disabled={disabled}
       >
         {orderStatuses.map((status) => (
           <option key={status.index} value={status.index}>
@@ -358,10 +316,8 @@ const OrderStatusSelect = (props: {
         open={open}
         onClose={handleCancel}
       >
-        <DialogTitle>
-          Update order status: {props.invoice.invoiceNumber}
-        </DialogTitle>
-        <DialogContent className="body">
+        <DialogTitle>Update order status: {invoice.invoiceNumber}</DialogTitle>
+        <DialogContent>
           Are you sure you want to update the order status?
         </DialogContent>
         <DialogActions>
@@ -371,7 +327,7 @@ const OrderStatusSelect = (props: {
           <Button
             className="accept-button"
             onClick={handleAccept}
-            color={'primary'}
+            color="primary"
           >
             Update
           </Button>
@@ -379,4 +335,41 @@ const OrderStatusSelect = (props: {
       </Dialog>
     </div>
   );
+};
+
+/**
+ * Filter groups
+ */
+const deliveryTypeFilterGroup: FilterGroup = {
+  name: 'Delivery Type',
+  filters: [
+    {field: 'formattedDeliveryType', value: 'Supplier Custom', title: 'Custom'},
+    {
+      field: 'formattedDeliveryType',
+      value: 'Courier Guy Delivery',
+      title: 'Courier Guy Delivery',
+    },
+    {field: 'formattedDeliveryType', value: 'Collection', title: 'Collection'},
+    {field: 'formattedDeliveryType', value: 'Delivery', title: 'Delivery'},
+  ],
+};
+
+const paymentStatusFilterGroup: FilterGroup = {
+  name: 'Payment Status',
+  filters: [
+    {field: 'paymentStatus', value: 'Paid', title: 'Paid'},
+    {field: 'paymentStatus', value: 'Unpaid', title: 'Unpaid'},
+  ],
+};
+
+export const orderTableFilters = [
+  deliveryTypeFilterGroup,
+  paymentStatusFilterGroup,
+];
+
+export const getDefaultPaidFilter = (isPaid: boolean): ActiveFilterState => {
+  return {
+    filterGroupId: paymentStatusFilterGroup.name,
+    filterIndex: isPaid ? 0 : 1,
+  };
 };

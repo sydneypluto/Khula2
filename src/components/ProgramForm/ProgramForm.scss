@@ -1,61 +1,72 @@
-/* -------------------------------------------------------------
-   PROGRAM FORM STYLES (for ProgramForm.tsx)
-   Wrapped under .program-form-container
-------------------------------------------------------------- */
+@use "../../assets/styles/colors.scss";
+
 
 .program-form-container {
 
   .form {
     display: flex;
     flex-direction: column;
-    height: 100%; /* Ensure the container takes up the full height of the parent */
+    height: 100%;
 
     .form-section {
-      display: grid; /* Use grid layout for the form */
-      grid-template-columns: 25% 1fr; /* 25% for label, 75% for input */
-      gap: 15px; /* Space between columns */
-      flex-grow: 1; /* Allow this section to take up the available space */
-      overflow: auto; /* Allow content to scroll if it's too long */
-      padding-bottom: 50px; /* Add some space at the bottom to make room for sticky buttons */
+      display: grid;
+      grid-template-columns: 25% 1fr;
+      gap: 15px;
+      flex-grow: 1;
+      overflow: auto;
+      padding-bottom: 50px;
     }
 
     .form-row {
-      display: contents; /* Allow grid to control the layout of label and input */
-      margin-bottom: 0.75rem; /* Reduced space between form rows */
+      display: contents;
+      margin-bottom: 0.75rem;
 
       label {
         font-weight: 400;
         font-size: 14px;
-        margin-bottom: 0.5rem; /* Add space between label and input */
-        text-align: right; /* Align label text to the right to fit in the 25% width */
-        padding-right: 10px; /* Add padding to give some space between label and input */
-      }
-
-      /* Example for search bar with an icon (if used in ProgramForm) */
-      .search-bar {
-        display: flex;
-        align-items: center;
-        padding: 10px;
-        height: 30px;
-        border-radius: 4px;
-        border: 1px solid #ccc;
-        width: 100%;
-        background-color: #fff;
-
-        .search-icon {
-          margin-right: 8px;
-        }
+        margin-bottom: 0.5rem;
+        text-align: right;
+        padding-right: 10px;
       }
 
       .input {
-        width: 100%; /* Make input take up all the remaining space */
+        width: 100%;
       }
     }
 
-    /* Sticky Button Section */
+    /* NEW SEARCH BAR styling: matches input fields in size & alignment */
+    .new-farmer-search-bar {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      width: 93%; /* same width as .input */
+      background-color: #fff;
+      padding: 8px 12px; /* horizontal padding */
+
+      .search-icon {
+        color: #999;
+        margin-right: 8px;
+        font-size: 1rem;
+      }
+
+      .search-input {
+        border: none;
+        outline: none;
+        flex: 1; /* take remaining space */
+        font-size: 14px;
+        padding: 8px 0; /* vertical padding to match .input fields */
+        color: #333;
+      }
+
+      .search-loader {
+        margin-left: 8px;
+      }
+    }
+
     .sticky-buttons {
       display: flex;
-      width: 100%;
+      width: 110%;
       position: sticky;
       bottom: 0;
       background: #fff;
@@ -63,50 +74,49 @@
       padding: 10px 0;
       z-index: 10;
       border-top: 1px solid #e0e0e0;
-    }
+      margin-top:21.5rem;
 
-    .left-button,
-    .right-button {
-      display: flex;
-      justify-content: center;
-      flex-grow: 1;
-    }
+      .left-button,
+      .right-button {
+        display: flex;
+        justify-content: center;
+        flex-grow: 1;
+      }
 
-    .cancel-button,
-    .ai-auto-create-btn,
-    .create-btn {
-      padding: 0.75rem 1.5rem;
-      font-weight: bold;
-      border-radius: 25px;
-      height: 50px;
-      margin-left: 10px;
-    }
+      .cancel-button,
+      .ai-auto-create-btn,
+      .create-btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: bold;
+        border-radius: 25px;
+        height: 50px;
+        margin-left: 10px;
+      }
 
-    .ai-icon {
-      margin-right: 8px;
-    }
+      .ai-icon {
+        margin-right: 8px;
+      }
 
-    .ai-auto-create-btn {
-      background: linear-gradient(90deg, #DEF3C2, #ACECCE);
-      color: #013333;
-    }
+      .ai-auto-create-btn {
+        background: linear-gradient(90deg, #DEF3C2, #ACECCE);
+        color: #013333;
+      }
 
-    .create-btn {
-      background-color: #013333;
-      color: #3DD78D;
+      .cancel-button{
+        background-color: #FFFFFF;
+        box-shadow: none;
+      }
+
+      .create-btn {
+        background-color: #013333;
+        color: #3DD78D;
+      }
     }
   }
 }
 
-/* -------------------------------------------------------------
-   PROGRAM LINE FORM STYLES (for ProgramLineForm.tsx)
-   Wrapped under .program-line-form-container
-------------------------------------------------------------- */
-
+/* Program line form styles, if needed */
 .program-line-form-container {
-
-  /* An optional wrapper you used: <div className="generic-form-container">
-     If you don't use that extra wrapper, you can remove or rename. */
   .form-container {
     padding: 1rem;
   }
@@ -114,7 +124,6 @@
   .form {
     display: flex;
     flex-direction: column;
-    /* If you want it to fill space or scroll, add more rules here */
 
     .form-section {
       display: grid;
@@ -143,8 +152,6 @@
       }
     }
 
-    /* If you have final row of cancel/create:
-       e.g. .secondary-btn & .primary-btn or your custom button classes. */
     .secondary-btn,
     .primary-btn {
       padding: 0.75rem 1.5rem;
@@ -152,7 +159,6 @@
       border-radius: 25px;
       height: 50px;
       margin-top: 1rem;
-      /* or margin-left, etc., as needed */
     }
 
     .secondary-btn {
@@ -162,8 +168,7 @@
 
     .primary-btn {
       background-color: #013333;
-      color: #3DD78D;
-      /* etc. */
+      color: #3dd78d;
     }
   }
 }

@@ -1,5 +1,7 @@
-@import "TextMessage";
-@import "ProductReplacementMessage";
+@use "TextMessage";
+@use "ProductReplacementMessage";
+@use '../../../../assets/styles/colors' as *;
+
 
 .order-chat-container-2{
   height: 100%;
