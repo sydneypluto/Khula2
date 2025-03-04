@@ -42,8 +42,9 @@
             "ignoreTemplateLiterals": false
         }],
         "new-cap": 0,
+        "camelcase": "off",
         "@typescript-eslint/naming-convention": [
-            "warn",
+            "error",
             {
                 "leadingUnderscore": "allow",
                 "prefix":["I","lsh","ra","api","T","E", "redux"],
@@ -70,6 +71,11 @@
                     "StrictPascalCase",
                     "UPPER_CASE"
                 ]
+            },
+            {
+                "leadingUnderscore": "allow",
+                "selector": ["property"],
+                "format": ["strictCamelCase", "StrictPascalCase", "UPPER_CASE", "snake_case"]
             }
         ],
         "require-jsdoc": [
