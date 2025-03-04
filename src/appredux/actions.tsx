@@ -31,19 +31,17 @@ import {
   REMOVE_CREATE_PROGRAM_LINE,
   MOVE_CREATE_PROGRAM_LINE_UP,
   MOVE_CREATE_PROGRAM_LINE_DOWN,
-  // New action types for programs list:
   SET_PROGRAMS_LIST,
   ADD_PROGRAM,
   UPDATE_PROGRAM,
   REMOVE_PROGRAM,
-  // New action types for applications:
   SET_APPLICATIONS_LIST,
   ADD_APPLICATION,
   UPDATE_APPLICATION,
   SET_CURRENT_APPLICATION,
 } from './actionTypes';
 
-import { STORE } from 'appredux';
+import {STORE} from 'appredux';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,
@@ -74,11 +72,6 @@ export function reduxClearAll() {
   reduxSetNotifications([]);
 }
 
-/**
- * Redux - Set user action
- * @param {any} payload
- * @return {any}
- */
 export function reduxSetUser(payload?: ISupplierUserProfile | any) {
   AuthenticatedUserService.setUser(payload);
   return STORE.dispatch({
@@ -87,13 +80,6 @@ export function reduxSetUser(payload?: ISupplierUserProfile | any) {
   });
 }
 
-/**
- * Redux - toggle side panel action
- * @param {boolean} open
- * @param {IPanelTypeInformation} panelInfo
- * @param {boolean} withoutOverlay
- * @return {any}
- */
 export function reduxToggleSidePanel(
   open: boolean,
   panelInfo?: IPanelTypeInformation | null,
@@ -282,7 +268,6 @@ export function reduxAddNotification(notification: INotification) {
   });
 }
 
-/** Create Program-specific actions */
 export function reduxClearCreateProgram() {
   return STORE.dispatch({
     type: CLEAR_CREATE_PROGRAM,
@@ -311,32 +296,31 @@ export function reduxUpdateCreateProgramLine(
 ) {
   return STORE.dispatch({
     type: UPDATE_CREATE_PROGRAM_LINE,
-    payload: { data: programLine, index },
+    payload: {data: programLine, index},
   });
 }
 
 export function reduxRemoveCreateProgramLine(index: number) {
   return STORE.dispatch({
     type: REMOVE_CREATE_PROGRAM_LINE,
-    payload: { index },
+    payload: {index},
   });
 }
 
 export function reduxMoveCreateProgramLineUp(index: number) {
   return STORE.dispatch({
     type: MOVE_CREATE_PROGRAM_LINE_UP,
-    payload: { index },
+    payload: {index},
   });
 }
 
 export function reduxMoveCreateProgramLineDown(index: number) {
   return STORE.dispatch({
     type: MOVE_CREATE_PROGRAM_LINE_DOWN,
-    payload: { index },
+    payload: {index},
   });
 }
 
-/** Programs list actions (for multiple programs) */
 export function reduxSetProgramsList(programs: IFarmInputProgramInput[]) {
   return STORE.dispatch({
     type: SET_PROGRAMS_LIST,
@@ -365,7 +349,6 @@ export function reduxRemoveProgram(programId: string | number) {
   });
 }
 
-/** Applications actions */
 export function reduxSetApplicationsList(applications: any[]) {
   return STORE.dispatch({
     type: SET_APPLICATIONS_LIST,
