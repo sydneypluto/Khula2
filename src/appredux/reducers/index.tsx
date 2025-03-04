@@ -1,4 +1,4 @@
-import { combineReducers } from 'redux';
+import {combineReducers} from 'redux';
 import user from './reducer-user';
 import sidepanel from './reducer-sidepanel';
 import products from './reducer-products';
@@ -12,7 +12,7 @@ import purchaseOrderStatuses from './reducer-purchase-order-statuses';
 import notifications from './reducer-notifications';
 import createProgram from './reducer-create-program';
 import programs from './reducer-programs';
-import applications from './ireducer-applications'; // <-- new reducer
+import applications from './reducer-applications';
 
 export default combineReducers({
   user,
@@ -28,5 +28,5 @@ export default combineReducers({
   notifications,
   createProgram,
   programs,
-  applications, // <-- add new reducer here
+  applications,
 });

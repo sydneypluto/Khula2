@@ -296,7 +296,7 @@ const initialState: ApplicationState = {
 // ---------------------------
 // (6) Reducer function
 // ---------------------------
-export default function IreducerApplications(
+export default function ReducerApplications(
   state = initialState,
   action: {type: string; payload: any},
 ): ApplicationState {
