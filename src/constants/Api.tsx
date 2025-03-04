@@ -166,7 +166,7 @@ export async function apiLOGIN(
   });
 }
 
-export async function apiGenerateAIProgram(
+export async function apiGenerateAiProgram(
   soilSampleData: ISoilSampling,
 ): Promise<any> {
   return lshGETAUTH().then((data) => {
@@ -210,7 +210,7 @@ export async function apiGenerateAIProgram(
   });
 }
 
-export async function getAllInputProducts(): Promise<IFarmInputProduct[]> {
+export async function apiGetAllInputProducts(): Promise<IFarmInputProduct[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -261,7 +261,7 @@ export async function apiGenerateKhulaProgram(
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
-    };    
+    };
     const lines = inputData?.lines || [];
     const vars = {
       active: true,
@@ -274,7 +274,7 @@ export async function apiGenerateKhulaProgram(
         productId: line.productId,
         when: line.when,
         quantity: line.quantity,
-        PHI: line.PHI||0,
+        PHI: line.PHI || 0,
         applicationRate: line.applicationRate,
         applicationUnit: line.applicationUnit,
         applicationType: line.applicationType,
