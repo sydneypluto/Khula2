@@ -16,9 +16,8 @@ const persistConfig = {
     'invoices',
     'purchaseOrders',
     'purchaseOrderStatuses',
-    'programs', // <-- persist programs list
-    'applications', // <-- persist applications state (new reducer)
-    // 'createProgram',  // <-- persist create program slice if needed
+    'programs',
+    'applications',
   ],
   transforms: [
     createCompressor(),
