@@ -1,6 +1,6 @@
 import {ESidePanelView} from 'constants/index';
 
-export interface ICOA{
+export interface ICOA {
   description: string;
   _id: string;
   account_code: string;
@@ -124,6 +124,7 @@ export interface ISupplierUserProfile {
   isKhulaAdmin: boolean;
   companyPermissions: ISupplierCompanyPermissions;
   permissions: ISupplierUserPermission[];
+  // eslint-disable-next-line @typescript-eslint/naming-convention
   isAECI: boolean;
 }
 
