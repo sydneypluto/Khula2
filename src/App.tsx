@@ -14,7 +14,6 @@ import {createMuiTheme, ThemeProvider, withWidth} from '@material-ui/core';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
-import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
@@ -27,7 +26,7 @@ import {DepotState} from 'appredux/reducers/reducer-depots';
 import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUpdate';
 import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
-import { CustomerLanding } from 'screens/Dashboard/Customers/CustomerDetail/CustomerLanding';
+import {CustomerLanding} from 'screens/Dashboard/Customers/CustomerDetail/CustomerLanding';
 
 type AppProps = {
   user: any;
@@ -40,9 +39,6 @@ type AppProps = {
   width: Breakpoint;
 };
 
-/**
- * Main entry point for the platform
- */
 class App extends React.Component<AppProps> {
   state: {
     loading: boolean;
