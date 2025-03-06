@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   IFarmer,
   IFarmInputProduct,
@@ -8,13 +8,13 @@ import {
   ISoilSampling,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import { Box, Button, Card, Grid, Snackbar, Typography } from '@material-ui/core';
+import {Box, Button, Card, Grid, Snackbar, Typography} from '@material-ui/core';
 import {
-  apiGenerateAIProgram,
+  apiGenerateAiProgram,
   apiGenerateKhulaProgram,
   apiGetFarmer,
   apiGetProduce,
-  getAllInputProducts,
+  apiGetAllInputProducts,
 } from 'constants/Api';
 import {
   reduxAddCreateProgramLine,
@@ -24,20 +24,20 @@ import {
   reduxSetProducts,
   reduxToggleSidePanel,
 } from 'appredux/actions';
-import { NavigationService } from 'services/index';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {NavigationService} from 'services/index';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faArrowLeft,
   faPenToSquare,
   faSave,
   faArrowRight,
 } from '@fortawesome/pro-regular-svg-icons';
-import { faSparkles } from '@fortawesome/pro-solid-svg-icons';
+import {faSparkles} from '@fortawesome/pro-solid-svg-icons';
 
-import { ESidePanelView } from 'constants/index';
-import { ProgramLineTable } from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { CreateProgramState } from 'appredux/reducers/reducer-create-program';
+import {ESidePanelView} from 'constants/index';
+import {ProgramLineTable} from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
 import animationData from 'assets/animations/loading-ai.json';
 
 import './ProgramCreate.scss';
@@ -57,29 +57,29 @@ export function ProgramCreate(props: {
   const [, setIsLoadingFarmer] = useState(false);
   const [, setIsCreatingProgram] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
-  const [creatingProgramAI, setCreatingProgramAI] = useState(false);
+  const [creatingProgramAi, setCreatingProgramAi] = useState(false);
   const [products, setProducts] = useState<IFarmInputProduct[]>([]);
 
   // State for looping loader message
   const [aiMessageIndex, setAiMessageIndex] = useState<number>(0);
   const aiMessages = [
-    "Analyzing program details",
-    "Reviewing soil data",
-    "Comparing input products",
-    "Validating nutrient norms",
-    "Assessing yield targets",
-    "Evaluating water requirements",
-    "Calculating fertiliser ratios",
-    "Mapping field patterns",
-    "Cross-checking historical data",
-    "Finalizing program insights"
+    'Analyzing program details',
+    'Reviewing soil data',
+    'Comparing input products',
+    'Validating nutrient norms',
+    'Assessing yield targets',
+    'Evaluating water requirements',
+    'Calculating fertiliser ratios',
+    'Mapping field patterns',
+    'Cross-checking historical data',
+    'Finalizing program insights',
   ];
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (creatingProgramAI) {
+    if (creatingProgramAi) {
       interval = setInterval(() => {
-        setAiMessageIndex(prev => (prev + 1) % aiMessages.length);
+        setAiMessageIndex((prev) => (prev + 1) % aiMessages.length);
       }, 4000);
     } else {
       setAiMessageIndex(0);
@@ -87,12 +87,11 @@ export function ProgramCreate(props: {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [creatingProgramAI, aiMessages.length]);
+  }, [creatingProgramAi, aiMessages.length]);
 
-  // Load products if none or expired
   const loadAllProducts = () => {
     setIsLoadingAllProducts(true);
-    getAllInputProducts()
+    apiGetAllInputProducts()
       .then((loadedProducts) => {
         setProducts(loadedProducts);
         reduxSetProducts(loadedProducts);
@@ -120,7 +119,6 @@ export function ProgramCreate(props: {
 
   useEffect(loadAllProduce, [loadAllProduce]);
 
-  // Load farmer if we have farmerEmail
   const [farmer, setFarmer] = useState<IFarmer>();
   const loadFarmer = useCallback((email: string) => {
     setIsLoadingFarmer(true);
@@ -145,7 +143,7 @@ export function ProgramCreate(props: {
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
 
-    apiGenerateKhulaProgram({ ...program, lines: programLines }).then((res) => {
+    apiGenerateKhulaProgram({...program, lines: programLines}).then((res) => {
       setIsCreatingProgram(false);
       NavigationService.navigate('/programs');
     });
@@ -155,16 +153,15 @@ export function ProgramCreate(props: {
   const onEditProgram = () => {
     reduxToggleSidePanel(
       true,
-      { panelType: ESidePanelView.ADD_PROGRAM, data: program },
+      {panelType: ESidePanelView.ADD_PROGRAM, data: program},
       false,
     );
   };
 
-  // Program lines management
   const onAddProgramLine = () => {
     reduxToggleSidePanel(
       true,
-      { panelType: ESidePanelView.ADD_PROGRAM_LINE },
+      {panelType: ESidePanelView.ADD_PROGRAM_LINE},
       false,
     );
   };
@@ -173,7 +170,7 @@ export function ProgramCreate(props: {
       true,
       {
         panelType: ESidePanelView.EDIT_PROGRAM_LINE,
-        data: { index, data: programLines?.[index] },
+        data: {index, data: programLines?.[index]},
       },
       false,
     );
@@ -188,7 +185,7 @@ export function ProgramCreate(props: {
         coverage: splitUnits[1],
       };
     }
-    return { value: 0, unit: 'unit', coverage: 'unit' };
+    return {value: 0, unit: 'unit', coverage: 'unit'};
   };
   const createProgramAI = () => {
     const soilData = program?.fieldPolygon?.soilData;
@@ -214,12 +211,12 @@ export function ProgramCreate(props: {
       target: 10,
       wateringType: 'Drip',
     };
-    setCreatingProgramAI(true);
-    apiGenerateAIProgram(soilSendData).then(async (res) => {
+    setCreatingProgramAi(true);
+    apiGenerateAiProgram(soilSendData).then(async (res) => {
       let useProducts = products;
       console.log('loaded products', products);
       if (useProducts.length === 0) {
-        useProducts = await getAllInputProducts();
+        useProducts = await apiGetAllInputProducts();
       }
       const programAI = res;
       // Transform data
@@ -228,7 +225,7 @@ export function ProgramCreate(props: {
           (serachItem) => serachItem.id == item.product.id,
         );
         if (product) {
-          const { value, unit, coverage } = parseApplicationRate(
+          const {value, unit, coverage} = parseApplicationRate(
             item.applicationRate,
           );
           reduxAddCreateProgramLine({
@@ -238,7 +235,7 @@ export function ProgramCreate(props: {
               item.applicationStage.slice(1),
             quantity:
               Math.ceil(value / (product?.size || 1)) *
-              (program?.hectares || 1) || 1,
+                (program?.hectares || 1) || 1,
             applicationRate: value,
             applicationUnit: unit,
             applicationType: coverage.includes('ha')
@@ -265,7 +262,7 @@ export function ProgramCreate(props: {
           console.log('product not found', item);
         }
       });
-      setCreatingProgramAI(false);
+      setCreatingProgramAi(false);
     });
   };
   const onRemoveProgramLine = (index: number) => {
@@ -319,7 +316,7 @@ export function ProgramCreate(props: {
           </Button>
         </Box>
 
-        {creatingProgramAI ? (
+        {creatingProgramAi ? (
           <Box className="ai-loader-container">
             <LoadingProgramAI />
             <Typography className="ai-loader-message">
@@ -339,7 +336,7 @@ export function ProgramCreate(props: {
         )}
 
         <Snackbar
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+          anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
           open={showSnackbar}
           onClose={() => setShowSnackbar(false)}
           autoHideDuration={3000}
@@ -350,7 +347,6 @@ export function ProgramCreate(props: {
   );
 }
 
-/** Program Card */
 function ProgramCard(props: {
   farmer?: IFarmer;
   program?: IFarmInputProgramInput & {
@@ -362,7 +358,7 @@ function ProgramCard(props: {
   onProgramSave: VoidFunction;
   allProduce?: IProduce[];
 }) {
-  const { farmer, program, onEditProgram, onProgramSave, allProduce } = props;
+  const {farmer, program, onEditProgram, onProgramSave, allProduce} = props;
   const farmName = () => farmer?.farm?.name || '';
   const farmerName = () => (farmer ? farmer.name + ' ' + farmer.surname : '_');
   const findProduce = (id: any) => allProduce?.find((p) => p.id === id);
@@ -404,10 +400,19 @@ function ProgramCard(props: {
       </Box>
       <Grid container spacing={2}>
         <ProgramCardTile title="Author" value={farmerName()} />
-        <ProgramCardTile title="Field" value={program?.fieldName || 'Field 1'} />
-        <ProgramCardTile title="Crop" value={findProduce(program?.produceId)?.name || '_'} />
+        <ProgramCardTile
+          title="Field"
+          value={program?.fieldName || 'Field 1'}
+        />
+        <ProgramCardTile
+          title="Crop"
+          value={findProduce(program?.produceId)?.name || '_'}
+        />
         <ProgramCardTile title="Hectares" value={program?.hectares || '_'} />
-        <ProgramCardTile title="Program type" value={program?.type || 'Fertiliser'} />
+        <ProgramCardTile
+          title="Program type"
+          value={program?.type || 'Fertiliser'}
+        />
         <ProgramCardTile
           title="Soil details"
           value={
@@ -422,8 +427,7 @@ function ProgramCard(props: {
   );
 }
 
-/** Each tile in the card */
-function ProgramCardTile(props: { title: string; value?: any }) {
+function ProgramCardTile(props: {title: string; value?: any}) {
   return (
     <Grid item xs={12} sm={6} md={4} className="program-card-tile">
       <Typography className="tile-title">{props.title}</Typography>
