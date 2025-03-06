@@ -1,12 +1,10 @@
-// programsReducer.ts
-
 import {
   SET_PROGRAMS_LIST,
   ADD_PROGRAM,
   UPDATE_PROGRAM,
   REMOVE_PROGRAM,
 } from 'appredux/actionTypes';
-import { IProductDetails } from 'constants/interfaces';
+import {IProductDetails} from 'constants/interfaces';
 
 /**
  * These interfaces reflect the shape from farmInputProgramSave and your GraphQL schema:
@@ -52,7 +50,7 @@ export interface IFarmInputProgramLineInput {
   applicationType?: string;
   applicationTypePerHectare?: number;
   comment?: string;
-  product?:IProductDetails
+  product?: IProductDetails;
 }
 
 export interface IFarmInputProgramInput {
@@ -72,9 +70,9 @@ export interface IFarmInputProgramInput {
 /**
  * Redux State shape: a list of programs
  */
-export interface ProgramsState {
+export type ProgramsState = {
   allPrograms: IFarmInputProgramInput[];
-}
+};
 
 /**
  * Provide some dummy data in the initialState for demonstration
@@ -136,9 +134,9 @@ const initialState: ProgramsState = {
   ],
 };
 
-export default function programsReducer(
+export default function (
   state = initialState,
-  action: { type: string; payload: any }
+  action: {type: string; payload: any},
 ): ProgramsState {
   switch (action.type) {
     // Replace entire list (e.g. after fetching from API)
@@ -161,7 +159,7 @@ export default function programsReducer(
     case UPDATE_PROGRAM: {
       const updatedProgram: IFarmInputProgramInput = action.payload;
       const newList = state.allPrograms.map((prog) =>
-        prog.id === updatedProgram.id ? updatedProgram : prog
+        prog.id === updatedProgram.id ? updatedProgram : prog,
       );
       return {
         ...state,
@@ -175,7 +173,7 @@ export default function programsReducer(
       return {
         ...state,
         allPrograms: state.allPrograms.filter(
-          (prog) => prog.id !== programIdToRemove
+          (prog) => prog.id !== programIdToRemove,
         ),
       };
     }

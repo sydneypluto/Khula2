@@ -1,5 +1,5 @@
 import React, {useState, useEffect, createContext, useContext} from 'react';
-import SocketService from '../services/SocketService';
+import SocketService from 'services/SocketService';
 import {
   IFarmInputInvoice,
   IFarmInputQuote,

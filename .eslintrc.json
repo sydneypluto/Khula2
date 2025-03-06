@@ -102,5 +102,15 @@
             }
         ],
         "prettier/prettier": "error"
-    }
+    },
+    "overrides": [
+        {
+            "files": ["*.tsx"],
+            "rules": {
+                "@typescript-eslint/naming-convention": [
+                    "off"
+                ]
+            }
+        }
+    ]
 }

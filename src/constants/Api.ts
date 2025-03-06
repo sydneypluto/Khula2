@@ -12,7 +12,7 @@ import {
   lshREMOVEAUTH,
   lshSAVEAUTH,
 } from 'services/LocalStorageService';
-import NavigationService from '../services/NavigationService';
+import NavigationService from 'services/NavigationService';
 import {
   IDeliveryCost,
   IDeliveryLocationInput,

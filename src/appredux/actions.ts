@@ -41,7 +41,7 @@ import {
   SET_CURRENT_APPLICATION,
 } from './actionTypes';
 
-import {STORE} from 'appredux';
+import {STORE} from 'appredux/index';
 import {
   ISupplierUserProfile,
   IPanelTypeInformation,

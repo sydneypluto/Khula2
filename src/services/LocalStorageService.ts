@@ -1,4 +1,4 @@
-import {IAuthResponse, IGenericResponse} from '../constants/interfaces';
+import {IAuthResponse, IGenericResponse} from 'constants/interfaces';
 const {
   encrypt: mainEncrypt,
   decrypt: mainDecrypt,

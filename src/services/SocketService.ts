@@ -1,4 +1,4 @@
-import {NODE_API, PLATFORM_ID} from '../constants';
+import {NODE_API, PLATFORM_ID} from 'constants/index';
 import io from 'socket.io-client';
 const socket = io(NODE_API);
 

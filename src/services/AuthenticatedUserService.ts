@@ -1,7 +1,7 @@
 import {
   ISupplierUserProfile,
   ISupplierCompanyProfile,
-} from '../constants/interfaces';
+} from 'constants/interfaces';
 /**
  * Class to handle the authenticated user services
  */

@@ -1,7 +1,0 @@
-{
-  "name": "services",
-  "main": "index.tsx",
-  "version": "0.0.1",
-  "description": "Khula Web Services",
-  "files": []
-}
