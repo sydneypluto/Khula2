@@ -20,6 +20,8 @@ import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import {useLocation} from 'react-router';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
+import Programs from 'screens/Dashboard/Programs/Programs';
+import Funding from 'screens/Dashboard/Funding/Funding';
 
 type DashboardProps = {
   history?: any;
@@ -84,6 +86,12 @@ class Dashboard extends React.Component<DashboardProps> {
                   exact
                   component={PurchaseOrders}
                 />
+              )}
+              {permissionsService.shouldShowPrograms() && (
+                <Route path="/programs" exact component={Programs} />
+              )}
+              {permissionsService.shouldShowFundingApplications() && (
+                <Route path="/funding" exact component={Funding} />
               )}
               {!permissionsService.shouldShowCompany() && (
                 <Route path="/team" component={Team} />

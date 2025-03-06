@@ -35,6 +35,8 @@ import PersonAddIcon from '@material-ui/icons/PersonAdd';
 import StoreIcon from '@material-ui/icons/Store';
 import AssignmentIcon from '@material-ui/icons/Assignment';
 import AllInboxIcon from '@material-ui/icons/AllInbox';
+import TodayIcon from '@material-ui/icons/Today';
+import AccountBalanceIcon from '@material-ui/icons/AccountBalance';
 import {NavLink} from 'react-router-dom';
 import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
 import {PERSISTOR} from 'appredux/index';
@@ -186,10 +188,18 @@ class Drawer extends React.Component<DrawerProps> {
               hidden={!permissionsService.shouldShowOrders()}
             />
             <DrawerListItem
-              to={'/purchase-orders'}
-              title={'Purchase Orders'}
-              icon={<AssignmentIcon />}
-              hidden={!permissionsService.shouldShowPurchaseOrders()}
+              to={'/programs'}
+              title={'Programs'}
+              notExact
+              icon={<TodayIcon />}
+              hidden={!permissionsService.shouldShowPrograms()}
+            />
+            <DrawerListItem
+              to={'/funding'}
+              title={'Funding'}
+              notExact
+              icon={<AccountBalanceIcon />}
+              hidden={!permissionsService.shouldShowFundingApplications()}
             />
             <DrawerListItem
               to={'/team'}
@@ -205,19 +215,34 @@ class Drawer extends React.Component<DrawerProps> {
               icon={<BusinessIcon />}
               hidden={!permissionsService.shouldShowCompany()}
             />
-            <DrawerListItem
-              to={'/onboard'}
-              title={'Onboard Company'}
-              icon={<PersonAddIcon />}
-              hidden={!permissionsService.shouldShowOnboard()}
-            />
-            <DrawerListItem
-              to={'/order-bundles'}
-              title={'Order Bundles'}
-              icon={<AllInboxIcon />}
-              hidden={!permissionsService.shouldShowOrderBundles()}
-            />
           </List>
+          {(permissionsService.shouldShowPurchaseOrders() ||
+            permissionsService.shouldShowOnboard() ||
+            permissionsService.shouldShowOrderBundles()) && (
+            <>
+              <Divider />
+              <List className={'drawer-list'}>
+                <DrawerListItem
+                  to={'/purchase-orders'}
+                  title={'Purchase Orders'}
+                  icon={<AssignmentIcon />}
+                  hidden={!permissionsService.shouldShowPurchaseOrders()}
+                />
+                <DrawerListItem
+                  to={'/onboard'}
+                  title={'Onboard Company'}
+                  icon={<PersonAddIcon />}
+                  hidden={!permissionsService.shouldShowOnboard()}
+                />
+                <DrawerListItem
+                  to={'/order-bundles'}
+                  title={'Order Bundles'}
+                  icon={<AllInboxIcon />}
+                  hidden={!permissionsService.shouldShowOrderBundles()}
+                />
+              </List>
+            </>
+          )}
           <Divider />
           <List className={'drawer-list'}>
             <ListItem

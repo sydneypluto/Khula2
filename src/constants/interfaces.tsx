@@ -644,9 +644,18 @@ export interface IRegion {
 
 export interface ISupplierCompanyPermissions {
   customers: boolean;
+  customerApplications: boolean;
+  customerWallet: boolean;
+  customerFieldsAndLayers: boolean;
+  customerPrograms: boolean;
   products: boolean;
+  productsGlobalViewOnly: boolean;
   quotes: boolean;
   orders: boolean;
+  fundingApplications: boolean;
+  fundingApplicationsViewOnly: boolean;
+  programs: boolean;
+  programsViewOnly: boolean;
 }
 
 export type ISupplierCompanyPermissionsInput = Partial<ISupplierCompanyPermissions>;

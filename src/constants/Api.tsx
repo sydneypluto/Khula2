@@ -250,10 +250,19 @@ export async function apiSAVEMYPROFILE(): Promise<IGenericResponse> {
                             marginPercentage
                         }
                         companyPermissions{
-                            products
                             customers
+                            customerApplications
+                            customerWallet
+                            customerFieldsAndLayers
+                            customerPrograms
+                            products
+                            productsGlobalViewOnly
                             quotes
                             orders
+                            fundingApplications
+                            fundingApplicationsViewOnly
+                            programs
+                            programsViewOnly
                         }
                         permissions{
                             id
