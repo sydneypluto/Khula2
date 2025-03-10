@@ -69,6 +69,7 @@ import {
   IProduce,
   ISoilSampling,
   IFarmInputProgramInput,
+  IFdApplicationType,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4641,6 +4642,46 @@ export async function apiGetProduce(
           }`;
       graphqlRequestHandler('getAllProduce', query, variables, headers)
         .then((allProduce: IProduce[]) => resolve(allProduce))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query{
+            getAllFDApplications{
+              id
+              createdAt
+              applicationState
+              applyingUser{
+                id
+                name
+                surname
+                creditScore
+              }
+              company{
+                id
+                name
+              }
+              farm{
+                id
+                name
+                ownedHectares
+              }
+              progress
+              createdAt
+              farmAsset{
+                id
+              }
+            }
+          }`;
+      graphqlRequestHandler('getAllFDApplications', query, variables, headers)
+        .then((applications: IFdApplicationType[]) => resolve(applications))
         .catch((error) => reject(error));
     });
   });

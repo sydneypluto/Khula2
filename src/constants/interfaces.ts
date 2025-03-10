@@ -1,4 +1,10 @@
-import {ESidePanelView} from 'constants/index';
+import {
+  EApplicationStateType,
+  EAssetCondition,
+  EAssetType,
+  EFarmArrangement,
+  ESidePanelView,
+} from 'constants/index';
 
 export interface ICOA {
   description: string;
@@ -1008,4 +1014,80 @@ export interface ISoilSampling {
   wateringType: string;
   landType: string;
   location: string;
+}
+
+export interface IFdUser {
+  id: string;
+  externalId: string;
+  name: string;
+  surname: string;
+  idNumber: string;
+  creditScore: number;
+  email: string;
+  phoneNumber: string;
+  creditScoreDocument: string;
+  company?: IFdCompany;
+  farm?: IFdFarm;
+  applications: IFdApplicationType[];
+}
+
+export interface IFdCompany {
+  id: string;
+  name: string;
+  address: string;
+  email: string;
+  phoneNumber: string;
+  applyingUser?: IFdUser;
+  companyType?: IGenericType;
+}
+
+export interface IFdFarm {
+  id: string;
+  name: string;
+  address: string;
+  description: string;
+  numberOfLeasedHectares: number;
+  leaseEndDate: string;
+  ownedHectares: number;
+  farmArrangement: EFarmArrangement;
+  fullTimeFarming: boolean;
+  irrigatedHectares: number;
+  drylandHectares: number;
+  applyingUser?: IFdUser;
+  company?: IFdCompany;
+}
+
+export interface IFdApplicationType {
+  id: string;
+  createdAt: string;
+  applicationState: EApplicationStateType;
+  applyingUser?: IFdUser;
+  company?: IFdCompany;
+  farm?: IFdFarm;
+  completed: boolean;
+  progress: number;
+  subProgress: number;
+  farmAsset: IFdFarmAssetType[];
+  user?: IFdUser;
+}
+
+export interface IFdFarmAssetType {
+  id: string;
+  description: string;
+  application?: IFdApplicationType;
+  year: string;
+  condition: EAssetCondition;
+  value: number;
+  farm?: IFdFarm;
+  capacity: string;
+  model: string;
+  make: string;
+  assetType: EAssetType;
+  assetListItem?: IFdFarmAssetList;
+}
+
+export interface IFdFarmAssetList {
+  id: string;
+  name: string;
+  description: string;
 }

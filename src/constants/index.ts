@@ -217,3 +217,29 @@ export const PROGRAM_APPLICATION_TYPE = [
   'Per Tree',
   'Per 100ml',
 ];
+
+export enum EFarmArrangement {
+  LEASED = 'LEASED',
+  OWNED = 'OWNED',
+  BOTH = 'BOTH',
+  NOT_YET_ADDED = 'NOT_YET_ADDED',
+}
+
+export enum EAssetCondition {
+  LIKE_NEW = 'LIKE_NEW',
+  GOOD = 'GOOD',
+  FAIR = 'FAIR',
+  POOR = 'POOR',
+}
+
+export enum EAssetType {
+  ASSET = 'ASSET',
+  CAPEX = 'CAPEX',
+}
+
+export enum EApplicationStateType {
+  PENDING = 'PENDING',
+  IN_PROGRESS = 'IN_PROGRESS',
+  LOAN_REJECTED = 'LOAN_REJECTED',
+  LOAN_APPROVED = 'LOAN_APPROVED',
+}
