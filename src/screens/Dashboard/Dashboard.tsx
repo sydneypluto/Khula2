@@ -1,14 +1,14 @@
-import React, { useEffect } from 'react';
-import { Switch, Route, useLocation } from 'react-router-dom';
-import { connect } from 'react-redux';
+import React, {useEffect} from 'react';
+import {Switch, Route, useLocation} from 'react-router-dom';
+import {connect} from 'react-redux';
 import Drawer from './utils/Drawer/Drawer';
 import SidePanel from './utils/SidePanel/SidePanel';
 import Overview from './Overview/Overview';
 import Orders from './Orders/Orders';
 import Analytics from './Analytics/Analytics';
 import Intercom from 'screens/Dashboard/utils/Intercom';
-import { ISupplierUserProfile } from 'constants/interfaces';
-import { PermissionsService } from 'services/PermissionsService';
+import {ISupplierUserProfile} from 'constants/interfaces';
+import {PermissionsService} from 'services/PermissionsService';
 import Customers from 'screens/Dashboard/Customers/Customers';
 import Company from 'screens/Dashboard/Company/Company';
 import Products from 'screens/Dashboard/Products/Products';
@@ -20,16 +20,16 @@ import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 import Programs from 'screens/Dashboard/Programs/Programs';
 import Funding from 'screens/Dashboard/Funding/Funding';
-import { ProgramCreate } from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
+import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
-
 
 // Import FundingApplications and AIBookkeeper
 import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
 import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeeper/AIBookkeeper';
 
 import './Dashboard.scss';
+import ApplicationDetail from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationDetail';
 
 type DashboardProps = {
   history?: any;
@@ -44,17 +44,19 @@ class Dashboard extends React.Component<DashboardProps> {
   };
 
   openDrawer() {
-    this.setState({ isDrawerOpen: true });
+    this.setState({isDrawerOpen: true});
   }
 
   closeDrawer() {
-    this.setState({ isDrawerOpen: false });
+    this.setState({isDrawerOpen: false});
   }
 
   render() {
     const permissionsService = new PermissionsService(this.props.user);
     const pathname = window.location.pathname;
-    const isMinimized = pathname.startsWith('/customers/dashboard/');
+    const isMinimized =
+      pathname.startsWith('/customers/dashboard/') ||
+      pathname.startsWith('/applications/');
 
     return (
       <div className="dashboard-container roboto">
@@ -70,7 +72,9 @@ class Dashboard extends React.Component<DashboardProps> {
             <LocationListener onLocationChange={() => this.closeDrawer()} />
           </div>
 
-          <div className={`content-section open ${isMinimized ? 'minimized' : ''}`}>
+          <div
+            className={`content-section open ${isMinimized ? 'minimized' : ''}`}
+          >
             <div className="main-content-container">
               <Switch>
                 <Route path="/" exact component={Overview} />
@@ -83,10 +87,15 @@ class Dashboard extends React.Component<DashboardProps> {
                   <Route path="/customers" exact component={Customers} />
                 )}
 
-
                 {permissionsService.shouldShowFundingApplications() && (
-
-                <Route path="/applications" exact component={Applications} />
+                  <Route path="/applications" exact component={Applications} />
+                )}
+                {permissionsService.shouldShowFundingApplications() && (
+                  <Route
+                    path="/applications/:applicationId"
+                    exact
+                    component={ApplicationDetail}
+                  />
                 )}
 
                 {permissionsService.shouldShowCustomers() && (
@@ -172,11 +181,7 @@ class Dashboard extends React.Component<DashboardProps> {
                 )}
 
                 {permissionsService.shouldShowOrderBundles() && (
-                  <Route
-                    path="/order-bundles"
-                    exact
-                    component={OrderBundles}
-                  />
+                  <Route path="/order-bundles" exact component={OrderBundles} />
                 )}
               </Switch>
             </div>
@@ -191,7 +196,7 @@ class Dashboard extends React.Component<DashboardProps> {
   }
 }
 
-function LocationListener(props: { onLocationChange: VoidFunction }) {
+function LocationListener(props: {onLocationChange: VoidFunction}) {
   const location = useLocation();
   useEffect(() => {
     if (location.pathname) {

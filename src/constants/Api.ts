@@ -70,6 +70,7 @@ import {
   ISoilSampling,
   IFarmInputProgramInput,
   IFdApplicationType,
+  IFdUser,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4662,6 +4663,8 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
                 id
                 name
                 surname
+                email
+                phoneNumber
                 creditScore
               }
               company{
@@ -4671,7 +4674,10 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
               farm{
                 id
                 name
+                numberOfLeasedHectares
                 ownedHectares
+                irrigatedHectares
+                drylandHectares
               }
               progress
               createdAt
@@ -4682,6 +4688,90 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
           }`;
       graphqlRequestHandler('getAllFDApplications', query, variables, headers)
         .then((applications: IFdApplicationType[]) => resolve(applications))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdApplication(
+  id: number | string,
+): Promise<IFdApplicationType | null> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: Float!){
+            getFDApplicationById(id: $id){
+              id
+              createdAt
+              applicationState
+              applyingUser{
+                id
+                name
+                surname
+                email
+                phoneNumber
+                creditScore
+              }
+              company{
+                id
+                name
+              }
+              farm{
+                id
+                name
+                numberOfLeasedHectares
+                ownedHectares
+                irrigatedHectares
+                drylandHectares
+              }
+              progress
+              createdAt
+              farmAsset{
+                id
+              }
+            }
+          }`;
+      graphqlRequestHandler('getFDApplicationById', query, variables, headers)
+        .then((applications: IFdApplicationType) => resolve(applications))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdGetUser(
+  id: number | string,
+): Promise<IFdUser | null> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($id: Float!){
+            FDGetUserById(id: $id){
+              id
+              name
+              surname
+              email
+              phoneNumber
+              creditScore
+              company{
+                id
+                name
+              }
+              farm{
+                id
+                name
+                numberOfLeasedHectares
+                ownedHectares
+                irrigatedHectares
+                drylandHectares
+              }
+            }
+          }`;
+      graphqlRequestHandler('FDGetUserById', query, variables, headers)
+        .then((user: IFdUser) => resolve(user || null))
         .catch((error) => reject(error));
     });
   });

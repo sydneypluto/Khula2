@@ -1,0 +1,137 @@
+import React, {useEffect, useState} from 'react';
+import {RouteComponentProps, Link} from 'react-router-dom';
+import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
+import {Skeleton} from '@material-ui/lab';
+import {connect} from 'react-redux';
+
+import {IFdApplicationType, ISupplierUserProfile} from 'constants/interfaces';
+import {apiGetFdApplication} from 'constants/Api';
+
+import './ApplicationDetail.scss';
+import PreviousApplicationsTab from './ApplicationTabs/PreviousApplicationsTab/PreviousApplicationsTab';
+import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/CustomerProfileKycTab';
+import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
+import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
+import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
+
+interface LocationState {
+  origin?: string;
+}
+
+// 2) Define the match params (URL params).
+interface MatchParams {
+  applicationId: string;
+}
+
+// 3) Extend RouteComponentProps with your MatchParams and custom LocationState.
+interface ApplicationDetailProps
+  extends RouteComponentProps<MatchParams, any, LocationState> {
+  user: ISupplierUserProfile;
+}
+
+function ApplicationDetail(props: ApplicationDetailProps) {
+  const {applicationId} = props.match.params;
+  const [isLoading, setIsLoading] = useState(true);
+  const [application, setApplication] = useState<IFdApplicationType | null>(
+    null,
+  );
+
+  const origin = props.location.state?.origin || 'applications';
+
+  const [tabValue, setTabValue] = useState(0);
+
+  useEffect(() => {
+    setIsLoading(true);
+    apiGetFdApplication(parseInt(applicationId))
+      .then(setApplication)
+      .catch((err) => {
+        console.error('Error fetching user', err);
+      })
+      .finally(() => setIsLoading(false));
+  }, [applicationId]);
+
+  const farmName = application?.farm?.name || 'Farm Name';
+
+  // Handle tab change
+  const handleTabChange = (event: React.ChangeEvent<{}>, newValue: number) => {
+    setTabValue(newValue);
+  };
+
+  return (
+    <Box className="application-detail-container">
+      <Breadcrumbs
+        aria-label="breadcrumb"
+        className="breadcrumb-row"
+        separator=" / "
+      >
+        {origin === 'applications' ? (
+          <Link
+            to="/applications"
+            style={{textDecoration: 'none', color: '#267373'}}
+          >
+            Applications
+          </Link>
+        ) : (
+          <Link
+            to="/customers"
+            style={{textDecoration: 'none', color: '#267373'}}
+          >
+            Farmers
+          </Link>
+        )}
+
+        <Typography color="textPrimary" style={{fontWeight: 700}}>
+          {application?.id}
+        </Typography>
+      </Breadcrumbs>
+
+      {isLoading ? (
+        <Skeleton variant="rect" width="100%" height={200} />
+      ) : (
+        <Box className="funding-app-wrapper">
+          <Box className="heading-row">
+            <Typography variant="h5" className="page-heading">
+              2025 Funding Application
+            </Typography>
+            <Typography variant="subtitle1" className="farm-subheading">
+              {farmName}
+            </Typography>
+          </Box>
+
+          <Box className="tabs-section">
+            <Tabs
+              value={tabValue}
+              onChange={handleTabChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              className="funder-tabs"
+            >
+              <Tab label="Snapshot" />
+              <Tab label="Customer Profile (KYC)" />
+              <Tab label="Farm Profile" />
+              <Tab label="Financial Information" />
+              <Tab label="Documents" />
+              <Tab label="Previous Applications" />
+            </Tabs>
+          </Box>
+
+          <Box className="tab-content">
+            {tabValue === 0 && <SnapShotTab application={application} />}
+            {tabValue === 1 && <CustomerProfileKycTab />}
+            {/* {tabValue === 2 && <FarmProfileTab />}*/}
+            {tabValue === 3 && <FinancialInformationTab />}
+            {tabValue === 4 && <DocumentsTab />}
+            {tabValue === 5 && <PreviousApplicationsTab />}
+          </Box>
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+const mapStateToProps = (state: any) => ({
+  user: state.user as ISupplierUserProfile,
+});
+
+// 4) Wrap with connect as you had before.
+export default connect(mapStateToProps)(ApplicationDetail);

@@ -123,7 +123,7 @@ const Applications = () => {
                     size="small"
                     component={Link}
                     to={{
-                      pathname: `/customers/dashboard/${application.applyingUser?.id}/funding-applications`,
+                      pathname: `/applications/${application.id}`,
                       state: {origin: 'applications'},
                     }}
                   >
