@@ -1,15 +1,17 @@
-import React from 'react';
-import {Box, Typography, Paper, Button} from '@material-ui/core';
+import React, {useMemo} from 'react';
+import {Box, Typography, Paper} from '@material-ui/core';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faFile,
   faInfoCircle,
   faDownload,
-  faExternalLink,
   faStore,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './DocumentsTab.scss';
+import {IFdApplicationType} from 'constants/interfaces';
+import {EDocType} from 'constants/index';
+import {IconDefinition} from '@fortawesome/fontawesome-svg-core';
 
 /** Example data for the left column: Signatures Required */
 const signatureDocs = [
@@ -27,16 +29,34 @@ const signatureDocs = [
   },
 ];
 
+type DocSection = {
+  title: string;
+  status: 'Not Started' | 'In Progress' | 'Done';
+  icon: IconDefinition;
+  docs: Doc[];
+};
+
+type Doc = {
+  type: EDocType;
+  name: string;
+  status: 'Not Added' | 'Added';
+  url?: string;
+};
+
 /** Example data for the right column: each supporting section with a status */
-const supportingSections = [
+const supportingSections: DocSection[] = [
   {
     title: 'Business information',
     status: 'In Progress',
     icon: faStore,
     docs: [
-      {name: 'CIPC CoR 14.3', status: 'Added'},
-      {name: 'B-BBEE Certificate (optional)', status: 'Not Added'},
-      {name: 'SARS Tax Pin', status: 'Not Added'},
+      {type: EDocType.CIPC, name: 'CIPC CoR 14.3', status: 'Added'},
+      {
+        type: EDocType.BBBEE_CERTIFICATE,
+        name: 'B-BBEE Certificate (optional)',
+        status: 'Not Added',
+      },
+      {type: EDocType.SARS_TAX_PIN, name: 'SARS Tax Pin', status: 'Not Added'},
     ],
   },
   {
@@ -44,8 +64,16 @@ const supportingSections = [
     status: 'Not Started',
     icon: faFile,
     docs: [
-      {name: 'Applicant ID document', status: 'Not Added'},
-      {name: 'Directors ID documents', status: 'Not Added'},
+      {
+        type: EDocType.APPLICANTS_ID,
+        name: 'Applicant ID document',
+        status: 'Not Added',
+      },
+      {
+        type: EDocType.DIRECTORS_ID,
+        name: 'Directors ID documents',
+        status: 'Not Added',
+      },
     ],
   },
   {
@@ -53,8 +81,17 @@ const supportingSections = [
     status: 'In Progress',
     icon: faFile,
     docs: [
-      {name: 'Tax Clearance Certificate', status: 'In Progress'},
-      {name: 'Letter of Good Standing', status: 'Not Added'},
+      // todo what type are these docs?
+      {
+        type: EDocType.CIPC,
+        name: 'Tax Clearance Certificate',
+        status: 'Added',
+      },
+      {
+        type: EDocType.CIPC,
+        name: 'Letter of Good Standing',
+        status: 'Not Added',
+      },
     ],
   },
   {
@@ -62,17 +99,59 @@ const supportingSections = [
     status: 'Done',
     icon: faFile,
     docs: [
-      {name: 'Past 3 months bank statements', status: 'Added'},
-      {name: 'Annual Financial Statements', status: 'In Progress'},
+      {
+        type: EDocType.BANK_STATEMENT,
+        name: 'Past 3 months bank statements',
+        status: 'Added',
+      },
+      {
+        type: EDocType.AFS3,
+        name: 'Annual Financial Statements',
+        status: 'Not Added',
+      },
     ],
   },
   {
     title: 'Address Verification',
     status: 'Not Started',
     icon: faFile,
-    docs: [{name: 'Proof of address', status: 'Not Added'}],
+    docs: [
+      {
+        type: EDocType.PROOF_OF_ADDRESS,
+        name: 'Proof of address',
+        status: 'Not Added',
+      },
+    ],
   },
 ];
+
+function getSectionData(application?: IFdApplicationType) {
+  if (!application) return [];
+  return supportingSections.map((section) => {
+    section.docs = section.docs.map((doc) => {
+      const applicationDoc = application.applicationDocuments?.find(
+        (appDoc) => appDoc.documentType === doc.type,
+      );
+      return {
+        ...doc,
+        status: applicationDoc ? 'Added' : 'Not Added',
+        url: applicationDoc?.filePath,
+      };
+    });
+
+    const allDocsCompleted = section.docs.every(
+      (doc) => doc.status === 'Added',
+    );
+    const anyDocCompleted = section.docs.some((doc) => doc.status === 'Added');
+
+    section.status = allDocsCompleted
+      ? 'Done'
+      : anyDocCompleted
+      ? 'In Progress'
+      : 'Not Started';
+    return section;
+  });
+}
 
 function getSectionBadgeStyle(sectionStatus: string) {
   switch (sectionStatus.toLowerCase()) {
@@ -86,7 +165,14 @@ function getSectionBadgeStyle(sectionStatus: string) {
   }
 }
 
-const DocumentsTab: React.FC = () => {
+interface DocumentsTabProps {
+  application?: IFdApplicationType;
+}
+
+const DocumentsTab: React.FC<DocumentsTabProps> = ({
+  application,
+}: DocumentsTabProps) => {
+  const sectionData = useMemo(() => getSectionData(application), [application]);
   return (
     <Box className="documents-tab">
       {/* LEFT COLUMN: Signatures Required */}
@@ -137,20 +223,20 @@ const DocumentsTab: React.FC = () => {
           SUPPORTING DOCUMENTS
         </Typography>
 
-        {/* Download all button */}
-        <Button className="download-all-btn">
-          <FontAwesomeIcon icon={faDownload} className="download-icon" />
-          Download all
-        </Button>
+        {/* /!* Download all button *!/*/}
+        {/* <Button className="download-all-btn">*/}
+        {/*  <FontAwesomeIcon icon={faDownload} className="download-icon" />*/}
+        {/*  Download all*/}
+        {/* </Button>*/}
 
         {/* Each supporting card */}
-        {supportingSections.map((section, idx) => {
+        {sectionData.map((section, index) => {
           const {bgColor, textColor, label} = getSectionBadgeStyle(
             section.status,
           );
 
           return (
-            <Paper key={idx} className="supporting-card" elevation={0}>
+            <Paper key={index} className="supporting-card" elevation={0}>
               {/* Top row: icon + title + status */}
               <Box className="supporting-header">
                 <Box className="header-left">
@@ -171,7 +257,6 @@ const DocumentsTab: React.FC = () => {
                   {label}
                 </Box>
               </Box>
-
               {/* Document rows */}
               <Box className="docs-rows">
                 {section.docs.map((doc, i) => {
@@ -190,15 +275,20 @@ const DocumentsTab: React.FC = () => {
                         {doc.status}
                       </Typography>
                       <Box className="row-actions">
-                        <FontAwesomeIcon
-                          icon={faExternalLink}
-                          className="action-icon"
-                          style={{color: iconColor}}
-                        />
+                        {/* <FontAwesomeIcon*/}
+                        {/*  icon={faExternalLink}*/}
+                        {/*  className="action-icon"*/}
+                        {/*  style={{color: iconColor}}*/}
+                        {/* />*/}
                         <FontAwesomeIcon
                           icon={faDownload}
                           className="action-icon"
                           style={{color: iconColor}}
+                          onClick={() => {
+                            if (!doc.url) return;
+                            const newWindow = window.open(doc.url, '_blank');
+                            if (newWindow) newWindow.opener = null;
+                          }}
                         />
                       </Box>
                     </Box>

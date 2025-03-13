@@ -1,6 +1,7 @@
 import moment from 'moment';
 import configFile from '../config.json';
 import dotenv from 'dotenv';
+import {IFdApplicationType} from 'constants/interfaces';
 
 dotenv.config();
 const config: any = configFile;
@@ -46,6 +47,15 @@ export const _IsLink = (url: string) => {
   const regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
   return regexp.test(url);
 };
+
+export function _TotalFundingAsk(application?: IFdApplicationType) {
+  if (!application?.fundingAsk?.fundingRequestCosts) return 'R TBD';
+  const totalFundingAsk = application.fundingAsk.fundingRequestCosts.reduce(
+    (acc, val) => acc + val.cost,
+    0,
+  );
+  return 'R' + _NumberWithSpaces(totalFundingAsk);
+}
 
 export enum ESidePanelView {
   INVOICE = 'invoice',
@@ -226,6 +236,7 @@ export enum EFarmArrangement {
 }
 
 export enum EAssetCondition {
+  NEW = 'NEW',
   LIKE_NEW = 'LIKE_NEW',
   GOOD = 'GOOD',
   FAIR = 'FAIR',
@@ -238,8 +249,43 @@ export enum EAssetType {
 }
 
 export enum EApplicationStateType {
-  PENDING = 'PENDING',
   IN_PROGRESS = 'IN_PROGRESS',
-  LOAN_REJECTED = 'LOAN_REJECTED',
-  LOAN_APPROVED = 'LOAN_APPROVED',
+  PENDING_REVIEW = 'PENDING_REVIEW',
+  IN_REVIEW = 'IN_REVIEW',
+  SUMITTED_TO_CREDIT = 'SUMITTED_TO_CREDIT',
+  DECLINED = 'DECLINED',
+  PENDING_SIGNATURES = 'PENDING_SIGNATURES',
+  PENDING_PAYOUT = 'PENDING_PAYOUT',
+  FINAL_STAGE = 'FINAL_STAGE',
+  CONDITION_PRECEDENT = 'CONDITION_PRECEDENT',
+}
+
+export enum EIrrigation {
+  DRYLAND = 'DRYLAND',
+  IRRIGATED = 'IRRIGATED',
+  BOTH = 'BOTH',
+}
+
+export enum ETraderTradeType {
+  SUPPLIER = 'SUPPLIER',
+  BUYER = 'BUYER',
+}
+
+export enum EDocType {
+  CIPC = 'CIPC',
+  PROOF_OF_ADDRESS = 'PROOF_OF_ADDRESS',
+  BANK_STATEMENT = 'BANK_STATEMENT',
+  PROOF_OF_BANKING = 'PROOF_OF_BANKING',
+  BBBEE_CERTIFICATE = 'BBBEE_CERTIFICATE',
+  AFS1 = 'AFS1',
+  AFS2 = 'AFS2',
+  AFS3 = 'AFS3',
+  TITLE_DEED = 'TITLE_DEED',
+  DIRECTORS_ID = 'DIRECTORS_ID',
+  LEASE_AGREEMENT = 'LEASE_AGREEMENT',
+  WATER_RIGHT = 'WATER_RIGHT',
+  SARS_TAX_PIN = 'SARS_TAX_PIN',
+  SUPPLIER_MOU = 'SUPPLIER_MOU',
+  CONSENT_FORM = 'CONSENT_FORM',
+  APPLICANTS_ID = 'APPLICANTS_ID',
 }

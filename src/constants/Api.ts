@@ -71,6 +71,7 @@ import {
   IFarmInputProgramInput,
   IFdApplicationType,
   IFdUser,
+  ITraderApplication,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4681,6 +4682,7 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
               }
               progress
               createdAt
+              completed
               farmAsset{
                 id
               }
@@ -4713,6 +4715,7 @@ export async function apiGetFdApplication(
                 email
                 phoneNumber
                 creditScore
+                externalId
               }
               company{
                 id
@@ -4725,11 +4728,138 @@ export async function apiGetFdApplication(
                 ownedHectares
                 irrigatedHectares
                 drylandHectares
+                address
+                leaseEndDate
               }
               progress
               createdAt
+              completed
               farmAsset{
                 id
+              }
+              fundingAsk{
+                fundingRequestCosts{
+                  id
+                  label
+                  cost
+                }
+              }
+              productionPlans{
+                id
+                crop{
+                  id
+                  name
+                }
+                numberOfHectares
+                estimatedYield
+                estimatedPrice
+              }
+              team{
+                id
+                name
+                farmTeamRole{
+                  id
+                  name
+                  description
+                }
+              }
+              customers{
+                id
+                crop{
+                  id
+                  name
+                }
+                customer{
+                  id
+                  name
+                }
+              }
+              suppliers{
+                id
+                supplierList{
+                  id
+                  name
+                  products{
+                    id
+                    name
+                  }
+                }
+              }
+              farmRisk{
+                id
+                risk{
+                  id
+                  name
+                }
+                problem
+                mitigation
+              }
+              financialPerformance{
+                id
+                year
+                revenue
+                expenses
+                profit
+              }
+              productionCosts{
+                id
+                crop{
+                  id
+                  name
+                }
+                year
+                seed
+                fertiliser
+                chemical
+              }
+              operatingCosts{
+                id
+                year
+                monthlyCosts
+                expense{
+                  id
+                  name
+                }
+                liability{
+                  id
+                  name
+                }
+              }
+              assets{
+                id
+                description
+                model
+                make
+                year
+                value
+                condition
+              }
+              liabilities{
+                id
+                lender
+                creditLimitAmount
+                currentBalanceLimit
+                monthlyInstallmentAmount
+                inArrears
+                liabilityAccountType{
+                  id
+                  name
+                }
+              }
+              applicationDocuments{
+                id
+                documentType
+                filePath
+              }
+              productionHistory{
+                id
+                crop{
+                  id
+                  name
+                }
+                year
+                numberOfHectaresFarmed
+                yieldPerHectare
               }
             }
           }`;
@@ -4772,6 +4902,72 @@ export async function apiGetFdGetUser(
           }`;
       graphqlRequestHandler('FDGetUserById', query, variables, headers)
         .then((user: IFdUser) => resolve(user || null))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetUserTraderApplications(
+  userId: number | string,
+): Promise<ITraderApplication[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: ID!){
+            getUserTraderApplications(userId: $userId){
+              id
+              tradeType
+              company{
+                id
+                name
+                tradingName
+                vatNumber
+                taxNumber
+                addressLine1
+                addressLine2
+                city
+                province
+                bank{
+                  id
+                  name
+                }
+                bankAccountType{
+                  id
+                  name
+                }
+                bankBranchCode
+                bankAccountNumber
+              }
+              forms{
+                id
+                name
+                sections{
+                  id
+                  name
+                  fields{
+                    id
+                    __typename
+                    ... on TradingFormText{
+                      title
+                    }
+                    ... on TradingFormTextInput{
+                      title
+                      value
+                    }
+                  }
+                }
+              }
+            }
+          }`;
+      graphqlRequestHandler(
+        'getUserTraderApplications',
+        query,
+        variables,
+        headers,
+      )
+        .then((applications: ITraderApplication[]) => resolve(applications))
         .catch((error) => reject(error));
     });
   });

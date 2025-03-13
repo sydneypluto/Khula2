@@ -4,8 +4,12 @@ import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
 
-import {IFdApplicationType, ISupplierUserProfile} from 'constants/interfaces';
-import {apiGetFdApplication} from 'constants/Api';
+import {
+  IFdApplicationType,
+  ISupplierUserProfile,
+  ITraderApplication,
+} from 'constants/interfaces';
+import {apiGetFdApplication, apiGetUserTraderApplications} from 'constants/Api';
 
 import './ApplicationDetail.scss';
 import PreviousApplicationsTab from './ApplicationTabs/PreviousApplicationsTab/PreviousApplicationsTab';
@@ -13,6 +17,8 @@ import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/Custo
 import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
 import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
 import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
+// eslint-disable-next-line max-len
+import FarmProfileTab from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FarmProfileTab/FarmProfileTab';
 
 interface LocationState {
   origin?: string;
@@ -32,9 +38,13 @@ interface ApplicationDetailProps
 function ApplicationDetail(props: ApplicationDetailProps) {
   const {applicationId} = props.match.params;
   const [isLoading, setIsLoading] = useState(true);
-  const [application, setApplication] = useState<IFdApplicationType | null>(
-    null,
-  );
+  const [application, setApplication] = useState<
+    IFdApplicationType | undefined
+  >(undefined);
+  const [
+    traderApplication,
+    setTraderApplication,
+  ] = useState<ITraderApplication>();
 
   const origin = props.location.state?.origin || 'applications';
 
@@ -43,9 +53,25 @@ function ApplicationDetail(props: ApplicationDetailProps) {
   useEffect(() => {
     setIsLoading(true);
     apiGetFdApplication(parseInt(applicationId))
-      .then(setApplication)
+      .then((application) => {
+        setApplication(application || undefined);
+        return application;
+      })
+      .then(async (application) => {
+        if (!application) return;
+        const applications = await apiGetUserTraderApplications(
+          application.applyingUser!.externalId,
+        );
+        const supplierApplication = applications.find(
+          (application) => application.tradeType === 'SUPPLIER',
+        );
+        setTraderApplication(supplierApplication);
+      })
       .catch((err) => {
-        console.error('Error fetching user', err);
+        alert(
+          'Could not fetch applications at the moment. Please try again later',
+        );
+        console.error('Error fetching application', err);
       })
       .finally(() => setIsLoading(false));
   }, [applicationId]);
@@ -117,10 +143,14 @@ function ApplicationDetail(props: ApplicationDetailProps) {
 
           <Box className="tab-content">
             {tabValue === 0 && <SnapShotTab application={application} />}
-            {tabValue === 1 && <CustomerProfileKycTab />}
-            {/* {tabValue === 2 && <FarmProfileTab />}*/}
-            {tabValue === 3 && <FinancialInformationTab />}
-            {tabValue === 4 && <DocumentsTab />}
+            {tabValue === 1 && (
+              <CustomerProfileKycTab traderApplication={traderApplication} />
+            )}
+            {tabValue === 2 && <FarmProfileTab application={application} />}
+            {tabValue === 3 && (
+              <FinancialInformationTab application={application} />
+            )}
+            {tabValue === 4 && <DocumentsTab application={application} />}
             {tabValue === 5 && <PreviousApplicationsTab />}
           </Box>
         </Box>

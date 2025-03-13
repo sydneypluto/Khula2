@@ -8,30 +8,10 @@ import {
 } from '@fortawesome/pro-thin-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import './CustomerProfileKycTab.scss';
-
-const relatedPartiesData = [
-  {
-    name: 'Quintin Cross',
-    phone: '080373 5068 082',
-    idNumber: '1234 5678 9101',
-    address: '123 Prosperity Lane',
-    creditScore: 690, // example "good"
-  },
-  {
-    name: 'Leeko Mokone',
-    phone: '083 356 4877',
-    idNumber: '5678 9101 2345',
-    address: '123 Prosperity Lane Innovation Park',
-    creditScore: 580, // example "mid"
-  },
-  {
-    name: 'Brendon Roy',
-    phone: '082 477 8899',
-    idNumber: '9101 2345 6789',
-    address: '1224 Prosperity Avenue',
-    creditScore: 340, // example "poor"
-  },
-];
+import {
+  ISupplierCompanyProfile,
+  ITraderApplication,
+} from 'constants/interfaces';
 
 function getCreditScoreLabel(score: number) {
   if (score > 600) return 'Good';
@@ -60,7 +40,67 @@ function getCreditScoreBarStyles(score: number) {
   return {color, dotPosition: percent};
 }
 
-const CustomerProfileKycTab: React.FC = () => {
+type CustomerProfileKycTabProps = {
+  traderApplication?: ITraderApplication;
+};
+
+const companyAddress = (company?: ISupplierCompanyProfile) => {
+  if (!company) return '';
+  return [
+    company.addressLine1,
+    company.addressLine2,
+    company.city,
+    company.province,
+    company.areaCode,
+  ]
+    .filter((item) => !!item)
+    .join(', ');
+};
+
+const relatedParties = (traderApplication?: ITraderApplication) => {
+  if (!traderApplication?.forms) return [];
+  const relatedPartyFields = traderApplication.forms
+    .flatMap((form) => form.sections)
+    .flatMap((section) => section.fields)
+    .filter((field) =>
+      field.id?.startsWith('private_company_form_related_parties'),
+    );
+  const fullNames = relatedPartyFields.filter((field) =>
+    field.id?.endsWith('_title'),
+  );
+  const idNumbers = relatedPartyFields.filter((field) =>
+    field.id?.endsWith('_id_number'),
+  );
+  const phones = relatedPartyFields.filter((field) =>
+    field.id?.endsWith('_phone'),
+  );
+  const addresses = relatedPartyFields.filter((field) =>
+    field.id?.endsWith('_address_line_1'),
+  );
+  type RelatedParty = {
+    fullName: string;
+    idNumber: string;
+    phone: string;
+    address: string;
+    creditScore: number;
+  };
+  const relatedParties: RelatedParty[] = [];
+  for (let i = 0; i < fullNames.length; i++) {
+    relatedParties.push({
+      fullName: fullNames[i].title,
+      idNumber: idNumbers[i].value,
+      phone: phones[i].value,
+      address: addresses[i].value,
+      creditScore: 700, // todo where to get credit score
+    });
+  }
+  return relatedParties;
+};
+
+const CustomerProfileKycTab: React.FC<CustomerProfileKycTabProps> = ({
+  traderApplication,
+}: CustomerProfileKycTabProps) => {
+  const company = traderApplication?.company;
   return (
     <Box className="customer-profile-kyc-tab">
       {/* Left Card: Company Details */}
@@ -72,36 +112,38 @@ const CustomerProfileKycTab: React.FC = () => {
         {/* Data Rows */}
         <Box className="detail-row">
           <Typography className="detail-label">Registration name</Typography>
-          <Typography className="detail-value">
-            ABC Trading (Pty) Ltd
-          </Typography>
+          <Typography className="detail-value">{company?.name}</Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Trading name</Typography>
-          <Typography className="detail-value">Private company</Typography>
+          <Typography className="detail-value">
+            {company?.tradingName}
+          </Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Vat number</Typography>
-          <Typography className="detail-value">1234 5678</Typography>
+          <Typography className="detail-value">{company?.vatNumber}</Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Tax number</Typography>
-          <Typography className="detail-value">1234 5678</Typography>
+          <Typography className="detail-value">{company?.taxNumber}</Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Company address</Typography>
           <Typography className="detail-value">
-            123 Prosperity Lane Innovation Park Joburg
+            {companyAddress(company)}
           </Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Operating address</Typography>
+          {/* // todo operating address ?*/}
           <Typography className="detail-value">
-            456 Growth Avenue, Joburg
+            {companyAddress(company)}
           </Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">B-BBEE Status</Typography>
+          {/* todo bbee status*/}
           <Typography className="detail-value">Level 3</Typography>
         </Box>
       </Paper>
@@ -116,7 +158,7 @@ const CustomerProfileKycTab: React.FC = () => {
           <Divider className="heading-divider" />
 
           <Box className="related-parties-grid">
-            {relatedPartiesData.map((party, index) => {
+            {relatedParties(traderApplication).map((party, index) => {
               const {color, dotPosition} = getCreditScoreBarStyles(
                 party.creditScore,
               );
@@ -129,7 +171,9 @@ const CustomerProfileKycTab: React.FC = () => {
                     <Box className="icon-wrapper">
                       <FontAwesomeIcon icon={faUserThin} />
                     </Box>
-                    <Typography className="party-name">{party.name}</Typography>
+                    <Typography className="party-name">
+                      {party.fullName}
+                    </Typography>
                   </Box>
 
                   {/* ID Number */}
@@ -206,19 +250,27 @@ const CustomerProfileKycTab: React.FC = () => {
           </Typography>
           <Box className="detail-row">
             <Typography className="detail-label">Bank Name:</Typography>
-            <Typography className="detail-value">Absa</Typography>
+            <Typography className="detail-value">
+              {company?.bank?.name}
+            </Typography>
           </Box>
           <Box className="detail-row">
             <Typography className="detail-label">Branch Code:</Typography>
-            <Typography className="detail-value">1224</Typography>
+            <Typography className="detail-value">
+              {company?.bankBranchCode}
+            </Typography>
           </Box>
           <Box className="detail-row">
             <Typography className="detail-label">Account Type:</Typography>
-            <Typography className="detail-value">Savings account</Typography>
+            <Typography className="detail-value">
+              {company?.bankAccountType?.name}
+            </Typography>
           </Box>
           <Box className="detail-row">
             <Typography className="detail-label">Account Number:</Typography>
-            <Typography className="detail-value">1234 5678</Typography>
+            <Typography className="detail-value">
+              {company?.bankAccountNumber}
+            </Typography>
           </Box>
         </Paper>
       </Box>

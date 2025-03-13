@@ -1,116 +1,73 @@
-import React, {useState} from 'react';
-import {Box, Typography, Paper, Divider} from '@material-ui/core';
+import React, {useMemo, useState} from 'react';
+import {Box, Divider, Paper, Typography} from '@material-ui/core';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faChevronDown,
+  faFlask,
   faLeaf,
   faSeedling,
-  faFlask,
 } from '@fortawesome/pro-regular-svg-icons';
-// Example: you might import light icons for the assets from pro-light:
-// import {faTractor as faTractorLight} from '@fortawesome/pro-light-svg-icons';
 import './FinancialInformationTab.scss';
+import {
+  IFdApplicationType,
+  IFdOperatingCost,
+  IFdProductionCost,
+  IFdProductionPlan,
+} from 'constants/interfaces';
 
-/* ===========================
-   1) LOGIC & DATA (from snapshot approach)
-   =========================== */
+type MonthlyCosts = {
+  total: string;
+  months: string[];
+  frequency: 'monthly' | 'once-off';
+};
 
-// Historical financial data for 2022–2024
-const financialPerformances = [
-  {year: 2022, revenue: 1000000, expenses: 300000, profit: 700000},
-  {year: 2023, revenue: 1200000, expenses: 350000, profit: 850000},
-  {year: 2024, revenue: 1400000, expenses: 400000, profit: 1000000},
-];
+function buildFinancialProjectionData(application?: IFdApplicationType) {
+  // map 2022..2024
+  const data =
+    application?.financialPerformance?.map((fp) => {
+      const costOfSales = fp.expenses;
+      const operatingCosts = 0;
+      const grossProfit = fp.revenue - costOfSales;
+      const netProfit = grossProfit - operatingCosts;
+      return {
+        year: fp.year,
+        revenue: fp.revenue,
+        costOfSales: costOfSales,
+        operatingCosts: operatingCosts,
+        grossProfit: fp.revenue - fp.expenses,
+        netProfit: netProfit,
+      };
+    }) || [];
+  data.sort((a, b) => a.year - b.year);
 
-// Operating costs for 2025 (dummy)
-const operatingCosts2025 = [
-  {
-    id: '1',
-    monthlyCosts:
-      // eslint-disable-next-line max-len
-      '{"total":"80000","months":["January","March","April","May","June","July","August","October","December"],"frequency":"monthly"}',
-  },
-  {
-    id: '2',
-    monthlyCosts: '{"total":"80000","month":"March","frequency":"once-off"}',
-  },
-  {
-    id: '3',
-    monthlyCosts:
-      '{"total":"50000","months":["February","March","April","May","June","July"],"frequency":"monthly"}',
-  },
-  {
-    id: '4',
-    monthlyCosts:
-      '{"total":"40000","months":["January","February","March","April","May","June"],"frequency":"monthly"}',
-  },
-];
+  // compute 2025
+  const revenue2025 = getProductionPlanRevenue(
+    application?.productionPlans || [],
+  );
+  const costOfSales2025 = getTotalProductionCosts(
+    application?.productionCosts?.filter((cost) => cost.year === 2025) || [],
+  );
+  const operatingCosts2025 = getTotalOperatingCosts(
+    application?.operatingCosts?.filter((cost) => cost.year === 2025) || [],
+  );
+  const grossProfit2025 = revenue2025 - costOfSales2025;
+  const netProfit2025 = grossProfit2025 - operatingCosts2025;
 
-// Production costs data
-const productionCostsData = [
-  {cropId: 'WM', seed: 350000, fertilizer: 450000, chemicals: 80000},
-  {cropId: 'SB', seed: 195000, fertilizer: 195000, chemicals: 195000},
-  {cropId: 'P', seed: 450000, fertilizer: 300000, chemicals: 250000},
-];
-
-// Production plan for 2025
-const productionPlan2025 = [
-  {
-    id: 10, // White Maize => 'WM'
-    numberOfHectares: 100,
-    estimatedYield: 6,
-    estimatedPrice: 2000,
-    cropKey: 'WM', // link to productionCostsData
-    name: 'Yellow Maize',
-  },
-  {
-    id: 11, // Sugar Beans => 'SB'
-    numberOfHectares: 30,
-    estimatedYield: 2,
-    estimatedPrice: 1800,
-    cropKey: 'SB',
-    name: 'Sugar Beans',
-  },
-  {
-    id: 12, // Potatoes => 'P'
-    numberOfHectares: 10,
-    estimatedYield: 50,
-    estimatedPrice: 5500,
-    cropKey: 'P',
-    name: 'Potato',
-  },
-];
-
-// Helpers: parse data for 2025
-function getOperatingCostsFor2025() {
-  let total = 0;
-  operatingCosts2025.forEach((oc) => {
-    try {
-      const parsed = JSON.parse(oc.monthlyCosts);
-      const freq = parsed.frequency;
-      const cost = Number(parsed.total || 0);
-
-      if (freq === 'monthly') {
-        const months = parsed.months || [];
-        total += cost * months.length;
-      } else if (freq === 'once-off') {
-        total += cost;
-      }
-    } catch (e) {}
+  data.push({
+    year: 2025,
+    revenue: revenue2025,
+    costOfSales: costOfSales2025,
+    operatingCosts: operatingCosts2025,
+    grossProfit: grossProfit2025,
+    netProfit: netProfit2025,
   });
-  return total;
+
+  return data;
 }
-function getProductionCostsFor2025() {
-  let sum = 0;
-  productionCostsData.forEach((pc) => {
-    const {seed, fertilizer, chemicals} = pc;
-    sum += seed + fertilizer + chemicals;
-  });
-  return sum;
-}
-function getRevenueFor2025() {
+
+export function getProductionPlanRevenue(productionPlans: IFdProductionPlan[]) {
   let total = 0;
-  productionPlan2025.forEach((plan) => {
+  productionPlans.forEach((plan) => {
     const hectares = plan.numberOfHectares || 0;
     const yieldPerHa = plan.estimatedYield || 0;
     const price = plan.estimatedPrice || 0;
@@ -119,143 +76,98 @@ function getRevenueFor2025() {
   return total;
 }
 
-function buildFinancialProjectionData() {
-  // map 2022..2024
-  const data = financialPerformances.map((fp) => ({
-    year: fp.year,
-    revenue: fp.revenue,
-    costOfSales: fp.expenses,
-    operatingCosts: 0,
-    grossProfit: fp.profit,
-    netProfit: fp.profit,
-  }));
-  data.sort((a, b) => a.year - b.year);
-
-  // compute 2025
-  const revenue2025 = getRevenueFor2025();
-  const costOfSales2025 = getProductionCostsFor2025();
-  const operatingCosts2025Sum = getOperatingCostsFor2025();
-  const grossProfit2025 = revenue2025 - costOfSales2025;
-  const netProfit2025 = grossProfit2025 - operatingCosts2025Sum;
-
-  data.push({
-    year: 2025,
-    revenue: revenue2025,
-    costOfSales: costOfSales2025,
-    operatingCosts: operatingCosts2025Sum,
-    grossProfit: grossProfit2025,
-    netProfit: netProfit2025,
+export function getTotalProductionCosts(costs: IFdProductionCost[]) {
+  let sum = 0;
+  costs.forEach((year) => {
+    const {seed, fertiliser, chemical} = year;
+    sum += seed + fertiliser + chemical;
   });
-
-  return data;
+  return sum;
 }
 
-/* ===========================
-   2) BUILD THE CROP CARDS
-   =========================== */
+export function getTotalOperatingCosts(costs: IFdOperatingCost[]) {
+  let total = 0;
+  try {
+    for (const cost of costs) {
+      const monthlyCosts: MonthlyCosts = JSON.parse(cost.monthlyCosts);
 
-function buildCropCardData() {
-  return productionPlan2025.map((plan) => {
-    const {
-      cropKey,
-      name,
-      numberOfHectares,
-      estimatedYield,
-      estimatedPrice,
-    } = plan;
-    const matchedCost = productionCostsData.find((c) => c.cropId === cropKey);
-
-    const revenue = numberOfHectares * estimatedYield * estimatedPrice;
-    let totalCost = 0;
-    let seedCost = 0;
-    let fertCost = 0;
-    let chemCost = 0;
-
-    if (matchedCost) {
-      seedCost = matchedCost.seed;
-      fertCost = matchedCost.fertilizer;
-      chemCost = matchedCost.chemicals;
-      totalCost = seedCost + fertCost + chemCost;
+      switch (monthlyCosts.frequency) {
+        case 'monthly':
+          const numMonths = monthlyCosts.months?.length || 0;
+          total += parseFloat(monthlyCosts.total) * numMonths;
+          break;
+        case 'once-off':
+          total += parseFloat(monthlyCosts.total);
+          break;
+        default:
+          throw new Error(
+            `Unhandled monthlyCost.frequency: ${monthlyCosts.frequency}`,
+          );
+      }
     }
+    return total;
+  } catch (e) {
+    console.error('Failed to calculate totalOperatingCosts', e);
+    alert('Failed to calculate operating costs. Please try again later.');
+    return 0;
+  }
+}
+
+function buildCropCardData(application?: IFdApplicationType) {
+  if (!application) return [];
+  const productionPlans2025 = application.productionPlans || [];
+  const productionCost2025 =
+    application.productionCosts?.filter((plan) => plan.year === 2025) || [];
+
+  return productionPlans2025.map((plan) => {
+    const costs = productionCost2025.find(
+      (cost) => cost.crop?.id === plan.crop?.id,
+    );
+
+    const revenue =
+      plan.numberOfHectares * plan.estimatedYield * plan.estimatedPrice;
+    const seedCost = costs?.seed || 0;
+    const fertilizerCost = costs?.fertiliser || 0;
+    const chemicalCost = costs?.chemical || 0;
+    const totalCost = seedCost + fertilizerCost + chemicalCost;
     const grossProfit = revenue - totalCost;
 
     return {
-      cropName: name,
-      hectares: numberOfHectares,
+      crop: plan.crop,
+      hectares: plan.numberOfHectares,
       revenue,
       grossProfit,
       costs: {
         seed: seedCost,
-        fertilizer: fertCost,
-        chemical: chemCost,
+        fertilizer: fertilizerCost,
+        chemical: chemicalCost,
       },
     };
   });
 }
 
-/* ===========================
-   3) PLACEHOLDER DATA FOR OTHER CARDS
-   =========================== */
-
-// Example placeholder data for operating costs
-// We'll add more categories so the bar has more segments
-const operatingCostsData = {
-  total: 2963000, // for demonstration
-  categories: [
-    {name: 'Storage', value: 168000},
-    {name: 'Diesel', value: 200000},
-    {name: 'Salaries', value: 2400000},
-    {name: 'Repairs', value: 50000},
-    {name: 'Legal fees', value: 168000},
-    {name: 'Mechanisation', value: 25000},
-  ],
-};
-
-// Updated assets data for demonstration
-const assetsData = [
-  {
-    name: 'Tractor',
-    year: 2018,
-    value: 250000,
-    condition: 'Good',
-    icon: '🚜',
-  },
-  {
-    name: 'Irrigation System',
-    year: 2020,
-    value: 400000,
-    condition: 'Excellent',
-    icon: '💧',
-  },
-];
-
-// Updated liabilities data
-const liabilitiesData = [
-  {
-    type: 'Trade credit',
-    lender: 'XYZ Lenders',
-    originalAmount: 250000,
-    outstanding: 120000,
-    installment: 5400,
-    status: 'Current',
-  },
-  {
-    type: 'Overdraft',
-    lender: 'Midway Financial',
-    originalAmount: 120000,
-    outstanding: 80000,
-    installment: 5400,
-    status: 'Overdue',
-  },
-  {
-    type: 'Loan',
-    lender: 'ABSA Bank Ltd',
-    originalAmount: 250000,
-    outstanding: 120000,
-    installment: 5400,
-    status: 'Current',
-  },
-];
+function getOperatingCostData(application?: IFdApplicationType) {
+  const operatingCosts2025 =
+    application?.operatingCosts?.filter((cost) => cost.year === 2025) || [];
+  const totalOperatingCosts = getTotalOperatingCosts(operatingCosts2025);
+  const categories: {name: string; value: number}[] = [];
+  for (const cost of operatingCosts2025) {
+    try {
+      const monthlyCosts: MonthlyCosts = JSON.parse(cost.monthlyCosts);
+      categories.push({
+        name: cost?.expense?.name || '',
+        value: parseFloat(monthlyCosts.total),
+      });
+    } catch (e) {
+      console.error('Failed to get operatingCostData', e);
+      alert('Failed to calculate operating costs. Please try again later.');
+    }
+  }
+  return {
+    total: totalOperatingCosts,
+    categories,
+  };
+}
 
 /**
  * Colors used for each operating cost category segment.
@@ -272,39 +184,48 @@ const opCostColors = [
   '#FF5722',
 ];
 
-const FinancialInformationTab: React.FC = () => {
-  // Build data for 2022..2025
-  const allData = buildFinancialProjectionData();
+export interface FinancialInformationTabProps {
+  application?: IFdApplicationType;
+}
 
-  // Toggle for year => "all" means 2025, or 2024, 2023, 2022
-  const [selectedYear, setSelectedYear] = useState<'2025' | 2024 | 2023 | 2022>(
-    '2025',
+const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
+  application,
+}: FinancialInformationTabProps) => {
+  const [selectedYear, setSelectedYear] = useState<2025 | 2024 | 2023 | 2022>(
+    2025,
   );
 
-  // Retrieve data for the chosen year
-  function getSelectedYearData() {
-    if (selectedYear === '2025') {
-      return allData.find((d) => d.year === 2025);
-    } else {
-      return allData.find((d) => d.year === selectedYear);
-    }
-  }
-  const yearData = getSelectedYearData();
+  const allData = useMemo(() => buildFinancialProjectionData(application), [
+    application,
+  ]);
+
+  const yearData = useMemo(
+    () => allData.find((yearData) => yearData.year === selectedYear),
+    [selectedYear, allData],
+  );
+
+  const cropData = useMemo(() => buildCropCardData(application), [application]);
+  const operatingCostsData = useMemo(() => getOperatingCostData(application), [
+    application,
+  ]);
 
   // Simple currency format
-  function formatCurrency(val: number) {
-    return 'R' + val.toLocaleString(undefined, {minimumFractionDigits: 2});
-  }
+  const formatCurrency = (val: number) =>
+    'R' + val.toLocaleString(undefined, {minimumFractionDigits: 2});
 
   // Compare vs. previous year
-  function getPrevYear(y: '2025' | 2024 | 2023 | 2022) {
-    if (y === '2025') return 2024;
+  function getPrevYear(y: typeof selectedYear) {
+    if (y === 2025) return 2024;
     if (y === 2024) return 2023;
     if (y === 2023) return 2022;
     return 0; // 2022 => no prev
   }
-  const prevYear = getPrevYear(selectedYear);
-  const prevData = allData.find((d) => d.year === prevYear);
+
+  const prevYear = useMemo(() => getPrevYear(selectedYear), [selectedYear]);
+  const prevData = useMemo(() => allData.find((d) => d.year === prevYear), [
+    allData,
+    selectedYear,
+  ]);
 
   // Helper for % change
   function getPercentChange(currentVal: number, prevVal: number | undefined) {
@@ -313,7 +234,6 @@ const FinancialInformationTab: React.FC = () => {
     return (diff / prevVal) * 100;
   }
 
-  // We'll show 5 lines
   const lines = [
     {label: 'Revenue', key: 'revenue'},
     {label: 'Gross profit', key: 'grossProfit'},
@@ -322,13 +242,9 @@ const FinancialInformationTab: React.FC = () => {
     {label: 'Net profit', key: 'netProfit'},
   ];
 
-  // Build the final crop data array for the new cards
-  const cropCards = buildCropCardData();
-
   // For the operating costs segmented bar
-  const totalOpCost = operatingCostsData.total || 1; // fallback
   const costSegments = operatingCostsData.categories.map((cat, idx) => {
-    const fraction = cat.value / totalOpCost;
+    const fraction = cat.value / operatingCostsData.total;
     const color = opCostColors[idx % opCostColors.length];
     return {...cat, fraction, color};
   });
@@ -340,15 +256,15 @@ const FinancialInformationTab: React.FC = () => {
         <Typography className="history-heading">Financial History</Typography>
 
         <Box className="history-toggle">
-          {['2025', 2024, 2023, 2022].map((yr) => {
-            const isSelected = selectedYear === yr;
+          {[2025, 2024, 2023, 2022].map((year) => {
+            const isSelected = selectedYear === year;
             return (
               <Box
-                key={yr}
+                key={year}
                 className={`toggle-option ${isSelected ? 'selected' : ''}`}
-                onClick={() => setSelectedYear(yr as typeof selectedYear)}
+                onClick={() => setSelectedYear(year as typeof selectedYear)}
               >
-                {yr === '2025' ? '2025' : yr}
+                {year}
               </Box>
             );
           })}
@@ -407,8 +323,8 @@ const FinancialInformationTab: React.FC = () => {
           <Divider className="heading-divider" />
 
           <Box className="cards-grid">
-            {cropCards.map((crop, idx) => {
-              const {cropName, hectares, revenue, grossProfit, costs} = crop;
+            {cropData.map((item) => {
+              const {crop, hectares, revenue, grossProfit, costs} = item;
               const gpIsNeg = grossProfit < 0;
               const gpIsPos = grossProfit > 0;
 
@@ -419,13 +335,13 @@ const FinancialInformationTab: React.FC = () => {
               }
 
               return (
-                <Paper key={idx} className="crop-card" elevation={0}>
+                <Paper key={crop?.id} className="crop-card" elevation={0}>
                   <Box className="crop-card-header">
                     <Box className="crop-icon-wrapper">
                       <FontAwesomeIcon icon={faLeaf} />
                     </Box>
                     <Typography className="crop-title">
-                      {cropName} ({hectares}Ha)
+                      {crop?.name} ({hectares}Ha)
                     </Typography>
                   </Box>
 
@@ -565,19 +481,21 @@ const FinancialInformationTab: React.FC = () => {
           <Divider className="heading-divider" />
 
           <Box className="assets-grid">
-            {assetsData.map((asset, idx) => {
+            {(application?.assets || []).map((asset) => {
               const assetLine = `${
                 asset.year
               } | R${asset.value.toLocaleString()} | ${asset.condition}`;
 
               return (
-                <Paper key={idx} className="asset-item" elevation={0}>
+                <Paper key={asset.id} className="asset-item" elevation={0}>
                   <Box className="asset-row">
                     <FontAwesomeIcon
                       icon={faChevronDown}
                       className="asset-icon"
                     />
-                    <Typography className="asset-name">{asset.name}</Typography>
+                    <Typography className="asset-name">
+                      {asset.description || asset.make || asset.model}
+                    </Typography>
                   </Box>
                   <Typography className="asset-info">{assetLine}</Typography>
                 </Paper>
@@ -593,26 +511,28 @@ const FinancialInformationTab: React.FC = () => {
           <Divider className="heading-divider" />
 
           <Box className="liabilities-grid">
-            {liabilitiesData.map((liab, idx) => {
-              // Determine if status is overdue or current => style the chip
-              const statusClass = liab.status.toLowerCase(); // "overdue" or "current"
-
+            {(application?.liabilities || []).map((liability) => {
+              const statusClass = liability.inArrears ? 'overdue' : 'current';
               return (
-                <Paper key={idx} className="liability-item" elevation={0}>
+                <Paper
+                  key={liability.id}
+                  className="liability-item"
+                  elevation={0}
+                >
                   {/* Top row: Type + Status chip on top-right */}
                   <Box className="liability-top-row">
                     <Typography className="liability-type">
-                      {liab.type}
+                      {liability.liabilityAccountType?.name}
                     </Typography>
 
                     <Box className={`liability-status ${statusClass}`}>
-                      {liab.status}
+                      {statusClass}
                     </Box>
                   </Box>
 
                   {/* Lender name below type */}
                   <Typography className="liability-lender">
-                    {liab.lender}
+                    {liability.lender}
                   </Typography>
 
                   {/* Row with 3 data points => original, outstanding, installment */}
@@ -622,7 +542,7 @@ const FinancialInformationTab: React.FC = () => {
                         Original amount
                       </Typography>
                       <Typography className="detail-value">
-                        {formatCurrency(liab.originalAmount)}
+                        {formatCurrency(liability.creditLimitAmount)}
                       </Typography>
                     </Box>
 
@@ -631,7 +551,7 @@ const FinancialInformationTab: React.FC = () => {
                         Amount outstanding
                       </Typography>
                       <Typography className="detail-value">
-                        {formatCurrency(liab.outstanding)}
+                        {formatCurrency(liability.currentBalanceLimit)}
                       </Typography>
                     </Box>
 
@@ -640,7 +560,7 @@ const FinancialInformationTab: React.FC = () => {
                         Installment amount
                       </Typography>
                       <Typography className="detail-value">
-                        {formatCurrency(liab.installment)}
+                        {formatCurrency(liability.monthlyInstallmentAmount)}
                       </Typography>
                     </Box>
                   </Box>

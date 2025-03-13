@@ -19,7 +19,7 @@ import {Link} from 'react-router-dom';
 import './Applications.scss';
 import {IFdApplicationType} from 'constants/interfaces';
 import {apiGetAllFdApplications} from 'constants/Api';
-import {formatDate} from 'constants/index';
+import {_TotalFundingAsk, formatDate} from 'constants/index';
 
 const Applications = () => {
   const [search, setSearch] = useState('');
@@ -101,6 +101,7 @@ const Applications = () => {
               <TableCell>Hectares</TableCell>
               <TableCell>Crops</TableCell>
               <TableCell>Status</TableCell>
+              <TableCell>Completed</TableCell>
               <TableCell>Action</TableCell>
             </TableRow>
           </TableHead>
@@ -112,11 +113,12 @@ const Applications = () => {
                 </TableCell>
                 <TableCell>{application.farm?.name}</TableCell>
                 <TableCell>{farmerName(application)}</TableCell>
-                <TableCell>{`R 500`}</TableCell>
+                <TableCell>{_TotalFundingAsk(application)}</TableCell>
                 <TableCell>{application.applyingUser?.creditScore}</TableCell>
                 <TableCell>{totalHectares(application)}</TableCell>
                 <TableCell>{/* crops */}</TableCell>
                 <TableCell>{application.applicationState}</TableCell>
+                <TableCell>{application.completed ? 'Yes' : 'No'}</TableCell>
                 <TableCell>
                   <Button
                     className="table-action-button"

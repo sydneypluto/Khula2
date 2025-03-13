@@ -2,8 +2,11 @@ import {
   EApplicationStateType,
   EAssetCondition,
   EAssetType,
+  EDocType,
   EFarmArrangement,
+  EIrrigation,
   ESidePanelView,
+  ETraderTradeType,
 } from 'constants/index';
 
 export interface ICOA {
@@ -170,6 +173,7 @@ export interface ISupplierUserInput {
 export interface ISupplierCompanyProfile {
   id: string;
   name: string;
+  tradingName?: string;
   image?: string;
   location?: string;
   addressLine1?: string;
@@ -181,10 +185,14 @@ export interface ISupplierCompanyProfile {
   freeDeliveryOrderTotal?: number;
   marginPercentage?: number;
   bankId?: string;
+  bank: IGenericType;
   bankAccountTypeId?: string;
+  bankAccountType: IGenericType;
   bankAccountNumber?: string;
   bankBranchCode?: string;
   gpayEntityId?: string;
+  vatNumber?: string;
+  taxNumber?: string;
 }
 export type ICompanyInput = Partial<ISupplierCompanyProfile> & {
   companyId: string;
@@ -1069,6 +1077,19 @@ export interface IFdApplicationType {
   subProgress: number;
   farmAsset: IFdFarmAssetType[];
   user?: IFdUser;
+  fundingAsk?: IFdFundingAsk;
+  productionPlans?: IFdProductionPlan[];
+  team?: IFdFarmTeam[];
+  customers?: IFdCustomerSupplier[];
+  suppliers?: IFdFarmerSupplier[];
+  farmRisk?: IFdFarmRisk[];
+  financialPerformance?: IFdFinancialPerformance[];
+  productionCosts?: IFdProductionCost[];
+  operatingCosts?: IFdOperatingCost[];
+  assets?: IFdFarmAssetType[];
+  liabilities?: IFdLiability[];
+  applicationDocuments?: IFdApplicationDocType[];
+  productionHistory?: IFdProductionHistory[];
 }
 
 export interface IFdFarmAssetType {
@@ -1090,4 +1111,184 @@ export interface IFdFarmAssetList {
   id: string;
   name: string;
   description: string;
+}
+
+export interface IFdFundingAsk {
+  id: string;
+  fundingRequestCosts?: IFdFundingRequestCost[];
+  application?: IFdApplicationType;
+}
+
+export interface IFdFundingRequestCost {
+  id: string;
+  label: string;
+  cost: number;
+}
+
+export interface IFdProductionPlan {
+  id: string;
+  crop?: IFdCrop;
+  numberOfHectares: number;
+  estimatedYield: number;
+  plantingDate: string;
+  irrigation: EIrrigation;
+  plantPopulation: number;
+  estimatedPrice: number;
+  areaOfDryLand: number;
+  areaUnderIrrigation: number;
+  application?: IFdApplicationType;
+}
+
+export interface IFdCrop {
+  id: string;
+  name: string;
+  category?: IFdCropCategory;
+  active: boolean;
+}
+
+export interface IFdCropCategory {
+  id: string;
+  name: string;
+  priority: number;
+}
+
+export interface ITraderApplication {
+  id: string;
+  user?: IUser;
+  company?: ISupplierCompanyProfile;
+  farmer?: IFarmer;
+  tradeType: ETraderTradeType;
+  forms: ITradingForm[];
+}
+
+export interface ITradingForm {
+  id: string;
+  name: string;
+  description: string;
+  sections: TradingFormSection[];
+  isComplete: boolean;
+}
+
+export interface TradingFormSection {
+  id: string;
+  name: string;
+  fields: ITradingFormField[];
+  isComplete: boolean;
+}
+
+export interface ITradingFormField {
+  id: string;
+  title: string;
+  value: string;
+}
+
+export interface IFdFarmTeam {
+  id: string;
+  name: string;
+  farmTeamRole: IFdFarmTeamRole;
+  application?: IFdApplicationType;
+}
+
+export interface IFdFarmTeamRole {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface IFdFarmerSupplier {
+  id: string;
+  supplierList: IFdSupplierList[];
+  supplierProductList: IFdSupplierProductList[];
+  application?: IFdApplicationType;
+}
+
+export interface IFdSupplierList {
+  id: string;
+  name: string;
+  products: IFdSupplierProductList[];
+}
+
+export interface IFdSupplierProductList {
+  id: string;
+  name: string;
+}
+
+export interface IFdCustomerSupplier {
+  id: string;
+  crop: IFdCrop;
+  customer: IFdCustomer;
+  application: IFdApplicationType;
+}
+
+export interface IFdCustomer {
+  id: string;
+  name: string;
+}
+
+export interface IFdFarmRisk {
+  id: string;
+  mitigation: string;
+  problem: string;
+  risk?: IGenericType;
+  application?: IFdApplicationType;
+}
+
+export interface IFdFinancialPerformance {
+  id: string;
+  year: number;
+  revenue: number;
+  expenses: number;
+  profit: number;
+  company?: IFdCompany;
+}
+
+export interface IFdProductionCost {
+  id: string;
+  year: number;
+  plantingDate: string;
+  numberOfHectares: number;
+  seed: number;
+  fertiliser: number;
+  chemical: number;
+  crop?: IFdCrop;
+  application?: IFdApplicationType;
+}
+
+export interface IFdOperatingCost {
+  id: string;
+  monthlyCosts: string;
+  year: number;
+  expense?: IGenericType;
+  liability?: IGenericType;
+  application?: IFdApplicationType;
+}
+
+export interface IFdLiability {
+  id: string;
+  creditLimitAmount: number;
+  currentBalanceLimit: number;
+  monthlyInstallmentAmount: number;
+  inArrears: boolean;
+  liabilityAccountType?: IGenericType;
+  lender: string;
+  application: IFdApplicationType;
+}
+
+export interface IFdApplicationDocType {
+  id: string;
+  documentType: EDocType;
+  filePath: string;
+  createdAt: string;
+  updatedAt: string;
+  application?: IFdApplicationType;
+}
+
+export interface IFdProductionHistory {
+  id: number;
+  crop?: IFdCrop;
+  numberOfHectaresFarmed: number;
+  yieldPerHectare: number;
+  year: number;
+  farm?: IFdFarm;
+  application?: IFdApplicationType;
 }
