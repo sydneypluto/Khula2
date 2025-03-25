@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {Box, Typography, Paper, Divider} from '@material-ui/core';
+import React, {useMemo, useState} from 'react';
+import {Box, Divider, Paper, Typography} from '@material-ui/core';
 
 import {faLeaf as faLeafThin} from '@fortawesome/pro-thin-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -7,145 +7,100 @@ import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import './FarmProfileTab.scss';
 import {IFdApplicationType} from 'constants/interfaces';
 import {formatDate} from 'constants/index';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 
-/**
- * Dummy data for 3 crops: Potato, Yellow maize, Chillies
- * Past 3 years + next year (2025).
- */
-// const productionData = [
-//   {
-//     year: 2022,
-//     potatoArea: 15,
-//     maizeArea: 18,
-//     chilliesArea: 10,
-//     potatoYield: 5,
-//     maizeYield: 4,
-//     chilliesYield: 2,
-//   },
-//   {
-//     year: 2023,
-//     potatoArea: 20,
-//     maizeArea: 14,
-//     chilliesArea: 12,
-//     potatoYield: 5.2,
-//     maizeYield: 4.5,
-//     chilliesYield: 2.5,
-//   },
-//   {
-//     year: 2024,
-//     potatoArea: 25,
-//     maizeArea: 16,
-//     chilliesArea: 19,
-//     potatoYield: 5.4,
-//     maizeYield: 4.8,
-//     chilliesYield: 2.9,
-//   },
-//   {
-//     year: 2025, // next planting (Projected)
-//     potatoArea: 22,
-//     maizeArea: 20,
-//     chilliesArea: 18,
-//     potatoYield: 5.6,
-//     maizeYield: 5,
-//     chilliesYield: 3,
-//   },
-// ];
+function buildProductionData(application?: IFdApplicationType) {
+  if (!application) return [];
+  const data: any[] = [];
+  application.productionPlans?.forEach((productionPlan) => {
+    const cropName = productionPlan.crop?.name;
+    data.push({
+      year: 2025,
+      [cropName + 'Hectares']: productionPlan.numberOfHectares,
+      [cropName + 'Yield']: productionPlan.estimatedYield,
+    });
+  });
+  application.productionHistory?.forEach((productionHistory) => {
+    const cropName = productionHistory.crop?.name;
+    data.push({
+      year: productionHistory.year,
+      [cropName + 'Hectares']: productionHistory.numberOfHectaresFarmed,
+      [cropName + 'Yield']: productionHistory.yieldPerHectare,
+    });
+  });
+  return data.sort((a, b) => a.year - b.year);
+}
 
-// const colorMap: Record<string, string> = {
-//   potato: '#FF9800', // orange
-//   maize: '#FFD700', // gold
-//   chillies: '#9C27B0', // purple
-// };
+function getLineKeys(
+  application: IFdApplicationType | undefined,
+  viewOption: 'area' | 'yield',
+) {
+  if (!application?.productionPlans) return [];
+  return application.productionPlans?.map((productionPlan) => {
+    const cropName = productionPlan.crop?.name;
+    return viewOption === 'area' ? cropName + 'Hectares' : cropName + 'Yield';
+  });
+}
 
-// const legendItems = [
-//   {key: 'all', label: 'Show all', color: '#333'},
-//   {key: 'potato', label: 'Potato', color: colorMap.potato},
-//   {key: 'maize', label: 'Yellow maize', color: colorMap.maize},
-//   {key: 'chillies', label: 'Chillies', color: colorMap.chillies},
-// ];
-//
-// const yearFormatter = (val: number) =>
-//   val === 2025 ? '2025 (Projected)' : String(val);
+const colorMap: Record<string, string> = {
+  potato: '#FF9800', // orange
+  maize: '#FFD700', // gold
+  chillies: '#9C27B0', // purple
+};
 
-// We’ll define which keys we use for each "viewOption"
-// const areaKeys = ['potatoArea', 'maizeArea', 'chilliesArea'];
-// const yieldKeys = ['potatoYield', 'maizeYield', 'chilliesYield'];
+const lineColors: string[] = ['#FF9800', '#FFD700', '#9C27B0'];
 
-// function sliceDataForLine(fullKey: string, start: number, end: number) {
-//   return productionData.slice(start, end + 1).map((item) => ({
-//     year: item.year,
-//     [fullKey]: item[fullKey as keyof typeof item],
-//   }));
-// }
+const yearFormatter = (val: number) =>
+  val === 2025 ? '2025 (Projected)' : String(val);
 
 type FarmProfileTabProps = {
   application?: IFdApplicationType;
 };
 
-// function getBarChartData(
-//   type: 'hectares' | 'yield',
-//   application?: IFdApplicationType,
-// ) {
-//   if (!application) return [];
-//   const cropIds: string[] = application.productionPlans
-//     ?.map((plan) => plan.crop!.id)
-//     .filter((id) => !!id) as string[];
-//   return cropIds.flatMap((cropId) => {
-//     const crop = application.productionPlans?.find(
-//       (crop) => crop.id === cropId,
-//     );
-//     const history = application.productionHistory?.filter(
-//       (history) => history.crop?.id === cropId,
-//     );
-//     const plan = application.productionPlans?.find(
-//       (plan) => plan.crop?.id === cropId,
-//     );
-//     return [
-//       {
-//         year: 2025,
-//         crop: crop,
-//         value:
-//           type === 'hectares' ? plan?.numberOfHectares : plan?.estimatedYield,
-//       },
-//       ...(history || []).map((item) => ({
-//         year: item.year,
-//         crop: crop,
-//         value:
-//           type === 'hectares'
-//             ? item.numberOfHectaresFarmed
-//             : item.yieldPerHectare,
-//       })),
-//     ];
-//   });
-// }
-
 const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
   application,
 }: FarmProfileTabProps) => {
   const [viewOption, setViewOption] = useState<'area' | 'yield'>('area');
-  // const [activeCrop, setActiveCrop] = useState<'all' | 'potato' | 'maize' | 'chillies'>('all');
+  const [activeLineKey, setActiveLineKey] = useState<'all' | string>('all');
 
-  // Decide which data keys to use based on the toggle
-  // const lineKeys = viewOption === 'area' ? areaKeys : yieldKeys;
+  const productionData = useMemo(() => buildProductionData(application), [
+    application,
+  ]);
 
-  // function getCropKey(fullKey: string) {
-  //   if (fullKey.includes('potato')) return 'potato';
-  //   if (fullKey.includes('maize')) return 'maize';
-  //   if (fullKey.includes('chillies')) return 'chillies';
-  //   return '';
-  // }
+  const lineKeys = useMemo(() => getLineKeys(application, viewOption), [
+    application,
+    viewOption,
+  ]);
 
   // If the line is active or if we are showing all
-  // function getStrokeColor(fullKey: string) {
-  //   const cropKey = getCropKey(fullKey);
-  //   if (activeCrop === 'all' || activeCrop === cropKey) {
-  //     return colorMap[cropKey];
-  //   }
-  //   return '#ccc'; // gray out inactive
-  // }
+  function getStrokeColor(lineKey: string, index: number) {
+    if (activeLineKey === 'all' || activeLineKey === lineKey) {
+      return colorMap[index % lineColors.length];
+    }
+    return '#ccc'; // gray out inactive
+  }
 
-  // const yAxisLabel =
-  //   viewOption === 'area' ? 'Area planted (ha)' : 'Yield (t/ha)';
+  const legendItems = useMemo(() => {
+    return [
+      {key: 'all', label: 'Show all', color: '#333'},
+      ...lineKeys.map((key, index) => ({
+        key: key,
+        label: key.replace('Hectares', '').replace('Yield', ''),
+        color: getStrokeColor(key, index),
+      })),
+    ];
+  }, [lineKeys]);
+
+  const yAxisLabel =
+    viewOption === 'area' ? 'Area planted (ha)' : 'Yield (t/ha)';
 
   const farm = application?.farm;
 
@@ -250,99 +205,109 @@ const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
           </Box>
 
           <Box className="ph-chart-wrapper">
-            {/* <ResponsiveContainer width="100%" height={300}>*/}
-            {/*  /!* We remove data={productionData} at the <LineChart> level *!/*/}
-            {/*  <LineChart margin={{top: 20, right: 20, left: 20, bottom: 20}}>*/}
-            {/*    <CartesianGrid strokeDasharray="3 3" />*/}
-            {/*    <XAxis*/}
-            {/*      dataKey="year"*/}
-            {/*      allowDuplicatedCategory={false}*/}
-            {/*      tickFormatter={yearFormatter}*/}
-            {/*      stroke="#267373"*/}
-            {/*    />*/}
-            {/*    <YAxis*/}
-            {/*      stroke="#267373"*/}
-            {/*      label={{*/}
-            {/*        value: yAxisLabel,*/}
-            {/*        angle: -90,*/}
-            {/*        position: 'insideLeft',*/}
-            {/*        fill: '#267373',*/}
-            {/*        fontSize: 12,*/}
-            {/*        fontWeight: 500,*/}
-            {/*      }}*/}
-            {/*    />*/}
-            {/*    <Tooltip*/}
-            {/*      labelFormatter={(val) =>*/}
-            {/*        val === 2025 ? '2025 (Projected)' : String(val)*/}
-            {/*      }*/}
-            {/*    />*/}
+            <ResponsiveContainer width="100%" height={300}>
+              {/* We remove data={productionData} at the <LineChart> level */}
+              <LineChart margin={{top: 20, right: 20, left: 20, bottom: 20}}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  allowDuplicatedCategory={false}
+                  tickFormatter={yearFormatter}
+                  stroke="#267373"
+                />
+                <YAxis
+                  stroke="#267373"
+                  label={{
+                    value: yAxisLabel,
+                    angle: -90,
+                    position: 'insideLeft',
+                    fill: '#267373',
+                    fontSize: 12,
+                    fontWeight: 500,
+                  }}
+                />
+                <Tooltip
+                  labelFormatter={(val) =>
+                    val === 2025 ? '2025 (Projected)' : String(val)
+                  }
+                />
 
-            {/*    /!* For each line key, create two lines:*/}
-            {/*        indices [0..2] => 2022->2024 (solid)*/}
-            {/*        indices [2..3] => 2024->2025 (dotted)*/}
-            {/*     *!/*/}
-            {/*    {lineKeys.map((lk) => {*/}
-            {/*      const stroke = getStrokeColor(lk);*/}
-            {/*      const solidData = sliceDataForLine(lk, 0, 2);*/}
-            {/*      const dottedData = sliceDataForLine(lk, 2, 3);*/}
+                {/* For each line key, create two lines:
+                    indices [0..2] => 2022->2024 (solid)
+                    indices [2..3] => 2024->2025 (dotted)
+                 */}
+                {lineKeys.map((lineKey, index) => {
+                  const stroke = getStrokeColor(lineKey, index);
 
-            {/*      return (*/}
-            {/*        <React.Fragment key={lk}>*/}
-            {/*          /!* Solid line (2022->2024) *!/*/}
-            {/*          <Line*/}
-            {/*            data={solidData}*/}
-            {/*            type="linear"*/}
-            {/*            dataKey={lk}*/}
-            {/*            stroke={stroke}*/}
-            {/*            dot={{r: 3}}*/}
-            {/*            activeDot={{r: 5}}*/}
-            {/*            strokeDasharray="0"*/}
-            {/*          />*/}
-            {/*          /!* Dotted line (2024->2025) *!/*/}
-            {/*          <Line*/}
-            {/*            data={dottedData}*/}
-            {/*            type="linear"*/}
-            {/*            dataKey={lk}*/}
-            {/*            stroke={stroke}*/}
-            {/*            dot={{r: 3}}*/}
-            {/*            activeDot={{r: 5}}*/}
-            {/*            strokeDasharray="4 4"*/}
-            {/*          />*/}
-            {/*        </React.Fragment>*/}
-            {/*      );*/}
-            {/*    })}*/}
-            {/*  </LineChart>*/}
-            {/* </ResponsiveContainer>*/}
+                  // Indices: 0..2 => 2022->2024, 2..3 => 2024->2025
+                  const solidData = productionData.slice(0, 3).map((item) => ({
+                    year: item.year,
+                    [lineKey]: item[lineKey],
+                  }));
+                  const dottedData = productionData.slice(2, 4).map((item) => ({
+                    year: item.year,
+                    [lineKey]: item[lineKey],
+                  }));
+
+                  return (
+                    <React.Fragment key={lineKey}>
+                      {/* Solid line (2022->2024) */}
+                      <Line
+                        data={solidData}
+                        type="linear"
+                        dataKey={lineKey}
+                        stroke={stroke}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
+                        // strokeDasharray="0"
+                      />
+                      {/* Dotted line (2024->2025) */}
+                      <Line
+                        data={dottedData}
+                        type="linear"
+                        dataKey={lineKey}
+                        stroke={stroke}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
+                        strokeDasharray="4 4"
+                      />
+                    </React.Fragment>
+                  );
+                })}
+              </LineChart>
+            </ResponsiveContainer>
           </Box>
 
           <Box className="ph-legend">
-            {/* {legendItems.map((item) => {*/}
-            {/*  const isActive = activeCrop === item.key;*/}
-            {/*  const bgColor =*/}
-            {/*    item.key === 'all'*/}
-            {/*      ? isActive*/}
-            {/*        ? item.color*/}
-            {/*        : '#f2f2f2'*/}
-            {/*      : isActive*/}
-            {/*      ? item.color*/}
-            {/*      : '#f2f2f2';*/}
+            {legendItems.map((item) => {
+              const isActive = activeLineKey === item.key;
+              const bgColor =
+                item.key === 'all'
+                  ? isActive
+                    ? item.color
+                    : '#f2f2f2'
+                  : isActive
+                  ? item.color
+                  : '#f2f2f2';
 
-            {/*  const textColor =*/}
-            {/*    isActive || (item.key === 'all' && activeCrop === 'all')*/}
-            {/*      ? '#fff'*/}
-            {/*      : '#000';*/}
+              const textColor =
+                isActive || (item.key === 'all' && activeLineKey === 'all')
+                  ? '#fff'
+                  : '#000';
 
-            {/*  return (*/}
-            {/*    <Box*/}
-            {/*      key={item.key}*/}
-            {/*      className="legend-button"*/}
-            {/*      onClick={() => setActiveCrop(item.key as typeof activeCrop)}*/}
-            {/*      style={{backgroundColor: bgColor, color: textColor}}*/}
-            {/*    >*/}
-            {/*      {item.label}*/}
-            {/*    </Box>*/}
-            {/*  );*/}
-            {/* })}*/}
+              return (
+                <Box
+                  key={item.key}
+                  className="legend-button"
+                  onClick={() =>
+                    setActiveLineKey(item.key as typeof activeLineKey)
+                  }
+                  style={{backgroundColor: bgColor, color: textColor}}
+                >
+                  {item.label}
+                </Box>
+              );
+            })}
           </Box>
         </Paper>
 
