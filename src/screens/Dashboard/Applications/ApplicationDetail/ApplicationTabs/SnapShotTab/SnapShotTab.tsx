@@ -483,9 +483,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   allowDuplicatedCategory={false}
                   tickFormatter={yearTickFormatter}
                 />
-                <YAxis
-                // tickFormatter={(val) => millionFormatter(val)}
-                />
+                <YAxis tickFormatter={(val) => millionFormatter(val)} />
                 <Tooltip
                   itemSorter={(item: MyTooltipItem) => {
                     const name = item?.name || '';
@@ -504,30 +502,30 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   const stroke = getStrokeColor(key);
 
                   // Indices: 0..2 => 2022->2024, 2..3 => 2024->2025
-                  // const solidData = financialData.slice(0, 3).map((item) => ({
-                  //   year: item.year,
-                  //   [key]: item[key],
-                  // }));
-                  // const dottedData = financialData.slice(2, 4).map((item) => ({
-                  //   year: item.year,
-                  //   [key]: item[key],
-                  // }));
+                  const solidData = financialData.slice(0, 3).map((item) => ({
+                    year: item.year,
+                    [key]: item[key],
+                  }));
+                  const dottedData = financialData.slice(2, 4).map((item) => ({
+                    year: item.year,
+                    [key]: item[key],
+                  }));
 
                   return (
                     <React.Fragment key={key}>
                       {/* Solid portion (2022->2024) */}
                       <Line
-                        // data={solidData}
+                        data={solidData}
                         dataKey={key}
                         type={lineType}
                         stroke={stroke}
                         dot={{r: 3}}
                         activeDot={{r: 5}}
-                        strokeDasharray="0"
+                        // strokeDasharray="0"
                       />
                       {/* /!* Dotted portion (2024->2025) *!/*/}
                       <Line
-                        // data={dottedData}
+                        data={dottedData}
                         dataKey={key}
                         type={lineType}
                         stroke={stroke}
