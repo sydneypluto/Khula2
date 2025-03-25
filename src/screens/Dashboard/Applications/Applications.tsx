@@ -113,7 +113,10 @@ const Applications = () => {
                 </TableCell>
                 <TableCell>{application.farm?.name}</TableCell>
                 <TableCell>{farmerName(application)}</TableCell>
-                <TableCell>{_TotalFundingAsk(application)}</TableCell>
+                <TableCell>
+                  {/* no line break*/}
+                  {_TotalFundingAsk(application).replace(/ /g, '\u00A0')}
+                </TableCell>
                 <TableCell>{application.applyingUser?.creditScore}</TableCell>
                 <TableCell>{totalHectares(application)}</TableCell>
                 <TableCell>{/* crops */}</TableCell>

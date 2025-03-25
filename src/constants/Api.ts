@@ -4686,6 +4686,13 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
               farmAsset{
                 id
               }
+              fundingAsk{
+                fundingRequestCosts{
+                  id
+                  label
+                  cost
+                }
+              }
             }
           }`;
       graphqlRequestHandler('getAllFDApplications', query, variables, headers)
