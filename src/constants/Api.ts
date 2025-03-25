@@ -4693,6 +4693,13 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
                   cost
                 }
               }
+              productionPlans{
+                id
+                crop{
+                  id
+                  name
+                }
+              }
             }
           }`;
       graphqlRequestHandler('getAllFDApplications', query, variables, headers)

@@ -51,6 +51,13 @@ const Applications = () => {
       : (application.farm.ownedHectares || 0) +
         (application.farm.numberOfLeasedHectares || 0);
 
+  const getCrops = (application: IFdApplicationType) => {
+    if (!application.productionPlans) return '';
+    return application.productionPlans
+      .map((plan) => plan.crop?.name)
+      .join(', ');
+  };
+
   const filteredData = applications.filter((application) => {
     if (!search) return true;
     const searchLower = search.toLowerCase();
@@ -119,7 +126,7 @@ const Applications = () => {
                 </TableCell>
                 <TableCell>{application.applyingUser?.creditScore}</TableCell>
                 <TableCell>{totalHectares(application)}</TableCell>
-                <TableCell>{/* crops */}</TableCell>
+                <TableCell>{getCrops(application)}</TableCell>
                 <TableCell>{application.applicationState}</TableCell>
                 <TableCell>{application.completed ? 'Yes' : 'No'}</TableCell>
                 <TableCell>
