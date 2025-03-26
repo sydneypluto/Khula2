@@ -140,7 +140,7 @@ const Applications = () => {
                     }}
                   >
                     <FontAwesomeIcon icon={faEye} />
-                    See More
+                    See&nbsp;More
                   </Button>
                 </TableCell>
               </TableRow>
