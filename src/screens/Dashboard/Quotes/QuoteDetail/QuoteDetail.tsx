@@ -376,12 +376,12 @@ export const QuoteDetail = (props: {
                 <CircularProgress color="inherit" size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
-              )}
+              )} 
             </IconButton>
           </Tooltip>
 
           {/* Our custom "MyHidden" wrapper around Hidden, to fix the children type error */}
-          <Hidden xsDown>
+          <div>
             <Box display="flex" flexDirection="row" alignItems="center">
               {canWriteQuote && (
                 <Tooltip
@@ -440,10 +440,10 @@ export const QuoteDetail = (props: {
                 </Tooltip>
               )}
             </Box>
-          </Hidden>
+          </div>
         </Toolbar>
       </AppBar>
-
+ 
       <AppBar
         position="relative"
         elevation={0}

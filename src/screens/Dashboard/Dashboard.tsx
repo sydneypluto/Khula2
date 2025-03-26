@@ -30,6 +30,8 @@ import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeepe
 
 import './Dashboard.scss';
 import ApplicationDetail from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationDetail';
+import CustomerDashboardMapping
+  from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/CustomerDashboardMapping';
 
 type DashboardProps = {
   history?: any;
@@ -103,6 +105,14 @@ class Dashboard extends React.Component<DashboardProps> {
                     path="/customers/dashboard/:customerUserId"
                     exact
                     component={CustomerDashboard}
+                  />
+                )}
+
+                {permissionsService.shouldShowCustomers() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId/mapping"
+                    exact
+                    component={CustomerDashboardMapping}
                   />
                 )}
 

@@ -1,0 +1,502 @@
+.customer-dashboard-container-mapping{
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 24px 24px 24px; // Some left & overall padding
+  .bottom-right-box {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+  }
+  .bottom-middle-box{
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    background: white;
+    gap: 1rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+  }
+  .breadcrumb-row {
+    margin-bottom: 16px;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(10, minmax(80px, auto));
+    gap: 16px;
+    width: 100%;
+  }
+
+  /* Reusable card styling */
+  .card-section {
+    background: #000;
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+
+    /* If you want to remove padding for the entire card, you can use this .no-padding modifier */
+    &.no-padding {
+      padding: 0 !important;
+    }
+  }
+
+  .card-title {
+    color: #013333;
+  }
+
+  /* --------------------------------------------------------
+     PROFILE SECTION STYLING
+  -------------------------------------------------------- */
+  .profile-section {
+    grid-column: 1 / span 3;
+    grid-row: 1 / span 4;
+  }
+
+  .profile-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    height: 100%;
+  }
+
+  .profile-picture {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .profile-picture.default {
+    background-color: #D5EDED;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #267373;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .profile-name {
+    margin-top: 16px;
+    color: #013333;
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .profile-details {
+    margin-top: 20px;
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      color: #267373;
+      font-size: 14px;
+      font-weight: 400;
+      margin-bottom: 12px;
+    }
+
+    .detail-icon {
+      margin-right: 10px;
+      font-size: 14px;
+    }
+  }
+
+  .chat-button {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: #F5F5F4;
+    color: #013333;
+    border: 1px solid #E7E5E4;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    font-weight: 500;
+
+    .chat-icon {
+      font-size: 16px;
+      color: #259D64;
+    }
+  }
+
+  /* --------------------------------------------------------
+     WALLET & MAP SECTIONS
+  -------------------------------------------------------- */
+  .khula-wallet {
+    grid-column: 1 / span 3;
+    grid-row: 5 / span 2;
+  }
+
+  /* Khula wallet: teal card (#013333) with iconGrid pattern */
+  .khula-card {
+    background-color: #013333;
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    min-height: 100px;
+    padding: 0;
+
+    .khula-card-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+    }
+
+    .khula-pattern-image {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80%;
+      height: 80%;
+      object-fit: cover;
+      opacity: 1; // Adjust as needed
+    }
+
+    .khula-logo {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .khula-wallet-label {
+      position: absolute;
+      top: 85px;
+      left: 16px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .khula-wallet-balance {
+      position: absolute;
+      top: 100px;
+      left: 16px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+    }
+  }
+
+  .absa-wallet {
+    grid-column: 1 / span 3;
+    grid-row: 7 / span 2;
+  }
+
+  .absa-card {
+    background-color: #97180C; /* ABSA red */
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    min-height: 100px;
+    padding: 0;
+
+    .absa-card-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+    }
+
+    .pattern-image {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80%;
+      height: 80%;
+      object-fit: cover;
+      opacity: 1;
+    }
+
+    .absa-logo {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .absa-wallet-label {
+      position: absolute;
+      top: 85px;
+      left: 16px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .absa-wallet-balance {
+      position: absolute;
+      top: 100px;
+      left: 16px;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+    }
+  }
+
+  /* MAP SECTION: remove padding, map is flush */
+  .map-section {
+    grid-column: 1 / span 12;
+    grid-row: 1/span 9;
+    padding: 0 !important; // override card-section padding
+
+    .mini-map-container {
+      position: relative;
+      width: 100%;
+      height: 100%; // fill entire card
+      border-radius: 8px;
+      background-color: #ccc;
+
+      .mini-map {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      .map-overlay-button {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+
+        button {
+          background-color: rgba(0, 0, 0, 0.6);
+          color: #fff;
+          border: none;
+          padding: 6px 12px;
+          border-radius: 4px;
+          cursor: pointer;
+          font-weight: 600;
+
+          &:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+          }
+        }
+      }
+    }
+  }
+
+  /* --------------------------------------------------------
+     INPUTS, TRADING, QUOTES, ORDERS, CONTRACTS CARDS
+  -------------------------------------------------------- */
+  .inputs-card {
+    grid-column: 4 / span 3;
+    grid-row: 5 / span 2;
+  }
+
+  .trading-card {
+    grid-column: 4 / span 3;
+    grid-row: 7 / span 2;
+  }
+
+  .quotes-card {
+    grid-column: 7 / span 2;
+    grid-row: 5 / span 1;
+  }
+
+  .orders-card {
+    grid-column: 9 / span 2;
+    grid-row: 5 / span 1;
+  }
+
+  .contracts-card {
+    grid-column: 11 / span 2;
+    grid-row: 5 / span 1;
+  }
+
+  /* --------------------------------------------------------
+     MENU SECTION (4 clickable rows)
+  -------------------------------------------------------- */
+  .menu-section {
+    grid-column: 7 / span 6;
+    grid-row: 6 / span 3;
+  }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 2px;
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    border-bottom: 2px solid #FFFFFF;
+
+    &:hover {
+      background-color: #ECF9F9;
+    }
+
+    .icon-container {
+      width: 32px;
+      height: 32px;
+      background-color: #D5EDED;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+
+      i {
+        font-size: 12px;
+        color: #267373;
+      }
+    }
+
+    .menu-label {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+      color: #267373;
+    }
+
+    .menu-chevron {
+      font-size: 16px;
+      color: #267373;
+    }
+  }
+
+  /* Modifier for Bookkeeping AI to have a gradient background behind the icon */
+  .menu-item.ai-gradient {
+    .icon-container {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+    }
+  }
+
+  /* --------------------------------------------------------
+     SUMMARY CARDS (Inputs, Trading, etc.)
+  -------------------------------------------------------- */
+  .summary-card {
+    position: relative;
+    height: 100%;
+  }
+
+  .icon-container {
+    width: 40px;
+    height: 40px;
+    background-color: #D5EDED;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .summary-bottom {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .summary-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #267373;
+  }
+
+  .value-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .summary-value {
+    font-size: 31px;
+    font-weight: 900;
+    color: #013333;
+  }
+
+  .value-chevron {
+    font-size: 20px;
+    color: #267373;
+    cursor: pointer;
+  }
+
+  /* --------------------------------------------------------
+   Make Quotes, Orders, Contracts cards smaller
+   and center the icon vertically
+  -------------------------------------------------------- */
+  .quotes-card .summary-card,
+  .orders-card .summary-card,
+  .contracts-card .summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+
+    .icon-container {
+      width: 32px;
+      height: 32px;
+      background-color: #D5EDED;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+
+      i {
+        font-size: 14px;
+        color: #267373;
+      }
+    }
+
+    .summary-bottom {
+      position: static;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #267373;
+      margin-left: 12px;
+      margin-bottom: -12px;
+    }
+
+    .value-row {
+      display: flex;
+      align-items: center;
+      gap: 110px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .summary-value {
+      font-size: 26px;
+      font-weight: 900;
+      margin-left: 20px;
+      color: #013333;
+    }
+
+    .value-chevron {
+      font-size: 16px;
+      color: #267373;
+      cursor: pointer;
+    }
+  }
+}

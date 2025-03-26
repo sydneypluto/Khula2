@@ -76,7 +76,7 @@ export const quoteTableHeaders = (isAdmin: boolean): HeaderConfig[] => [
 export const quoteTableRows = (
   quotes: IFarmInputQuote[],
   onSelect: (quote: IFarmInputQuote) => any,
-): Row[] =>
+): Row[] => 
   quotes.map((quote) => ({
     ...quote,
     depotName: quote.depot?.name || '',

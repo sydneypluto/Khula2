@@ -71,10 +71,11 @@ import {
   IFarmInputProgramInput,
   IFdApplicationType,
   IFdUser,
-  ITraderApplication,
+  ITraderApplication, ILayerResponse, IPolygonInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
+
 
 export const graphqlRequestHandler = (
   name: any,
@@ -168,6 +169,37 @@ export async function apiLOGIN(
       });
   });
 }
+
+
+export const apiGetNDVI = async (
+  startDate: string,
+  endDate: string,
+  polygons: IPolygonInput[]
+): Promise<ILayerResponse[]> => {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const query = `
+    query variables ($polygons: [PolygonInput!]!, $startDate: String!, $endDate: String!) {
+      getNDVI(polygons: $polygons, endDate: $endDate, startDate: $startDate) {
+        url
+        error
+      }
+    } 
+  `;
+    const variables = {startDate, endDate, polygons};
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('getNDVI', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  })
+};
 
 export async function apiGenerateAiProgram(
   soilSampleData: ISoilSampling,

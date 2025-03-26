@@ -45,7 +45,7 @@ export type HeaderConfig = {
 
 export type Row = {
   id: string | number;
-  [field: string]: string | number | Date | undefined | ReactNode;
+  [field: string]: string | number | Date | undefined | ReactNode|any;
 };
 
 export type Filter = {

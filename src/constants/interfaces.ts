@@ -691,6 +691,39 @@ export interface IUser {
   hasPin: boolean;
 }
 
+export interface ILayerResponse {
+  url: string;
+  error: string;
+}
+export interface IPolygonInput {
+  info?: IPolygonInfoInput;
+  soilData?: IPolygonSoilDataInput;
+  coordinates: ICoordinateInput[];
+}
+export interface ICoordinateInput {
+  lat: number;
+  lng: number;
+}
+
+export interface IPolygonSoilDataInput {
+  dateCollected?: string;
+  soilType?: string;
+  nitrogen?: number;
+  phosphorus?: number;
+  potassium?: number;
+  zink?: number;
+  magnesium?: number;
+}
+export interface IPolygonInfoInput {
+  hectares?: number;
+  crop?: string;
+  variety?: string;
+  plantedOn?: string;
+  plantPopulation?: number;
+  irrigation?: string;
+  expectedYield: number;
+}
+
 export interface ISupportCustomer {
   farmer: IFarmer;
   lastMessage?: ISupportMessage;

@@ -45,6 +45,7 @@ import patternImage from '../../../../../assets/images/patternImage.png';
 import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import { GOOGLE_API_KEY } from 'constants/index';
+import {NavigationService} from 'services/index';
 
 interface MatchParams {
   customerUserId: string;
@@ -240,7 +241,7 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Box className="map-overlay-button">
                 <button
                   onClick={() => {
-                    console.log('Open full map for coords', mapCoords);
+                    NavigationService.navigate(`/customers/dashboard/${customerUserId}/mapping`);
                   }}
                 >
                   Open Map
