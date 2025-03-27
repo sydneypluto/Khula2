@@ -1,23 +1,12 @@
 import React, {useEffect, useState, useRef} from 'react';
 import {RouteComponentProps, Link} from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  Breadcrumbs,
-  Paper,
-  Button,
-  IconButton,
-  ListItemIcon,
-  ListItem,
-  List,
-  ListItemText,
-  Checkbox,
-} from '@material-ui/core';
+import {Box, Typography, Breadcrumbs, Paper, Button} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
 
 import {
-  ILayerResponse,
+  ILayerResponse, IPolygonData,
+  IPolygonInput,
   ISupplierUserProfile,
   IUser,
 } from 'constants/interfaces';
@@ -31,7 +20,6 @@ import {
 
 import './CustomerDashboardMapping.scss';
 import {GOOGLE_API_KEY} from 'constants/index';
-import TextField from '@material-ui/core/TextField';
 import EcoIcon from '@material-ui/icons/Eco';
 import LayersIcon from '@material-ui/icons/LayersOutlined';
 import Add from '@material-ui/icons/Add';
@@ -40,17 +28,12 @@ import CalendarIcon from '@material-ui/icons/CalendarToday';
 
 import LayerSelector from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/LayerSelector';
 import OverlayImage from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/OverlayImage';
-import {
-  DatePicker,
-  MuiPickersUtilsProvider,
-  Calendar,
-} from '@material-ui/pickers';
-import DateFnsUtils from '@date-io/date-fns';
-import {isAfter, isSameDay, startOfDay} from 'date-fns';
+import {MuiPickersUtilsProvider, Calendar} from '@material-ui/pickers';
+import {isAfter, startOfDay} from 'date-fns';
 
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
-import { FieldView } from './components/FieldView';
+import {FieldView} from './components/FieldView';
 interface MatchParams {
   customerUserId: string;
 }
@@ -111,7 +94,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
     lat: -29.0,
     lng: 25.0,
   });
-  const [polygons, setPolygons] = useState<any[]>([]);
+  const [polygons, setPolygons] = useState<IPolygonData[]>([]);
   const [ndviData, setNdviData] = useState<ILayerResponse[]>([]);
 
   const handleLayerSelect = (key: string) => {
@@ -214,7 +197,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   ];
   console.log('polygons', polygons);
   const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
-  
+
   // Render
   return (
     <Box className="customer-dashboard-container-mapping">
@@ -324,8 +307,10 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
                 className="map-search-box"
                 style={{position: 'absolute', top: 20, left: 20, zIndex: 10}}
               >
-               <FieldView
-               farmNames={fieldNames} />
+                <FieldView
+                  fields={polygons}
+                  farmName={customerData?.farmer?.farm?.name || ''}
+                />
               </Box>
               <Box className={'bottom-middle-box'}>
                 <Button

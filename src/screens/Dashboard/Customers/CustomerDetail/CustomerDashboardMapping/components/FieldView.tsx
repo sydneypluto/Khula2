@@ -15,39 +15,39 @@ import SearchIcon from '@material-ui/icons/Search';
 import TuneIcon from '@material-ui/icons/Tune';
 import DescriptionIcon from '@material-ui/icons/Description';
 import NoteAddIcon from '@material-ui/icons/NoteAdd';
+import {IPolygonData, IPolygonInput} from 'constants/interfaces';
 interface FieldViewProps {
-  farmNames: string[];
-  
+  fields: IPolygonData[];
+  farmName: string;
 }
 
 export const FieldView = (props: FieldViewProps) => {
   const [checked, setChecked] = React.useState<string[]>([]);
 
-const fieldNames = props.farmNames;
+const fields = props.fields;
 
-  const handleToggle = (value: string) => () => {
-    const currentIndex = checked.indexOf(value);
-    const newChecked = [...checked];
-
-    if (currentIndex === -1) {
-      newChecked.push(value);
-    } else {
-      newChecked.splice(currentIndex, 1);
-    }
-
-    setChecked(newChecked);
+  const handleToggle = (value: IPolygonData) => () => {
+    // const currentIndex = checked.findIndex(item=>item);
+    // const newChecked = [...checked];
+    //
+    // if (currentIndex === -1) {
+    //   newChecked.push(value);
+    // } else {
+    //   newChecked.splice(currentIndex, 1);
+    // }
+    //
+    // setChecked(newChecked);
   };
   return (
     <>
-      <Paper>
         <Box
           display="flex"
           alignItems="center"
-          mb={2}
+          mb={5}
           border="1px solid #ccc"
-          borderRadius={12}
+          borderRadius={20}
           px={1.5}
-          background="white"
+          width={360}
         >
           <SearchIcon color="primary" />
           <TextField
@@ -57,7 +57,6 @@ const fieldNames = props.farmNames;
             InputProps={{disableUnderline: true}}
           />
         </Box>
-      </Paper>
       <Paper>
         <Box alignItems="center" mb={2}>
           <img
@@ -66,7 +65,7 @@ const fieldNames = props.farmNames;
             style={{width: 40, height: 40, borderRadius: '50%'}}
           />
           <Typography variant="h6" style={{marginLeft: 12, fontWeight: 700}}>
-            Bogha Farming
+            {props.farmName}
           </Typography>
           <Box
             ml={1}
@@ -130,13 +129,13 @@ const fieldNames = props.farmNames;
           </Box>
           {/* Field list */}
           <List dense style={{overflowY: 'auto', maxHeight: 400}}>
-            {fieldNames.map((field, index) => {
-              const labelId = `checkbox-list-label-${field}`;
-              const disabled = index === fieldNames.length - 1;
+            {fields.map((field, index) => {
+              const labelId = `checkbox-list-label-${index}`;
+              const disabled = false//index === fields.length - 1;
 
               return (
                 <ListItem
-                  key={field + index}
+                  key={labelId}
                   button={!disabled}
                   disabled={disabled}
                   onClick={!disabled ? handleToggle(field) : undefined}
@@ -145,7 +144,6 @@ const fieldNames = props.farmNames;
                   <ListItemIcon>
                     <Checkbox
                       edge="start"
-                      checked={checked.indexOf(field) !== -1}
                       tabIndex={-1}
                       disableRipple
                       disabled={disabled}
@@ -154,7 +152,7 @@ const fieldNames = props.farmNames;
                   </ListItemIcon>
                   <ListItemText
                     id={labelId}
-                    primary={field}
+                    primary={`Field #${field?.info?.fieldName??index}`}
                     primaryTypographyProps={{
                       style: {
                         color: disabled ? '#ccc' : '#003D2A',

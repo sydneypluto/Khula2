@@ -464,9 +464,10 @@ interface IPolygonSoilData {
   exhangableAcidity: number;
 }
 
-interface IPolygonData {
-  info: IPolygonInfo;
-  soilData: IPolygonSoilData;
+export interface IPolygonData {
+  info?: IPolygonInfo;
+  soilData?: IPolygonSoilData;
+  coordinates: ICoordinateInput[];
 }
 export interface IFarmInputOrder {
   id: number;
