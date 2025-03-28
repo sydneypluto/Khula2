@@ -291,6 +291,7 @@ export interface IProduce {
   id: string;
   name: string;
   category: string;
+  variety: IGenericType[];
 }
 
 export interface IVoucherTypeCreation {
@@ -435,6 +436,7 @@ export interface IFarm {
   province: string;
   latLong: string;
   farmPolygons: IPolygonData[];
+  fields:IPolygonData[]
 }
 interface IPolygonProduce {
   id: string;
@@ -461,10 +463,11 @@ interface IPolygonSoilData {
   pH: number;
   cations: number;
   anions: number;
-  exhangableAcidity: number;
+  exchangeable: number;
 }
 
 export interface IPolygonData {
+  id?: string;
   info?: IPolygonInfo;
   soilData?: IPolygonSoilData;
   coordinates: ICoordinateInput[];
@@ -709,20 +712,28 @@ export interface ICoordinateInput {
 export interface IPolygonSoilDataInput {
   dateCollected?: string;
   soilType?: string;
-  nitrogen?: number;
-  phosphorus?: number;
-  potassium?: number;
-  zink?: number;
-  magnesium?: number;
+  pH?: number;
+  P?: number;
+  K?: number;
+  Ca?: number;
+  Mg?: number;
+  Na?: number;
+  cations?: number;
+  exchangeable?: number;
+  anions?: number;
+  Zn?: number;
+  Mn?: number;
+  Cu?: number;
 }
 export interface IPolygonInfoInput {
   hectares?: number;
-  crop?: string;
+  produceId?: string;
   variety?: string;
   plantedOn?: string;
   plantPopulation?: number;
   irrigation?: string;
   expectedYield: number;
+  fieldName:string
 }
 
 export interface ISupportCustomer {

@@ -196,7 +196,7 @@ export function ProgramCreate(props: {
       Na: soilData?.Na || 0,
       P: soilData?.P || 0,
       ph: soilData?.pH || 0,
-      exchangeableAcidity: soilData?.exhangableAcidity || 0,
+      exchangeableAcidity: soilData?.exchangeable || 0,
       totalCations: soilData?.cations || 0,
     };
     const produce = allProduce.find((item) => item.id === program?.produceId);

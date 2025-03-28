@@ -5,7 +5,7 @@ import {IFdApplicationType} from 'constants/interfaces';
 
 dotenv.config();
 const config: any = configFile;
-const environment: any = process.env.REACT_APP_ENV ?? 'development';
+const environment: any = process.env.REACT_APP_ENV ?? 'local';
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;
 export const GRAPH_API = config[environment].graphApi;
 export const NODE_API = config[environment].nodeApi;

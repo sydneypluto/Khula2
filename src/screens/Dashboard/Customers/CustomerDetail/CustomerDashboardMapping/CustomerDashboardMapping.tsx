@@ -5,7 +5,8 @@ import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
 
 import {
-  ILayerResponse, IPolygonData,
+  ILayerResponse,
+  IPolygonData,
   IPolygonInput,
   ISupplierUserProfile,
   IUser,
@@ -34,6 +35,10 @@ import {isAfter, startOfDay} from 'date-fns';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
 import {FieldView} from './components/FieldView';
+import {
+  AddNewFieldForm
+} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/AddNewFieldForm';
+
 interface MatchParams {
   customerUserId: string;
 }
@@ -42,16 +47,7 @@ interface CustomerDashboardProps extends RouteComponentProps<MatchParams> {
   user: ISupplierUserProfile;
 }
 
-const onPolygonComplete = (polygon: any) => {
-  // @ts-ignore
-  const path = polygon
-    .getPath()
-    .getArray()
-    .map((latLng: any) => {
-      return {lat: latLng.lat(), lng: latLng.lng()};
-    });
-  console.log(path);
-};
+
 
 function parseLatLong(latLong?: string) {
   if (!latLong) return {lat: -29.0, lng: 25.0};
@@ -78,10 +74,8 @@ const layerOptions = [
 function CustomerDashboardMapping(props: CustomerDashboardProps) {
   const {customerUserId} = props.match.params;
   const mapRef = useRef<google.maps.Map | null>(null);
-  const [
-    drawingMode,
-    setDrawingMode,
-  ] = useState<google.maps.drawing.OverlayType | null>(null);
+  const [drawingMode, setDrawingMode] =
+    useState<google.maps.drawing.OverlayType | null>(null);
   const [selectedLayer, setSelectedLayer] = useState(layerOptions[0]);
   const [showLayerSelector, setShowLayerSelector] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -96,7 +90,25 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   });
   const [polygons, setPolygons] = useState<IPolygonData[]>([]);
   const [ndviData, setNdviData] = useState<ILayerResponse[]>([]);
+  const [addNewFieldFormOpen, setAddNewFieldFormOpen] = useState<boolean>(false);
+  const [drawnPolygons, setDrawnPolygons] = useState<any>([]);
+  const onPolygonComplete = (polygon: any) => {
+    const polygonPath=polygon.getPath()
+    const areaInSqMeters = google.maps.geometry.spherical.computeArea(polygonPath);
+    const areaInHectares = areaInSqMeters / 10000;
+    // @ts-ignore
+    const path = polygonPath
+      .getArray()
+      .map((latLng: any) => {
+        return {lat: latLng.lat(), lng: latLng.lng()};
+      });
+    setDrawnPolygons({
+      size: areaInHectares,
+      coordinates: path,
+    })
+    setAddNewFieldFormOpen(true)
 
+  };
   const handleLayerSelect = (key: string) => {
     setSelectedLayer(
       layerOptions.find((option) => option.key === key) ?? layerOptions[0],
@@ -145,16 +157,16 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
     setStartDate(null);
     setEndDate(null);
   };
+
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
       .then((fetchedUser) => {
         setCustomerData(fetchedUser);
-        console.log('Fetched user', fetchedUser);
         if (fetchedUser?.farmer?.farm?.latLong) {
           const coords = parseLatLong(fetchedUser.farmer.farm.latLong);
           setMapCoords(coords);
-          setPolygons(fetchedUser.farmer.farm.farmPolygons ?? []);
+          setPolygons(fetchedUser.farmer.farm.fields ?? []);
         }
       })
       .catch((err) => {
@@ -170,9 +182,17 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
       if (polygons.length > 0) {
         await Promise.all([
           apiGetNDVI(
-            new Date(startDate).toISOString().split('T')[0],
-            new Date(endDate).toISOString().split('T')[0],
-            polygons,
+            new Date(startDate?.toDate() || moment().toDate())
+              .toISOString()
+              .split('T')[0],
+            new Date(endDate?.toDate() || moment().toDate())
+              .toISOString()
+              .split('T')[0],
+            polygons.map((item) => {
+              return {
+                coordinates: item.coordinates,
+              };
+            }),
           ).then((response) => {
             setNdviData(response);
             setShowLayers(true);
@@ -389,6 +409,14 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
                   gap: 8,
                 }}
               >
+                {
+                  addNewFieldFormOpen&&
+                  <AddNewFieldForm
+                    onClose={() => setAddNewFieldFormOpen(false)}
+                    drawnPolygon={drawnPolygons}
+                    farmId={customerData?.farmer?.farm?.id}
+                  />
+                }
                 <Paper>
                   <Button onClick={() => setDatesOpen(!datesOpen)}>
                     <CalendarIcon fontSize={'small'} />

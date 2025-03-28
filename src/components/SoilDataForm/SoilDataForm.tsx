@@ -27,7 +27,7 @@ export interface ISoilData {
   Mg?: number;
   Na?: number;
   cations?: number;
-  exhangableAcidity?: number;
+  exchangeable?: number;
 }
 
 interface SoilDataFormProps {
@@ -41,14 +41,14 @@ export function SoilDataForm(props: SoilDataFormProps) {
   const {handleSubmit, control, reset, watch} = useForm<ISoilData>({
     defaultValues: {
       soilType: initialSoilData?.soilType || '',
-      ph: initialSoilData?.ph || (initialSoilData as any).pH,
+      ph: initialSoilData?.ph ,
       P: initialSoilData?.P,
       K: initialSoilData?.K,
       Ca: initialSoilData?.Ca,
       Mg: initialSoilData?.Mg,
       Na: initialSoilData?.Na,
       cations: initialSoilData?.cations,
-      exhangableAcidity: initialSoilData?.exhangableAcidity,
+      exchangeable: initialSoilData?.exchangeable,
     },
   });
 
@@ -65,7 +65,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
       Mg: undefined,
       Na: undefined,
       cations: undefined,
-      exhangableAcidity: undefined,
+      exchangeable: undefined,
     });
   };
 
@@ -220,7 +220,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
 
               <Grid item xs={12}>
                 <Controller
-                  name="exhangableAcidity"
+                  name="exchangeable"
                   control={control}
                   render={({field}) => (
                     <TextField

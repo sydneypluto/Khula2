@@ -71,11 +71,13 @@ import {
   IFarmInputProgramInput,
   IFdApplicationType,
   IFdUser,
-  ITraderApplication, ILayerResponse, IPolygonInput,
+  ITraderApplication,
+  ILayerResponse,
+  IPolygonInput,
+  IPolygonData,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
-
 
 export const graphqlRequestHandler = (
   name: any,
@@ -170,11 +172,10 @@ export async function apiLOGIN(
   });
 }
 
-
 export const apiGetNDVI = async (
   startDate: string,
   endDate: string,
-  polygons: IPolygonInput[]
+  polygons?: IPolygonData[],
 ): Promise<ILayerResponse[]> => {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -198,7 +199,7 @@ export const apiGetNDVI = async (
           reject(error);
         });
     });
-  })
+  });
 };
 
 export async function apiGenerateAiProgram(
@@ -2146,7 +2147,7 @@ export async function apiSearchFarmers(
                         pH
                         cations
                         anions
-                        exhangableAcidity
+                        exchangeable
 
                       }
                     }
@@ -2517,8 +2518,7 @@ export async function apiGetUser(userId: string): Promise<IUser> {
     const headers = {Authorization: data};
     const variables = {userId};
     return new Promise((resolve, reject) => {
-      const query = `
-          query variables($userId: ID){
+      const query = `query variables($userId: ID){
             user(userId: $userId){
               id
               name
@@ -2529,6 +2529,7 @@ export async function apiGetUser(userId: string): Promise<IUser> {
               latLong
               image
               farmer{
+                __typename
                 id
                 name
                 surname
@@ -2545,6 +2546,24 @@ export async function apiGetUser(userId: string): Promise<IUser> {
                     numberOfEmployees
                     province
                     latLong
+                  fields{
+                    id
+                     coordinates{
+                      lat
+                      lng
+                    }
+                    info{
+                      hectares
+                      fieldName
+                      variety
+                      plantPopulation
+                      irrigation
+                      produce{
+                        id
+                        name
+                      }
+                    }
+                  }
                      farmPolygons{
                     coordinates{
                       lat
@@ -2557,6 +2576,35 @@ export async function apiGetUser(userId: string): Promise<IUser> {
           }`;
       graphqlRequestHandler('user', query, variables, headers)
         .then((user: IUser) => resolve(user))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSavePolygons(
+  polygons: IPolygonInput,
+  farmId: number,
+): Promise<IGenericType> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {polygons, farmId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmId:ID!,$polygons:[PolygonInput]) {
+            saveFarmPolygonSupplier(
+             farmId:$farmId,polygons:$polygons
+            ) {
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'saveFarmPolygonSupplier',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericType) => resolve(response))
         .catch((error) => reject(error));
     });
   });
@@ -3367,7 +3415,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                         pH
                         cations
                         anions
-                        exhangableAcidity
+                        exchangeable
 
                       }
                     }
@@ -4672,6 +4720,10 @@ export async function apiGetProduce(
             getAllProduce(produceIds: $produceIds){
               id
               name
+              variety{
+                id
+                name
+              }
             }
           }`;
       graphqlRequestHandler('getAllProduce', query, variables, headers)

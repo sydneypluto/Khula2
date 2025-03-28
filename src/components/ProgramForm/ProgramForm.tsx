@@ -138,7 +138,7 @@ export function ProgramForm(props: {
         zn: 0.55,
         mn: 0.75,
         cu: 0.25,
-        exhangableAcidity: 0.5,
+        exchangeable: 0.5,
       },
       createdAt: '2023-01-01T10:00:00Z',
       coordinates: [],
@@ -169,7 +169,7 @@ export function ProgramForm(props: {
         zn: 0.35,
         mn: 0.5,
         cu: 0.2,
-        exhangableAcidity: 0.3,
+        exchangeable: 0.3,
       },
       createdAt: '2023-02-15T08:30:00Z',
       coordinates: [],
@@ -200,7 +200,7 @@ export function ProgramForm(props: {
         zn: 0.2,
         mn: 0.3,
         cu: 0.1,
-        exhangableAcidity: 0.2,
+        exchangeable: 0.2,
       },
       createdAt: '2022-11-05T14:20:00Z',
       coordinates: [],
@@ -337,14 +337,14 @@ export function ProgramForm(props: {
                   id="fieldPolygon"
                   options={selectedFarmer?.farm?.farmPolygons || []}
                   getOptionLabel={(polygon) =>
-                    `${polygon.info.fieldName} - ${polygon.info.hectares}ha`
+                    `${polygon?.info?.fieldName} - ${polygon?.info?.hectares}ha`
                   }
                   disabled={props.readonly || isLoading}
                   size="small"
                   onChange={(event, newValue) => {
                     onChange(newValue);
                     if (newValue) {
-                      const {produce, hectares} = newValue.info;
+                      const {produce, hectares} = newValue.info as any;
                       if (produce) {
                         setValue('produceId', String(produce.id), {
                           shouldDirty: true,
