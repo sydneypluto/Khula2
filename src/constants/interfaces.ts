@@ -463,7 +463,7 @@ interface IPolygonSoilData {
   pH: number;
   cations: number;
   anions: number;
-  exchangeable: number;
+  exchangeableAcidity: number;
 }
 
 export interface IPolygonData {
@@ -719,7 +719,7 @@ export interface IPolygonSoilDataInput {
   Mg?: number;
   Na?: number;
   cations?: number;
-  exchangeable?: number;
+  exchangeableAcidity?: number;
   anions?: number;
   Zn?: number;
   Mn?: number;

@@ -27,7 +27,7 @@ export interface ISoilData {
   Mg?: number;
   Na?: number;
   cations?: number;
-  exchangeable?: number;
+  exchangeableAcidity?: number;
 }
 
 interface SoilDataFormProps {
@@ -48,7 +48,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
       Mg: initialSoilData?.Mg,
       Na: initialSoilData?.Na,
       cations: initialSoilData?.cations,
-      exchangeable: initialSoilData?.exchangeable,
+      exchangeableAcidity: initialSoilData?.exchangeableAcidity,
     },
   });
 
@@ -65,7 +65,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
       Mg: undefined,
       Na: undefined,
       cations: undefined,
-      exchangeable: undefined,
+      exchangeableAcidity: undefined,
     });
   };
 

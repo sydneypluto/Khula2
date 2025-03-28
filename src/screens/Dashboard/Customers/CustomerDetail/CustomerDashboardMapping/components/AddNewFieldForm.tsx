@@ -89,7 +89,7 @@ export const AddNewFieldForm = (props: {
             Mg: parseFloat(soilData.Mg?.toString() || '0'),
             Na: parseFloat(soilData.Na?.toString() || '0'),
             cations: parseFloat(soilData.cations?.toString() || '0'),
-            exchangeable: parseFloat(soilData.exchangeable?.toString() || '0')
+          exchangeableAcidity: parseFloat(soilData.exchangeableAcidity?.toString() || '0')
           }
         : undefined,
     };

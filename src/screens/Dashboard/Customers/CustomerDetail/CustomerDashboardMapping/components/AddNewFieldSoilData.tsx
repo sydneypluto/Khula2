@@ -108,7 +108,7 @@ export const AddNewFieldSoilData = ({ onSubmit, onCancel}: Props) => {
             {name: 'Zn', label: 'Zinc'},
             {name: 'Mn', label: 'Manganese'},
             {name: 'Cu', label: 'Copper'},
-            {name: 'exchangeable', label: 'Exchangeable Acidity'},
+            {name: 'exchangeableAcidity', label: 'Exchangeable Acidity'},
             {name: 'pH', label: 'pH'},
           ].map(({name, label}) => (
             <Grid item xs={12} sm={6} key={name}>
