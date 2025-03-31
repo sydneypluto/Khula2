@@ -760,16 +760,17 @@ export async function apiFindTeamMember(
 
 export async function apiGetDepotOrders(
   limit?: number,
+  farmerId?: number,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {limit};
+    const variables = {limit, farmerId};
     return new Promise((resolve, reject) => {
       const query = `
-                query variables($limit: Int){
-                    farmInputInvoicesForSupplier(limit: $limit){
+                query variables($limit: Int, $farmerId: ID){
+                    farmInputInvoicesForSupplier(limit: $limit, farmerId: $farmerId){
                         id
                         invoiceNumber
                         insertedDate
@@ -952,16 +953,17 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
 
 export async function apiGetDepotQuotes(
   limit?: number,
+  farmerId?: number,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {limit};
+    const variables = {limit, farmerId};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($limit: Int){
-              farmInputQuotationsForSupplier(limit: $limit){
+          query variables($limit: Int, $farmerId: ID){
+              farmInputQuotationsForSupplier(limit: $limit, farmerId: $farmerId){
                   id
                   quoteNumber
                   insertedOn
@@ -1993,6 +1995,7 @@ export async function apiGetDepotStatistics(
   startDate?: Date,
   endDate?: Date,
   depotIds?: number[],
+  farmerId?: string | number,
 ): Promise<IDepotStatistics> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -2002,11 +2005,12 @@ export async function apiGetDepotStatistics(
       startDate: startDate?.toString(),
       endDate: endDate?.toString(),
       depotIds: depotIds,
+      farmerId: farmerId,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($startDate: String, $endDate: String, $depotIds: [ID!]){
-            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds){
+          query variables($startDate: String, $endDate: String, $depotIds: [ID!], $farmerId: ID){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds, farmerId: $farmerId){
               startDate
               endDate
               

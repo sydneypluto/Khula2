@@ -1,22 +1,13 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { RouteComponentProps, Link } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  Breadcrumbs,
-  Paper
-} from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
-import { connect } from 'react-redux';
-import { ISupplierUserProfile, IUser } from 'constants/interfaces';
-import { apiGetUser } from 'constants/Api';
-import {
-  GoogleMap,
-  LoadScript,
-  Polygon,
-} from '@react-google-maps/api';
+import React, {useEffect, useState, useRef} from 'react';
+import {RouteComponentProps, Link} from 'react-router-dom';
+import {Box, Typography, Breadcrumbs} from '@material-ui/core';
+import {Skeleton} from '@material-ui/lab';
+import {connect} from 'react-redux';
+import {ISupplierUserProfile, IUser} from 'constants/interfaces';
+import {apiGetDepotStatistics, apiGetUser} from 'constants/Api';
+import {GoogleMap, LoadScript, Polygon} from '@react-google-maps/api';
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faSeedling,
   faChevronRight,
@@ -39,12 +30,12 @@ import {
 
 import './CustomerDashboard.scss';
 
-// Example images
 import absaLogo from '../../../../../assets/images/absa.png';
 import patternImage from '../../../../../assets/images/patternImage.png';
 import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
-import { GOOGLE_API_KEY } from 'constants/index';
+import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
+import moment from 'moment';
 
 interface MatchParams {
   customerUserId: string;
@@ -55,48 +46,67 @@ interface CustomerDashboardProps extends RouteComponentProps<MatchParams> {
 }
 
 function parseLatLong(latLong?: string) {
-  if (!latLong) return { lat: -29.0, lng: 25.0 };
+  if (!latLong) return {lat: -29.0, lng: 25.0};
   const parts = latLong.split(',');
   if (parts.length >= 2) {
     const lat = parseFloat(parts[0].trim());
     const lng = parseFloat(parts[1].trim());
     if (!isNaN(lat) && !isNaN(lng)) {
-      return { lat, lng };
+      return {lat, lng};
     }
   }
-  return { lat: -29.0, lng: 25.0 };
+  return {lat: -29.0, lng: 25.0};
 }
 
 function CustomerDashboard(props: CustomerDashboardProps) {
-  const { customerUserId } = props.match.params;
+  const {customerUserId} = props.match.params;
   const mapRef = useRef<google.maps.Map | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customerData, setCustomerData] = useState<IUser | null>(null);
-  const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number }>({
+  const [mapCoords, setMapCoords] = useState<{lat: number; lng: number}>({
     lat: -29.0,
     lng: 25.0,
   });
   const [polygons, setPolygons] = useState<any[]>([]);
+  const [numQuotes, setNumQuotes] = useState(0);
+  const [numOrders, setNumOrders] = useState(0);
+  const [totalOrdersPastYear, setTotalOrdersPastYear] = useState(0);
 
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
-      .then((fetchedUser) => {
-        setCustomerData(fetchedUser);
+      .then(async (user) => {
+        setCustomerData(user);
 
-        if (fetchedUser?.farmer?.farm?.latLong) {
-          const coords = parseLatLong(fetchedUser.farmer.farm.latLong);
+        if (user?.farmer?.farm?.latLong) {
+          const coords = parseLatLong(user.farmer.farm.latLong);
           setMapCoords(coords);
-          setPolygons(fetchedUser.farmer.farm.farmPolygons ?? []);
+          setPolygons(user.farmer.farm.farmPolygons ?? []);
         }
+
+        await apiGetDepotStatistics(
+          undefined,
+          undefined,
+          undefined,
+          user.farmer.id,
+        ).then((stats) => {
+          setNumQuotes(stats.quotesCount);
+          setNumOrders(stats.invoicesCount);
+        });
+        await apiGetDepotStatistics(
+          moment().subtract(1, 'year').toDate(),
+          new Date(),
+          undefined,
+          user.farmer.id,
+        ).then((stats) => {
+          setTotalOrdersPastYear(stats.invoicesTotal);
+        });
       })
       .catch((err) => {
         console.error('Error fetching user', err);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   }, [customerUserId]);
 
   const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
@@ -107,10 +117,13 @@ function CustomerDashboard(props: CustomerDashboardProps) {
       {/* Breadcrumb */}
       <Box mb={2} className="breadcrumb-row">
         <Breadcrumbs aria-label="breadcrumb">
-          <Link to="/customers" style={{ textDecoration: 'none', color: '#267373' }}>
+          <Link
+            to="/customers"
+            style={{textDecoration: 'none', color: '#267373'}}
+          >
             Farmers
           </Link>
-          <Typography color="textPrimary" style={{ fontWeight: 700 }}>
+          <Typography color="textPrimary" style={{fontWeight: 700}}>
             {farmName}
           </Typography>
         </Breadcrumbs>
@@ -123,7 +136,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           {isLoading ? (
             <>
               <Skeleton variant="text" width={150} height={24} />
-              <Skeleton variant="rect" width="100%" height={120} style={{ marginTop: 16 }} />
+              <Skeleton
+                variant="rect"
+                width="100%"
+                height={120}
+                style={{marginTop: 16}}
+              />
             </>
           ) : customerData ? (
             <Box className="profile-container">
@@ -157,7 +175,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                       {customerData.farmer.farm?.sizeHectares} hectares
                     </Box>
                     <Box className="detail-row">
-                      <FontAwesomeIcon icon={faMapMarkerAlt} className="detail-icon" />
+                      <FontAwesomeIcon
+                        icon={faMapMarkerAlt}
+                        className="detail-icon"
+                      />
                       {customerData.farmer.farm?.province}
                     </Box>
                   </>
@@ -179,10 +200,18 @@ function CustomerDashboard(props: CustomerDashboardProps) {
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
             <Box className="khula-card-content">
-              <img src={iconGrid} alt="pattern" className="khula-pattern-image" />
+              <img
+                src={iconGrid}
+                alt="pattern"
+                className="khula-pattern-image"
+              />
               <img src={khulaLogo} alt="Khula logo" className="khula-logo" />
-              <Typography className="khula-wallet-label">Khula wallet</Typography>
-              <Typography className="khula-wallet-balance">R48 000.00</Typography>
+              <Typography className="khula-wallet-label">
+                Khula wallet
+              </Typography>
+              <Typography className="khula-wallet-balance">
+                R48 000.00
+              </Typography>
             </Box>
           )}
         </Box>
@@ -195,8 +224,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
             <Box className="absa-card-content">
               <img src={patternImage} alt="pattern" className="pattern-image" />
               <img src={absaLogo} alt="Absa logo" className="absa-logo" />
-              <Typography className="absa-wallet-label">ABSA TPFM Account</Typography>
-              <Typography className="absa-wallet-balance">R250 000.00</Typography>
+              <Typography className="absa-wallet-label">
+                ABSA TPFM Account
+              </Typography>
+              <Typography className="absa-wallet-balance">
+                R250 000.00
+              </Typography>
             </Box>
           )}
         </Box>
@@ -212,7 +245,7 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 libraries={['drawing', 'geometry', 'places']}
               >
                 <GoogleMap
-                  mapContainerStyle={{ width: '100%', height: '100%' }}
+                  mapContainerStyle={{width: '100%', height: '100%'}}
                   zoom={15}
                   center={mapCoords}
                   mapTypeId="hybrid"
@@ -260,10 +293,17 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faSeedling} />
               </Box>
               <Box className="summary-bottom">
-                <Typography className="summary-label">Inputs last year</Typography>
+                <Typography className="summary-label">
+                  Inputs last year
+                </Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">R500 000.00</Typography>
-                  <FontAwesomeIcon icon={faChevronRight} className="value-chevron" />
+                  <Typography className="summary-value">
+                    R {_NumberWithSpaces(totalOrdersPastYear)}
+                  </Typography>
+                  <FontAwesomeIcon
+                    icon={faChevronRight}
+                    className="value-chevron"
+                  />
                 </Box>
               </Box>
             </Box>
@@ -280,10 +320,17 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faCoins} />
               </Box>
               <Box className="summary-bottom">
-                <Typography className="summary-label">Traded last year</Typography>
+                <Typography className="summary-label">
+                  Traded last year
+                </Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">R1 250 400.00</Typography>
-                  <FontAwesomeIcon icon={faChevronRight} className="value-chevron" />
+                  <Typography className="summary-value">
+                    R1 250 400.00
+                  </Typography>
+                  <FontAwesomeIcon
+                    icon={faChevronRight}
+                    className="value-chevron"
+                  />
                 </Box>
               </Box>
             </Box>
@@ -302,8 +349,11 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Box className="summary-bottom">
                 <Typography className="summary-label">Quotes</Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">5</Typography>
-                  <FontAwesomeIcon icon={faChevronRight} className="value-chevron" />
+                  <Typography className="summary-value">{numQuotes}</Typography>
+                  <FontAwesomeIcon
+                    icon={faChevronRight}
+                    className="value-chevron"
+                  />
                 </Box>
               </Box>
             </Box>
@@ -322,8 +372,11 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Box className="summary-bottom">
                 <Typography className="summary-label">Orders</Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">37</Typography>
-                  <FontAwesomeIcon icon={faChevronRight} className="value-chevron" />
+                  <Typography className="summary-value">{numOrders}</Typography>
+                  <FontAwesomeIcon
+                    icon={faChevronRight}
+                    className="value-chevron"
+                  />
                 </Box>
               </Box>
             </Box>
@@ -343,7 +396,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <Typography className="summary-label">Contracts</Typography>
                 <Box className="value-row">
                   <Typography className="summary-value">1</Typography>
-                  <FontAwesomeIcon icon={faChevronRight} className="value-chevron" />
+                  <FontAwesomeIcon
+                    icon={faChevronRight}
+                    className="value-chevron"
+                  />
                 </Box>
               </Box>
             </Box>
@@ -357,7 +413,9 @@ function CustomerDashboard(props: CustomerDashboardProps) {
             <Box
               className="menu-item"
               onClick={() => {
-                props.history.push(`/customers/dashboard/${customerUserId}/bookkeeping-ai`);
+                props.history.push(
+                  `/customers/dashboard/${customerUserId}/bookkeeping-ai`,
+                );
               }}
             >
               <Box className="icon-container ai-gradient">
@@ -382,14 +440,16 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               onClick={() => {
                 props.history.push({
                   pathname: `/customers/dashboard/${customerUserId}/funding-applications`,
-                  state: { origin: 'farmers' }
+                  state: {origin: 'farmers'},
                 });
               }}
             >
               <Box className="icon-container">
                 <FontAwesomeIcon icon={faMoneyCheck} />
               </Box>
-              <Typography className="menu-label">Funding applications</Typography>
+              <Typography className="menu-label">
+                Funding applications
+              </Typography>
               <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
             </Box>
 
