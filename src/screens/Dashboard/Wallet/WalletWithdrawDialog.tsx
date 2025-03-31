@@ -27,17 +27,17 @@ import {Alert, Skeleton} from '@material-ui/lab';
 import moment from 'moment';
 import {
   _NumberWithSpaces,
-  PurchaseOrderStatus,
-  PurchaseOrderSupportingDocs,
+  IPurchaseOrderStatus,
+  EPurchaseOrderSupportingDocs,
 } from 'constants/index';
 
-export function WalletWithdrawDialog(props: {
+export const WalletWithdrawDialog=(props: {
   user: ISupplierUserProfile;
   transaction?: IWalletTransaction;
   open: boolean;
   onConfirm: () => any;
   onCancel: () => any;
-}) {
+})=> {
   const [isLoading, setIsLoading] = useState(false);
   const [hasInvoice, setHasInvoice] = useState(false);
 
@@ -65,7 +65,7 @@ export function WalletWithdrawDialog(props: {
     apiGetPurchaseOrderSupportingDocuments(purchaseOrder.id).then(
       (documents) => {
         const hasInvoice = documents.some(
-          (document) => document.title === PurchaseOrderSupportingDocs.Invoice,
+          (document) => document.title === EPurchaseOrderSupportingDocs.Invoice,
         );
         setHasInvoice(hasInvoice);
       },
@@ -84,7 +84,7 @@ export function WalletWithdrawDialog(props: {
         }
         await apiUpdatePurchaseOrderStatus(
           purchaseOrder.id,
-          PurchaseOrderStatus.Paid,
+          IPurchaseOrderStatus.Paid,
         );
         props.onConfirm();
       })
@@ -183,13 +183,13 @@ export type WalletWithdrawFormSubmission = {
   pin: string;
 };
 
-export function WalletWithdrawForm(props: {
+export const WalletWithdrawForm=(props: {
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (submission: WalletWithdrawFormSubmission) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
-}) {
+})=> {
   type Submission = WalletWithdrawFormSubmission;
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a

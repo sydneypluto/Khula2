@@ -11,12 +11,12 @@ import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import {DepotForm} from 'components/DepotForm/DepotForm';
 import {apiDepotSave} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
-export default function AddOrUpdateDepot(props: {
+const AddOrUpdateDepot=(props: {
   user: ISupplierUserProfile;
   depot?: IDepot;
-}) {
+})=> {
   const [depot, setDepot] = useState(props.depot);
   const [isLoading, setIsLoading] = useState(false);
   const [
@@ -49,13 +49,13 @@ export default function AddOrUpdateDepot(props: {
 
   const permissions = new PermissionsService(props.user);
   const canWrite = permissions.hasPermission(
-    SupplierUserPermissions.DEPOT_WRITE,
+    ESupplierUserPermissions.DEPOT_WRITE,
   );
 
   if (hasSuccessfullyCreatedDepot) {
     return (
       <Route
-        render={({history}) => (
+        render={() => (
           <div className="side-panel-success-container">
             <div className="mid-section">
               <div className="success-gif">
@@ -114,3 +114,5 @@ export default function AddOrUpdateDepot(props: {
     />
   );
 }
+
+export default AddOrUpdateDepot

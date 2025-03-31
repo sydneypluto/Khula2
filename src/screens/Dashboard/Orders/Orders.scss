@@ -1,10 +1,12 @@
-@import "FarmerDetailCard/FarmDetailCard";
-@import "OrderChat/OrderChat";
-@import "OrderDetail/OrderDetail";
-@import "OrderDetailDialog/OrderDetailDialog";
-@import "OrderLogisticsCard/OrderLogisticsCard";
-@import "OrderProducts/OrderProducts";
-@import "CreditNote/CreditNoteEditTable";
+@use "FarmerDetailCard/FarmDetailCard";
+@use "OrderChat/OrderChat";
+@use "OrderDetail/OrderDetail";
+@use "OrderDetailDialog/OrderDetailDialog";
+@use "OrderLogisticsCard/OrderLogisticsCard";
+@use "OrderProducts/OrderProducts";
+@use "CreditNote/CreditNoteEditTable";
+@use '../../../assets/styles/colors' as *;
+
 
 .orders-container {
 

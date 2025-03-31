@@ -1,0 +1,65 @@
+.ai-bookkeeper-container {
+  padding: 16px;
+
+  .breadcrumb-row {
+    margin-bottom: 16px;
+  }
+
+  .ai-bookkeeper-content {
+    background-color: #fff;
+    border-radius: 8px;
+    padding-top: 20px;
+
+    .heading-row {
+      margin-bottom: 8px;
+
+      .page-heading {
+        font-weight: 700;
+        color: #013333;
+      }
+
+      .farm-subheading {
+        color: #666;
+        margin-top: 4px;
+      }
+    }
+
+    .tabs-section {
+      .ai-bookkeeper-tabs {
+        .MuiTabs-indicator {
+          display: none;
+        }
+
+        .MuiTab-root {
+          border: 1px solid #e7e5e4;
+          border-bottom: none;
+          border-top-left-radius: 12px;
+          border-top-right-radius: 12px;
+          margin-right: 4px;
+          text-transform: none;
+          min-width: auto;
+          color: #267373;
+
+          &:hover {
+            background-color: #fafafa;
+          }
+
+          &.Mui-selected {
+            color: #013333;
+            font-weight: 700;
+            background-color: #fff;
+            border-bottom: 1px solid #fff;
+          }
+        }
+      }
+    }
+
+    .tab-content {
+      background-color: #fff;
+      border: 1px solid #e7e5e4;
+      border-radius: 0 0 8px 8px;
+      padding: 16px;
+      margin-top: -1px; // to align with tab border
+    }
+  }
+}

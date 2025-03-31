@@ -42,10 +42,12 @@
             "ignoreTemplateLiterals": false
         }],
         "new-cap": 0,
+        "camelcase": "off",
         "@typescript-eslint/naming-convention": [
-            "warn",
+            "error",
             {
                 "leadingUnderscore": "allow",
+                "prefix":["I","lsh","ra","api","T","E", "redux"],
                 "selector": [
                     "enum",
                     "interface",
@@ -69,6 +71,11 @@
                     "StrictPascalCase",
                     "UPPER_CASE"
                 ]
+            },
+            {
+                "leadingUnderscore": "allow",
+                "selector": ["property"],
+                "format": ["strictCamelCase", "StrictPascalCase", "UPPER_CASE", "snake_case"]
             }
         ],
         "require-jsdoc": [
@@ -95,5 +102,15 @@
             }
         ],
         "prettier/prettier": "error"
-    }
+    },
+    "overrides": [
+        {
+            "files": ["*.tsx"],
+            "rules": {
+                "@typescript-eslint/naming-convention": [
+                    "off"
+                ]
+            }
+        }
+    ]
 }

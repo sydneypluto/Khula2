@@ -3,7 +3,7 @@ import {
   ISupplierCompanyPermissions,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 // todo this needs to change based on campany permissions form
 
@@ -20,7 +20,7 @@ export class PermissionsService {
     this.user = user;
   }
 
-  hasPermission(permission: SupplierUserPermissions) {
+  hasPermission(permission: ESupplierUserPermissions) {
     return this.userPermissions.has(permission);
   }
 
@@ -28,9 +28,9 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       (this.companyPermissions.quotes &&
-        this.userPermissions.has(SupplierUserPermissions.QUOTE_READ)) ||
+        this.userPermissions.has(ESupplierUserPermissions.QUOTE_READ)) ||
       (this.companyPermissions.orders &&
-        this.userPermissions.has(SupplierUserPermissions.ORDER_READ))
+        this.userPermissions.has(ESupplierUserPermissions.ORDER_READ))
     );
   }
 
@@ -38,7 +38,7 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.customers &&
-      this.userPermissions.has(SupplierUserPermissions.CUSTOMER_READ)
+      this.userPermissions.has(ESupplierUserPermissions.CUSTOMER_READ)
     );
   }
 
@@ -66,7 +66,7 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.products &&
-      this.userPermissions.has(SupplierUserPermissions.PRODUCT_READ)
+      this.userPermissions.has(ESupplierUserPermissions.PRODUCT_READ)
     );
   }
 
@@ -79,7 +79,7 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.products &&
-      this.userPermissions.has(SupplierUserPermissions.DEPOT_PRODUCT_READ)
+      this.userPermissions.has(ESupplierUserPermissions.DEPOT_PRODUCT_READ)
     );
   }
 
@@ -87,7 +87,7 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.quotes &&
-      this.userPermissions.has(SupplierUserPermissions.QUOTE_READ)
+      this.userPermissions.has(ESupplierUserPermissions.QUOTE_READ)
     );
   }
 
@@ -95,7 +95,7 @@ export class PermissionsService {
     if (!this.companyPermissions) return false;
     return (
       this.companyPermissions.orders &&
-      this.userPermissions.has(SupplierUserPermissions.ORDER_READ)
+      this.userPermissions.has(ESupplierUserPermissions.ORDER_READ)
     );
   }
 
@@ -106,22 +106,22 @@ export class PermissionsService {
 
   shouldShowCompany() {
     if (!this.companyPermissions) return false;
-    return this.userPermissions.has(SupplierUserPermissions.COMPANY_READ);
+    return this.userPermissions.has(ESupplierUserPermissions.COMPANY_READ);
   }
 
   shouldShowDepots() {
     if (!this.companyPermissions) return false;
-    return this.userPermissions.has(SupplierUserPermissions.DEPOT_READ);
+    return this.userPermissions.has(ESupplierUserPermissions.DEPOT_READ);
   }
 
   shouldShowTeam() {
     if (!this.companyPermissions) return false;
-    return this.userPermissions.has(SupplierUserPermissions.TEAM_READ);
+    return this.userPermissions.has(ESupplierUserPermissions.TEAM_READ);
   }
 
   shouldShowOnboard() {
     if (!this.companyPermissions) return false;
-    return this.userPermissions.has(SupplierUserPermissions.COMPANY_ONBOARD);
+    return this.userPermissions.has(ESupplierUserPermissions.COMPANY_ONBOARD);
   }
 
   getEditableDepots(allDepots: IDepot[]): IDepot[] {

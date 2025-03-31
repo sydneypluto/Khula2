@@ -4,7 +4,7 @@ import {
   InventoryCsvRow,
 } from 'screens/Dashboard/Inventory/InventoryCsvUtils';
 import {
-  FarmInputProductDepotInfoInput,
+  IFarmInputProductDepotInfoInput,
   IDepot,
   IFarmInputProduct,
 } from 'constants/interfaces';
@@ -118,7 +118,7 @@ describe('InventoryCsvMapper Misc', () => {
 
     const mapping = mapper.map(csvRows);
 
-    const expected: FarmInputProductDepotInfoInput = {
+    const expected: IFarmInputProductDepotInfoInput = {
       depotId: depots[0].id.toString(),
       productId: products[0].id.toString(),
       costPrice: parseFloat(row['Cost Price'] as any),
@@ -151,7 +151,7 @@ describe('InventoryCsvMapper Misc', () => {
 
     const mapping = mapper.map(csvRows);
 
-    const expected: FarmInputProductDepotInfoInput = {
+    const expected: IFarmInputProductDepotInfoInput = {
       depotId: depots[0].id.toString(),
       productId: products[0].id.toString(),
       costPrice: undefined,
@@ -311,7 +311,7 @@ describe('InventoryCsvMapper Float Value', () => {
 
   const generateTests = (
     csvKey: keyof InventoryCsvRow,
-    inputKey: keyof FarmInputProductDepotInfoInput,
+    inputKey: keyof IFarmInputProductDepotInfoInput,
   ) => {
     test(`Given empty ${csvKey} should return undefined`, () => {
       const row: InventoryCsvRow = mockRow();

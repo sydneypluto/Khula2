@@ -12,3 +12,4 @@ npm-debug.*
 # production
 /build
 src/assets/styles/*.css
+/.idea/

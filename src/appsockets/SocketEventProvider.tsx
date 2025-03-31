@@ -1,5 +1,5 @@
 import React, {useState, useEffect, createContext, useContext} from 'react';
-import SocketService from '../services/SocketService';
+import SocketService from 'services/SocketService';
 import {
   IFarmInputInvoice,
   IFarmInputQuote,
@@ -9,7 +9,7 @@ import {
   IUser,
 } from 'constants/interfaces';
 
-export enum SocketEvents {
+export enum ESocketEvents {
   NEW_CUSTOMER_MESSAGE = 'supplierNewCustomerMessage',
   NEW_QUOTE = 'supplierNewQuote',
   NEW_QUOTE_MESSAGE = 'supplierNewQuoteMessage',
@@ -36,13 +36,16 @@ const SocketEventProvider = (props: {children: any}) => {
   useEffect(() => {
     SocketService.setupSocket();
     SocketService.on(
-      SocketEvents.NEW_CUSTOMER_MESSAGE,
+      ESocketEvents.NEW_CUSTOMER_MESSAGE,
       handleNewCustomerMessage,
     );
-    SocketService.on(SocketEvents.NEW_QUOTE, handleNewQuote);
-    SocketService.on(SocketEvents.NEW_QUOTE_MESSAGE, handleNewQuoteMessage);
-    SocketService.on(SocketEvents.NEW_INVOICE, handleNewInvoice);
-    SocketService.on(SocketEvents.NEW_INVOICE_MESSAGE, handleNewInvoiceMessage);
+    SocketService.on(ESocketEvents.NEW_QUOTE, handleNewQuote);
+    SocketService.on(ESocketEvents.NEW_QUOTE_MESSAGE, handleNewQuoteMessage);
+    SocketService.on(ESocketEvents.NEW_INVOICE, handleNewInvoice);
+    SocketService.on(
+      ESocketEvents.NEW_INVOICE_MESSAGE,
+      handleNewInvoiceMessage,
+    );
   }, []);
 
   const handleNewCustomerMessage = (

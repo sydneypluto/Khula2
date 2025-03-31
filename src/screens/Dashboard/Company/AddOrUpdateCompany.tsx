@@ -11,7 +11,7 @@ import {
   apiUpdateCompany,
 } from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 export function AddOrUpdateCompany(props: {
   user: ISupplierUserProfile;
@@ -21,7 +21,7 @@ export function AddOrUpdateCompany(props: {
 }) {
   const permissions = new PermissionsService(props.user);
   const canWrite = permissions.hasPermission(
-    SupplierUserPermissions.COMPANY_WRITE,
+    ESupplierUserPermissions.COMPANY_WRITE,
   );
 
   const [isLoading, setIsLoading] = useState(false);

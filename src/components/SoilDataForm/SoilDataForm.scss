@@ -1,0 +1,106 @@
+.soil-data-form-container {
+  display: flex;
+  flex-direction: column;
+  width: 95%;
+  padding: 1rem;
+
+  .soil-data-form {
+    display: flex;
+    flex-direction: column;
+    height: 80%;
+
+    /* This is the scrollable area for the fields */
+    .scrollable-section {
+      flex: 1;
+      overflow-y: auto;
+      max-height: calc(100vh - 300px);
+      /* Adjust 300px as needed for your side panel's header/footer space */
+    }
+
+    /* Bottom actions row pinned under the scrollable section */
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between; /* space-between => left & right alignment */
+      align-items: center;
+      margin-top: 1rem;
+      /* no fixed height => does not scroll, pinned below .scrollable-section */
+
+      .clear-all-btn {
+        color: #666;
+        text-transform: none;
+      }
+
+      .submit-btn {
+        background-color: #013333;
+        color: #3DD78D;
+        text-transform: none;
+        font-weight: bold;
+        padding: 0.75rem 2.5rem;
+        border-radius: 25px;
+        margin-right: 2rem;
+
+        &:hover {
+          background-color: #015451;
+        }
+      }
+    }
+  }
+
+  .title {
+    margin-bottom: 1rem;
+    font-weight: 600;
+    color: #013333;
+  }
+
+  .soil-type-row {
+    margin-bottom: 1.5rem;
+
+    .sub-heading {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #57534E;
+    }
+
+    .chip-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .soil-chip {
+        border-radius: 16px;
+        background: #f5f5f4;
+        color: #57534E;
+        font-weight: 500;
+      }
+      .soil-chip.active {
+        background: #DEF3C2; /* highlight selected */
+        color: #013333;
+      }
+    }
+  }
+
+  .main-fields {
+    .section-heading {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #57534E;
+    }
+
+    .optional-heading {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #57534E;
+    }
+
+    .MuiFormControl-root {
+      margin-bottom: 1rem;
+
+      .MuiOutlinedInput-root {
+        fieldset {
+          border-radius: 10px;
+        }
+      }
+    }
+  }
+}

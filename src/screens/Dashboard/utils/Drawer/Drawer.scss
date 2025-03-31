@@ -1,96 +1,266 @@
-$menu-border-left: 5px;
-$item-height: 60px;
-$btn-height: 60px;
-
-$drawer-width: 240px;
+$drawer-width: 15vw;
+$white: #fff;
+$border-color-light: #E7E5E4;
+$green-primary: #267373;
+$icon-bg-active: #E9FAF2;
 
 .drawer {
-
   width: $drawer-width;
   flex-shrink: 0;
   max-height: 100vh;
+  transition: width 0.4s ease;
+
+  .MuiPaper-root {
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    transition: width 0.4s ease;
+  }
 
   .drawer-container {
     width: $drawer-width;
-    overflow: auto;
-    flex: 1;
     display: flex;
     flex-direction: column;
-    max-height: 100vh;
+    height: 100vh; /* so we can pin items to bottom */
+    overflow: auto;
+    transition: width 0.4s ease;
 
-    .user-card-container{
+    /* 1) The user card at the top when open */
+    .user-card-container {
       padding: 16px;
-      padding-top: 8px;
+      height: 120px;
 
-      .user-card{
-        background-color: $bg-color;
+      .user-card {
+        background-color: $white;
+        border-radius: 12px;
+        border: 1px solid $border-color-light;
+        padding: 14px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        .avatar {
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          object-fit: cover;
+          margin-bottom: 12px;
+        }
+        .user-name {
+          font-weight: 600;
+          font-size: 0.9rem;
+          margin-bottom: 3px;
+          color: #013333;
+        }
+        .user-depot {
+          font-size: 0.8rem;
+          color: #555;
+          margin-bottom: 4px;
+        }
+        .user-menu-button {
+          color: $green-primary;
+          position: absolute;
+          top: 16px;
+          right: 16px;
+        }
+      }
+    }
+
+    /* 2) The main nav list in open state */
+    .drawer-list {
+      padding: 8px 16px;
+    }
+
+    .drawer-list-item {
+      margin-bottom: 4px;
+      border-radius: 12px;
+      color: $green-primary;
+      transition: all 0.2s ease;
+
+      .MuiListItemIcon-root,
+      .MuiTypography-root {
+        color: $green-primary;
+      }
+      .icon-wrapper {
+        width: 28px;
+        height: 28px;
         border-radius: 8px;
+        background-color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
 
-        .MuiCardContent-root:last-child {
-          padding-bottom: 16px;
+        .MuiSvgIcon-root,
+        svg {
+          fill: $green-primary;
+        }
+      }
+
+      &.active {
+        .MuiButtonBase-root {
+          background-color: $white;
+          border: 1px solid $border-color-light;
+          border-radius: 12px;
+          box-shadow: 0 2px 2px rgba(0, 0, 0, 0.02);
         }
 
-        .user-card-content{
-          display: flex;
-          flex-direction: row;
-          align-items: center;
+        .icon-wrapper {
+          background-color: $icon-bg-active;
+        }
+
+        .MuiListItemIcon-root {
+          .MuiSvgIcon-root,
+          svg {
+            fill: $green-primary !important;
+          }
+        }
+        .MuiTypography-root {
+          color: $green-primary;
+          font-weight: 600;
         }
       }
     }
 
-    .content {
-      flex-grow: 1;
-      padding: 3rem;
-    }
-
-    .drawer-list{
-      padding: 16px;
-    }
-
-    .drawer-list-item{
-      border-radius: 8px;
-      &.active{
-        .MuiButtonBase-root{
-          background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-          color: white;
-        }
-        .MuiSvgIcon-root{
-          color: white;
-        }
-      }
-    }
-
-    a{
+    a {
       text-decoration: none;
       color: inherit;
     }
 
-    .support-container{
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      padding-left: 24px;
-    }
-
-    .partnership-container{
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    /* 3) The “Contact us” card at bottom in open state */
+    .contact-us-container {
+      margin-top: auto;
       padding: 16px;
 
-      .aeci-logo-container img{
-        width: 100px;
+      .contact-us-card {
+        border-radius: 12px;
+        background-color: $white;
+        border: 1px solid transparent;
+
+        .contact-us-content {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          padding: 8px 16px;
+
+          .khula-logo {
+            height: 15px;
+            margin-bottom: 0;
+          }
+          .contact-us-button {
+            text-transform: none;
+            color: $green-primary;
+          }
+        }
       }
     }
 
-    .copyright-container{
+    /* 4) A small footer logo for minimized mode, hidden by default */
+    .mini-logo-footer {
+      display: none; /* only show in minimized mode */
+      margin-top: auto; /* push it to bottom of the column */
+      padding: 16px; /* spacing around the small logo */
       display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 8px;
-      background-color: $khula-charcoal;
-      color: white;
-    }
 
+      img {
+        width: 36px;
+        height: auto;
+      }
+    }
   }
 
+  /* ============ MINIMIZED STATE ============ */
+  &.drawer-minimized {
+    width: 80px;
+    transition: width 0.4s ease;
+
+    .drawer-container {
+      width: 80px;
+      transition: width 0.4s ease;
+
+      /* Minimizing the user card */
+      .user-card-container {
+        height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .user-card {
+          width: 44px;
+          height: 44px;
+          padding: 2px;
+          border: 1px solid $border-color-light;
+          background-color: $white;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          /* Hide name, depot, menu */
+          .user-name,
+          .user-depot,
+          .user-menu-button {
+            display: none;
+          }
+
+          .avatar {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 0;
+          }
+        }
+      }
+
+      /* Hide text labels in list items */
+      .drawer-list-item .MuiTypography-root {
+        display: none;
+      }
+
+      /* Remove default MUI spacing so we fully control centering */
+      .drawer-list-item .MuiListItem-root {
+        padding: 0 !important;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .drawer-list-item .MuiListItemIcon-root {
+        min-width: 0 !important;
+      }
+
+      /* Force EVERY icon’s button to be a 44x44 square in minimized mode */
+      .drawer-list-item .MuiButtonBase-root {
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        box-sizing: border-box;
+        background-color: transparent;
+      }
+
+      /* The active item gets a white background + border in minimized mode */
+      .drawer-list-item.active .MuiButtonBase-root {
+        background-color: $white;
+        border: 1px solid $border-color-light;
+        box-shadow: 0 2px 2px rgba(0, 0, 0, 0.02);
+      }
+
+      /* Hide the original “Contact us” card in minimized */
+      .contact-us-container {
+        display: none;
+      }
+
+      /* 5) Show the mini logo at bottom in minimized mode */
+      .mini-logo-footer {
+        display: flex; /* override display: none */
+      }
+    }
+  }
 }

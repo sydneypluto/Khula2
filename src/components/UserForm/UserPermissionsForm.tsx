@@ -19,8 +19,8 @@ import {
 } from '@material-ui/core';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import {
-  SupplierUserPermissionIds,
-  SupplierUserPermissions,
+  ESupplierUserPermissionIds,
+  ESupplierUserPermissions,
 } from 'constants/index';
 import {
   ACCOUNTS_DEFAULT_VALUES,
@@ -155,8 +155,7 @@ export function UserPermissionsForm(props: {
                         control={control}
                         render={({
                           field: {onChange, value},
-                          fieldState: {error},
-                        }) => (
+                                 }) => (
                           <FormControlLabel
                             control={
                               <Checkbox
@@ -250,53 +249,53 @@ const companySection = (
 ): PermissionSection => {
   const permissions = new PermissionsService(loggedInUser);
   const canReadCompany = permissions.hasPermission(
-    SupplierUserPermissions.COMPANY_READ,
+    ESupplierUserPermissions.COMPANY_READ,
   );
   const canWriteCompany = permissions.hasPermission(
-    SupplierUserPermissions.COMPANY_WRITE,
+    ESupplierUserPermissions.COMPANY_WRITE,
   );
   const canReadDepot = permissions.hasPermission(
-    SupplierUserPermissions.DEPOT_READ,
+    ESupplierUserPermissions.DEPOT_READ,
   );
   const canWriteDepot = permissions.hasPermission(
-    SupplierUserPermissions.DEPOT_WRITE,
+    ESupplierUserPermissions.DEPOT_WRITE,
   );
   const canReadTeam = permissions.hasPermission(
-    SupplierUserPermissions.TEAM_READ,
+    ESupplierUserPermissions.TEAM_READ,
   );
   const canWriteTeam = permissions.hasPermission(
-    SupplierUserPermissions.TEAM_WRITE,
+    ESupplierUserPermissions.TEAM_WRITE,
   );
   return {
     title: 'Company',
     lines: [
       {
-        id: SupplierUserPermissionIds.COMPANY_READ.toString(),
+        id: ESupplierUserPermissionIds.COMPANY_READ.toString(),
         description: 'View Company Information',
         disabled: !canReadCompany,
       },
       {
-        id: SupplierUserPermissionIds.COMPANY_WRITE.toString(),
+        id: ESupplierUserPermissionIds.COMPANY_WRITE.toString(),
         description: 'Update Company Information',
         disabled: !canWriteCompany,
       },
       {
-        id: SupplierUserPermissionIds.DEPOT_READ.toString(),
+        id: ESupplierUserPermissionIds.DEPOT_READ.toString(),
         description: 'View Depot Information',
         disabled: !canReadDepot,
       },
       {
-        id: SupplierUserPermissionIds.DEPOT_WRITE.toString(),
+        id: ESupplierUserPermissionIds.DEPOT_WRITE.toString(),
         description: 'Update Depot Information',
         disabled: !canWriteDepot,
       },
       {
-        id: SupplierUserPermissionIds.TEAM_READ.toString(),
+        id: ESupplierUserPermissionIds.TEAM_READ.toString(),
         description: 'View Team Member Information',
         disabled: !canReadTeam,
       },
       {
-        id: SupplierUserPermissionIds.TEAM_WRITE.toString(),
+        id: ESupplierUserPermissionIds.TEAM_WRITE.toString(),
         description: 'Update Team Member Information',
         disabled: !canWriteTeam,
       },
@@ -308,15 +307,15 @@ const customerSection: PermissionSection = {
   title: 'Customers',
   lines: [
     {
-      id: SupplierUserPermissionIds.CUSTOMER_READ.toString(),
+      id: ESupplierUserPermissionIds.CUSTOMER_READ.toString(),
       description: 'View Customer Information',
     },
     {
-      id: SupplierUserPermissionIds.CUSTOMER_CHAT_READ.toString(),
+      id: ESupplierUserPermissionIds.CUSTOMER_CHAT_READ.toString(),
       description: 'View Customer Messages',
     },
     {
-      id: SupplierUserPermissionIds.CUSTOMER_CHAT_WRITE.toString(),
+      id: ESupplierUserPermissionIds.CUSTOMER_CHAT_WRITE.toString(),
       description: 'Respond to Customer Messages',
     },
   ],
@@ -326,23 +325,23 @@ const productsSection: PermissionSection = {
   title: 'Products',
   lines: [
     {
-      id: SupplierUserPermissionIds.PRODUCT_READ.toString(),
+      id: ESupplierUserPermissionIds.PRODUCT_READ.toString(),
       description: 'View Product Information',
     },
     {
-      id: SupplierUserPermissionIds.PRODUCT_WRITE.toString(),
+      id: ESupplierUserPermissionIds.PRODUCT_WRITE.toString(),
       description: 'Update Product Information',
     },
     {
-      id: SupplierUserPermissionIds.DEPOT_PRODUCT_READ.toString(),
+      id: ESupplierUserPermissionIds.DEPOT_PRODUCT_READ.toString(),
       description: 'View Product Depot Information',
     },
     {
-      id: SupplierUserPermissionIds.DEPOT_PRODUCT_WRITE.toString(),
+      id: ESupplierUserPermissionIds.DEPOT_PRODUCT_WRITE.toString(),
       description: 'Update Product Depot Information',
     },
     {
-      id: SupplierUserPermissionIds.PRODUCT_PROMOTE.toString(),
+      id: ESupplierUserPermissionIds.PRODUCT_PROMOTE.toString(),
       description: 'Promote Products on Inputs App',
     },
   ],
@@ -352,19 +351,19 @@ const quotesSection: PermissionSection = {
   title: 'Quotes',
   lines: [
     {
-      id: SupplierUserPermissionIds.QUOTE_READ.toString(),
+      id: ESupplierUserPermissionIds.QUOTE_READ.toString(),
       description: 'View Quotes',
     },
     {
-      id: SupplierUserPermissionIds.QUOTE_WRITE.toString(),
+      id: ESupplierUserPermissionIds.QUOTE_WRITE.toString(),
       description: 'Manage Quotes',
     },
     {
-      id: SupplierUserPermissionIds.QUOTE_CHAT_READ.toString(),
+      id: ESupplierUserPermissionIds.QUOTE_CHAT_READ.toString(),
       description: 'View Quote Messages',
     },
     {
-      id: SupplierUserPermissionIds.QUOTE_CHAT_WRITE.toString(),
+      id: ESupplierUserPermissionIds.QUOTE_CHAT_WRITE.toString(),
       description: 'Respond to Quote Messages',
     },
   ],
@@ -374,19 +373,19 @@ const ordersSection: PermissionSection = {
   title: 'Orders',
   lines: [
     {
-      id: SupplierUserPermissionIds.ORDER_READ.toString(),
+      id: ESupplierUserPermissionIds.ORDER_READ.toString(),
       description: 'View Orders',
     },
     {
-      id: SupplierUserPermissionIds.ORDER_WRITE.toString(),
+      id: ESupplierUserPermissionIds.ORDER_WRITE.toString(),
       description: 'Manage Orders',
     },
     {
-      id: SupplierUserPermissionIds.ORDER_CHAT_READ.toString(),
+      id: ESupplierUserPermissionIds.ORDER_CHAT_READ.toString(),
       description: 'View Order Messages',
     },
     {
-      id: SupplierUserPermissionIds.ORDER_CHAT_WRITE.toString(),
+      id: ESupplierUserPermissionIds.ORDER_CHAT_WRITE.toString(),
       description: 'Respond to Order Messages',
     },
   ],

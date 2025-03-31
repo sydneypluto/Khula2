@@ -35,19 +35,19 @@ import {PurchaseOrderDetailCard} from 'screens/Dashboard/PurchaseOrders/Purchase
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 // eslint-disable-next-line max-len
 import {PurchaseOrderStatusHistoryCard} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderStatusHistoryCard';
-import {PurchaseOrderSupportingDocs, VAT} from 'constants/index';
+import {EPurchaseOrderSupportingDocs, VAT} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 // eslint-disable-next-line max-len
 import {PurchaseOrderGpayTransfer} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderGpayTransfer';
 import {reduxUpdatePurchaseOrder} from 'appredux/actions';
 
-export function PurchaseOrderDetail(props: {
+export const PurchaseOrderDetail=(props: {
   user: ISupplierUserProfile;
   purchaseOrderId: number;
   productState: ProductState;
   purchaseOrderStatusesState: PurchaseOrderStatusesState;
   width: Breakpoint;
-}) {
+})=> {
   const {purchaseOrderId, purchaseOrderStatusesState} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
@@ -83,7 +83,7 @@ export function PurchaseOrderDetail(props: {
     if (newWindow) newWindow.opener = null;
   };
 
-  function createCacheAvoidingUrl(url: string) {
+  const createCacheAvoidingUrl=(url: string)=> {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
@@ -113,7 +113,7 @@ export function PurchaseOrderDetail(props: {
           !!purchaseOrder &&
           !purchaseOrder.gpayReceiptNo &&
           !purchaseOrder.expectedPaymentDate &&
-          document.title === PurchaseOrderSupportingDocs.Invoice;
+          document.title === EPurchaseOrderSupportingDocs.Invoice;
         if (shouldGpayTransfer) {
           return apiGpayWalletTransfer(purchaseOrder.id).then(() =>
             loadPurchaseOrder(purchaseOrderId),
@@ -261,9 +261,9 @@ export function PurchaseOrderDetail(props: {
                 removeSupportingDocument={async () => {}}
                 appendOnly={true}
                 titleOptions={[
-                  PurchaseOrderSupportingDocs.Waybill,
-                  PurchaseOrderSupportingDocs.DeliveryNote,
-                  PurchaseOrderSupportingDocs.Invoice,
+                  EPurchaseOrderSupportingDocs.Waybill,
+                  EPurchaseOrderSupportingDocs.DeliveryNote,
+                  EPurchaseOrderSupportingDocs.Invoice,
                 ]}
               />
             </Box>

@@ -1,4 +1,5 @@
-@import "PurchaseOrderDetail/PurchaseOrderStatusHistoryCard";
+@use "PurchaseOrderDetail/PurchaseOrderStatusHistoryCard";
+@use '../../../assets/styles/colors' as *;
 
 .orders-container {
 

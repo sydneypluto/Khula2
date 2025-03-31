@@ -1,9 +1,9 @@
-import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
-import {IInvoiceBundle} from 'constants/interfaces';
+import { HeaderConfig, Row } from 'components/Table/KhulaSupplierTable';
+import { IInvoiceBundle } from 'constants/interfaces';
 import moment from 'moment';
-import {_NumberWithSpaces} from 'constants/index';
+import { _NumberWithSpaces } from 'constants/index';
 import React from 'react';
-import {Box, Link} from '@material-ui/core';
+import { Box, Link } from '@material-ui/core';
 import NavigationService from 'services/NavigationService';
 
 export const orderBundleTableHeaders = (): HeaderConfig[] => [
@@ -67,39 +67,52 @@ export const formattedOrderBundleId = (order: IInvoiceBundle) =>
 
 export const formattedFarmerFullName = (order: IInvoiceBundle) => {
   const farmer = order.invoices?.[0]?.farmer;
-  return farmer?.name + ' ' + farmer?.surname;
+  return farmer ? `${farmer.name} ${farmer.surname}` : '';
 };
 
 export const orderBundleTableRows = (
   invoiceBundles: IInvoiceBundle[],
   onSelect: (order: IInvoiceBundle) => any,
 ): Row[] =>
-  invoiceBundles.map((invoiceBundle) => ({
-    ...invoiceBundle,
-    formattedId: formattedOrderBundleId(invoiceBundle),
-    formattedDate: moment(new Date(parseInt(invoiceBundle.insertedOn))).format(
-      'YYYY-MM-DD',
-    ),
-    farmerFullName: formattedFarmerFullName(invoiceBundle),
-    formattedNumOrders: invoiceBundle.invoices.length,
-    formattedTotal: 'R ' + _NumberWithSpaces(invoiceBundle.total),
-    formattedOrders: <OrderList orderBundle={invoiceBundle} />,
-    actions: <OrderBungleRowIcons onSelect={() => onSelect(invoiceBundle)} />,
-  }));
+  invoiceBundles.map((invoiceBundle) => {
+    // Provide a real "id" field for the Row type:
+    const id = Number(invoiceBundle.id) || 0;
+    const formattedId = formattedOrderBundleId(invoiceBundle);
+    const formattedDate = moment(
+      parseInt(invoiceBundle.insertedOn || '0', 10)
+    ).format('YYYY-MM-DD');
+    const farmerFullName = formattedFarmerFullName(invoiceBundle);
+    const formattedNumOrders = invoiceBundle.invoices.length;
+    const formattedTotal = 'R ' + _NumberWithSpaces(invoiceBundle.total);
+
+    return {
+      // Satisfy Row's required "id"
+      id,
+      formattedId,
+      formattedDate,
+      farmerFullName,
+      formattedNumOrders,
+      formattedTotal,
+      formattedOrders: <OrderList orderBundle={invoiceBundle} />,
+      actions: <OrderBundleRowIcons onSelect={() => onSelect(invoiceBundle)} />,
+    };
+  });
 
 export const OrderBundleTableFilters = [];
 
-function OrderBungleRowIcons(props: {onSelect: () => any}) {
-  return <Box display="flex" flexDirection="row"></Box>;
+// Minimal row icons example
+function OrderBundleRowIcons(props: { onSelect: () => any }) {
+  return <Box display="flex" flexDirection="row">{/* Icons here */}</Box>;
 }
-function OrderList(props: {orderBundle: IInvoiceBundle}) {
+
+// Minimal order list example
+function OrderList(props: { orderBundle: IInvoiceBundle }) {
   return (
     <Box display="flex" flexDirection="column">
-      {[...props.orderBundle.invoices].map((invoice) => (
+      {props.orderBundle.invoices.map((invoice) => (
         <Link
-          // color={'primary'}
-          style={{color: 'blue'}}
           key={invoice.id}
+          style={{ color: 'blue' }}
           onClick={() => NavigationService.navigate(`/orders/${invoice.id}`)}
         >
           Khula-{invoice.id}

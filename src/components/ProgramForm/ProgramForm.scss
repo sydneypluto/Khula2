@@ -1,0 +1,174 @@
+@use "../../assets/styles/colors.scss";
+
+
+.program-form-container {
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .form-section {
+      display: grid;
+      grid-template-columns: 25% 1fr;
+      gap: 15px;
+      flex-grow: 1;
+      overflow: auto;
+      padding-bottom: 50px;
+    }
+
+    .form-row {
+      display: contents;
+      margin-bottom: 0.75rem;
+
+      label {
+        font-weight: 400;
+        font-size: 14px;
+        margin-bottom: 0.5rem;
+        text-align: right;
+        padding-right: 10px;
+      }
+
+      .input {
+        width: 100%;
+      }
+    }
+
+    /* NEW SEARCH BAR styling: matches input fields in size & alignment */
+    .new-farmer-search-bar {
+      display: flex;
+      align-items: center;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      width: 93%; /* same width as .input */
+      background-color: #fff;
+      padding: 8px 12px; /* horizontal padding */
+
+      .search-icon {
+        color: #999;
+        margin-right: 8px;
+        font-size: 1rem;
+      }
+
+      .search-input {
+        border: none;
+        outline: none;
+        flex: 1; /* take remaining space */
+        font-size: 14px;
+        padding: 8px 0; /* vertical padding to match .input fields */
+        color: #333;
+      }
+
+      .search-loader {
+        margin-left: 8px;
+      }
+    }
+
+    .sticky-buttons {
+      display: flex;
+      width: 110%;
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      gap: 10px;
+      padding: 10px 0;
+      z-index: 10;
+      border-top: 1px solid #e0e0e0;
+      margin-top:21.5rem;
+
+      .left-button,
+      .right-button {
+        display: flex;
+        justify-content: center;
+        flex-grow: 1;
+      }
+
+      .cancel-button,
+      .ai-auto-create-btn,
+      .create-btn {
+        padding: 0.75rem 1.5rem;
+        font-weight: bold;
+        border-radius: 25px;
+        height: 50px;
+        margin-left: 10px;
+      }
+
+      .ai-icon {
+        margin-right: 8px;
+      }
+
+      .ai-auto-create-btn {
+        background: linear-gradient(90deg, #DEF3C2, #ACECCE);
+        color: #013333;
+      }
+
+      .cancel-button{
+        background-color: #FFFFFF;
+        box-shadow: none;
+      }
+
+      .create-btn {
+        background-color: #013333;
+        color: #3DD78D;
+      }
+    }
+  }
+}
+
+/* Program line form styles, if needed */
+.program-line-form-container {
+  .form-container {
+    padding: 1rem;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+
+    .form-section {
+      display: grid;
+      grid-template-columns: 25% 1fr;
+      gap: 15px;
+      overflow: auto;
+      padding-bottom: 50px;
+    }
+
+    .form-row {
+      display: contents;
+      margin-bottom: 0.75rem;
+
+      label {
+        font-weight: 300;
+        margin-bottom: 0.5rem;
+        text-align: right;
+        padding-right: 10px;
+        font-size: 14px;
+      }
+
+      .input {
+        width: 100%;
+        font-weight: 600;
+        font-size: 16px;
+      }
+    }
+
+    .secondary-btn,
+    .primary-btn {
+      padding: 0.75rem 1.5rem;
+      font-weight: bold;
+      border-radius: 25px;
+      height: 50px;
+      margin-top: 1rem;
+    }
+
+    .secondary-btn {
+      background-color: #dcdcdc;
+      color: #333;
+    }
+
+    .primary-btn {
+      background-color: #013333;
+      color: #3dd78d;
+    }
+  }
+}

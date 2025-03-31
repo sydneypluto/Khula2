@@ -19,12 +19,12 @@ import AppBar from '@material-ui/core/AppBar';
 import {Skeleton} from '@material-ui/lab';
 import {TextMessage} from 'screens/Dashboard/Orders/OrderChat/TextMessage';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 
 export function CustomerChat(props: {
   isLoading: boolean;
   isRefreshing: boolean;
-  myUser: ISupplierUserProfile;
+  user: ISupplierUserProfile;
   customer?: IUser;
   messages: ISupportMessage[];
   onMessageSend: (text: string) => any;
@@ -33,7 +33,7 @@ export function CustomerChat(props: {
   const {
     isLoading,
     isRefreshing,
-    myUser,
+    user,
     customer,
     messages,
     onMessageSend,
@@ -75,9 +75,9 @@ export function CustomerChat(props: {
     return 0;
   };
 
-  const permissions = new PermissionsService(props.myUser);
+  const permissions = new PermissionsService(props.user);
   const canWrite = permissions.hasPermission(
-    SupplierUserPermissions.CUSTOMER_CHAT_WRITE,
+    ESupplierUserPermissions.CUSTOMER_CHAT_WRITE,
   );
 
   return (
@@ -108,17 +108,17 @@ export function CustomerChat(props: {
           messages
             .sort(compareMessageDates)
             .map(
-              (message, index) =>
+              (message) =>
                 (message.type === 'TEXT' ||
                   message.type === 'IMAGE' ||
                   message.type === 'FORM') && (
                   <TextMessage
                     key={message.id}
-                    myProfileImage={myUser?.pictureUrl}
+                    myProfileImage={user?.pictureUrl}
                     farmerProfileImage={customer?.farmer.image}
                     date={message.date}
                     messageText={message.message}
-                    isSent={message.from.id === myUser.userId}
+                    isSent={message.from.id === user.userId}
                     isImage={message.type === 'IMAGE'}
                   />
                 ),
@@ -127,7 +127,7 @@ export function CustomerChat(props: {
       </Box>
       <AppBar className="response-bar" elevation={0} variant="outlined">
         <Toolbar>
-          <Avatar src={myUser.pictureUrl} className={'avatar'} />
+          <Avatar src={user.pictureUrl} className={'avatar'} />
           <TextField
             className="text-input"
             id="outlined-basic"

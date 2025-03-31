@@ -1,57 +1,65 @@
-import React, {useEffect, useState} from 'react';
-import {reduxToggleSidePanel} from 'appredux/actions';
-import {connect} from 'react-redux';
-import {ESidePanelView} from 'constants/index';
+import React, { useEffect, useState } from 'react';
+import { connect } from 'react-redux';
+import { reduxToggleSidePanel } from 'appredux/actions';
+import { ESidePanelView } from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
+import { AppBar, Box, IconButton, Toolbar, Typography } from '@material-ui/core';
+import CloseIcon from '@material-ui/icons/Close';
+import { PermissionsService } from 'services/PermissionsService';
+import { ProductState } from 'appredux/reducers/reducer-products';
+import { DepotState } from 'appredux/reducers/reducer-depots';
+
+// Panel sub-components
 import Invoice from './Panels/Invoice/Invoice';
 import RemoveTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/RemoveTeamMember';
-import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
-import CloseIcon from '@material-ui/icons/Close';
 import AddQuote from 'screens/Dashboard/utils/SidePanel/Panels/Quotes/AddQuote';
 import AddCustomer from 'screens/Dashboard/utils/SidePanel/Panels/Customers/AddCustomer';
 import AddOrUpdateDepot from 'screens/Dashboard/utils/SidePanel/Panels/Depots/AddOrUpdateDepot';
 import AddOrUpdateProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateProduct';
-import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
-import {ProductState} from 'appredux/reducers/reducer-products';
 import PromoteProduct from 'screens/Dashboard/utils/SidePanel/Panels/Products/PromoteProduct';
-import {DepotState} from 'appredux/reducers/reducer-depots';
+import AddOrUpdateTeamMember from 'screens/Dashboard/utils/SidePanel/Panels/Team/AddOrUpdateTeamMember';
 import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/Team/EditTeamMemberPermissions';
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
-import {PermissionsService} from 'services/PermissionsService';
+import AddOrUpdateProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgram';
+import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgramLine';
 
-type SidePanelProps = {
-  children?: any;
-  sidepanel?: ISidePanel;
-  user: ISupplierUserProfile;
-  productState: ProductState;
-  depotState: DepotState;
-};
+// NEW import for soil data form/panel
+import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
 
+/**
+ * Example shape for passing "inventory" data to the side panel
+ */
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
 };
 
+type SidePanelProps = {
+  sidepanel?: ISidePanel;
+  user: ISupplierUserProfile;
+  productState: ProductState;
+  depotState: DepotState;
+  children?: any;
+};
+
 const SidePanel = (props: SidePanelProps) => {
   const [opacityVisible, setOpacityVisible] = useState(false);
   const [sidepanel, setSidepanel] = useState<ISidePanel | undefined>(
-    props.sidepanel,
+    props.sidepanel
   );
 
+  // Close handler
   const closePanel = () => reduxToggleSidePanel(false, null);
 
+  // Sync local state when props.sidepanel changes
   useEffect(() => {
     setSidepanel(props.sidepanel);
-    if (
-      props.sidepanel &&
-      props.sidepanel.open &&
-      !props.sidepanel.withoutOverlay
-    ) {
+    if (props.sidepanel?.open && !props.sidepanel.withoutOverlay) {
       setTimeout(() => setOpacityVisible(true), 300);
     } else {
       setOpacityVisible(false);
@@ -61,12 +69,16 @@ const SidePanel = (props: SidePanelProps) => {
   const isOpen = sidepanel && sidepanel.open;
   const sidePanelData = sidepanel?.panelInfo?.data;
   const panelType = sidepanel?.panelInfo?.panelType;
+
+  // Example: for a "wide" panel if creating a quote
   const isWide = panelType === ESidePanelView.CREATE_QUOTE;
 
+  // Permissions-based logic
   const depots = new PermissionsService(props.user).getEditableDepots(
-    props.depotState.depots,
+    props.depotState.depots
   );
 
+  // Dynamically compute the panel's title
   function panelTitle() {
     switch (panelType) {
       case ESidePanelView.INVOICE:
@@ -86,36 +98,50 @@ const SidePanel = (props: SidePanelProps) => {
         return `Remove ${teamMember.name} ${teamMember.surname}`;
       }
       case ESidePanelView.CREATE_QUOTE:
-        return `Create Quote`;
+        return 'Create Quote';
       case ESidePanelView.ADD_CUSTOMER:
-        return `Add Customer`;
+        return 'Add Customer';
       case ESidePanelView.ADD_DEPOT:
-        return `Add Depot`;
+        return 'Add Depot';
       case ESidePanelView.EDIT_DEPOT: {
         const depot = sidePanelData as IDepot;
-        return `${depot.name}`;
+        return depot.name;
       }
       case ESidePanelView.ADD_PRODUCT:
-        return `Add Product`;
+        return 'Add Product';
       case ESidePanelView.EDIT_PRODUCT: {
         const product = sidePanelData as IFarmInputProduct;
-        return `${product.name}`;
+        return product.name;
       }
       case ESidePanelView.COPY_PRODUCT:
-        return `Add Product`;
+        return 'Add Product';
       case ESidePanelView.PROMOTE_PRODUCT: {
         const product = sidePanelData as IFarmInputProduct;
         return `Promote ${product.name}`;
       }
       case ESidePanelView.EDIT_INVENTORY: {
         const productData = sidePanelData as InventorySidePanelData;
-        return `${productData.product?.name}`;
+        return productData.product?.name;
       }
+      case ESidePanelView.ADD_PROGRAM:
+        return 'Add Program';
+      case ESidePanelView.ADD_PROGRAM_LINE:
+        return 'Add Program Line';
+      case ESidePanelView.EDIT_PROGRAM_LINE:
+        return 'Edit Program Line';
+      case ESidePanelView.COPY_PROGRAM_LINE:
+        return 'Add Program Line';
+
+      // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
+      case ESidePanelView.ADD_SOIL_DATA:
+        return 'Soil Data';
+
       default:
         return null;
     }
   }
 
+  // Render the correct panel content
   function panelContent() {
     switch (panelType) {
       case ESidePanelView.INVOICE:
@@ -198,44 +224,72 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
       }
+      case ESidePanelView.ADD_PROGRAM:
+        return <AddOrUpdateProgram user={props.user} program={sidePanelData} />;
+      case ESidePanelView.ADD_PROGRAM_LINE:
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData}
+            allProducts={props.productState.products}
+          />
+        );
+      case ESidePanelView.EDIT_PROGRAM_LINE:
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData.data}
+            index={sidePanelData.index}
+            allProducts={props.productState.products}
+          />
+        );
+      case ESidePanelView.COPY_PROGRAM_LINE:
+        return (
+          <AddOrUpdateProgramLine
+            user={props.user}
+            programLine={sidePanelData}
+            allProducts={props.productState.products}
+          />
+        );
+
+      // NEW soil data case
+      case ESidePanelView.ADD_SOIL_DATA:
+        return <AddOrUpdateSoilData soilData={sidePanelData} />;
+
       default:
         return null;
     }
   }
 
   return (
-    <div className={`sidepanel-container ${isOpen && 'open'} `}>
+    <div className={`sidepanel-container ${isOpen ? 'open' : ''}`}>
+      {/* Overlay background, click to close */}
       <div
-        onClick={() => reduxToggleSidePanel(false)}
+        onClick={closePanel}
         className={`sidepanel-opacity ${opacityVisible ? 'open' : 'closed'}`}
       />
+
+      {/* The side panel */}
       <div
-        className={`sidepanel-content ${isOpen && 'open'} ${isWide && 'wide'}`}
+        className={`sidepanel-content ${isOpen ? 'open' : ''} ${
+          isWide ? 'wide' : ''
+        }`}
       >
-        <div className="side-panel-view">
-          <AppBar
-            className="sidepanel-title-bar"
-            elevation={0}
-            variant="outlined"
-          >
-            <Toolbar>
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() => closePanel()}
-                aria-label="close"
-              >
-                <CloseIcon />
-              </IconButton>
-              <Box className="title">
-                <Typography variant="h6" noWrap>
-                  {panelTitle()}
-                </Typography>
-              </Box>
-            </Toolbar>
-          </AppBar>
-          {panelContent()}
+        {/* Close Button */}
+        <IconButton className="close-ic" onClick={closePanel} aria-label="close">
+          <CloseIcon />
+        </IconButton>
+
+        <div className="separator"></div>
+
+        {/* Panel Title */}
+        <div className="sidepanel-header">
+          <Typography variant="h6" noWrap>
+            {panelTitle()}
+          </Typography>
         </div>
+
+        <div className="side-panel-view">{panelContent()}</div>
       </div>
     </div>
   );
@@ -249,4 +303,5 @@ const mapStateToProps = (state: any) => {
     depotState: state.depots,
   };
 };
+
 export default connect(mapStateToProps)(SidePanel);

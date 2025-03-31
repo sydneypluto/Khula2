@@ -1,3 +1,131 @@
+@use "ProgramCreate/ProgramCreate";
+@use "ProgramCreate/ProgramLineTable";
+@use "../../../assets/styles/colors.scss";
+
 .programs-container {
+  padding: 16px;
+
+  .heading {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .subheading {
+    margin-bottom: 16px;
+    color: #6b6b6b;
+  }
+
+  .search-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    justify-content: space-between;
+    font-size: 14px; // entire row text size
+
+    .search-paper {
+      display: flex;
+      align-items: center;
+      width: 300px;
+      box-shadow: none;
+      border: 1px solid #E7E5E4;
+      border-radius: 25px;
+      padding: 2px 8px;
+
+      .search-icon {
+        color: #259D64;
+        margin-right: 8px;
+      }
+
+      .search-input {
+        flex: 1;
+        margin-left: 0;
+        font-size: 14px;
+      }
+    }
+
+    .actions-right {
+      display: flex;
+      align-items: center;
+
+      .filter-button {
+        margin-right: 1rem;
+        text-transform: none;
+        border-radius: 25px;
+        font-size: 12px;
+        background-color: #f5f5f4;
+      }
+
+      .create-program-button {
+        background-color: #3dd78d;
+        color: #013333;
+        text-transform: none;
+        font-weight: 500;
+        border-radius: 25px;
+        font-size: 12px;
+        box-shadow: none; // Remove the button’s default elevation/shadow
+
+        /* Add extra padding so icon/text aren’t at the edges */
+        padding-left: 16px;
+        padding-right: 16px;
+
+        /* Target the MUI start icon */
+        .MuiButton-startIcon {
+          margin-right: 6px; // small gap between icon & text
+
+          /* Shrink the FontAwesome icon a bit */
+          svg {
+            font-size: 0.75rem; // reduce icon size
+          }
+        }
+      }
+
+    }
+  }
+
+  .table-container {
+    border-radius: 12px;
+    box-shadow: none;
+    border: 1px solid #E7E5E4;
+
+    .MuiTableHead-root {
+      .MuiTableCell-head {
+        color: #267373;
+        font-size: 12px;
+      }
+    }
+
+    .MuiTableCell-root {
+      border-bottom: 1px solid #E7E5E4;
+      color: #57534e;
+      font-size: 14px;
+    }
+  }
+
+  .clickable {
+    cursor: pointer;
+  }
+
+  .no-programs-cell {
+    text-align: center;
+  }
+
+  .table-action-button {
+    background-color: #d9d9d9 !important;
+    color: #013333 !important;
+    border-radius: 25px !important;
+    font-size: 12px !important;
+    text-transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    min-width: 64px;
+
+    // Force a flex container on the MUI label, so "gap" will work
+    .MuiButton-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
 
 }
+

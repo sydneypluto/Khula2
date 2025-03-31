@@ -4,7 +4,7 @@ import {BrowserRouter} from 'react-router-dom';
 import './index.css';
 import App from './App';
 import * as serviceWorker from './serviceWorker';
-import {PERSISTOR, STORE} from 'appredux';
+import {PERSISTOR, STORE} from 'appredux/index';
 import {FirebaseAppProvider, useAnalytics} from 'reactfire';
 import {FIREBASE_CONFIG} from 'constants/index';
 import firebase from 'firebase';

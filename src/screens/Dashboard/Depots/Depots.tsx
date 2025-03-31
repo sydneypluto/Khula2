@@ -4,7 +4,7 @@ import {connect} from 'react-redux';
 import {IDepot, ISupplierUserProfile} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {Box, Button, Snackbar, Typography} from '@material-ui/core';
-import {ESidePanelView, SupplierUserPermissions} from 'constants/index';
+import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 import {reduxToggleSidePanel, reduxSetDepots} from 'appredux/actions';
 import Dialog from '@material-ui/core/Dialog';
 import DialogActions from '@material-ui/core/DialogActions';
@@ -140,7 +140,7 @@ export class Depots extends React.Component<DepotProps> {
 
     const permissions = new PermissionsService(this.props.user);
     const canWrite = permissions.hasPermission(
-      SupplierUserPermissions.DEPOT_WRITE,
+      ESupplierUserPermissions.DEPOT_WRITE,
     );
 
     return (

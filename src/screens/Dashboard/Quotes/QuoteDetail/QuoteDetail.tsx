@@ -64,17 +64,17 @@ import {ProductState} from 'appredux/reducers/reducer-products';
 import moment from 'moment';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {LogisticsTypeId, SupplierUserPermissions} from 'constants/index';
+import {IlogisticsTypeId, ESupplierUserPermissions} from 'constants/index';
 import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocuments';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {CreateOrderFromQuoteDialog} from 'screens/Dashboard/Quotes/QuoteDetail/CreateOrderFromQuoteDialog';
 
-export function QuoteDetail(props: {
+export const QuoteDetail = (props: {
   user: ISupplierUserProfile;
   quoteId: number;
   productState: ProductState;
   width: Breakpoint;
-}) {
+}) => {
   const {user, quoteId} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
@@ -83,7 +83,6 @@ export function QuoteDetail(props: {
   const [isLoadingQuote, setIsLoadingQuote] = useState(false);
   const [quote, setQuote] = useState<IFarmInputQuote>();
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
-  // eslint-disable-next-line no-unused-vars
   const [isRefreshingMessages, setIsRefreshingMessages] = useState(false);
   const [messages, setMessages] = useState<IQuoteMessage[]>([]);
   const [isLoadingAllProducts, setIsLoadingAllProducts] = useState(false);
@@ -95,35 +94,33 @@ export function QuoteDetail(props: {
     IFarmInputQuoteLineItem[]
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
-  const [isSubmittingQuote, setIsSubmittingQuote] = useState<boolean>(false);
-  const [
-    showSubmittedQuoteSnackbar,
-    setShowSubmittedQuoteSnackbar,
-  ] = useState<boolean>(false);
-  const [isDownloadingQuote, setIsDownloadingQuote] = useState<boolean>(false);
+  const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
+  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] = useState(
+    false,
+  );
+  const [isDownloadingQuote, setIsDownloadingQuote] = useState(false);
   const [
     showCreateOrderConfirmation,
     setShowCreateOrderConfirmation,
-  ] = useState<boolean>(false);
-  const [isCreatingOrder, setIsCreatingOrder] = useState<boolean>(false);
-  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState<boolean>(
-    false,
-  );
+  ] = useState(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+
   const {newQuoteMessage} = useSocketEvents();
 
   const loadQuote = useCallback(
-    (quoteId: number) => {
+    (id: number) => {
       setIsLoadingQuote(true);
-      apiGetDepotQuote(quoteId)
-        .then((quote) => {
-          setQuote(quote);
-          reduxUpdateQuote(quote);
+      apiGetDepotQuote(id)
+        .then((fetchedQuote) => {
+          setQuote(fetchedQuote);
+          reduxUpdateQuote(fetchedQuote);
         })
         .catch((error) => {
           alert('Error loading quote. Please try again later');
           console.error(error);
         })
-        .then(() => setIsLoadingQuote(false));
+        .finally(() => setIsLoadingQuote(false));
     },
     [quoteId],
   );
@@ -132,38 +129,37 @@ export function QuoteDetail(props: {
     loadQuote(quoteId);
   }, [quoteId, loadQuote]);
 
-  const loadMessages = useCallback((quoteId: number) => {
+  const loadMessages = useCallback((id: number) => {
     setIsLoadingMessages(true);
-    apiGETQUOTEMESSAGES(quoteId)
+    apiGETQUOTEMESSAGES(id)
       .then(setMessages)
       .catch((error) => {
         alert('Error loading messages. Please try again later');
         console.error(error);
       })
-      .then(() => setIsLoadingMessages(false));
+      .finally(() => setIsLoadingMessages(false));
   }, []);
 
-  const refreshMessages = (quoteId: number) => {
+  const refreshMessages = (id: number) => {
     setIsRefreshingMessages(true);
-    apiGETQUOTEMESSAGES(quoteId)
+    apiGETQUOTEMESSAGES(id)
       .then(setMessages)
       .catch((error) => {
         alert('Error loading messages. Please try again later');
         console.error(error);
       })
-      .then(() => setIsRefreshingMessages(false));
+      .finally(() => setIsRefreshingMessages(false));
   };
 
-  // load on mount
   useEffect(() => {
     loadMessages(quoteId);
   }, [quoteId, loadMessages]);
 
   useEffect(() => {
-    if (newQuoteMessage?.quote.id == quoteId) {
+    if (newQuoteMessage?.quote.id === quoteId) {
       refreshMessages(quoteId);
     }
-  }, [newQuoteMessage]);
+  }, [newQuoteMessage, quoteId]);
 
   const loadAllProducts = useCallback(() => {
     const {user, productState} = props;
@@ -177,98 +173,67 @@ export function QuoteDetail(props: {
     if (productsAreExpired || noProducts) {
       setIsLoadingAllProducts(true);
       apiGetInputProducts(user)
-        .then((products) => reduxSetProducts(products))
+        .then((fetchedProducts) => reduxSetProducts(fetchedProducts))
         .catch((error) => {
           alert('Error loading products. Please try again later');
           console.error(error);
         })
         .finally(() => setIsLoadingAllProducts(false));
     }
-  }, []);
+  }, [props]);
 
   useEffect(loadAllProducts, [loadAllProducts]);
 
-  const handleQuoteSubmit = (quoteId: number) => {
-    const addPromises = lineItemsToAdd.map((lineItemToAdd) =>
-      handleAddLineItem(quoteId, lineItemToAdd),
+  const handleQuoteSubmit = (id: number) => {
+    const addPromises = lineItemsToAdd.map((li) => handleAddLineItem(id, li));
+    const updatePromises = lineItemsToUpdate.map((li) =>
+      handleUpdateLineItem(li),
     );
-    const updatePromises = lineItemsToUpdate.map((lineItemToUpdate) =>
-      handleUpdateLineItem(lineItemToUpdate),
+    const removePromises = lineItemsToRemove.map((liId) =>
+      handleRemoveLineItem(liId),
     );
-    const removePromises = lineItemsToRemove.map((lineItemToRemove) =>
-      handleRemoveLineItem(lineItemToRemove),
-    );
-    const allPromises: Promise<any>[] = [
-      ...addPromises,
-      ...updatePromises,
-      ...removePromises,
-    ];
+    const allPromises = [...addPromises, ...updatePromises, ...removePromises];
+
     setIsSubmittingQuote(true);
     return Promise.all(allPromises)
-      .catch((failedToUpdateQuote) => {
-        console.error(failedToUpdateQuote);
-        throw failedToUpdateQuote;
-      })
-      .then(() => apiSUBMITQUOTE(quoteId))
-      .catch((failedToSubmitQuote) => {
-        console.error('Failed to submit quote: ', failedToSubmitQuote);
-        throw failedToSubmitQuote;
-      })
+      .then(() => apiSUBMITQUOTE(id))
       .then(() => setShowSubmittedQuoteSnackbar(true))
-      .then(() => loadQuote(quoteId))
+      .then(() => loadQuote(id))
       .catch((err) => {
-        console.error('handleQuoteSubmit err: ', err);
+        console.error('Error submitting quote:', err);
         alert('Error submitting quote. Please try again later');
       })
-      .then(() => setTimeout(() => setIsSubmittingQuote(false), 500));
+      .finally(() => setTimeout(() => setIsSubmittingQuote(false), 500));
   };
 
   const handleAddLineItem = (
-    quoteId: number,
+    id: number,
     lineItemToAdd: IFarmInputQuoteLineItem,
   ) => {
-    return apiADDQUOTELINEITEM(quoteId, lineItemToAdd)
-      .then(() => true)
-      .catch((failedToAddLineItem) => {
-        console.error(
-          'Failed to add line item',
-          {lineItemToAdd},
-          failedToAddLineItem,
-        );
-        throw failedToAddLineItem;
-      });
+    return apiADDQUOTELINEITEM(id, lineItemToAdd).catch((err) => {
+      console.error('Failed to add line item', lineItemToAdd, err);
+      throw err;
+    });
   };
 
-  const handleUpdateLineItem = (lineItemToUpdate: IFarmInputQuoteLineItem) => {
-    return apiUPDATEQUOTELINEITEM(lineItemToUpdate)
-      .then(() => true)
-      .catch((failedToUpdateLineItem) => {
-        console.error(
-          'Failed to update line item',
-          {lineItemToUpdate},
-          failedToUpdateLineItem,
-        );
-        throw failedToUpdateLineItem;
-      });
+  const handleUpdateLineItem = (lineItem: IFarmInputQuoteLineItem) => {
+    return apiUPDATEQUOTELINEITEM(lineItem).catch((err) => {
+      console.error('Failed to update line item', lineItem, err);
+      throw err;
+    });
   };
 
-  const handleRemoveLineItem = (lineItemToRemove: number) => {
-    return apiDELETEQUOTELINEITEM(lineItemToRemove)
-      .then(() => true)
-      .catch((failedToRemoveLineItem) => {
-        console.error(
-          'Failed to remove line item: ',
-          lineItemToRemove,
-          failedToRemoveLineItem,
-        );
-        throw failedToRemoveLineItem;
-      });
+  const handleRemoveLineItem = (lineItemId: number) => {
+    return apiDELETEQUOTELINEITEM(lineItemId).catch((err) => {
+      console.error('Failed to remove line item', lineItemId, err);
+      throw err;
+    });
   };
 
-  const handleMessageSend = (quoteId: number, text: string) => {
-    return apiSENDQUOTETEXTMESSAGE(quoteId, text)
+  const handleMessageSend = (id: number, text: string) => {
+    return apiSENDQUOTETEXTMESSAGE(id, text)
       .then((response) => {
-        if (response) refreshMessages(quoteId);
+        if (response) refreshMessages(id);
         else throw new Error('Error sending message');
       })
       .catch((error) => {
@@ -281,16 +246,16 @@ export function QuoteDetail(props: {
   const handleDownload = () => {
     setIsDownloadingQuote(true);
     apiDownloadQuote(quoteId)
-      .then((url) => createCacheAvoidingUrl(url)) // todo pdf cache should be fixed on BE for all apps
-      .then((url) => {
-        const newWindow = window.open(url, '_blank');
+      .then((url) => createCacheAvoidingUrl(url))
+      .then((finalUrl) => {
+        const newWindow = window.open(finalUrl, '_blank');
         if (newWindow) newWindow.opener = null;
       })
       .catch((err) => {
         alert('Failed to download quote. Please try again later');
         console.error('Failed to download quote', err);
       })
-      .then(() => setIsDownloadingQuote(false));
+      .finally(() => setIsDownloadingQuote(false));
   };
 
   function createCacheAvoidingUrl(url: string) {
@@ -305,19 +270,20 @@ export function QuoteDetail(props: {
 
   const handleCreateOrder = (
     isVatExempt: boolean,
-    logisticsTypeId: LogisticsTypeId,
+    logisticsTypeId: IlogisticsTypeId,
     logisticsCost: number,
   ) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
+
     return apiCheckoutQuote(
-      props.user,
+      user,
       quote!,
       logisticsTypeId,
       isVatExempt,
       logisticsCost,
     )
-      .then((response) => apiGetDepotOrder(response.invoiceId))
+      .then((resp) => apiGetDepotOrder(resp.invoiceId))
       .then((invoice) => reduxAddInvoice(invoice))
       .catch((err) => {
         alert('Failed to create order. Please try again later');
@@ -330,7 +296,7 @@ export function QuoteDetail(props: {
   const handleDelete = () => {
     setShowDeleteConfirmation(false);
     return apiDeleteQuote(quoteId)
-      .then(() => reduxRemoveQuote(quoteId.toString()))
+      .then(() => reduxRemoveQuote(String(quoteId)))
       .catch((err) => {
         alert('Failed to delete quote. Please try again later');
         console.error('Failed to delete quote', err);
@@ -341,40 +307,38 @@ export function QuoteDetail(props: {
   const loadSupportingDocuments = useCallback(() => {
     return apiGetQuoteSupportingDocuments(quoteId);
   }, [quoteId]);
+
   const updateSupportingDocument = useCallback(
-    (document: ISupportingDocumentInput) => {
-      return apiSaveQuoteSupportingDocument({quoteId, ...document}).then(
+    (doc: ISupportingDocumentInput) => {
+      return apiSaveQuoteSupportingDocument({quoteId, ...doc}).then(
         () => undefined,
       );
     },
     [quoteId],
   );
-  const removeSupportingDocument = useCallback(
-    (documentId: string | number) => {
-      return apiDeleteQuoteSupportingDocument(documentId).then(() => undefined);
-    },
-    [],
-  );
 
-  const activeProducts = props.productState.products.filter(
-    (product) => product.isActive,
-  );
+  const removeSupportingDocument = useCallback((docId: string | number) => {
+    return apiDeleteQuoteSupportingDocument(docId).then(() => undefined);
+  }, []);
 
-  const permissions = new PermissionsService(props.user);
+  const activeProducts = props.productState.products.filter((p) => p.isActive);
+
+  // Permissions
+  const permissions = new PermissionsService(user);
   const canWriteQuote = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_WRITE,
+    ESupplierUserPermissions.QUOTE_WRITE,
   );
   const canWriteOrder = permissions.hasPermission(
-    SupplierUserPermissions.ORDER_WRITE,
+    ESupplierUserPermissions.ORDER_WRITE,
   );
   const canReadChat = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_CHAT_READ,
+    ESupplierUserPermissions.QUOTE_CHAT_READ,
   );
   const canWriteChat = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_CHAT_WRITE,
+    ESupplierUserPermissions.QUOTE_CHAT_WRITE,
   );
   const canWriteDocs = permissions.hasPermission(
-    SupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
+    ESupplierUserPermissions.QUOTE_MANAGE_DOCUMENTS,
   );
 
   return (
@@ -400,6 +364,7 @@ export function QuoteDetail(props: {
           <Typography variant="h6" className="title">
             Quote {quote?.quoteNumber}
           </Typography>
+
           <Tooltip title="Download" aria-label="download">
             <IconButton
               edge="start"
@@ -408,69 +373,77 @@ export function QuoteDetail(props: {
               aria-label="download"
             >
               {isDownloadingQuote ? (
-                <CircularProgress color={'inherit'} size={20} thickness={6} />
+                <CircularProgress color="inherit" size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
               )}
             </IconButton>
           </Tooltip>
+
+          {/* Our custom "MyHidden" wrapper around Hidden, to fix the children type error */}
           <Hidden xsDown>
-            {canWriteQuote && (
-              <Tooltip title="Copy To New Quote" aria-label="copy to new quote">
-                <IconButton
-                  edge="start"
-                  color="inherit"
-                  onClick={handleCopyQuote}
+            <Box display="flex" flexDirection="row" alignItems="center">
+              {canWriteQuote && (
+                <Tooltip
+                  title="Copy To New Quote"
                   aria-label="copy to new quote"
-                  style={{marginLeft: 4}}
                 >
-                  <LibraryAddIcon />
-                </IconButton>
-              </Tooltip>
-            )}
-            {canWriteOrder && (
-              <Tooltip
-                title="Create Order From Quote"
-                aria-label="create order from quote"
-              >
-                <IconButton
-                  edge="start"
-                  color="inherit"
-                  onClick={() => {
-                    if (!quote || isCreatingOrder) return;
-                    setShowCreateOrderConfirmation(true);
-                  }}
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    onClick={handleCopyQuote}
+                    aria-label="copy to new quote"
+                    style={{marginLeft: 4}}
+                  >
+                    <LibraryAddIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {canWriteOrder && (
+                <Tooltip
+                  title="Create Order From Quote"
                   aria-label="create order from quote"
-                  style={{marginLeft: 4}}
                 >
-                  {isCreatingOrder ? (
-                    <CircularProgress
-                      color={'inherit'}
-                      size={20}
-                      thickness={6}
-                    />
-                  ) : (
-                    <LocalShippingIcon />
-                  )}
-                </IconButton>
-              </Tooltip>
-            )}
-            {canWriteQuote && (
-              <Tooltip title="Delete" aria-label="delete">
-                <IconButton
-                  edge="start"
-                  color="inherit"
-                  onClick={() => setShowDeleteConfirmation(true)}
-                  aria-label="delete"
-                  style={{marginLeft: 4}}
-                >
-                  <DeleteIcon />
-                </IconButton>
-              </Tooltip>
-            )}
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    onClick={() => {
+                      if (!quote || isCreatingOrder) return;
+                      setShowCreateOrderConfirmation(true);
+                    }}
+                    aria-label="create order from quote"
+                    style={{marginLeft: 4}}
+                  >
+                    {isCreatingOrder ? (
+                      <CircularProgress
+                        color="inherit"
+                        size={20}
+                        thickness={6}
+                      />
+                    ) : (
+                      <LocalShippingIcon />
+                    )}
+                  </IconButton>
+                </Tooltip>
+              )}
+              {canWriteQuote && (
+                <Tooltip title="Delete" aria-label="delete">
+                  <IconButton
+                    edge="start"
+                    color="inherit"
+                    onClick={() => setShowDeleteConfirmation(true)}
+                    aria-label="delete"
+                    style={{marginLeft: 4}}
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                </Tooltip>
+              )}
+            </Box>
           </Hidden>
         </Toolbar>
       </AppBar>
+
       <AppBar
         position="relative"
         elevation={0}
@@ -480,8 +453,8 @@ export function QuoteDetail(props: {
       >
         <Tabs
           value={tabIndex}
-          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
-            setTabIndex(tabIndex)
+          onChange={(event: React.ChangeEvent<{}>, newVal: number) =>
+            setTabIndex(newVal)
           }
           indicatorColor="primary"
           textColor="primary"
@@ -490,7 +463,9 @@ export function QuoteDetail(props: {
           <Tab value={1} label="Chat" />
         </Tabs>
       </AppBar>
+
       <Grid container className="container">
+        {/* Left side (Details) */}
         <Grid
           item
           xs={12}
@@ -509,6 +484,7 @@ export function QuoteDetail(props: {
                 user={user}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
                 <Typography variant="subtitle1">Farm Details</Typography>
@@ -518,6 +494,7 @@ export function QuoteDetail(props: {
                 farmer={quote?.farmer}
               />
             </Box>
+
             <Box className="order-products-container-2">
               <Box className="header-container">
                 <Typography variant="subtitle1">Line Items</Typography>
@@ -526,20 +503,21 @@ export function QuoteDetail(props: {
                 isLoading={isLoadingAllProducts}
                 quote={quote}
                 allInputProducts={activeProducts}
-                onLineItemAdd={(newLineItem) => {
-                  setLineItemsToAdd([...lineItemsToAdd, newLineItem]);
-                }}
-                onLineItemUpdate={(updatedLineItem) => {
-                  setLineItemsToUpdate([...lineItemsToUpdate, updatedLineItem]);
-                }}
-                onLineItemRemove={(lineItemId) => {
-                  setLineItemsToRemove([...lineItemsToRemove, lineItemId]);
-                }}
+                onLineItemAdd={(item) =>
+                  setLineItemsToAdd([...lineItemsToAdd, item])
+                }
+                onLineItemUpdate={(item) =>
+                  setLineItemsToUpdate([...lineItemsToUpdate, item])
+                }
+                onLineItemRemove={(lineItemId) =>
+                  setLineItemsToRemove([...lineItemsToRemove, lineItemId])
+                }
                 onSubmitQuote={() => handleQuoteSubmit(quoteId)}
                 isSubmittingQuote={isSubmittingQuote}
                 readonly={!canWriteQuote}
               />
             </Box>
+
             <Box className="farm-details-container">
               <Box className="header-container">
                 <Typography variant="subtitle1">
@@ -555,6 +533,8 @@ export function QuoteDetail(props: {
             </Box>
           </Paper>
         </Grid>
+
+        {/* Right side (Chat) */}
         <Grid
           item
           xs={12}
@@ -575,6 +555,7 @@ export function QuoteDetail(props: {
           )}
         </Grid>
       </Grid>
+
       <Snackbar
         anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
         open={showSubmittedQuoteSnackbar}
@@ -582,6 +563,7 @@ export function QuoteDetail(props: {
         autoHideDuration={3000}
         message="Quote submitted"
       />
+
       <Route>
         <CreateOrderFromQuoteDialog
           isOpen={showCreateOrderConfirmation}
@@ -605,13 +587,13 @@ export function QuoteDetail(props: {
       </Route>
     </div>
   );
-}
+};
 
-function DeleteQuoteConfirmationDialog(props: {
+const DeleteQuoteConfirmationDialog = (props: {
   isOpen: boolean;
   onClose: () => any;
   onConfirm: () => any;
-}) {
+}) => {
   return (
     <Dialog
       className="quote-line-item-remove-confirmation-dialog"
@@ -633,4 +615,4 @@ function DeleteQuoteConfirmationDialog(props: {
       </DialogActions>
     </Dialog>
   );
-}
+};

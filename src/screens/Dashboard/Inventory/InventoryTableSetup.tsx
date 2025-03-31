@@ -4,15 +4,13 @@ import {
   HeaderConfig,
   Row,
 } from 'components/Table/KhulaSupplierTable';
-import {IFarmInputProduct} from 'constants/interfaces';
+import { IFarmInputProduct } from 'constants/interfaces';
 import React from 'react';
-import {Box, IconButton, Tooltip} from '@material-ui/core';
-import {_NumberWithSpaces} from 'constants/index';
+import { Box, IconButton, Tooltip } from '@material-ui/core';
+import { _NumberWithSpaces } from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 
-export const inventoryTableHeaders = (
-  depotPriceList?: boolean,
-): HeaderConfig[] => [
+export const inventoryTableHeaders = (depotPriceList?: boolean): HeaderConfig[] => [
   {
     field: 'idFormatted',
     title: 'Product',
@@ -47,15 +45,15 @@ export const inventoryTableHeaders = (
   },
   ...(depotPriceList
     ? [
-        {
-          field: 'depotPriceFormatted',
-          title: 'Price',
-          isSortable: true,
-          sortField: 'depotPrice',
-          isSearchable: false,
-          isRightAligned: true,
-        },
-      ]
+      {
+        field: 'depotPriceFormatted',
+        title: 'Price',
+        isSortable: true,
+        sortField: 'depotPrice',
+        isSearchable: false,
+        isRightAligned: true,
+      },
+    ]
     : []),
   {
     field: 'minOrderQuantity',
@@ -81,14 +79,6 @@ export const inventoryTableHeaders = (
     isSearchable: false,
     isRightAligned: true,
   },
-  // {
-  //   field: 'isDepotActiveFormatted',
-  //   title: 'Active',
-  //   isSortable: true,
-  //   sortField: 'isDepotActive',
-  //   isSearchable: false,
-  //   isCenterAligned: true,
-  // },
   {
     field: 'actions',
     title: '',
@@ -102,34 +92,44 @@ export const inventoryTableRows = (
   products: IFarmInputProduct[],
   onEdit: (product: IFarmInputProduct) => any,
 ): Row[] =>
-  products.map((product) => ({
-    ...product,
-    idFormatted: product.depotInfo
+  products.map((product) => {
+    const actualId = product.id; // or string/number; ensure it matches Row's id type
+    const idFormatted = product.depotInfo
       ? `${product.id}-${product.depotInfo.depotId}`
-      : product.id,
-    depotName: product.depotInfo?.depot.name || '',
-    depotPrice: product.depotInfo?.price,
-    depotPriceFormatted: product.depotInfo?.price
-      ? 'R ' + _NumberWithSpaces(product.depotInfo.price)
-      : '',
-    stockOnHand: product.depotInfo?.stockOnHand || '',
-    minOrderQuantity: product.depotInfo?.minOrderQuantity || '',
-    minFreeShippingQuantity:
-      product.depotInfo?.minOrderQuantityFreeDelivery || '',
-    isInDepot: !!product.depotInfo?.price,
-    isInAllProducts: true,
-    actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
-  }));
+      : product.id;
 
-function ProductRowIcons(props: {onEdit: () => any}) {
+    const depotName = product.depotInfo?.depot.name || '';
+    const depotPrice = product.depotInfo?.price;
+    const depotPriceFormatted = depotPrice
+      ? 'R ' + _NumberWithSpaces(depotPrice)
+      : '';
+    const stockOnHand = product.depotInfo?.stockOnHand || '';
+    const minOrderQuantity = product.depotInfo?.minOrderQuantity || '';
+    const minFreeShippingQuantity =
+      product.depotInfo?.minOrderQuantityFreeDelivery || '';
+
+    return {
+      // (1) Provide the actual "id" field for Row
+      id: actualId,   // must exist to satisfy Row interface
+      // (2) Provide any extra fields for columns
+      idFormatted,
+      stockCode: product.stockCode ?? '',
+      name: product.name ?? '',
+      depotName,
+      depotPrice, // numeric or undefined
+      depotPriceFormatted,
+      stockOnHand,
+      minOrderQuantity,
+      minFreeShippingQuantity,
+      actions: <ProductRowIcons onEdit={() => onEdit(product)} />,
+    };
+  });
+
+function ProductRowIcons(props: { onEdit: () => any }) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
-        <IconButton
-          aria-label="edit product"
-          size="small"
-          onClick={props.onEdit}
-        >
+        <IconButton aria-label="edit product" size="small" onClick={props.onEdit}>
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>

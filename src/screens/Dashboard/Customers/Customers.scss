@@ -1,4 +1,120 @@
-@import "./InviteCodePanel/InviteCodePanel.scss";
-.customers-container {
+@use "../../../assets/styles/colors.scss";
 
+.customers-container {
+  padding: 16px;
+
+  // Match the "heading" style in Programs
+  .page-title {
+    font-weight: 700;
+    margin-bottom: 4px; // changed from 8px to 4px for consistency
+    color: #013333;
+  }
+
+  // Match "subheading" in Programs
+  .customers-subheading {
+    margin-bottom: 16px;
+    color: #6b6b6b;
+  }
+
+  .customers-section {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  // Matches the .search-row style from Programs
+  .search-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+    justify-content: space-between;
+    font-size: 14px; // entire row text size
+
+    .search-paper {
+      display: flex;
+      align-items: center;
+      width: 300px;
+      box-shadow: none;
+      border: 1px solid #E7E5E4;
+      border-radius: 25px;
+      padding: 2px 8px;
+
+      .search-icon {
+        color: #259D64;  // same green as Programs
+        margin-right: 8px;
+      }
+
+      .search-input {
+        flex: 1;
+        margin-left: 0;
+        font-size: 14px;
+      }
+    }
+
+    .actions-right {
+      display: flex;
+      align-items: center;
+
+      // Like .filter-button in Programs
+      .filter-button {
+        margin-right: 1rem;
+        text-transform: none;
+        border-radius: 25px;
+        font-size: 12px;
+        background-color: #f5f5f4; // lighter background
+        border: 1px solid #e7e5e4;
+      }
+
+      // Like .create-program-button => .add-customer-button
+      .add-customer-button {
+        background-color: #3dd78d;
+        color: #013333;
+        text-transform: none;
+        font-weight: 500;
+        border-radius: 25px;
+        font-size: 12px;
+        box-shadow: none;
+        // Provide consistent padding to match Programs
+        padding-left: 16px;
+        padding-right: 16px;
+
+        .MuiButton-startIcon {
+          margin-right: 6px;
+          // If you want to shrink the icon a bit
+          svg {
+            font-size: 0.75rem;
+          }
+        }
+      }
+    }
+  }
+
+  // Table styling, parallel to .table-container in Programs
+  .table-container {
+    border-radius: 12px;
+    box-shadow: none;
+    border: 1px solid #E7E5E4;
+
+    .MuiTableHead-root {
+      .MuiTableCell-head {
+        color: #267373;
+        font-size: 12px;
+      }
+    }
+
+    .MuiTableCell-root {
+      border-bottom: 1px solid #E7E5E4;
+      color: #57534e;
+      font-size: 14px;
+    }
+  }
+
+  // Additional utility classes if needed
+  .clickable {
+    cursor: pointer;
+  }
+
+  .no-programs-cell {
+    text-align: center;
+  }
 }

@@ -1,0 +1,581 @@
+import React, {useEffect, useMemo, useState} from 'react';
+import {Box, Divider, Paper, Typography} from '@material-ui/core';
+
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {
+  faFlask,
+  faLeaf,
+  faPiggyBank,
+  faSeedling,
+} from '@fortawesome/pro-regular-svg-icons';
+import './SnapShotTab.scss';
+import {IFdApplicationType} from 'constants/interfaces';
+import {_NumberWithSpaces, _TotalFundingAsk} from 'constants/index';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  getProductionPlanRevenue,
+  getTotalOperatingCosts,
+  getTotalProductionCosts,
+  // eslint-disable-next-line max-len
+} from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
+
+interface FinancialRow {
+  year: number;
+  revenue: number;
+  costOfSales: number;
+  operatingCosts: number;
+  grossProfit: number;
+  netProfit: number;
+}
+
+function buildFinancialProjectionData(
+  application?: IFdApplicationType,
+): FinancialRow[] {
+  if (!application?.financialPerformance) return [];
+
+  const data: FinancialRow[] = application.financialPerformance
+    .map((fp) => ({
+      year: fp.year,
+      revenue: fp.revenue,
+      costOfSales: fp.expenses,
+      operatingCosts: 0,
+      grossProfit: fp.profit,
+      netProfit: fp.profit,
+    }))
+    .sort((a, b) => a.year - b.year);
+
+  const revenue2025 = getProductionPlanRevenue(
+    application?.productionPlans || [],
+  );
+
+  const costOfSales2025 = getTotalProductionCosts(
+    application?.productionCosts?.filter((cost) => cost.year === 2025) || [],
+  );
+
+  const operatingCosts2025 = getTotalOperatingCosts(
+    application?.operatingCosts?.filter((cost) => cost.year === 2025) || [],
+  );
+  const grossProfit2025 = revenue2025 - costOfSales2025;
+  const netProfit2025 = grossProfit2025 - operatingCosts2025;
+
+  data.push({
+    year: 2025,
+    revenue: revenue2025,
+    costOfSales: costOfSales2025,
+    operatingCosts: operatingCosts2025,
+    grossProfit: grossProfit2025,
+    netProfit: netProfit2025,
+  });
+
+  return data;
+}
+
+interface MyTooltipItem {
+  name?: string;
+}
+
+const tooltipNameMap: Record<string, string> = {
+  revenue: 'Revenue',
+  costOfSales: 'Cost of service',
+  operatingCosts: 'Operating costs',
+  grossProfit: 'Gross profit',
+  netProfit: 'Net profit',
+};
+
+type SnapShotTabProps = {
+  application?: IFdApplicationType;
+};
+
+function getBarChartData(
+  application?: IFdApplicationType,
+  productionPlanId?: string,
+) {
+  if (!application || !productionPlanId) return [];
+  const plan = application.productionPlans?.find(
+    (plan) => plan.id === productionPlanId,
+  );
+  const cropId = plan?.crop?.id;
+  const history = application.productionHistory
+    ?.filter((history) => history.crop?.id === cropId)
+    .sort((a, b) => a.year - b.year);
+  return [
+    ...(history || []).map((item) => ({
+      year: item.year,
+      hectares: item.numberOfHectaresFarmed,
+      yield: item.yieldPerHectare,
+    })),
+    {
+      year: 2025,
+      hectares: plan?.numberOfHectares || 0,
+      yield: plan?.estimatedYield || 0,
+    },
+  ];
+}
+
+const chartMetrics: Array<{
+  key: keyof FinancialRow;
+  lineType: 'linear' | 'monotone';
+}> = [
+  {key: 'revenue', lineType: 'linear'},
+  {key: 'costOfSales', lineType: 'monotone'},
+  {key: 'grossProfit', lineType: 'monotone'},
+  {key: 'operatingCosts', lineType: 'monotone'},
+  {key: 'netProfit', lineType: 'monotone'},
+];
+
+// Color map for each metric line
+const colorMap: Record<string, string> = {
+  revenue: '#4CAF50',
+  costOfSales: '#E91E63',
+  operatingCosts: '#3F51B5',
+  grossProfit: '#FF9800',
+  netProfit: '#9C27B0',
+};
+
+const legendItems = [
+  {key: 'all', label: 'Show all', color: '#333'},
+  {key: 'revenue', label: 'Revenue', color: colorMap.revenue},
+  {key: 'costOfSales', label: 'Cost of service', color: colorMap.costOfSales},
+  {
+    key: 'operatingCosts',
+    label: 'Operating costs',
+    color: colorMap.operatingCosts,
+  },
+  {key: 'grossProfit', label: 'Gross profit', color: colorMap.grossProfit},
+  {key: 'netProfit', label: 'Net profit', color: colorMap.netProfit},
+];
+
+function getCreditScoreBg(score: number) {
+  if (score > 600) return '#E9FAF2';
+  if (score >= 450) return '#FFF3E5';
+  return '#D53943';
+}
+
+function millionFormatter(val: number) {
+  if (val >= 1000000) return `R${(val / 1000000).toFixed(1)}m`;
+  if (val >= 1000) return `R${(val / 1000).toFixed(1)}k`;
+  return `R${val}`;
+}
+
+function yearTickFormatter(val: number) {
+  return val === 2025 ? '2025 (Projected)' : String(val);
+}
+
+const orderMap: Record<string, number> = {
+  revenue: 1,
+  costOfSales: 2,
+  grossProfit: 3,
+  operatingCosts: 4,
+  netProfit: 5,
+};
+
+const SnapShotTab: React.FC<SnapShotTabProps> = ({
+  application,
+}: SnapShotTabProps) => {
+  const creditScore = 680;
+  const [
+    selectedProductionPlanId,
+    setSelectedProductionPlanId,
+  ] = useState<string>();
+  const [activeMetric, setActiveMetric] = useState<
+    | 'all'
+    | 'revenue'
+    | 'costOfSales'
+    | 'operatingCosts'
+    | 'grossProfit'
+    | 'netProfit'
+  >('all');
+
+  useEffect(() => {
+    if (application?.productionPlans?.[0]) {
+      setSelectedProductionPlanId(application.productionPlans[0].id);
+    }
+  }, [application]);
+
+  function getStrokeColor(metricKey: string) {
+    if (activeMetric === 'all' || activeMetric === metricKey) {
+      return colorMap[metricKey];
+    }
+    return '#ccc';
+  }
+
+  function handleProductionPlanClick(planId: string) {
+    setSelectedProductionPlanId(planId);
+  }
+
+  const financialData: FinancialRow[] = useMemo(
+    () => buildFinancialProjectionData(application),
+    [application],
+  );
+
+  useEffect(() => {
+    console.log(financialData);
+  }, [financialData]);
+
+  // Colors for bars
+  // const yieldColorPast = '#bfbfbf';
+  // const yieldColorProjected = '#2AB573';
+  // const hectaresColorPast = '#9e9e9e';
+  // const hectaresColorProjected = '#013333';
+
+  function userName() {
+    if (!application) return '';
+    return (
+      application?.applyingUser?.name + ' ' + application?.applyingUser?.surname
+    );
+  }
+
+  function getAsk(type: string) {
+    const ask = application?.fundingAsk?.fundingRequestCosts?.find(
+      (item) => item.label.toLowerCase() === type.toLowerCase(),
+    );
+    if (!ask) return 'R TBD';
+    return 'R' + _NumberWithSpaces(ask.cost);
+  }
+
+  const mandatoryAskLabels = ['fertiliser', 'chemicals', 'seed'];
+  const otherAsks =
+    application?.fundingAsk?.fundingRequestCosts?.filter(
+      (item) => !mandatoryAskLabels.includes(item.label.toLowerCase()),
+    ) || [];
+
+  const barChartData = useMemo(
+    () => getBarChartData(application, selectedProductionPlanId),
+    [application, selectedProductionPlanId],
+  );
+
+  return (
+    <Box className="snapshot-tab">
+      <Paper className="snapshot-top-bar" elevation={0}>
+        <Box className="top-bar-content">
+          <Box className="top-bar-left">
+            <Typography className="funding-ask-label">Funding ask</Typography>
+            <Typography className="funding-ask-amount">
+              {_TotalFundingAsk(application || undefined)}
+            </Typography>
+            <Box className="funding-breakdown">
+              <Box className="breakdown-item">
+                <FontAwesomeIcon
+                  icon={faLeaf}
+                  style={{color: '#79716B', fontSize: '16px'}}
+                />
+                <Typography className="breakdown-value">
+                  {getAsk('fertiliser')} Fertiliser
+                </Typography>
+              </Box>
+              <Box className="breakdown-item">
+                <FontAwesomeIcon
+                  icon={faFlask}
+                  style={{color: '#79716B', fontSize: '16px'}}
+                />
+                <Typography className="breakdown-value">
+                  {getAsk('chemicals')} Chemical
+                </Typography>
+              </Box>
+              <Box className="breakdown-item">
+                <FontAwesomeIcon
+                  icon={faSeedling}
+                  style={{color: '#79716B', fontSize: '16px'}}
+                />
+                <Typography className="breakdown-value">
+                  {getAsk('seed')} Seed
+                </Typography>
+              </Box>
+              {otherAsks.map((item) => (
+                <Box className="breakdown-item" key={item.id}>
+                  <FontAwesomeIcon
+                    icon={faPiggyBank}
+                    style={{color: '#79716B', fontSize: '16px'}}
+                  />
+                  <Typography className="breakdown-value">
+                    {getAsk(item.label)} {item.label}
+                  </Typography>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+
+          <Box className="top-bar-right">
+            <Typography variant="body2">
+              Status: {application?.applicationState}
+            </Typography>
+            <Box
+              className="credit-score-badge"
+              style={{backgroundColor: getCreditScoreBg(creditScore)}}
+            >
+              <Typography variant="body2">
+                Credit Score: {application?.applyingUser?.creditScore || ''}
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+
+        <Divider className="top-bar-divider" />
+
+        <Box className="profile-lower">
+          <Box className="customer-profile">
+            <Typography className="customer-label">Customer Profile</Typography>
+            <Box className="customer-row">
+              <Typography className="customer-name">{userName()}</Typography>
+              <Typography className="customer-email">
+                {application?.applyingUser?.email || ''}
+              </Typography>
+              <Typography className="customer-phone">
+                {application?.applyingUser?.phoneNumber || ''}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Box className="farm-profile">
+            <Typography className="farm-label">Farm Profile</Typography>
+            <Box className="farm-row">
+              <Typography className="farm-hectares">
+                {application?.farm?.ownedHectares} ha owned
+              </Typography>
+              <Typography className="farm-hectares">
+                {application?.farm?.numberOfLeasedHectares} ha leased
+              </Typography>
+              <Typography className="farm-irrigated">
+                {application?.farm?.drylandHectares} ha dryland
+              </Typography>
+              <Typography className="farm-irrigated">
+                {application?.farm?.irrigatedHectares} ha irrigated
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+      </Paper>
+
+      {/* BOTTOM ROW */}
+      <Box className="bottom-row">
+        {/* Production History & Plan (Bar Chart) */}
+        <Paper className="snapshot-card production-history" elevation={0}>
+          <Typography className="production-plan-label">
+            2025 PRODUCTION PLAN
+          </Typography>
+          <Box className="production-plan-crops">
+            {application?.productionPlans?.map((plan) => (
+              <Box
+                key={plan.id}
+                className={`crop-item ${
+                  plan.id === selectedProductionPlanId ? 'selected' : ''
+                }`}
+                onClick={() => handleProductionPlanClick(plan.id)}
+              >
+                <Typography className="crop-hectare-yield">
+                  {plan.numberOfHectares} ha ({plan.estimatedYield}t/ha)
+                </Typography>
+                <Typography className="crop-name">
+                  {plan?.crop?.name}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+
+          <Box className="production-history-graph">
+            <Typography className="graph-title">
+              Yield &amp; Hectares Over Time
+            </Typography>
+            <Typography variant="body2" className="graph-subtitle">
+              (2022, 2023, 2024, 2025)
+            </Typography>
+
+            <Box className="chart-wrapper">
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart
+                  data={barChartData}
+                  margin={{top: 20, right: 60, left: 20, bottom: 40}}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="year" />
+                  <YAxis
+                    yAxisId="left"
+                    orientation="left"
+                    label={{
+                      value: 'Yield (t/ha)',
+                      angle: -90,
+                      position: 'insideLeft',
+                      fill: '#013333',
+                      fontSize: 12,
+                      fontWeight: 500,
+                    }}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    label={{
+                      value: 'Hectares',
+                      angle: 90,
+                      position: 'insideRight',
+                      fill: '#013333',
+                      fontSize: 12,
+                      fontWeight: 500,
+                      dx: 15,
+                    }}
+                    allowDecimals={false}
+                    axisLine={false}
+                    tickLine={false}
+                    mirror={false}
+                    tickMargin={5}
+                  />
+                  <Tooltip />
+
+                  <Bar
+                    yAxisId="left"
+                    dataKey="yield"
+                    label={{position: 'top', fill: '#013333', fontSize: 10}}
+                    radius={[10, 10, 0, 0]}
+                  >
+                    {barChartData.map((entry, index) => {
+                      const fillColor =
+                        entry.year < 2025 ? '#bfbfbf' : '#2AB573';
+                      return <Cell key={`yield-${index}`} fill={fillColor} />;
+                    })}
+                  </Bar>
+
+                  <Bar
+                    yAxisId="right"
+                    dataKey="hectares"
+                    label={{position: 'top', fill: '#2AB573', fontSize: 10}}
+                    radius={[10, 10, 0, 0]}
+                  >
+                    {barChartData.map((entry, index) => {
+                      const fillColor =
+                        entry.year < 2025 ? '#9e9e9e' : '#013333';
+                      return (
+                        <Cell key={`hectares-${index}`} fill={fillColor} />
+                      );
+                    })}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </Box>
+          </Box>
+        </Paper>
+
+        {/* Financial Projections (Line Chart) */}
+        <Paper className="snapshot-card financial-projections" elevation={0}>
+          <Typography className="graph-title" gutterBottom>
+            Financial Projections
+          </Typography>
+          <Typography variant="body2" className="graph-subtitle">
+            Past 3 years + Projected (2025)
+          </Typography>
+
+          <Box className="line-chart-wrapper">
+            <ResponsiveContainer width="100%" height={300}>
+              {/* We do not pass data={financialData} here */}
+              <LineChart margin={{top: 20, right: 40, left: 0, bottom: 20}}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="year"
+                  allowDuplicatedCategory={false}
+                  tickFormatter={yearTickFormatter}
+                />
+                <YAxis tickFormatter={(val) => millionFormatter(val)} />
+                <Tooltip
+                  itemSorter={(item: MyTooltipItem) => {
+                    const name = item?.name || '';
+                    return orderMap[name] || 99;
+                  }}
+                  labelFormatter={(val) =>
+                    val === 2025 ? '2025 (Projected)' : String(val)
+                  }
+                  formatter={(val: number, name: string) => {
+                    const displayName = tooltipNameMap[name] || name;
+                    return [millionFormatter(val), displayName];
+                  }}
+                />
+                {/* Instead of giving the LineChart one data array, we feed each Line a slice for 2022-24 & 2024-25 */}
+                {chartMetrics.map(({key, lineType}, index) => {
+                  const stroke = getStrokeColor(key);
+
+                  // Indices: 0..2 => 2022->2024, 2..3 => 2024->2025
+                  const solidData = financialData.slice(0, 3).map((item) => ({
+                    year: item.year,
+                    [key]: item[key],
+                  }));
+                  const dottedData = financialData.slice(2, 4).map((item) => ({
+                    year: item.year,
+                    [key]: item[key],
+                  }));
+
+                  return (
+                    <React.Fragment key={key}>
+                      {/* Solid portion (2022->2024) */}
+                      <Line
+                        data={solidData}
+                        dataKey={key}
+                        type={lineType}
+                        stroke={stroke}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
+                        // strokeDasharray="0"
+                      />
+                      {/* /!* Dotted portion (2024->2025) *!/*/}
+                      <Line
+                        data={dottedData}
+                        dataKey={key}
+                        type={lineType}
+                        stroke={stroke}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
+                        strokeDasharray="4 4"
+                      />
+                    </React.Fragment>
+                  );
+                })}
+              </LineChart>
+            </ResponsiveContainer>
+          </Box>
+
+          {/* Custom legend “buttons” */}
+          <Box className="custom-legend">
+            {legendItems.map((item) => {
+              const isActive = activeMetric === item.key;
+              const bgColor =
+                item.key === 'all'
+                  ? isActive
+                    ? item.color
+                    : '#f2f2f2'
+                  : isActive
+                  ? item.color
+                  : '#f2f2f2';
+
+              const textColor =
+                isActive || (item.key === 'all' && activeMetric === 'all')
+                  ? '#fff'
+                  : '#000';
+
+              return (
+                <Box
+                  key={item.key}
+                  className="legend-button"
+                  onClick={() =>
+                    setActiveMetric(item.key as typeof activeMetric)
+                  }
+                  style={{backgroundColor: bgColor, color: textColor}}
+                >
+                  {item.label}
+                </Box>
+              );
+            })}
+          </Box>
+        </Paper>
+      </Box>
+    </Box>
+  );
+};
+
+export default SnapShotTab;

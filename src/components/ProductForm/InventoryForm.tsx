@@ -1,5 +1,5 @@
 import {
-  FarmInputProductDepotInfoInput,
+  IFarmInputProductDepotInfoInput,
   IDepot,
   IFarmInputProductDepotInfo,
   ISupplierUserProfile,
@@ -25,7 +25,7 @@ export function InventoryForm(props: {
   productsDepotInfo: IFarmInputProductDepotInfo[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (productDepotInfo: FarmInputProductDepotInfoInput[]) => any;
+  onSubmit: (productDepotInfo: IFarmInputProductDepotInfoInput[]) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
@@ -82,12 +82,12 @@ export function InventoryForm(props: {
     handleSubmit,
     control,
     setValue,
-  } = useForm<FarmInputProductDepotInfoInput>({
+  } = useForm<IFarmInputProductDepotInfoInput>({
     defaultValues: getDefaultValues(),
   });
 
-  const onSubmit = (input: FarmInputProductDepotInfoInput) => {
-    const updates: FarmInputProductDepotInfoInput[] = selectedDepots.map(
+  const onSubmit = (input: IFarmInputProductDepotInfoInput) => {
+    const updates: IFarmInputProductDepotInfoInput[] = selectedDepots.map(
       (depot) => ({
         isActive: input.isActive === undefined ? true : input.isActive,
         stockOnHand: input.stockOnHand,

@@ -1,7 +1,7 @@
 import {
-  DeliveryCost,
-  DeliveryLocationInput,
-  DeliveryProductInput,
+  IDeliveryCost,
+  IDeliveryLocationInput,
+  IDeliveryProductInput,
   IFarmInputQuote,
 } from 'constants/interfaces';
 import React, {useCallback, useEffect, useState} from 'react';
@@ -22,20 +22,20 @@ import {
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 import {Skeleton} from '@material-ui/lab';
-import {_NumberWithSpaces, LogisticsTypeId} from 'constants/index';
+import {_NumberWithSpaces, IlogisticsTypeId} from 'constants/index';
 
-export function CreateOrderFromQuoteDialog(props: {
+export const CreateOrderFromQuoteDialog=(props: {
   isOpen: boolean;
   quote?: IFarmInputQuote;
   onClose: () => any;
   onConfirm: (
     isVatExempt: boolean,
-    logisticsTypeId: LogisticsTypeId,
+    logisticsTypeId: IlogisticsTypeId,
     logisticsCost: number,
   ) => any;
-}) {
+})=> {
   const [isVatExempt, setIsVatExempt] = useState(false);
-  const [logisticsTypeId, setLogisticsTypeId] = useState<LogisticsTypeId>(1);
+  const [logisticsTypeId, setLogisticsTypeId] = useState<IlogisticsTypeId>(1);
   const [logisticsCost, setLogisticsCost] = useState(0);
   const [promotedLogisticsCost, setPromotedLogisticsCost] = useState<number>();
   const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
@@ -59,22 +59,22 @@ export function CreateOrderFromQuoteDialog(props: {
           throw Error('Farm address not available');
       })
       .then(() => {
-        const depotLocation: DeliveryLocationInput = {
+        const depotLocation: IDeliveryLocationInput = {
           latitude: depot?.latitude.substring(0, 10) || '',
           longitude: depot?.longitude.substring(0, 10) || '',
         };
-        const farmLocation: DeliveryLocationInput = {
+        const farmLocation: IDeliveryLocationInput = {
           latitude: farm?.latLong?.split(',')[0].substring(0, 10) || '',
           longitude: farm?.latLong?.split(',')[1].substring(0, 10) || '',
         };
-        const products: DeliveryProductInput[] =
+        const products: IDeliveryProductInput[] =
           quote?.lineItems.map((line) => ({
             id: line.product.id,
             quantity: line.quantity,
           })) || [];
         return apiCalculateDeliveryCost(depotLocation, farmLocation, products);
       })
-      .then((deliveryCost: DeliveryCost) => {
+      .then((deliveryCost: IDeliveryCost) => {
         if (!deliveryCost.success) throw new Error(deliveryCost.message);
         if (deliveryCost.originalTotalDeliveryCost) {
           setLogisticsCost(deliveryCost.originalTotalDeliveryCost!);
@@ -98,14 +98,14 @@ export function CreateOrderFromQuoteDialog(props: {
   // calculate logistics cost
   useEffect(() => {
     switch (logisticsTypeId) {
-      case LogisticsTypeId.COLLECTION:
-      case LogisticsTypeId.FREE_DELIVERY:
+      case IlogisticsTypeId.COLLECTION:
+      case IlogisticsTypeId.FREE_DELIVERY:
         setFreeDeliveryLogisticsCost();
         return;
-      case LogisticsTypeId.COURIER_GUY_DELIVERY:
+      case IlogisticsTypeId.COURIER_GUY_DELIVERY:
         calculateCourierGuyLogisticsCost();
         return;
-      case LogisticsTypeId.SUPPLIER_CUSTOM:
+      case IlogisticsTypeId.SUPPLIER_CUSTOM:
         setFreeDeliveryLogisticsCost();
         return;
       default:
@@ -116,10 +116,10 @@ export function CreateOrderFromQuoteDialog(props: {
   }, [logisticsTypeId]);
 
   const logisticsOptions = [
-    {id: LogisticsTypeId.COLLECTION, name: 'Collection'},
-    {id: LogisticsTypeId.FREE_DELIVERY, name: 'Free Delivery'},
-    {id: LogisticsTypeId.COURIER_GUY_DELIVERY, name: 'Courier Guy Delivery'},
-    {id: LogisticsTypeId.SUPPLIER_CUSTOM, name: 'Custom'},
+    {id: IlogisticsTypeId.COLLECTION, name: 'Collection'},
+    {id: IlogisticsTypeId.FREE_DELIVERY, name: 'Free Delivery'},
+    {id: IlogisticsTypeId.COURIER_GUY_DELIVERY, name: 'Courier Guy Delivery'},
+    {id: IlogisticsTypeId.SUPPLIER_CUSTOM, name: 'Custom'},
   ];
 
   return (
@@ -175,7 +175,7 @@ export function CreateOrderFromQuoteDialog(props: {
               />
             )}
           />
-          {logisticsTypeId === LogisticsTypeId.SUPPLIER_CUSTOM && (
+          {logisticsTypeId === IlogisticsTypeId.SUPPLIER_CUSTOM && (
             <>
               <Box marginBottom={2} />
               <TextField
@@ -224,14 +224,14 @@ export function CreateOrderFromQuoteDialog(props: {
   );
 }
 
-function LogisticsCostCard(props: {
+const LogisticsCostCard=(props: {
   isLoading: boolean;
   depotAddress?: string;
   farmAddress?: string;
   estimatedCourierCost: number;
   promotedCourierCost?: number;
   errorMessage?: string;
-}) {
+})=> {
   if (props.isLoading) return <Skeleton height={200} variant={'rect'} />;
   const shouldShowPromotedCost =
     !isNaN(props.promotedCourierCost!) &&

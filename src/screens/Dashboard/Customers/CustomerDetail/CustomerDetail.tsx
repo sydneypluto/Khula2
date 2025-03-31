@@ -4,11 +4,7 @@ import {
   ISupportMessage,
   IUser,
 } from 'constants/interfaces';
-import AppBar from '@material-ui/core/AppBar';
-import Toolbar from '@material-ui/core/Toolbar';
-import IconButton from '@material-ui/core/IconButton';
-import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Tab, Tabs, Typography} from '@material-ui/core';
+import {Grid} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
   apiGetSupportForms,
@@ -17,21 +13,18 @@ import {
   apiSendSupportMessage,
   apiUploadFile,
 } from 'constants/Api';
-import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
-import {Route} from 'react-router-dom';
 import {CustomerChat} from 'screens/Dashboard/Customers/CustomerDetail/CustomerChat';
-import {CustomerFormsCard} from 'screens/Dashboard/Customers/CustomerFormsCard/CustomerFormsCard';
 import {useSocketEvents} from 'appsockets/SocketEventProvider';
 import {PermissionsService} from 'services/PermissionsService';
-import {SupplierUserPermissions} from 'constants/index';
+import {ESupplierUserPermissions} from 'constants/index';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 
 export function CustomerDetail(props: {
-  myUser: ISupplierUserProfile;
+  user: ISupplierUserProfile;
   customerUserId: string;
   width: Breakpoint;
 }) {
-  const {myUser, customerUserId} = props;
+  const {user, customerUserId} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
@@ -74,7 +67,7 @@ export function CustomerDetail(props: {
       setIsLoadingMessages(true);
       getMessages();
     },
-    [myUser],
+    [user],
   );
 
   const refreshMessages = (customerUserId: string) => {
@@ -83,7 +76,7 @@ export function CustomerDetail(props: {
   };
 
   const getMessages = () => {
-    apiGetSupportMessages(myUser.userId, customerUserId)
+    apiGetSupportMessages(user.userId, customerUserId)
       .then(setMessages)
       .catch((error) => {
         alert('Error loading messages. Please try again later');
@@ -110,7 +103,7 @@ export function CustomerDetail(props: {
   const handleImageMessageSend = (customerUserId: string, image: File) => {
     const fileExtension = image.name.split('.').pop()?.substr(0, 4);
     const fileKey = `${new Date().getTime()}_${
-      myUser.userId
+      user.userId
     }_customer_chat.${fileExtension}`;
     setIsRefreshingMessages(true);
     apiUploadFile(image, fileKey)
@@ -155,109 +148,34 @@ export function CustomerDetail(props: {
     }
   }, [newCustomerMessage]);
 
-  const permissions = new PermissionsService(props.myUser);
+  const permissions = new PermissionsService(props.user);
   const canReadChat = permissions.hasPermission(
-    SupplierUserPermissions.CUSTOMER_CHAT_READ,
+    ESupplierUserPermissions.CUSTOMER_CHAT_READ,
   );
 
   return (
-    <div className="order-detail">
-      <AppBar className="app-bar" elevation={0}>
-        <Toolbar>
-          <Route
-            render={({history}) => (
-              <IconButton
-                edge="start"
-                color="inherit"
-                onClick={() =>
-                  history.location.key
-                    ? history.goBack()
-                    : history.replace('/customers')
-                }
-                aria-label="close"
-              >
-                <CloseIcon />
-              </IconButton>
-            )}
-          />
-          <Typography variant="h6" className="title">
-            {customerFullName}
-          </Typography>
-        </Toolbar>
-      </AppBar>
-      <AppBar
-        position="relative"
-        elevation={0}
-        variant="outlined"
-        className="tabs-container"
-        style={{display: showTabs ? '' : 'none'}}
+    <Grid >
+      <Grid
+        xs={12}
+        md={12}
+        style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
       >
-        <Tabs
-          value={tabIndex}
-          onChange={(event: React.ChangeEvent<{}>, tabIndex: number) =>
-            setTabIndex(tabIndex)
-          }
-          indicatorColor="primary"
-          textColor="primary"
-        >
-          <Tab value={0} label="Details" />
-          <Tab value={1} label="Chat" />
-        </Tabs>
-      </AppBar>
-      <Grid container className="container">
-        <Grid
-          item
-          xs={12}
-          md={5}
-          className="grid-column"
-          style={{display: showTabs && tabIndex === 1 ? 'none' : ''}}
-        >
-          <Paper className="order-info-container" variant="outlined">
-            <Box className="farm-details-container">
-              <Box className="header-container">
-                <Typography variant="subtitle1">Farm Details</Typography>
-              </Box>
-              <FarmDetailCard
-                isLoading={isLoadingCustomer}
-                farmer={customer?.farmer}
-              />
-            </Box>
-            <Box className="farm-details-container">
-              <Box className="header-container">
-                <Typography variant="subtitle1">Completed forms</Typography>
-              </Box>
-              <CustomerFormsCard
-                customerUserId={customerUserId}
-                isLoading={isLoadingForms}
-                forms={forms}
-              />
-            </Box>
-          </Paper>
-        </Grid>
-        <Grid
-          item
-          xs={12}
-          md={7}
-          className="grid-column"
-          style={{display: showTabs && tabIndex === 0 ? 'none' : ''}}
-        >
-          {canReadChat && (
-            <CustomerChat
-              isLoading={isLoadingMessages}
-              isRefreshing={isRefreshingMessages}
-              myUser={myUser}
-              customer={customer}
-              messages={messages}
-              onMessageSend={(text) =>
-                handleTextMessageSend(customerUserId, text)
-              }
-              onImageSend={(image) =>
-                handleImageMessageSend(customerUserId, image)
-              }
-            />
-          )}
-        </Grid>
+        {canReadChat && (
+          <CustomerChat
+            isLoading={isLoadingMessages}
+            isRefreshing={isRefreshingMessages}
+            user={user}
+            customer={customer}
+            messages={messages}
+            onMessageSend={(text) =>
+              handleTextMessageSend(customerUserId, text)
+            }
+            onImageSend={(image) =>
+              handleImageMessageSend(customerUserId, image)
+            }
+          />
+        )}
       </Grid>
-    </div>
+    </Grid>
   );
 }

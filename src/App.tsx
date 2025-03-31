@@ -14,7 +14,6 @@ import {createMuiTheme, ThemeProvider, withWidth} from '@material-ui/core';
 import {QuoteDetail} from 'screens/Dashboard/Quotes/QuoteDetail/QuoteDetail';
 import {OrderDetail} from 'screens/Dashboard/Orders/OrderDetail/OrderDetail';
 import SocketService from 'services/SocketService';
-import {CustomerDetail} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDetail';
 import {QuoteCreate} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 import ForgotPassword from 'screens/Auth/ForgotPassword/ForgotPassword';
 import {AppLoader} from './AppLoader';
@@ -24,7 +23,10 @@ import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {PurchaseOrderDetail} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderDetail';
 import {PurchaseOrderStatusesState} from 'appredux/reducers/reducer-purchase-order-statuses';
 import {DepotState} from 'appredux/reducers/reducer-depots';
-import {CreditNoteUdpate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUdpate';
+import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUpdate';
+import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
+import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
+import {CustomerLanding} from 'screens/Dashboard/Customers/CustomerDetail/CustomerLanding';
 
 type AppProps = {
   user: any;
@@ -33,12 +35,10 @@ type AppProps = {
   productState: ProductState;
   depotState: DepotState;
   purchaseOrderStatusesState: PurchaseOrderStatusesState;
+  createProgramState: CreateProgramState;
   width: Breakpoint;
 };
 
-/**
- * Main entry point for the platform
- */
 class App extends React.Component<AppProps> {
   state: {
     loading: boolean;
@@ -92,7 +92,7 @@ class App extends React.Component<AppProps> {
       <AppLoader />
     ) : (
       <>
-        <ListenForNotifications />
+        <IListenForNotifications />
         <Switch>
           <Route path="/forgot-password" exact component={ForgotPassword} />
           <Route path="/token-expired" exact component={TokenExpiredScreen} />
@@ -140,17 +140,19 @@ class App extends React.Component<AppProps> {
             path="/customers/:id"
             exact
             render={(props) => (
-              <CustomerDetail
-                myUser={this.props.user}
+              <CustomerLanding
+                user={this.props.user}
                 customerUserId={props.match.params.id}
                 width={this.props.width}
+                productState={this.props.productState}
+                createProgramState={this.props.createProgramState}
               />
             )}
           />
           <Route
             path="/create-quote"
             exact
-            render={(props) => (
+            render={() => (
               <QuoteCreate
                 user={this.props.user}
                 productState={this.props.productState}
@@ -161,11 +163,22 @@ class App extends React.Component<AppProps> {
           <Route
             path="/create-credit-note"
             exact
-            render={(props) => (
-              <CreditNoteUdpate
+            render={() => (
+              <CreditNoteUpdate
                 user={this.props.user}
                 productState={this.props.productState}
                 depotState={this.props.depotState}
+              />
+            )}
+          />
+          <Route
+            path="/create-program"
+            exact
+            render={() => (
+              <ProgramCreate
+                user={this.props.user}
+                productState={this.props.productState}
+                createProgramState={this.props.createProgramState}
               />
             )}
           />
@@ -176,7 +189,7 @@ class App extends React.Component<AppProps> {
   }
 }
 
-function ListenForNotifications() {
+function IListenForNotifications() {
   useNotificationListener();
   return null;
 }
@@ -187,6 +200,7 @@ const mapStateToProps = (state: any) => {
     productState: state.products,
     depotState: state.depots,
     purchaseOrderStatusesState: state.purchaseOrderStatuses,
+    createProgramState: state.createProgram,
   };
 };
 
