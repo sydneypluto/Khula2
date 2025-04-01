@@ -1,0 +1,125 @@
+.layer-selector-container {
+  background-color: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 250px;
+  box-shadow: none; /* No shadow per request */
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Header row: title on left, close button on right */
+.layer-selector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+
+  .layer-title {
+    font-size: 20px;
+    font-weight: 300;
+    color: #013333;
+    margin-top: 15px;
+    margin-left: 12px;
+    margin-bottom: 12px;
+  }
+
+  .close-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #013333;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Sub-text below the header */
+.layer-subtext {
+  font-size: 12px;
+  color: #6b6b6b;
+}
+
+/* 3-column grid for the layer buttons */
+.layer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* The layer button: no large background behind label. Only the icon has BG. */
+.layer-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  background: none; /* No background behind the label */
+  cursor: pointer;
+  text-align: center;
+  padding: 0; /* minimal padding around the block */
+  transition: border 0.2s;
+  margin-bottom: 10px;
+
+  /* The icon background block */
+  .icon-bg {
+    width: 50px;
+    height: 50px;
+    background-color: #d4f5e6; /* default icon BG color */
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    border: 1px solid transparent; /* no border by default */
+  }
+
+  /* The label text below the icon */
+  .layer-label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #4f4f4f; /* or #6b6b6b for unselected */
+  }
+
+  &:hover {
+    .icon-bg {
+      opacity: 0.9; /* subtle hover effect on the icon area */
+    }
+  }
+
+  &.selected {
+    .icon-bg {
+      border: 2px solid #259d64; /* highlight only the icon background */
+    }
+
+    .layer-label {
+      color: #013333; /* label color if selected */
+      font-weight: 600; /* a bit bolder if selected */
+    }
+  }
+}
+
+.remove-layer-button {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  background-color: #d4f5e6; /* consistent with icon BG color */
+  color: #013333;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #c8eddc; /* slight hover effect */
+  }
+}

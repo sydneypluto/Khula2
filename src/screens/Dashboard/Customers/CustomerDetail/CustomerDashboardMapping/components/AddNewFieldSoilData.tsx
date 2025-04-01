@@ -1,5 +1,3 @@
-// AddNewFieldSoilData.tsx
-
 import React from 'react';
 import {useForm, Controller} from 'react-hook-form';
 import {
@@ -20,13 +18,11 @@ export interface ISoilData {
   Mg?: number;
   Na?: number;
   cations?: number;
-  exchangeable?: number;
-
+  exchangeableAcidity?: number;
   anions?: number;
   Zn?: number;
   Mn?: number;
   Cu?: number;
-
 }
 
 const SOIL_TYPES = ['Clay', 'Loamy', 'Sandy', 'Peat', 'Chalky'];
@@ -37,9 +33,14 @@ interface Props {
   onCancel?: () => void;
 }
 
-export const AddNewFieldSoilData = ({ onSubmit, onCancel}: Props) => {
+export const AddNewFieldSoilData = ({
+                                      initialSoilData,
+                                      onSubmit,
+                                      onCancel,
+                                    }: Props) => {
+  // Use "defaultValues" to re-hydrate from initialSoilData
   const {control, handleSubmit, reset, watch} = useForm<ISoilData>({
-    defaultValues:  {},
+    defaultValues: initialSoilData || {},
   });
 
   const selectedSoilType = watch('soilType');
@@ -64,26 +65,32 @@ export const AddNewFieldSoilData = ({ onSubmit, onCancel}: Props) => {
         </Typography>
       </Box>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit((data) => {
+          onSubmit(data);
+        })}
+      >
         {/* SOIL TYPE */}
         <Box mb={3}>
           <Typography style={{fontSize: 14, fontWeight: 500, marginBottom: 8}}>
             Soil Type
           </Typography>
-          <Box display="flex" flexWrap="wrap" >
+          <Box display="flex" flexWrap="wrap">
             {SOIL_TYPES.map((type) => (
               <Controller
                 key={type}
                 name="soilType"
                 control={control}
-                render={({field: {onChange}}) => (
+                render={({field: {onChange, value}}) => (
                   <Chip
                     label={type}
                     clickable
                     onClick={() => onChange(type)}
                     style={{
-                      backgroundColor: selectedSoilType === type ? '#2D9B73' : undefined,
-                      color: selectedSoilType === type ? '#fff' : undefined,
+                      marginRight: 8,
+                      marginBottom: 8,
+                      backgroundColor: value === type ? '#2D9B73' : undefined,
+                      color: value === type ? '#fff' : undefined,
                     }}
                   />
                 )}
@@ -139,7 +146,7 @@ export const AddNewFieldSoilData = ({ onSubmit, onCancel}: Props) => {
           <Button onClick={handleClear} style={{color: '#2D9B73', fontWeight: 600}}>
             Clear All
           </Button>
-          <Box display="flex"  gridColumnGap={1}>
+          <Box display="flex" gridColumnGap={8}>
             {onCancel && (
               <Button
                 onClick={onCancel}

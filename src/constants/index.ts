@@ -5,7 +5,7 @@ import {IFdApplicationType} from 'constants/interfaces';
 
 dotenv.config();
 const config: any = configFile;
-const environment: any = process.env.REACT_APP_ENV ?? 'development';
+const environment: any = 'development';
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;
 export const GRAPH_API = config[environment].graphApi;
 export const NODE_API = config[environment].nodeApi;
@@ -78,6 +78,8 @@ export enum ESidePanelView {
   COPY_PROGRAM_LINE = 'copy_program_line',
   // New entry for soil data
   ADD_SOIL_DATA = 'add_soil_data',
+  ADD_WALLET_RESTRICTION = 'add_wallet_restriction',
+  EDIT_WALLET_RESTRICTION = 'edit_wallet_restriction',
 }
 
 export enum ESupplierUserPermissions {

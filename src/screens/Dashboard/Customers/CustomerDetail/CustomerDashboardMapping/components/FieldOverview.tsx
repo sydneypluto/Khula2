@@ -1,7 +1,13 @@
 import React from 'react';
-import {Box, Typography, Paper, Grid, IconButton} from '@material-ui/core';
-import ArrowBackIcon from '@material-ui/icons/ArrowBack';
-import EditIcon from '@material-ui/icons/Edit';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {
+  faArrowLeft,
+  faBarsProgress,
+  faRectangleHistory,
+  faFileCirclePlus,
+} from '@fortawesome/pro-light-svg-icons'; // or pro-regular, depending on your license
+
+import {faEdit} from '@fortawesome/pro-regular-svg-icons';
 
 interface RiskTag {
   label: string;
@@ -23,6 +29,7 @@ interface FieldOverviewProps {
   onBack?: () => void;
 }
 
+// Use your existing logic for background / text colors
 const getRiskColor = (level: 'Low' | 'Mid' | 'High') => {
   switch (level) {
     case 'Low':
@@ -37,15 +44,15 @@ const getRiskColor = (level: 'Low' | 'Mid' | 'High') => {
 const getRiskTextColor = (level: 'Low' | 'Mid' | 'High') => {
   switch (level) {
     case 'Low':
-      return '#1B7A5E';
+      return '#259D64';
     case 'Mid':
-      return '#D9822B';
+      return '#EF6820';
     case 'High':
-      return '#D14343';
+      return '#972830';
   }
 };
 
-export const FieldOverview = ({
+export const FieldOverview: React.FC<FieldOverviewProps> = ({
   name,
   crop,
   areaHa,
@@ -58,107 +65,96 @@ export const FieldOverview = ({
   funder,
   risks,
   onBack,
-}: FieldOverviewProps) => {
+}) => {
+  // Data items to display in the details grid
+  const detailItems = [
+    {label: 'Variety', value: variety},
+    {label: 'Planted', value: planted},
+    {label: 'Plant population', value: population},
+    {label: 'Irrigation', value: irrigation},
+    {label: 'Expected yield', value: expectedYield},
+    {label: 'Buyer', value: buyer},
+    {label: 'Funder', value: funder},
+  ];
+
   return (
-    <Box p={3} maxWidth={600} margin="auto">
-      {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Box display="flex" alignItems="center" >
-          <IconButton onClick={onBack}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Box>
-            <Typography variant="h6" style={{fontWeight: 700}}>
-              {name}
-            </Typography>
-            <Typography variant="body2" color="textSecondary">
+    <div className="field-overview-container">
+      {/* Header row */}
+      <div className="field-overview-header">
+        <div className="left-header">
+          <button className="back-button" onClick={onBack}>
+            <FontAwesomeIcon icon={faArrowLeft} />
+          </button>
+          <div className="header-text">
+            <div className="field-name">{name}</div>
+            <div className="field-subtitle">
               {crop} ({areaHa} ha)
-            </Typography>
-          </Box>
-        </Box>
-        <IconButton>
-          <EditIcon fontSize="small" />
-        </IconButton>
-      </Box>
+            </div>
+          </div>
+        </div>
+        <button className="edit-button">
+          <FontAwesomeIcon icon={faEdit} />
+        </button>
+      </div>
 
-      {/* Buttons */}
-      <Box display="flex" justifyContent="space-between" mt={2} mb={3} >
-        {['Create program', 'View data log', 'Generate report'].map((label) => (
-          <Paper
-            key={label}
-            style={{
-              padding: '12px 16px',
-              flex: 1,
-              borderRadius: 16,
-              backgroundColor: '#D4ECEB',
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="body2" style={{fontWeight: 600}}>
-              {label}
-            </Typography>
-          </Paper>
-        ))}
-      </Box>
+      {/* Action Buttons - now each with an icon to the left */}
+      <div className="overview-action-buttons">
+        <div className="action-button clickable">
+          <div className="icon-bg">
+            <FontAwesomeIcon icon={faBarsProgress} className="action-icon" />
+          </div>
+          <div className="action-label">Create program</div>
+        </div>
 
-      {/* Info Section */}
-      <Grid container spacing={1}>
-        {[
-          {label: 'Variety', value: variety},
-          {label: 'Planted', value: planted},
-          {label: 'Plant population', value: population},
-          {label: 'Irrigation', value: irrigation},
-          {label: 'Expected yield', value: expectedYield},
-          {label: 'Buyer', value: buyer},
-          {label: 'Funder', value: funder},
-        ].map((item) => (
-          <Grid item xs={6} key={item.label}>
-            <Typography variant="body2" color="textSecondary">
-              {item.label}
-            </Typography>
-            <Typography variant="body1" style={{fontWeight: 500}}>
-              {item.value}
-            </Typography>
-          </Grid>
+        <div className="action-button clickable">
+          <div className="icon-bg">
+            <FontAwesomeIcon
+              icon={faRectangleHistory}
+              className="action-icon"
+            />
+          </div>
+          <div className="action-label">View data log</div>
+        </div>
+
+        <div className="action-button clickable">
+          <div className="icon-bg">
+            <FontAwesomeIcon icon={faFileCirclePlus} className="action-icon" />
+          </div>
+          <div className="action-label">Generate report</div>
+        </div>
+      </div>
+
+      <div className="overview-details-grid">
+        {detailItems.map((item) => (
+          <div className="detail-item" key={item.label}>
+            <div className="detail-label">{item.label}</div>
+            <div className="detail-value">{item.value}</div>
+          </div>
         ))}
-      </Grid>
+      </div>
 
       {/* Risk Tags */}
-      <Box mt={3} display="flex" flexWrap="wrap" >
-        {risks.map((risk, idx) => (
-          <Box
-            key={idx}
-            px={2}
-            py={1}
-            borderRadius={12}
-            bgcolor={getRiskColor(risk.level)}
-            style={{
-              display: 'inline-block',
-              minWidth: 100,
-              textAlign: 'center',
-            }}
-          >
-            <Typography
-              variant="body2"
-              style={{
-                fontWeight: 600,
-                color: getRiskTextColor(risk.level),
-              }}
+      <div className="risk-tags-container">
+        {risks.map((risk, idx) => {
+          const bgColor = getRiskColor(risk.level);
+          const textColor = getRiskTextColor(risk.level);
+          return (
+            <div
+              key={idx}
+              className="risk-tag"
+              style={{backgroundColor: bgColor}}
             >
-              {risk.label}
-            </Typography>
-            <Typography
-              variant="caption"
-              style={{
-                fontWeight: 500,
-                color: getRiskTextColor(risk.level),
-              }}
-            >
-              {risk.level} Risk
-            </Typography>
-          </Box>
-        ))}
-      </Box>
-    </Box>
+              {/* The label is always #013333, so we let the SCSS define that */}
+              <div className="risk-label">{risk.label}</div>
+
+              {/* The risk level text uses the color from getRiskTextColor */}
+              <div className="risk-level" style={{color: textColor}}>
+                {risk.level} Risk
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 };

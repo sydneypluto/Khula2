@@ -73,8 +73,11 @@ import {
   IFdUser,
   ITraderApplication,
   ILayerResponse,
-  IPolygonInput,
   IPolygonData,
+  ILinkedGpayAccount,
+  EGPAY_ACCOUNT_TYPE,
+  IGpayAccount,
+  IPolygonInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -2558,6 +2561,7 @@ export async function apiGetUser(userId: string): Promise<IUser> {
                       variety
                       plantPopulation
                       irrigation
+                      expectedYield
                       produce{
                         id
                         name
@@ -5067,6 +5071,215 @@ export async function apiGetUserTraderApplications(
       )
         .then((applications: ITraderApplication[]) => resolve(applications))
         .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFarmerLinkedAccounts(
+  farmerId: string,
+): Promise<ILinkedGpayAccount[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    // Provide farmerId as a variable
+    const variables = {farmerId};
+
+    // Include ($farmerId: ID!) in the query signature
+    // Then pass farmerId into getFarmerInputsLinkedAccounts(farmerId: $farmerId)
+    const query = `
+      query getFarmerInputsLinkedAccounts($farmerId: ID!) {
+        getFarmerInputsLinkedAccounts(farmerId: $farmerId) {
+          id
+          company {
+            id
+            name
+            image
+          }
+          accounts {
+            id
+            accountType
+            accountName
+            AccountBalance
+            AvailableBalance
+            withdrawable
+            accountNumber
+          }
+          withdrawableAmounts {
+            id
+            transactionName
+            amount
+            availableBalance
+            withdrawalRequests {
+              id
+              transactionName
+              amount
+              approved
+            }
+          }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFarmerInputsLinkedAccounts',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          // Adjust based on how your handler returns data:
+          // e.g. if response = { data: { getFarmerInputsLinkedAccounts: ... } }
+          // you might do:
+          // resolve(response.data.getFarmerInputsLinkedAccounts);
+
+          resolve(response);
+        })
+        .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiGetAccountRestrictions(id: string): Promise<any[]> {
+  // The id param is your account ID (string or number). We'll cast to string if needed
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    // Same query from your RN code, but updated for the web environment
+    const query = `
+      query getAccountRestrictions($id: ID!) {
+        getAccountRestrictions(id: $id) {
+          id
+          subCategory {
+            id
+            name
+            image
+          }
+          restictionAmount
+        }
+      }
+    `;
+
+    const variables = {id}; // pass the ID as a GraphQL variable
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('getAccountRestrictions', query, variables, headers)
+        .then((response: any) => {
+          // Depending on how your graphqlRequestHandler is structured,
+          // you might need to do response.data.getAccountRestrictions:
+          // E.g. if response = { data: { getAccountRestrictions: [...] } }
+          if (response?.data?.getAccountRestrictions) {
+            resolve(response.data.getAccountRestrictions);
+          } else {
+            // Or if the entire data is returned directly, just do resolve(response)
+            resolve(response);
+          }
+        })
+        .catch((error: any) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetAccountStatement(
+  gpayId: string,
+  accountType: EGPAY_ACCOUNT_TYPE,
+  startDate?: string,
+  endDate?: string,
+): Promise<IGpayAccount> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query getFarmerInputsWalletAccountStatement($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
+        getFarmerInputsWalletAccountStatement(gpayId: $gpayId, period: $period, accountType: $accountType) {
+          accountName
+          AccountBalance
+          AvailableBalance
+          Statement {
+            TransactionDate
+            SyncDate
+            Description
+            Reference
+            SupplierBankReference
+            Amount
+            InvoiceNumber
+          }
+        }
+      }
+    `;
+
+    // GraphQL variables
+    const variables = {
+      gpayId,
+      accountType,
+      period: {
+        startDate: startDate,
+        endDate: endDate,
+      },
+    };
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFarmerInputsWalletAccountStatement',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          if (response?.data?.getFarmerInputsWalletAccountStatement) {
+            resolve(response.data.getFarmerInputsWalletAccountStatement);
+          } else {
+            resolve(response);
+          }
+        })
+        .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateAccountRestriction(
+  accountId: string,
+  categoryId: string,
+  amount: number,
+): Promise<{success: boolean; message: string}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const mutation = `
+      mutation createAccountRestriction($accountId: ID!, $categoryId: ID!, $amount: Float!) {
+        createAccountRestriction(accountId: $accountId, categoryId: $categoryId, amount: $amount) {
+          success
+          message
+        }
+      }
+    `;
+
+    // GraphQL variables
+    const variables = {
+      accountId,
+      categoryId,
+      amount,
+    };
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'createAccountRestriction',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          if (response?.data?.createAccountRestriction) {
+            // e.g. { success: true, message: "Restriction created" }
+            resolve(response.data.createAccountRestriction);
+          } else {
+            // fallback if something unexpected
+            resolve(response);
+          }
+        })
+        .catch((error: any) => reject(error));
     });
   });
 }

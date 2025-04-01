@@ -220,7 +220,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
 
               <Grid item xs={12}>
                 <Controller
-                  name="exchangeable"
+                  name="exchangeableAcidity"
                   control={control}
                   render={({field}) => (
                     <TextField

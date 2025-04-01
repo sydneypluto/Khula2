@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import { reduxToggleSidePanel } from 'appredux/actions';
-import { ESidePanelView } from 'constants/index';
+import React, {useEffect, useState} from 'react';
+import {connect} from 'react-redux';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import { AppBar, Box, IconButton, Toolbar, Typography } from '@material-ui/core';
+import {IconButton, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
-import { PermissionsService } from 'services/PermissionsService';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { DepotState } from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 // Panel sub-components
 import Invoice from './Panels/Invoice/Invoice';
@@ -30,6 +30,9 @@ import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Pro
 
 // NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
+
+// **NEW** import for the wallet restriction panel
+import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -50,7 +53,7 @@ type SidePanelProps = {
 const SidePanel = (props: SidePanelProps) => {
   const [opacityVisible, setOpacityVisible] = useState(false);
   const [sidepanel, setSidepanel] = useState<ISidePanel | undefined>(
-    props.sidepanel
+    props.sidepanel,
   );
 
   // Close handler
@@ -75,7 +78,7 @@ const SidePanel = (props: SidePanelProps) => {
 
   // Permissions-based logic
   const depots = new PermissionsService(props.user).getEditableDepots(
-    props.depotState.depots
+    props.depotState.depots,
   );
 
   // Dynamically compute the panel's title
@@ -132,9 +135,15 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.COPY_PROGRAM_LINE:
         return 'Add Program Line';
 
-      // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
+      // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
+
+      // NEW for wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return 'Add Wallet Restriction';
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return 'Edit Wallet Restriction';
 
       default:
         return null;
@@ -146,6 +155,7 @@ const SidePanel = (props: SidePanelProps) => {
     switch (panelType) {
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
+
       case ESidePanelView.ADD_TEAM_MEMBER:
         return (
           <AddOrUpdateTeamMember
@@ -256,6 +266,22 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.ADD_SOIL_DATA:
         return <AddOrUpdateSoilData soilData={sidePanelData} />;
 
+      // NEW wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+          />
+        );
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+          />
+        );
+
       default:
         return null;
     }
@@ -276,7 +302,11 @@ const SidePanel = (props: SidePanelProps) => {
         }`}
       >
         {/* Close Button */}
-        <IconButton className="close-ic" onClick={closePanel} aria-label="close">
+        <IconButton
+          className="close-ic"
+          onClick={closePanel}
+          aria-label="close"
+        >
           <CloseIcon />
         </IconButton>
 

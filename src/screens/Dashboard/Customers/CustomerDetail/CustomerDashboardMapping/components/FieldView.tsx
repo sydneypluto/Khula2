@@ -1,207 +1,226 @@
-import {
-  Paper,
-  Box,
-  TextField,
-  Typography,
-  IconButton,
-  List,
-  ListItem,
-  ListItemIcon,
-  Checkbox,
-  ListItemText,
-} from '@material-ui/core';
 import React from 'react';
-import SearchIcon from '@material-ui/icons/Search';
-import TuneIcon from '@material-ui/icons/Tune';
-import DescriptionIcon from '@material-ui/icons/Description';
-import NoteAddIcon from '@material-ui/icons/NoteAdd';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {
+  faSearch,
+  faSlidersH,
+  faRectangleHistory,
+  faFileCirclePlus,
+  faChevronRight,
+} from '@fortawesome/pro-regular-svg-icons';
+
 import {IPolygonData} from 'constants/interfaces';
 import {FieldOverview} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/FieldOverview';
+
+import './FieldView.scss';
+
 interface FieldViewProps {
   fields: IPolygonData[];
   farmName: string;
+
+  /** The polygon selected on the map (to auto-open detail). */
+  openPolygon?: IPolygonData | null;
+
+  /**
+   * The ID of the currently selected field, for highlighting in the list.
+   * E.g. if the parent sets selectedFieldId={polygon.id}
+   */
+  selectedFieldId?: string | number | null;
+
+  /**
+   * Callback to notify the parent that a field was selected
+   * (either from the list or from the map).
+   */
+  onSelectField?: (field: IPolygonData) => void;
 }
 
-export const FieldView = (props: FieldViewProps) => {
+export const FieldView: React.FC<FieldViewProps> = (props) => {
+  const {
+    fields,
+    farmName,
+    openPolygon,
+    selectedFieldId,
+    onSelectField,
+  } = props;
+
   const [checked, setChecked] = React.useState<string[]>([]);
   const [viewField, setViewField] = React.useState<boolean>(false);
   const [fieldData, setFieldData] = React.useState<IPolygonData | null>(null);
-  const fields = props.fields;
 
-  const handleToggle = (value: IPolygonData) => () => {
-    // const currentIndex = checked.findIndex(item=>item);
-    // const newChecked = [...checked];
-    //
-    // if (currentIndex === -1) {
-    //   newChecked.push(value);
-    // } else {
-    //   newChecked.splice(currentIndex, 1);
-    // }
-    //
-    // setChecked(newChecked);
+  // NEW: local search term
+  const [searchTerm, setSearchTerm] = React.useState('');
+
+  // If a new openPolygon arrives from the parent, open its details automatically
+  React.useEffect(() => {
+    if (openPolygon) {
+      setFieldData(openPolygon);
+      setViewField(true);
+    }
+  }, [openPolygon]);
+
+  // Example toggle logic if you need to track "checked" fields
+  const handleToggle = (value: IPolygonData) => (newChecked?: boolean) => {
+    // omitted for brevity
   };
+
+  // Filter fields by searchTerm (case-insensitive), matching field name or crop name
+  const filteredFields = fields.filter((field) => {
+    const fieldName = field?.info?.fieldName?.toLowerCase() || '';
+    const cropName = field?.info?.produce?.name?.toLowerCase() || '';
+    const term = searchTerm.toLowerCase();
+
+    return fieldName.includes(term) || cropName.includes(term);
+  });
+
   return (
-    <>
-      <Box
-        display="flex"
-        alignItems="center"
-        mb={5}
-        border="1px solid #ccc"
-        borderRadius={20}
-        px={1.5}
-        width={360}
-      >
-        <SearchIcon color="primary" />
-        <TextField
+    <div className="fieldview-container">
+      <div className="my-custom-search-bar">
+        <FontAwesomeIcon icon={faSearch} className="search-icon" />
+        <input
+          type="text"
           placeholder="Search location"
-          variant="standard"
-          fullWidth
-          InputProps={{disableUnderline: true}}
+          className="search-input"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
         />
-      </Box>
-      <Paper>
-        {!viewField ? (
-          <Box alignItems="center" mb={2}>
+      </div>
+
+      {!viewField ? (
+        <div className="fieldview-card">
+          {/* Profile row */}
+          <div className="profile-row">
             <img
-              src="https://via.placeholder.com/40"
+              src="https://storage.googleapis.com/khula-farmer-profiles/clientProfile/1733162829241_.png"
               alt="profile"
-              style={{width: 40, height: 40, borderRadius: '50%'}}
+              className="profile-image"
             />
-            <Typography variant="h6" style={{marginLeft: 12, fontWeight: 700}}>
-              {props.farmName}
-            </Typography>
-            <Box
-              ml={1}
-              width={10}
-              height={10}
-              borderRadius="50%"
-              bgcolor="green"
-            />
+            <div className="profile-farmname">{farmName}</div>
+            <div className="online-indicator" />
+          </div>
 
-            <Box display="flex" justifyContent="space-between" mb={2}>
-              <Paper
-                style={{
-                  padding: 12,
-                  flex: 1,
-                  textAlign: 'center',
-                  marginRight: 8,
-                  borderRadius: 16,
-                  backgroundColor: '#D4ECEB',
-                }}
-              >
-                <DescriptionIcon />
-                <Typography variant="body2" style={{fontWeight: 600}}>
-                  View data log
-                </Typography>
-              </Paper>
-              <Paper
-                style={{
-                  padding: 12,
-                  flex: 1,
-                  textAlign: 'center',
-                  borderRadius: 16,
-                  backgroundColor: '#D4ECEB',
-                }}
-              >
-                <NoteAddIcon />
-                <Typography variant="body2" style={{fontWeight: 600}}>
-                  Generate report
-                </Typography>
-              </Paper>
-            </Box>
+          {/* “View data log” + “Generate report” row */}
+          <div className="icon-block-row">
+            <div className="icon-block clickable">
+              <div className="icon-bg">
+                <FontAwesomeIcon icon={faRectangleHistory} className="icon" />
+              </div>
+              <div className="icon-label">View data log</div>
+            </div>
 
-            {/* Search Field */}
-            <Box
-              display="flex"
-              alignItems="center"
-              border="1px solid #ccc"
-              borderRadius={12}
-              px={1.5}
-              mb={2}
-            >
-              <SearchIcon color="primary" />
-              <TextField
+            <div className="icon-block clickable">
+              <div className="icon-bg">
+                <FontAwesomeIcon icon={faFileCirclePlus} className="icon" />
+              </div>
+              <div className="icon-label">Generate report</div>
+            </div>
+          </div>
+
+          {/* Search input for fields + filter icon on the outside */}
+          <div className="field-search-container">
+            <div className="field-search">
+              <FontAwesomeIcon icon={faSearch} className="field-search-icon" />
+              <input
+                type="text"
                 placeholder="Search field"
-                variant="standard"
-                fullWidth
-                InputProps={{disableUnderline: true}}
+                className="field-search-input"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
-              <IconButton>
-                <TuneIcon />
-              </IconButton>
-            </Box>
-            {/* Field list */}
-            <List dense style={{overflowY: 'auto', maxHeight: 400}}>
-              {fields.map((field, index) => {
-                const labelId = `checkbox-list-label-${index}`;
-                const disabled = false; // index === fields.length - 1;
+            </div>
+            <button className="field-search-tune-button">
+              <FontAwesomeIcon icon={faSlidersH} />
+            </button>
+          </div>
 
-                return (
-                  <ListItem
-                    key={labelId}
-                    button={!disabled}
-                    disabled={disabled}
-                    onClick={() => {
-                      handleToggle(field);
+          {/* Field list */}
+          <div className="field-list">
+            {filteredFields.map((field, index) => {
+              const labelId = `checkbox-list-label-${index}`;
+              const disabled = false;
+              const fieldName = field?.info?.fieldName || String(index);
+              const isChecked = checked.includes(fieldName);
+              const crop = field?.info?.produce?.name || '';
+              const hectares = field?.info?.hectares || 10;
+
+              const isSelected = field?.id === selectedFieldId;
+
+              return (
+                <div
+                  key={labelId}
+                  className={
+                    `field-list-item ` +
+                    `${disabled ? 'disabled' : 'clickable'} ` +
+                    `${isSelected ? 'field-selected' : ''}`
+                  }
+                  onClick={() => {
+                    if (!disabled) {
+                      // open detail
                       setViewField(true);
                       setFieldData(field);
-                    }}
-                    divider
-                  >
-                    <ListItemIcon>
-                      <Checkbox
-                        edge="start"
-                        tabIndex={-1}
-                        disableRipple
-                        disabled={disabled}
-                        inputProps={{'aria-labelledby': labelId}}
-                      />
-                    </ListItemIcon>
-                    <ListItemText
-                      id={labelId}
-                      primary={`Field #${field?.info?.fieldName ?? index}`}
-                      primaryTypographyProps={{
-                        style: {
-                          color: disabled ? '#ccc' : '#003D2A',
-                          fontWeight: 600,
-                        },
+
+                      // Also notify parent to highlight the polygon
+                      onSelectField?.(field);
+                    }
+                  }}
+                >
+                  <div className="checkbox-wrapper">
+                    <input
+                      type="checkbox"
+                      disabled={disabled}
+                      checked={isChecked}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        handleToggle(field)(e.target.checked);
                       }}
                     />
-                    {!disabled && <Typography>{'>'}</Typography>}
-                  </ListItem>
-                );
-              })}
-            </List>
-          </Box>
-        ) : (
-          <>
-            {
-              fieldData&&<FieldOverview
-                name={fieldData?.info?.fieldName ?? 'Field 1'}
-                crop={fieldData?.info?.produce?.name ?? 'Maize'}
-                areaHa={fieldData?.info?.hectares ?? 10}
-                variety={fieldData?.info?.variety ?? 'Variety 1'}
-                planted="15 November 2023"
-                population={fieldData?.info?.plantPopulation?.toString() ?? ''}
-                irrigation={fieldData?.info?.irrigation ?? 'Drip'}
-                yield={
-                  fieldData?.info?.expectedYield?.toString() + ' tons/ha' ?? ''
-                }
-                onBack={() => setViewField(false)}
-                buyer="Tiger Brands"
-                funder="Land Bank"
-                risks={[
-                  {label: 'NDVI', level: 'High'},
-                  {label: 'Moisture', level: 'Low'},
-                  {label: 'Chlorophyll', level: 'Mid'},
-                  {label: 'Weather', level: 'Low'},
-                  {label: 'Disease', level: 'Mid'},
-                ]}
-              />
-            }
-          </>
-        )}
-      </Paper>
-    </>
+                    <span className="checkmark" />
+                  </div>
+
+                  <div className="field-name">
+                    <strong>{field?.info?.fieldName ?? index}</strong> | {crop} {hectares} Ha
+                  </div>
+
+                  {!disabled && (
+                    <div className="right-arrow">
+                      <FontAwesomeIcon icon={faChevronRight} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="fieldview-card">
+          {/* Render FieldOverview if field data is selected */}
+          {fieldData && (
+            <FieldOverview
+              name={fieldData?.info?.fieldName ?? 'No Field Name Found'}
+              crop={fieldData?.info?.produce?.name ?? ''}
+              areaHa={fieldData?.info?.hectares ?? 10}
+              variety={fieldData?.info?.variety ?? 'None Specified'}
+              planted="15 November 2023"
+              population={fieldData?.info?.plantPopulation?.toString() ?? ''}
+              irrigation={fieldData?.info?.irrigation ?? 'N/A'}
+              yield={
+                fieldData?.info?.expectedYield?.toString() + ' tons/ha' ?? ''
+              }
+              onBack={() => {
+                setViewField(false);
+                setFieldData(null);
+              }}
+              buyer="Tiger Brands"
+              funder="Land Bank"
+              risks={[
+                {label: 'NDVI', level: 'High'},
+                {label: 'Moisture', level: 'Low'},
+                {label: 'Chlorophyll', level: 'Mid'},
+                {label: 'Weather', level: 'Low'},
+                {label: 'Disease', level: 'Mid'},
+              ]}
+            />
+          )}
+        </div>
+      )}
+    </div>
   );
 };

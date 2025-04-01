@@ -1,0 +1,288 @@
+/* src/pages/WalletScreen/WalletScreen.scss */
+
+.wallet-screen-container {
+  width: 100%;
+  min-height: 100vh;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+
+  /* BREADCRUMB */
+  .breadcrumb-row {
+    margin-bottom: 16px;
+    font-size: 14px;
+
+    a {
+      color: #267373;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    span {
+      color: #013333;
+      font-weight: 600;
+    }
+  }
+
+  /*
+    TOP ROW:
+      - 2 columns (left 20%, right 80%)
+      - min height of 20vh, can grow with content
+  */
+  .top-row {
+    display: grid;
+    grid-template-columns: 20% 80%;
+    grid-template-rows: minmax(20vh, auto);
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 16px;
+
+    /* LEFT: wallet list card */
+    .wallets-list-card {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 15vh;
+      height: auto;
+      overflow: auto;
+
+      h3 {
+        margin-bottom: 16px;
+        color: #013333;
+      }
+
+      .wallets-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .wallet-list-item {
+          background-color: #f5f5f4;
+          border-radius: 8px;
+          padding: 14px 16px;
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+
+
+          .wallet-title {
+            font-weight: 600;
+            color: #013333;
+            font-size: 16px;
+            margin-bottom: 5px;
+          }
+
+          .wallet-subtitle {
+            font-size: 14px;
+            color: #267373;
+          }
+
+          &:hover {
+            background-color: #ebebea;
+          }
+
+          &.selected {
+            border: 2px solid #259d64;
+            background-color: #fff;
+          }
+        }
+      }
+    }
+
+    /* RIGHT: category restrictions only */
+    .wallet-right-panel {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 15vh;
+      height: auto;
+      overflow: auto;
+
+      h4 {
+        margin-bottom: 12px;
+        color: #013333;
+      }
+
+      .category-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+
+        .category-block {
+          background-color: #f5f5f4;
+          border-radius: 8px;
+          padding: 14px;
+          width: 120px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: space-between;
+          position: relative;
+
+          .category-icon {
+            font-size: 16px;
+            color: #267373;
+            margin-bottom: 8px;
+          }
+
+          .category-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #013333;
+            margin-bottom: 5px;
+          }
+
+          .category-amount {
+            font-size: 14px;
+            color: #267373;
+          }
+
+          .edit-button {
+            margin-top: 8px;
+            border: none;
+            background: none;
+            color: #259d64;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+
+          &.add-new {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+
+            .category-name {
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /* BOTTOM: transaction history */
+  .transaction-history-card {
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 16px;
+
+    .transaction-history-header {
+      margin-bottom: 16px;
+
+      h3 {
+        margin: 0;
+        color: #013333;
+        margin-bottom: 10px;
+      }
+
+      /* The row with search & filter controls */
+      .search-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+
+        .search-paper {
+          display: flex;
+          align-items: center;
+          width: 300px;
+          border: 1px solid #E7E5E4;
+          border-radius: 25px;
+          padding: 10px 10px;
+          background-color: #fff;
+
+
+          .search-icon {
+            color: #259d64;
+            margin-right: 8px;
+            font-size: 14px;
+          }
+
+          .search-input {
+            flex: 1;
+            margin-left: 0;
+            font-size: 14px;
+            border: none;
+            outline: none;
+            background: none;
+          }
+        }
+
+        .actions-right {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .date-filter {
+            border: 1px solid #e7e5e4;
+            border-radius: 25px; /* make it rounder, like other UI elements */
+            padding: 10px 10px;
+            font-size: 14px;
+            color: #013333;
+            background-color: #fff;
+            outline: none;;
+            width: 140px; /* or whatever width you prefer */
+
+            /* Remove default webkit styles (some browsers) */
+            &::-webkit-calendar-picker-indicator {
+              filter: invert(37%) sepia(14%) saturate(1822%) hue-rotate(134deg)
+              brightness(88%) contrast(88%);
+              cursor: pointer;
+              margin-right: 2px;
+            }
+
+            &:hover {
+              background-color: #f9f9f9;
+            }
+
+            &:focus {
+              border-color: #259d64;
+              outline: none;
+            }
+          }
+        }
+
+      }
+    }
+
+    .transactions-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      color: #57534e;
+
+      thead {
+        background-color: #f5f5f4;
+      }
+
+      th {
+        text-align: left;
+        padding: 8px;
+        color: #267373;
+        border-bottom: 1px solid #e7e5e4;
+      }
+
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #e7e5e4;
+      }
+
+      .action-icon {
+        cursor: pointer;
+        color: #259d64;
+      }
+    }
+  }
+}
