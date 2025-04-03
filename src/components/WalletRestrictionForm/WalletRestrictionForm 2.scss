@@ -1,0 +1,34 @@
+/* src/pages/WalletScreen/WalletRestrictionForm.scss */
+
+.wallet-restriction-form-container {
+  padding: 16px;
+  background-color: #fff; /* optional if you want a white panel background */
+
+  h3 {
+    margin-bottom: 16px;
+    font-size: 18px;
+    color: #013333;
+  }
+
+  .wallet-restriction-form {
+    display: flex;
+    flex-direction: column;
+
+    /* Some spacing for each TextField */
+    .MuiTextField-root {
+      margin-bottom: 12px;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+  }
+}
+
+/* Additional styling can be placed here if needed.
+   You can also rely on your global Material-UI theme overrides
+   for consistent text field and button styling.
+*/

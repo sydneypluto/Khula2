@@ -20,6 +20,9 @@ interface AddOrUpdateWalletRestrictionsProps {
     category: string;
     maxSpend: number;
   };
+
+  // NEW: callback that the parent (WalletScreen) can pass in to show a toast
+  onRestrictionAdded?: () => void;
 }
 
 export default function AddOrUpdateWalletRestrictions(
@@ -66,6 +69,7 @@ export default function AddOrUpdateWalletRestrictions(
       const numericAmount = parseFloat(String(submission.maxSpend));
 
       if (isAdding) {
+        // Adding scenario
         const response = await apiCreateAccountRestriction(
           String(props.walletId),
           submission.category, // This is the subcat ID
@@ -74,21 +78,20 @@ export default function AddOrUpdateWalletRestrictions(
         if (!response.success) {
           alert('Failed to create restriction: ' + response.message);
         } else {
-          alert(
-            `Created new restriction: subcat ID=${submission.category}, R${numericAmount}`,
-          );
+          // NEW: Instead of a success alert, call parent’s callback
+          props.onRestrictionAdded?.();
         }
       } else {
         // Editing scenario
-        alert(
-          `Edited restriction: subcat ID=${submission.category}, R=${numericAmount}`,
-        );
-        // If you have an update API, call it here
+        // (If you have an update API, call it here; otherwise, just do callback)
+        props.onRestrictionAdded?.();
       }
+
+      // close side panel
       reduxToggleSidePanel(false, null);
     } catch (err) {
       console.error('Error creating/editing restriction:', err);
-      alert('Error creating/editing restriction. See console.');
+      alert('Error creating/editing restriction. See console for details.');
     } finally {
       setIsLoading(false);
     }

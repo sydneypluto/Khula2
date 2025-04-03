@@ -479,6 +479,7 @@ export interface IPolygonData {
   info?: IPolygonInfo;
   soilData?: IPolygonSoilData;
   coordinates: ICoordinateInput[];
+  risks?: string[];
 }
 export interface IFarmInputOrder {
   id: number;
@@ -735,7 +736,7 @@ export interface IPolygonSoilDataInput {
 }
 export interface IPolygonInfoInput {
   hectares?: number;
-  produceId?: string;
+  produceId?: string|number;
   variety?: string;
   plantedOn?: string;
   plantPopulation?: number;

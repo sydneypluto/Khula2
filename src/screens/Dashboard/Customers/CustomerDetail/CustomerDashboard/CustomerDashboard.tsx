@@ -26,7 +26,7 @@ import {
   faMapMarkerAlt,
   faUser,
   faCalculator,
-  faExclamationCircle, // <-- For risk warnings
+  faExclamationCircle,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './CustomerDashboard.scss';
@@ -42,30 +42,38 @@ interface CustomerDashboardProps extends RouteComponentProps<MatchParams> {
   user: ISupplierUserProfile;
 }
 
+// Helper to parse latLong
 function parseLatLong(latLong?: string) {
-  if (!latLong) return {lat: -29.0, lng: 25.0};
+  if (!latLong) return { lat: -29.0, lng: 25.0 };
   const parts = latLong.split(',');
   if (parts.length >= 2) {
     const lat = parseFloat(parts[0].trim());
     const lng = parseFloat(parts[1].trim());
     if (!isNaN(lat) && !isNaN(lng)) {
-      return {lat, lng};
+      return { lat, lng };
     }
   }
-  return {lat: -29.0, lng: 25.0};
+  return { lat: -29.0, lng: 25.0 };
 }
 
 function CustomerDashboard(props: CustomerDashboardProps) {
-  const {customerUserId} = props.match.params;
+  const { customerUserId } = props.match.params;
   const mapRef = useRef<google.maps.Map | null>(null);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customerData, setCustomerData] = useState<IUser | null>(null);
-  const [mapCoords, setMapCoords] = useState<{lat: number; lng: number}>({
+  const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number }>({
     lat: -29.0,
     lng: 25.0,
   });
   const [polygons, setPolygons] = useState<any[]>([]);
+
+  // We'll track high+mid NDVI, Chlorophyll, moisture
+  const [riskCounts, setRiskCounts] = useState({
+    ndvi: { high: 0, mid: 0 },
+    chlorophyll: { high: 0, mid: 0 },
+    moisture: { high: 0, mid: 0 },
+  });
 
   useEffect(() => {
     setIsLoading(true);
@@ -76,7 +84,8 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         if (fetchedUser?.farmer?.farm?.latLong) {
           const coords = parseLatLong(fetchedUser.farmer.farm.latLong);
           setMapCoords(coords);
-          setPolygons(fetchedUser.farmer.farm.farmPolygons ?? []);
+          // fetch fields with .risks
+          setPolygons(fetchedUser.farmer.farm.fields ?? []);
         }
       })
       .catch((err) => {
@@ -87,30 +96,75 @@ function CustomerDashboard(props: CustomerDashboardProps) {
       });
   }, [customerUserId]);
 
+  // Recompute whenever polygons changes
+  useEffect(() => {
+    // Reset counts
+    const newCounts = {
+      ndvi: { high: 0, mid: 0 },
+      chlorophyll: { high: 0, mid: 0 },
+      moisture: { high: 0, mid: 0 },
+    };
+
+    polygons.forEach((field) => {
+      if (!field.risks || field.risks.length === 0) return;
+      const latestRisk = field.risks[field.risks.length - 1];
+
+      // NDVI
+      const ndviLevel = latestRisk?.ndviRiskLevel?.toLowerCase() || '';
+      if (ndviLevel.includes('high')) newCounts.ndvi.high++;
+      else if (ndviLevel.includes('moderate') || ndviLevel.includes('medium')) {
+        newCounts.ndvi.mid++;
+      }
+
+      // Chlorophyll
+      const chlLevel = latestRisk?.clRiskLevel?.toLowerCase() || '';
+      if (chlLevel.includes('high')) newCounts.chlorophyll.high++;
+      else if (chlLevel.includes('moderate') || chlLevel.includes('medium')) {
+        newCounts.chlorophyll.mid++;
+      }
+
+      // Moisture
+      const moistureLevel = latestRisk?.moistureRiskLevel?.toLowerCase() || '';
+      if (moistureLevel.includes('high')) newCounts.moisture.high++;
+      else if (moistureLevel.includes('moderate') || moistureLevel.includes('medium')) {
+        newCounts.moisture.mid++;
+      }
+    });
+
+    setRiskCounts(newCounts);
+  }, [polygons]);
+
   const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
 
-  // Dummy data for risk display at the top-right of the map
+  // Build an array for the top-right risk card
+  // We'll show each label if there's at least 1 high or mid
   const riskIndicators = [
-    { label: 'NDVI', fieldsAffected: 3, level: 'high' },
-    { label: 'Chlorophyll', fieldsAffected: 2, level: 'medium' },
-    { label: 'Weather', fieldsAffected: 0, level: 'low' },
-    { label: 'Disease', fieldsAffected: 0, level: 'low' },
-    { label: 'Moisture', fieldsAffected: 0, level: 'low' },
-  ];
+    {
+      label: 'NDVI',
+      high: riskCounts.ndvi.high,
+      mid: riskCounts.ndvi.mid,
+    },
+    {
+      label: 'Chlorophyll',
+      high: riskCounts.chlorophyll.high,
+      mid: riskCounts.chlorophyll.mid,
+    },
+    {
+      label: 'Moisture',
+      high: riskCounts.moisture.high,
+      mid: riskCounts.moisture.mid,
+    },
+  ].filter((r) => r.high > 0 || r.mid > 0);
 
-  // Render
   return (
     <Box className="customer-dashboard-container">
       {/* Breadcrumb */}
       <Box mb={2} className="breadcrumb-row">
         <Breadcrumbs aria-label="breadcrumb">
-          <Link
-            to="/customers"
-            style={{textDecoration: 'none', color: '#267373'}}
-          >
+          <Link to="/customers" style={{ textDecoration: 'none', color: '#267373' }}>
             Farmers
           </Link>
-          <Typography color="textPrimary" style={{fontWeight: 700}}>
+          <Typography color="textPrimary" style={{ fontWeight: 700 }}>
             {farmName}
           </Typography>
         </Breadcrumbs>
@@ -123,12 +177,7 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           {isLoading ? (
             <>
               <Skeleton variant="text" width={150} height={24} />
-              <Skeleton
-                variant="rect"
-                width="100%"
-                height={120}
-                style={{marginTop: 16}}
-              />
+              <Skeleton variant="rect" width="100%" height={120} style={{ marginTop: 16 }} />
             </>
           ) : customerData ? (
             <Box className="profile-container">
@@ -226,26 +275,30 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 </GoogleMap>
               </LoadScript>
 
-              {/* New Risk-Indicators Card (top-right) */}
+              {/* Risk-Indicators Card (top-right) */}
               <Box className="map-risk-card">
-                {riskIndicators.map((risk) => (
-                  <Box
-                    key={risk.label}
-                    className={`risk-item ${risk.level}`}
-                  >
-                    {/* Show exclamation icon for high/medium only */}
-                    {(risk.level === 'high' || risk.level === 'medium') && (
+                {riskIndicators.map((risk) => {
+                  // Example label like: "NDVI (1 high, 2 mid fields)"
+                  // or if mid=0, just show high. If high=0, just show mid. etc.
+                  // We'll build a sub-label:
+                  let display = '';
+                  if (risk.high > 0 && risk.mid > 0) {
+                    display = `${risk.high} high, ${risk.mid} mid`;
+                  } else if (risk.high > 0) {
+                    display = `${risk.high} high`;
+                  } else if (risk.mid > 0) {
+                    display = `${risk.mid} mid`;
+                  }
+                  return (
+                    <Box key={risk.label} className="risk-item high">
                       <FontAwesomeIcon
                         icon={faExclamationCircle}
                         className="risk-icon"
                       />
-                    )}
-                    {/* Label & fields */}
-                    {risk.label}
-                    {risk.fieldsAffected > 0 &&
-                      ` (${risk.fieldsAffected} fields)`}
-                  </Box>
-                ))}
+                      {risk.label} ({display} fields)
+                    </Box>
+                  );
+                })}
               </Box>
 
               <Box className="map-overlay-button">
@@ -400,7 +453,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faCalculator} />
               </Box>
               <Typography className="menu-label">Bookkeeping AI</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="menu-chevron"
+              />
             </Box>
 
             {/* Production plan */}
@@ -409,7 +465,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faWheat} />
               </Box>
               <Typography className="menu-label">Production plan</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="menu-chevron"
+              />
             </Box>
 
             {/* Funding applications */}
@@ -418,7 +477,7 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               onClick={() => {
                 props.history.push({
                   pathname: `/customers/dashboard/${customerUserId}/funding-applications`,
-                  state: {origin: 'farmers'},
+                  state: { origin: 'farmers' },
                 });
               }}
             >
@@ -428,7 +487,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Typography className="menu-label">
                 Funding applications
               </Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="menu-chevron"
+              />
             </Box>
 
             {/* Programs */}
@@ -437,7 +499,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faLayerGroup} />
               </Box>
               <Typography className="menu-label">Programs</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="menu-chevron"
+              />
             </Box>
 
             {/* Reports */}
@@ -446,7 +511,10 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <FontAwesomeIcon icon={faFileAlt} />
               </Box>
               <Typography className="menu-label">Reports</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="menu-chevron"
+              />
             </Box>
           </Box>
         </Box>

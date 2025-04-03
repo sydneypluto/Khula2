@@ -28,7 +28,9 @@ import {
   Typography,
   Paper,
   Divider,
-} from '@material-ui/core';
+  Snackbar, // NEW import
+} from '@material-ui/core'; // from @material-ui/core, where MUI v4 places <Snackbar>
+// If using MUI v5, it's imported from @mui/material/Snackbar
 
 interface IWalletAccount {
   id: string;
@@ -68,7 +70,7 @@ function WalletScreen() {
 
   // State for chosen wallet & data
   const [selectedWallet, setSelectedWallet] = useState<IWalletAccount | null>(
-    null
+    null,
   );
   const [restrictions, setRestrictions] = useState<IRestriction[]>([]);
   const [loadingRestrictions, setLoadingRestrictions] = useState(false);
@@ -90,6 +92,9 @@ function WalletScreen() {
   // Invoice supporting docs
   const [loadingDocs, setLoadingDocs] = useState(false);
   const [invoiceDocs, setInvoiceDocs] = useState<any[]>([]);
+
+  // NEW: state for showing a toast
+  const [toastMessage, setToastMessage] = useState<string>(''); // empty string = closed
 
   // 1) If a wallet isn't selected yet, pick from state or fallback to first
   useEffect(() => {
@@ -130,7 +135,7 @@ function WalletScreen() {
 
         const totalTxs = statementArray.reduce(
           (sum, tx) => sum + (tx.Amount || 0),
-          0
+          0,
         );
         const openBal = (result.AvailableBalance ?? 0) - totalTxs;
         setOpeningBalance(openBal);
@@ -149,7 +154,6 @@ function WalletScreen() {
   };
 
   // Filter transactions by invoice search
-  // (Though now we're using tx.Reference, we keep the search using tx.InvoiceNumber or do nothing.)
   const displayedTransactions = transactions.filter((tx) => {
     if (!searchInvoice) return true;
     return (
@@ -167,9 +171,18 @@ function WalletScreen() {
       true,
       {
         panelType: ESidePanelView.ADD_WALLET_RESTRICTION,
-        data: { walletId: selectedWallet.id },
+        data: {
+          walletId: selectedWallet.id,
+          // NEW: pass in a callback so that once the user finishes in the side panel,
+          // we can show a toast in this component.
+          onRestrictionAdded: () => {
+            console.log('onRestrictionAdded() fired'); // check the console
+
+            setToastMessage('Restriction added successfully!');
+          },
+        },
       },
-      false
+      false,
     );
   };
 
@@ -180,9 +193,9 @@ function WalletScreen() {
       true,
       {
         panelType: ESidePanelView.EDIT_WALLET_RESTRICTION,
-        data: { walletId: selectedWallet.id, restriction: item },
+        data: {walletId: selectedWallet.id, restriction: item},
       },
-      false
+      false,
     );
   };
 
@@ -190,7 +203,6 @@ function WalletScreen() {
   // E.g. "94216 KHULA-1339--1" => we want "1339"
   function parseInvoiceIdFromReference(refString: string) {
     if (!refString) return null;
-    // match "KHULA-xxxx" where xxxx is digits
     const match = refString.match(/KHULA-(\d+)/);
     if (!match) return null; // no match
     return match[1]; // e.g. "1339"
@@ -198,7 +210,6 @@ function WalletScreen() {
 
   // If user clicks the arrow => open invoice modal
   const handleTransactionClick = (tx: IStatementTransaction) => {
-    // We'll ignore tx.InvoiceNumber. We'll parse tx.Reference for the invoice ID
     const reference = tx.Reference ?? '';
     const invoicePart = parseInvoiceIdFromReference(reference);
     if (!invoicePart) {
@@ -350,7 +361,7 @@ function WalletScreen() {
         {loadingStatement ? (
           <p>Loading statement...</p>
         ) : (
-          <div style={{ margin: '0 0 12px 0' }}>
+          <div style={{margin: '0 0 12px 0'}}>
             <p>
               <strong>Opening Balance:</strong> R
               {openingBalance.toLocaleString()} &nbsp;&nbsp;
@@ -362,36 +373,36 @@ function WalletScreen() {
 
         <table className="transactions-table">
           <thead>
-          <tr>
-            <th>Date</th>
-            <th>Reference</th>
-            <th>Description</th>
-            <th>Amount</th>
-            <th></th>
-          </tr>
+            <tr>
+              <th>Date</th>
+              <th>Reference</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
           </thead>
           <tbody>
-          {!loadingStatement && displayedTransactions.length === 0 && (
-            <tr>
-              <td colSpan={5}>No transactions found.</td>
-            </tr>
-          )}
-          {displayedTransactions.map((tx, idx) => (
-            <tr key={idx}>
-              <td>{tx.TransactionDate}</td>
-              <td>{tx.Reference || '---'}</td>
-              <td>{tx.Description || '---'}</td>
-              <td>R{tx.Amount.toFixed(2)}</td>
-              <td>
-                <FontAwesomeIcon
-                  icon={faArrowRight}
-                  className="action-icon"
-                  onClick={() => handleTransactionClick(tx)}
-                  style={{ cursor: 'pointer' }}
-                />
-              </td>
-            </tr>
-          ))}
+            {!loadingStatement && displayedTransactions.length === 0 && (
+              <tr>
+                <td colSpan={5}>No transactions found.</td>
+              </tr>
+            )}
+            {displayedTransactions.map((tx, idx) => (
+              <tr key={idx}>
+                <td>{tx.TransactionDate}</td>
+                <td>{tx.Reference || '---'}</td>
+                <td>{tx.Description || '---'}</td>
+                <td>R{tx.Amount.toFixed(2)}</td>
+                <td>
+                  <FontAwesomeIcon
+                    icon={faArrowRight}
+                    className="action-icon"
+                    onClick={() => handleTransactionClick(tx)}
+                    style={{cursor: 'pointer'}}
+                  />
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -404,13 +415,13 @@ function WalletScreen() {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle id="invoice-dialog-title" style={{ fontWeight: 600 }}>
+        <DialogTitle id="invoice-dialog-title" style={{fontWeight: 600}}>
           Invoice Details
         </DialogTitle>
 
         <DialogContent>
           {loadingInvoiceData ? (
-            <div style={{ textAlign: 'center', padding: '20px' }}>
+            <div style={{textAlign: 'center', padding: '20px'}}>
               <CircularProgress />
             </div>
           ) : invoiceDetails ? (
@@ -428,7 +439,7 @@ function WalletScreen() {
                     <div className="label">Date:</div>
                     <div className="value">
                       {new Date(
-                        parseInt(invoiceDetails.insertedDate, 10)
+                        parseInt(invoiceDetails.insertedDate, 10),
                       ).toLocaleString()}
                     </div>
                   </div>
@@ -441,12 +452,13 @@ function WalletScreen() {
                   <div className="section-row">
                     <div className="label">Logistics Cost:</div>
                     <div className="value">
-                      R{invoiceDetails.logisticsCost?.toLocaleString() ?? '0.00'}
+                      R
+                      {invoiceDetails.logisticsCost?.toLocaleString() ?? '0.00'}
                     </div>
                   </div>
                 </Paper>
 
-                <Divider style={{ margin: '16px 0' }} />
+                <Divider style={{margin: '16px 0'}} />
 
                 <Paper elevation={0} className="invoice-section">
                   <Typography variant="subtitle1" className="section-title">
@@ -471,7 +483,7 @@ function WalletScreen() {
                   )}
                 </Paper>
 
-                <Divider style={{ margin: '16px 0' }} />
+                <Divider style={{margin: '16px 0'}} />
 
                 <Paper elevation={0} className="invoice-section">
                   <Typography variant="subtitle1" className="section-title">
@@ -500,7 +512,7 @@ function WalletScreen() {
                   </div>
                 </Paper>
 
-                <Divider style={{ margin: '16px 0' }} />
+                <Divider style={{margin: '16px 0'}} />
 
                 <Paper elevation={0} className="invoice-section">
                   <Typography variant="subtitle1" className="section-title">
@@ -515,7 +527,7 @@ function WalletScreen() {
                 </Paper>
               </div>
 
-              <Divider style={{ margin: '16px 0' }} />
+              <Divider style={{margin: '16px 0'}} />
 
               <Paper elevation={0} className="invoice-section">
                 <Typography variant="subtitle1" className="section-title">
@@ -523,9 +535,9 @@ function WalletScreen() {
                 </Typography>
 
                 {loadingDocs && (
-                  <div style={{ margin: '8px 0' }}>
+                  <div style={{margin: '8px 0'}}>
                     <CircularProgress size={20} />
-                    <span style={{ marginLeft: 8 }}>Loading documents...</span>
+                    <span style={{marginLeft: 8}}>Loading documents...</span>
                   </div>
                 )}
 
@@ -543,7 +555,7 @@ function WalletScreen() {
                           variant="outlined"
                           size="small"
                           onClick={() => handleViewPdf(doc.url)}
-                          style={{ marginLeft: 'auto' }}
+                          style={{marginLeft: 'auto'}}
                         >
                           View
                         </Button>
@@ -572,12 +584,25 @@ function WalletScreen() {
             onClick={() => setShowInvoiceModal(false)}
             color="primary"
             variant="contained"
-            style={{ fontWeight: 600 }}
+            style={{fontWeight: 600}}
           >
             Close
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/*
+        NEW: Snackbar for success toast.
+        - anchorOrigin puts it at bottom-right
+        - autoHideDuration means it disappears after 3 seconds
+      */}
+      <Snackbar
+        open={!!toastMessage}
+        onClose={() => setToastMessage('')}
+        autoHideDuration={10000}
+        message={toastMessage}
+        anchorOrigin={{vertical: 'top', horizontal: 'center'}} // or 'bottom'
+      />
     </div>
   );
 }

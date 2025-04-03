@@ -11,7 +11,7 @@ import {faEdit} from '@fortawesome/pro-regular-svg-icons';
 
 interface RiskTag {
   label: string;
-  level: 'Low' | 'Mid' | 'High';
+  level: 'Low' | 'Moderate' | 'High';
 }
 
 interface FieldOverviewProps {
@@ -30,22 +30,22 @@ interface FieldOverviewProps {
 }
 
 // Use your existing logic for background / text colors
-const getRiskColor = (level: 'Low' | 'Mid' | 'High') => {
+const getRiskColor = (level: 'Low' | 'Moderate' | 'High') => {
   switch (level) {
     case 'Low':
       return '#E5F7F1';
-    case 'Mid':
+    case 'Moderate':
       return '#FFF2E1';
     case 'High':
       return '#FDEAEA';
   }
 };
 
-const getRiskTextColor = (level: 'Low' | 'Mid' | 'High') => {
+const getRiskTextColor = (level: 'Low' | 'Moderate' | 'High') => {
   switch (level) {
     case 'Low':
       return '#259D64';
-    case 'Mid':
+    case 'Moderate':
       return '#EF6820';
     case 'High':
       return '#972830';

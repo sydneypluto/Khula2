@@ -2127,6 +2127,48 @@ export async function apiSearchFarmers(
                       turnover
                       numberOfEmployees
                       province
+                      fields{
+                            soilData{
+                            soilType
+                            P
+                            K
+                            Ca
+                            Mg
+                            Na
+                            pH
+                            cations
+                            anions
+                            exchangeableAcidity
+                          }
+                           id
+                           coordinates{
+                            lat
+                            lng
+                          }
+                          risks{
+                            analysisDate
+                            ndviRiskLevel
+                            moistureRiskLevel
+                            clRiskLevel
+                            averageRainFall
+                            maxTemperature
+                            minTemperature
+                          }
+                        info{
+                          hectares
+                          fieldName
+                          variety
+                          plantPopulation
+                          irrigation
+                          expectedYield
+                          produce{
+                            id
+                            name
+                          }
+                        }
+                  }
+                      
+                      
                         farmPolygons{
                      info{
                         hectares
@@ -2140,6 +2182,11 @@ export async function apiSearchFarmers(
                         irrigation
                         expectedYield
                       }
+                      
+                      
+                      
+                      
+                      
                       soilData{
                         soilType
                         P
@@ -2150,7 +2197,7 @@ export async function apiSearchFarmers(
                         pH
                         cations
                         anions
-                        exchangeable
+                        exchangeableAcidity
 
                       }
                     }
@@ -2554,6 +2601,15 @@ export async function apiGetUser(userId: string): Promise<IUser> {
                      coordinates{
                       lat
                       lng
+                    }
+                    risks{
+                      analysisDate
+                      ndviRiskLevel
+                      moistureRiskLevel
+                      clRiskLevel
+                      averageRainFall
+                      maxTemperature
+                      minTemperature
                     }
                     info{
                       hectares
@@ -3389,6 +3445,49 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                   address
                   userId
                   farm{
+                  
+                  
+                  fields{
+                            soilData{
+                            soilType
+                            P
+                            K
+                            Ca
+                            Mg
+                            Na
+                            pH
+                            cations
+                            anions
+                            exchangeableAcidity
+                          }
+                           id
+                           coordinates{
+                            lat
+                            lng
+                          }
+                          risks{
+                            analysisDate
+                            ndviRiskLevel
+                            moistureRiskLevel
+                            clRiskLevel
+                            averageRainFall
+                            maxTemperature
+                            minTemperature
+                          }
+                        info{
+                          hectares
+                          fieldName
+                          variety
+                          plantPopulation
+                          irrigation
+                          expectedYield
+                          produce{
+                            id
+                            name
+                          }
+                        }
+                  }
+                  
                       id
                       name
                       sizeHectares
@@ -3419,7 +3518,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                         pH
                         cations
                         anions
-                        exchangeable
+                        exchangeableAcidity
 
                       }
                     }

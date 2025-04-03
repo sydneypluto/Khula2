@@ -335,7 +335,7 @@ export function ProgramForm(props: {
               render={({field: {onChange, value}, fieldState: {error}}) => (
                 <Autocomplete
                   id="fieldPolygon"
-                  options={selectedFarmer?.farm?.farmPolygons || []}
+                  options={selectedFarmer?.farm?.fields || []}
                   getOptionLabel={(polygon) =>
                     `${polygon?.info?.fieldName} - ${polygon?.info?.hectares}ha`
                   }

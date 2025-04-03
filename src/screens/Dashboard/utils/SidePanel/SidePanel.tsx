@@ -272,6 +272,7 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateWalletRestrictions
             walletId={sidePanelData?.walletId} // pass it here
             restriction={sidePanelData?.restriction} // or wherever you keep the old data
+            onRestrictionAdded={sidePanelData?.onRestrictionAdded} // <-- add this
           />
         );
       case ESidePanelView.EDIT_WALLET_RESTRICTION:

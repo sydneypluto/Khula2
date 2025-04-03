@@ -133,6 +133,7 @@ export function ProgramCreate(props: {
 
   useEffect(() => {
     if (program?.farmerEmail) {
+      console.log(program?.farmerEmail);
       loadFarmer(program.farmerEmail);
     } else {
       setFarmer(undefined);

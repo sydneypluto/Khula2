@@ -93,16 +93,6 @@ const layerOptions = [
   //   label: 'Risk',
   // },
   {
-    key: 'ndvi',
-    icon: (
-      <FontAwesomeIcon
-        icon={faHandHoldingSeedling}
-        style={{color: '#259D64', height: 24, width: 24}}
-      />
-    ),
-    label: 'NDVI',
-  },
-  {
     key: 'chlorophyll',
     icon: (
       <FontAwesomeIcon
@@ -112,6 +102,17 @@ const layerOptions = [
     ),
     label: 'Chlorophyll',
   },
+  {
+    key: 'ndvi',
+    icon: (
+      <FontAwesomeIcon
+        icon={faHandHoldingSeedling}
+        style={{color: '#259D64', height: 24, width: 24}}
+      />
+    ),
+    label: 'NDVI',
+  },
+
   {
     key: 'moisture1',
     icon: (
@@ -193,6 +194,8 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   const [selectedLayer, setSelectedLayer] = useState(layerOptions[0]);
   const [showLayerSelector, setShowLayerSelector] = useState<boolean>(false);
 
+  const [layersLoading, setLayersLoading] = useState<boolean>(false);
+
   const [selectedPolygonId, setSelectedPolygonId] = useState<
     string | number | null
   >(null);
@@ -207,6 +210,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   const apiTocallUserData = () => {
     apiGetUser(customerUserId)
       .then((fetchedUser) => {
+        console.log('Fetched user:', fetchedUser);
         setCustomerData(fetchedUser);
         if (fetchedUser?.farmer?.farm?.latLong) {
           const coords = parseLatLong(fetchedUser.farmer.farm.latLong);
@@ -323,6 +327,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   const getMapLayers = async () => {
     if (polygons.length < 1) return;
     try {
+      setLayersLoading(true);
       const responseArr = await Promise.all([
         apiGetNDVI(
           new Date(startDate?.toDate() || moment().toDate())
@@ -338,6 +343,8 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
       setShowLayers(true);
     } catch (e) {
       console.error('Error fetching map layers', e);
+    } finally {
+      setLayersLoading(false);
     }
   };
 
@@ -687,6 +694,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
             onClose={() => setShowLayerSelector(false)}
             layerOptions={layerOptions}
             onRemoveLayer={handleRemoveLayer}
+            layersLoading={layersLoading}
           />
         </div>
       )}

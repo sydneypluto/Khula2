@@ -33,6 +33,22 @@ interface FieldViewProps {
   onSelectField?: (field: IPolygonData) => void;
 }
 
+/**
+ * A small helper to convert "LOW", "MODERATE", or "HIGH"
+ * into the user-facing text & styling you used before.
+ */
+function formatRiskLevel(risk: string | undefined): string {
+  if (!risk) return 'No Data';
+  const normalized = risk.trim().toLowerCase();  // trim and lowercase
+  console.log('Risk check:', risk, '=>', normalized); // see EXACT text
+
+  if (normalized.includes('low')) return 'Low';
+  if (normalized.includes('moderate')) return 'Moderate';
+  if (normalized.includes('high')) return 'High';
+  return 'No Data';
+}
+
+
 export const FieldView: React.FC<FieldViewProps> = (props) => {
   const {
     fields,
@@ -46,7 +62,7 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
   const [viewField, setViewField] = React.useState<boolean>(false);
   const [fieldData, setFieldData] = React.useState<IPolygonData | null>(null);
 
-  // NEW: local search term
+  // Local search term
   const [searchTerm, setSearchTerm] = React.useState('');
 
   // If a new openPolygon arrives from the parent, open its details automatically
@@ -62,17 +78,17 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
     // omitted for brevity
   };
 
-  // Filter fields by searchTerm (case-insensitive), matching field name or crop name
+  // Filter fields by searchTerm (case-insensitive)
   const filteredFields = fields.filter((field) => {
     const fieldName = field?.info?.fieldName?.toLowerCase() || '';
     const cropName = field?.info?.produce?.name?.toLowerCase() || '';
     const term = searchTerm.toLowerCase();
-
     return fieldName.includes(term) || cropName.includes(term);
   });
 
   return (
     <div className="fieldview-container">
+      {/* Top search for location */}
       <div className="my-custom-search-bar">
         <FontAwesomeIcon icon={faSearch} className="search-icon" />
         <input
@@ -114,7 +130,7 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
             </div>
           </div>
 
-          {/* Search input for fields + filter icon on the outside */}
+          {/* Field search */}
           <div className="field-search-container">
             <div className="field-search">
               <FontAwesomeIcon icon={faSearch} className="field-search-icon" />
@@ -137,10 +153,9 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
               const labelId = `checkbox-list-label-${index}`;
               const disabled = false;
               const fieldName = field?.info?.fieldName || String(index);
-              const isChecked = checked.includes(fieldName);
               const crop = field?.info?.produce?.name || '';
               const hectares = field?.info?.hectares || 10;
-
+              const isChecked = checked.includes(fieldName);
               const isSelected = field?.id === selectedFieldId;
 
               return (
@@ -153,12 +168,9 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
                   }
                   onClick={() => {
                     if (!disabled) {
-                      // open detail
                       setViewField(true);
                       setFieldData(field);
-
-                      // Also notify parent to highlight the polygon
-                      onSelectField?.(field);
+                      onSelectField?.(field); // highlight polygon on map
                     }
                   }}
                 >
@@ -191,7 +203,6 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
         </div>
       ) : (
         <div className="fieldview-card">
-          {/* Render FieldOverview if field data is selected */}
           {fieldData && (
             <FieldOverview
               name={fieldData?.info?.fieldName ?? 'No Field Name Found'}
@@ -208,15 +219,35 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
                 setViewField(false);
                 setFieldData(null);
               }}
-              buyer="Tiger Brands"
-              funder="Land Bank"
-              risks={[
-                {label: 'NDVI', level: 'High'},
-                {label: 'Moisture', level: 'Low'},
-                {label: 'Chlorophyll', level: 'Mid'},
-                {label: 'Weather', level: 'Low'},
-                {label: 'Disease', level: 'Mid'},
-              ]}
+              buyer="Pepsico"
+              funder="ABSA"
+              // Build the risks array from the last item in fieldData.risks
+              // @ts-ignore
+              risks={(() => {
+                if (!fieldData.risks || fieldData.risks.length === 0) {
+                  return [];
+                }
+                // Take the most recent risk entry
+                const latestRisk = fieldData.risks[fieldData.risks.length - 1];
+        // @ts-ignore
+                return [
+                  {
+                    label: 'NDVI',
+                    // @ts-ignore
+                    level: formatRiskLevel(latestRisk.ndviRiskLevel),
+                  },
+                  {
+                    label: 'Moisture',
+                    // @ts-ignore
+                    level: formatRiskLevel(latestRisk.moistureRiskLevel),
+                  },
+                  {
+                    label: 'Chlorophyll',
+                    // @ts-ignore
+                    level: formatRiskLevel(latestRisk.clRiskLevel),
+                  },
+                ];
+              })()}
             />
           )}
         </div>
