@@ -83,12 +83,12 @@ const supportingSections: DocSection[] = [
     docs: [
       // todo what type are these docs?
       {
-        type: EDocType.CIPC,
+        type: EDocType.TEMP_TAX_CLEARANCE_CERTIFICATE,
         name: 'Tax Clearance Certificate',
         status: 'Added',
       },
       {
-        type: EDocType.CIPC,
+        type: EDocType.TEMP_LETTER_OF_GOOD_STANDING,
         name: 'Letter of Good Standing',
         status: 'Not Added',
       },

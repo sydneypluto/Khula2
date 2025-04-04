@@ -20,7 +20,7 @@ import {Skeleton} from '@material-ui/lab';
 
 export default function EditTeamMemberPermissions(props: {
   loggedInUser: ISupplierUserProfile;
-  supplierId: string | number;
+  userId: string | number;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingPermissions, setIsLoadingPermissions] = useState(false);
@@ -32,7 +32,7 @@ export default function EditTeamMemberPermissions(props: {
   // fetch supplier permissions
   useEffect(() => {
     setIsLoadingPermissions(true);
-    apiGetSupplierPermissions(props.supplierId)
+    apiGetSupplierPermissions(props.userId)
       .then((supplierPermissions) =>
         setSupplierPermissions(supplierPermissions),
       )
@@ -43,19 +43,19 @@ export default function EditTeamMemberPermissions(props: {
         console.error('Failed to fetch permissions', err);
       })
       .finally(() => setIsLoadingPermissions(false));
-  }, [props.supplierId]);
+  }, [props.userId]);
 
   const handleSubmit = (permissionIds: number[]) => {
     if (!canWrite) return;
     setIsLoading(true);
 
-    apiUpdateSupplierPermissions(props.supplierId, permissionIds)
+    apiUpdateSupplierPermissions(props.userId, permissionIds)
       .then((data: IGenericResponse) => {
         if (data.success) setHasSuccessfullyUpdated(true);
         else alert(data.message);
       })
       .then(() => {
-        if (props.loggedInUser.id == props.supplierId)
+        if (props.loggedInUser.userId == props.userId)
           setTimeout(() => window.location.reload(), 2000);
       })
       .catch((err) => {

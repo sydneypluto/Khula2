@@ -695,6 +695,7 @@ export async function apiFindTeamMember(
                   latlong
                   isActive
                   isAdmin
+                  userId  
                   depot{
                       id
                       nulandisId
@@ -2993,20 +2994,20 @@ export async function apiCancelProductPromotion(
 }
 
 export async function apiGetSupplierPermissions(
-  supplierId?: number | string,
+  userId?: number | string,
 ): Promise<ISupplierUserPermission[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {supplierId};
+    const variables = {userId};
     return new Promise((resolve, reject) => {
       const query = `
           query variables(
-            $supplierId: ID
+            $userId: ID
             $limit: Int
             $offset: Int
           ){
             farmInputSupplierPermissions(
-              supplierId: $supplierId
+              userId: $userId
               limit: $limit
               offset: $offset
             ){
@@ -3028,20 +3029,20 @@ export async function apiGetSupplierPermissions(
 }
 
 export async function apiUpdateSupplierPermissions(
-  supplierId: number | string,
+  userId: number | string,
   permissionIds: (number | string)[],
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {supplierId, permissionIds};
+    const variables = {userId, permissionIds};
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            $supplierId: ID!
+            $userId: ID!
             $permissionIds: [ID!]!
           ){
             FarmInputSupplierPermissionsSave(
-              supplierId: $supplierId
+              userId: $userId
               permissionIds: $permissionIds
             )
           }`;
