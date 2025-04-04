@@ -78,6 +78,7 @@ export enum ESidePanelView {
   COPY_PROGRAM_LINE = 'copy_program_line',
   // New entry for soil data
   ADD_SOIL_DATA = 'add_soil_data',
+  ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
 }
 
 export enum ESupplierUserPermissions {

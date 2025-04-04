@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import { reduxToggleSidePanel } from 'appredux/actions';
-import { ESidePanelView } from 'constants/index';
+import React, {useEffect, useState} from 'react';
+import {connect} from 'react-redux';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import { AppBar, Box, IconButton, Toolbar, Typography } from '@material-ui/core';
+import {IconButton, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
-import { PermissionsService } from 'services/PermissionsService';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { DepotState } from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 // Panel sub-components
 import Invoice from './Panels/Invoice/Invoice';
@@ -30,6 +30,7 @@ import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Pro
 
 // NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
+import AddContracts from './Panels/Contracts/AddContracts';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -50,7 +51,7 @@ type SidePanelProps = {
 const SidePanel = (props: SidePanelProps) => {
   const [opacityVisible, setOpacityVisible] = useState(false);
   const [sidepanel, setSidepanel] = useState<ISidePanel | undefined>(
-    props.sidepanel
+    props.sidepanel,
   );
 
   // Close handler
@@ -75,7 +76,7 @@ const SidePanel = (props: SidePanelProps) => {
 
   // Permissions-based logic
   const depots = new PermissionsService(props.user).getEditableDepots(
-    props.depotState.depots
+    props.depotState.depots,
   );
 
   // Dynamically compute the panel's title
@@ -135,6 +136,8 @@ const SidePanel = (props: SidePanelProps) => {
       // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return 'Create New Contract';
 
       default:
         return null;
@@ -174,6 +177,8 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddQuote user={props.user} productState={props.productState} />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return <AddContracts data={sidePanelData} />;
       case ESidePanelView.ADD_DEPOT:
         return <AddOrUpdateDepot user={props.user} />;
       case ESidePanelView.EDIT_DEPOT:
@@ -276,7 +281,11 @@ const SidePanel = (props: SidePanelProps) => {
         }`}
       >
         {/* Close Button */}
-        <IconButton className="close-ic" onClick={closePanel} aria-label="close">
+        <IconButton
+          className="close-ic"
+          onClick={closePanel}
+          aria-label="close"
+        >
           <CloseIcon />
         </IconButton>
 
