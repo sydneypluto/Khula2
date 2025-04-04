@@ -12,9 +12,7 @@ import {
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import {Skeleton} from '@material-ui/lab';
 import {apiGetFarmer, apiSearchFarmers} from 'constants/Api';
-import {
-  FarmerList,
-} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
+import {FarmerList} from 'screens/Dashboard/Quotes/QuoteCreate/QuoteCreate';
 // ^ We keep FarmerList as-is for selecting/deselecting after searching.
 
 import './ProgramForm.scss';
@@ -60,11 +58,13 @@ type Submission = IFarmInputProgramInput & {
  * A brand-new search bar component that replaces FarmerSearch.
  * It receives the same props (onSearchTermChange, isLoading)
  * but has local styling and a Font Awesome search icon.
+ * @param {Object} props
+ * @return {JSX.Element}
  */
-function NewFarmerSearchBar(props: {
+const NewFarmerSearchBar = (props: {
   onSearchTermChange: (term: string) => void;
   isLoading: boolean;
-}) {
+}) => {
   const [localValue, setLocalValue] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -82,10 +82,12 @@ function NewFarmerSearchBar(props: {
         value={localValue}
         onChange={handleChange}
       />
-      {props.isLoading && <CircularProgress size={20} className="search-loader" />}
+      {props.isLoading && (
+        <CircularProgress size={20} className="search-loader" />
+      )}
     </div>
   );
-}
+};
 
 export function ProgramForm(props: {
   program?: IFarmInputProgramInput;
@@ -95,23 +97,19 @@ export function ProgramForm(props: {
   programTypes: string[];
   isLoading: boolean;
   submitButtonTitle: string;
-  onSubmit: (program: IFarmInputProgramInput & {fieldPolygon?: FarmPolygon}) => any;
+  onSubmit: (
+    program: IFarmInputProgramInput & {fieldPolygon?: FarmPolygon},
+  ) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
   smallWidth?: boolean;
   readonly?: boolean;
   handleAIClick: () => void; // AI click handler
 }) {
-  const {
-    isLoading,
-    isLoadingProduce,
-    allProduce,
-    isLoadingProgramTypes,
-    programTypes,
-  } = props;
+  const {isLoading} = props;
 
   // Example of local farmPolygons data
-  const [farmPolygons] = useState<FarmPolygon[]>(() => [
+  /* const [farmPolygons] = useState<FarmPolygon[]>(() => [
     {
       id: 'field1',
       info: {
@@ -138,7 +136,7 @@ export function ProgramForm(props: {
         zn: 0.55,
         mn: 0.75,
         cu: 0.25,
-        exhangableAcidity: 0.5,
+        exchangeableAcidity: 0.5,
       },
       createdAt: '2023-01-01T10:00:00Z',
       coordinates: [],
@@ -169,7 +167,7 @@ export function ProgramForm(props: {
         zn: 0.35,
         mn: 0.5,
         cu: 0.2,
-        exhangableAcidity: 0.3,
+        exchangeableAcidity: 0.3,
       },
       createdAt: '2023-02-15T08:30:00Z',
       coordinates: [],
@@ -200,12 +198,12 @@ export function ProgramForm(props: {
         zn: 0.2,
         mn: 0.3,
         cu: 0.1,
-        exhangableAcidity: 0.2,
+        exchangeableAcidity: 0.2,
       },
       createdAt: '2022-11-05T14:20:00Z',
       coordinates: [],
     },
-  ]);
+  ]);*/
 
   const [farmerSearchTerm, setFarmerSearchTerm] = useState('');
   const [isLoadingFarmers, setIsLoadingFarmers] = useState(false);
@@ -216,7 +214,8 @@ export function ProgramForm(props: {
   const {handleSubmit, control, setValue} = useForm<Submission>({
     defaultValues: {
       id: props.program?.id,
-      active: props.program?.active === undefined ? true : props.program?.active,
+      active:
+        props.program?.active === undefined ? true : props.program?.active,
       farmerId: props.program?.farmerId,
       farmerEmail: props.program?.farmerEmail,
       produceId: props.program?.produceId,
@@ -297,7 +296,7 @@ export function ProgramForm(props: {
             <Controller
               name="farmerId"
               control={control}
-              render={({field: {onChange}, fieldState: {error}}) => (
+              render={({fieldState: {error}}) => (
                 <FormControl component="fieldset" error={!!error} fullWidth>
                   {/* Our new custom search bar if no farmer is selected */}
                   {!selectedFarmer && (
@@ -332,7 +331,7 @@ export function ProgramForm(props: {
             <Controller
               name="fieldPolygon"
               control={control}
-              render={({field: {onChange, value}, fieldState: {error}}) => (
+              render={({field: {onChange}, fieldState: {error}}) => (
                 <Autocomplete
                   id="fieldPolygon"
                   options={selectedFarmer?.farm?.farmPolygons || []}

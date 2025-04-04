@@ -461,7 +461,7 @@ interface IPolygonSoilData {
   pH: number;
   cations: number;
   anions: number;
-  exhangableAcidity: number;
+  exchangeableAcidity: number;
 }
 
 interface IPolygonData {

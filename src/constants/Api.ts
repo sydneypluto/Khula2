@@ -2118,7 +2118,7 @@ export async function apiSearchFarmers(
                         pH
                         cations
                         anions
-                        exhangableAcidity
+                        exchangeableAcidity
 
                       }
                     }
@@ -3339,7 +3339,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                         pH
                         cations
                         anions
-                        exhangableAcidity
+                        exchangeableAcidity
 
                       }
                     }

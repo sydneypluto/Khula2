@@ -1,7 +1,7 @@
-import moment from 'moment';
 import configFile from '../config.json';
-import dotenv from 'dotenv';
 import {IFdApplicationType} from 'constants/interfaces';
+const moment = require('moment');
+const dotenv = require('dotenv');
 
 dotenv.config();
 const config: any = configFile;
