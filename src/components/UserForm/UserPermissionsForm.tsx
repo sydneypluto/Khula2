@@ -153,9 +153,7 @@ export function UserPermissionsForm(props: {
                         // @ts-ignore
                         name={permission.id}
                         control={control}
-                        render={({
-                          field: {onChange, value},
-                                 }) => (
+                        render={({field: {onChange, value}}) => (
                           <FormControlLabel
                             control={
                               <Checkbox

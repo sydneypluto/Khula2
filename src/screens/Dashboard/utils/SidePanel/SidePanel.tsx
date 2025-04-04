@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
-import { reduxToggleSidePanel } from 'appredux/actions';
-import { ESidePanelView } from 'constants/index';
+import React, {useEffect, useState} from 'react';
+import {connect} from 'react-redux';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
   ISidePanel,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import { AppBar, Box, IconButton, Toolbar, Typography } from '@material-ui/core';
+import {IconButton, Typography} from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
-import { PermissionsService } from 'services/PermissionsService';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { DepotState } from 'appredux/reducers/reducer-depots';
+import {PermissionsService} from 'services/PermissionsService';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {DepotState} from 'appredux/reducers/reducer-depots';
 
 // Panel sub-components
 import Invoice from './Panels/Invoice/Invoice';
@@ -50,7 +50,7 @@ type SidePanelProps = {
 const SidePanel = (props: SidePanelProps) => {
   const [opacityVisible, setOpacityVisible] = useState(false);
   const [sidepanel, setSidepanel] = useState<ISidePanel | undefined>(
-    props.sidepanel
+    props.sidepanel,
   );
 
   // Close handler
@@ -75,7 +75,7 @@ const SidePanel = (props: SidePanelProps) => {
 
   // Permissions-based logic
   const depots = new PermissionsService(props.user).getEditableDepots(
-    props.depotState.depots
+    props.depotState.depots,
   );
 
   // Dynamically compute the panel's title
@@ -165,7 +165,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <EditTeamMemberPermissions
             loggedInUser={props.user}
-            supplierId={sidePanelData?.id}
+            userId={sidePanelData?.userId}
           />
         );
       case ESidePanelView.REMOVE_TEAM_MEMBER:
@@ -276,7 +276,11 @@ const SidePanel = (props: SidePanelProps) => {
         }`}
       >
         {/* Close Button */}
-        <IconButton className="close-ic" onClick={closePanel} aria-label="close">
+        <IconButton
+          className="close-ic"
+          onClick={closePanel}
+          aria-label="close"
+        >
           <CloseIcon />
         </IconButton>
 
