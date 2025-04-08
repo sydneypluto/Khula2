@@ -1,6 +1,13 @@
 import {graphqlRequestHandler} from 'constants/Api';
-import {IGenericType, IUser} from 'constants/interfaces';
+import {IGenericResponse, IGenericType, IUser} from 'constants/interfaces';
 import {EActiveState, ISimpleProduceItem, TFarmField} from '../models';
+import {lshGETAUTH} from 'services/LocalStorageService';
+const getAuthHeader = async () => {
+  const token = await lshGETAUTH()
+    .then((data) => data)
+    .catch(() => '');
+  return {Authorization: token};
+};
 
 /**
  * Fetch client data to show in the client applications and all clients tables
@@ -51,7 +58,13 @@ export async function apiGetClientApplications(
         }
       }
     `;
-  const data = await graphqlRequestHandler('clients', query, variables);
+  const headers = await getAuthHeader();
+  const data = await graphqlRequestHandler(
+    'clients',
+    query,
+    variables,
+    headers,
+  );
   return data as Array<IUser>;
 }
 
@@ -114,7 +127,7 @@ export async function apiSEARCHPRODUCE(
 export async function apiGETFEES(): Promise<
   Array<{id: string; feeName: string; feePercentage: number}>
 > {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     const query = `
                 query{
                   getPlatformFees{
@@ -124,7 +137,8 @@ export async function apiGETFEES(): Promise<
                   }
                 }`;
     const variables = {};
-    graphqlRequestHandler('getPlatformFees', query, variables)
+    const headers = await getAuthHeader();
+    graphqlRequestHandler('getPlatformFees', query, variables, headers)
       .then((info) => {
         const data = info as Array<{
           id: string;
@@ -151,7 +165,7 @@ export async function apiGETFEES(): Promise<
 export async function apiGETPURCHASEORDERDELIVERYTERMS(): Promise<
   Array<IGenericType>
 > {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     const query = `
                 query{
                   getPurchaseOrderDeliveryTermsTypes{
@@ -160,10 +174,12 @@ export async function apiGETPURCHASEORDERDELIVERYTERMS(): Promise<
                   }
                 }`;
     const variables = {};
+    const headers = await getAuthHeader();
     graphqlRequestHandler(
       'getPurchaseOrderDeliveryTermsTypes',
       query,
       variables,
+      headers,
     )
       .then((info) => {
         const data = info as Array<IGenericType>;
@@ -187,7 +203,7 @@ export async function apiGETPURCHASEORDERDELIVERYTERMS(): Promise<
 export async function apiGETPURCHASEORDERDELIVERYPREFERENCES(): Promise<
   Array<IGenericType>
 > {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     const query = `
               query{
                 getPurchaseOrderDeliveryPreferences{
@@ -196,10 +212,12 @@ export async function apiGETPURCHASEORDERDELIVERYPREFERENCES(): Promise<
                 }
               }`;
     const variables = {};
+    const headers = await getAuthHeader();
     graphqlRequestHandler(
       'getPurchaseOrderDeliveryPreferences',
       query,
       variables,
+      headers,
     )
       .then((info) => {
         const data = info as Array<IGenericType>;
@@ -224,7 +242,7 @@ export async function apiGETPURCHASEORDERDELIVERYPREFERENCES(): Promise<
 export async function apiGETFARMFIELDS(
   farmId: string,
 ): Promise<Array<TFarmField>> {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     const query = `
                 query variables($farmId: ID!){
                   getFarmFields(farmId: $farmId){
@@ -235,7 +253,8 @@ export async function apiGETFARMFIELDS(
                   }
                 }`;
     const variables = {farmId};
-    graphqlRequestHandler('getFarmFields', query, variables)
+    const headers = await getAuthHeader();
+    graphqlRequestHandler('getFarmFields', query, variables, headers)
       .then((info) => {
         const data = info as Array<TFarmField>;
         if (data) {
@@ -258,7 +277,7 @@ export async function apiGETFARMFIELDS(
 export async function apiGETFARMPRODUCECONTRACTTYPES(): Promise<
   Array<IGenericType>
 > {
-  return new Promise((resolve, reject) => {
+  return new Promise(async (resolve, reject) => {
     const query = `
               query{
                 getFarmProduceContractTypes{
@@ -267,9 +286,69 @@ export async function apiGETFARMPRODUCECONTRACTTYPES(): Promise<
                 }
               }`;
     const variables = {};
-    graphqlRequestHandler('getFarmProduceContractTypes', query, variables)
+    const headers = await getAuthHeader();
+    graphqlRequestHandler(
+      'getFarmProduceContractTypes',
+      query,
+      variables,
+      headers,
+    )
       .then((info) => {
         const data = info as Array<IGenericType>;
+        if (data) {
+          resolve(data);
+        } else {
+          const error = new Error('no data');
+          reject(error);
+        }
+      })
+      .catch((error) => {
+        reject(error);
+      });
+  });
+}
+
+type ID = number | string;
+
+/**
+ * Api to create farm produce contract
+ * @param {id} input
+ * @return {Promise}
+ */
+export async function apiCREATEFARMPRODUCECONTRACT(input: {
+  farmerId: ID;
+  produceId: ID;
+  varietyId: ID;
+  buyerId: ID;
+  fieldType: ID;
+  expectedPrice: number;
+  expectedPriceUnit: String;
+  contractTypeId: ID;
+  deliveryPreferenceId: ID;
+  deliveryTermsId: ID;
+  hectaresPlanted: number;
+  estimatedHarvestQuantity: number;
+  plantedDate: String;
+  estimatedSupplyDate: String;
+  fees?: Array<{
+    id: ID;
+    amount: number;
+  }>;
+  fields?: Array<ID>;
+}): Promise<IGenericResponse> {
+  return new Promise(async (resolve, reject) => {
+    const query = `
+      mutation variables($input: ProduceContractInput!){
+        createProduceContract(input: $input){
+          success
+          message
+        }
+      }`;
+    const variables = {input};
+    const headers = await getAuthHeader();
+    graphqlRequestHandler('createProduceContract', query, variables, headers)
+      .then((info) => {
+        const data = info as IGenericResponse;
         if (data) {
           resolve(data);
         } else {

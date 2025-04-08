@@ -5,25 +5,46 @@ import {
   apiGETPURCHASEORDERDELIVERYPREFERENCES,
 } from '../utils/graph';
 import {IGenericType} from 'constants/interfaces';
-type DeliveryProps = {};
+type DeliveryProps = {
+  deliveryTerm?: IGenericType;
+  deliveryPreference?: IGenericType;
+  onDeliveryTerm: (term: IGenericType) => void;
+  onDeliveryPreference: (preference: IGenericType) => void;
+};
 
 const Delivery = (props: DeliveryProps) => {
   const [termsOptions, setTermsOptions] = useState<Array<IGenericType>>([]);
-  const [selectedTerm, setSelectedTerm] = useState<IGenericType>();
   const [preferencesOptions, setPreferencesOptions] = useState<
     Array<IGenericType>
   >([]);
-  const [selectedPreference, setSelectedPreference] = useState<IGenericType>();
   useEffect(() => {
     apiGETPURCHASEORDERDELIVERYTERMS().then(setTermsOptions);
-    apiGETPURCHASEORDERDELIVERYPREFERENCES().then(setPreferencesOptions);
+    apiGETPURCHASEORDERDELIVERYPREFERENCES().then((data) =>
+      setPreferencesOptions(
+        data.map((item) => {
+          switch (Number(item.id)) {
+            case 1:
+              return {
+                id: 1,
+                name: 'Arranged by Khula',
+              };
+            case 2:
+              return {
+                id: 2,
+                name: 'Arranged by Supplier',
+              };
+            case 3:
+              return {
+                id: 3,
+                name: 'Arranged by Buyer',
+              };
+            default:
+              return item;
+          }
+        }),
+      ),
+    );
   }, []);
-  useEffect(() => {
-    console.log('selectedTerm', selectedTerm);
-  }, [selectedTerm]);
-  useEffect(() => {
-    console.log('selectedPreference', selectedPreference);
-  }, [selectedPreference]);
   return (
     <div>
       <div className="title">Delivery and storage</div>
@@ -33,8 +54,7 @@ const Delivery = (props: DeliveryProps) => {
         </div>
         <div className="col-6">
           <Select
-            // value={value}
-            // onChange={onChange}
+            value={props?.deliveryTerm?.id}
             placeholder="Select service"
             fullWidth
             variant="outlined"
@@ -44,7 +64,7 @@ const Delivery = (props: DeliveryProps) => {
               <MenuItem
                 key={term.id}
                 value={term.id}
-                onClick={() => setSelectedTerm(term)}
+                onClick={() => props.onDeliveryTerm(term)}
               >
                 {term.name}
               </MenuItem>
@@ -58,8 +78,7 @@ const Delivery = (props: DeliveryProps) => {
         </div>
         <div className="col-6">
           <Select
-            // value={value}
-            // onChange={onChange}
+            value={props?.deliveryPreference?.id}
             placeholder="Select service"
             fullWidth
             variant="outlined"
@@ -69,7 +88,7 @@ const Delivery = (props: DeliveryProps) => {
               <MenuItem
                 key={preference.id}
                 value={preference.id}
-                onClick={() => setSelectedPreference(preference)}
+                onClick={() => props.onDeliveryPreference(preference)}
               >
                 {preference.name}
               </MenuItem>

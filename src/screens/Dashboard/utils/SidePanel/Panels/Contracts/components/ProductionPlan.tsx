@@ -10,19 +10,30 @@ import {apiGETFARMFIELDS} from '../utils/graph';
 import ButtonAddFees from './ButtonAddFees';
 import {faTrash} from '@fortawesome/pro-solid-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {IGenericType} from 'constants/interfaces';
 
 type ProductionPlanProps = {
   farmId: any;
   includeFundingInfo?: boolean;
+  hectares?: string;
+  estimatedYield?: string;
+  irrigation?: IGenericType;
+  startDate?: Date | null;
+  supplyDate?: Date | null;
+  farmFields?: Array<TFarmField>;
+  onFarmFields?: (fields: Array<TFarmField>) => void;
+  onHectares?: (hectares: string) => void;
+  onEstimatedYield?: (estimatedYield: string) => void;
+  onIrrigation?: (irrigation: IGenericType) => void;
+  onStartDate?: (startDate: Date) => void;
+  onSupplyDate?: (supplyDate: Date) => void;
 };
 
 const ProductionPlan = (props: ProductionPlanProps) => {
-  const [startDate, setStartDate] = useState<Date | null>(null);
-  const [endDate, setEndDate] = useState<Date | null>(null);
   const [farmFields, setFarmFields] = useState<Array<TFarmField>>([]);
   const [selectedFarmFields, setSelectedFarmFields] = useState<
     Array<TFarmField>
-  >([]);
+  >(props.farmFields || []);
   useEffect(() => {
     if (!props.includeFundingInfo) {
       apiGETFARMFIELDS(props.farmId).then((fields) => {
@@ -30,6 +41,9 @@ const ProductionPlan = (props: ProductionPlanProps) => {
       });
     }
   }, [props.farmId]);
+  useEffect(() => {
+    props.onFarmFields?.(selectedFarmFields);
+  }, [selectedFarmFields]);
   return (
     <div>
       <div className="title">Production plan</div>
@@ -45,6 +59,10 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 placeholder="Enter hectares"
                 variant="outlined"
                 fullWidth
+                value={props.hectares}
+                onChange={(e) => {
+                  props.onHectares?.(e.target.value);
+                }}
               />
             </div>
           </div>
@@ -58,6 +76,8 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 placeholder="Enter yield"
                 variant="outlined"
                 fullWidth
+                value={props.estimatedYield}
+                onChange={(e) => props.onEstimatedYield?.(e.target.value)}
               />
             </div>
           </div>
@@ -67,16 +87,32 @@ const ProductionPlan = (props: ProductionPlanProps) => {
             </div>
             <div className="col-6">
               <Select
-                // value={value}
-                // onChange={onChange}
+                value={props.irrigation?.id}
                 placeholder="Select service"
                 fullWidth
                 variant="outlined"
                 style={{height: 40}}
               >
-                {['Irrigated', 'Dryland', 'Mixed'].map((preference) => (
-                  <MenuItem key={preference} value={preference}>
-                    {preference}
+                {[
+                  {
+                    id: 'IRRIGATED',
+                    name: 'Irrigated',
+                  },
+                  {
+                    id: 'DRYLAND',
+                    name: 'Dryland',
+                  },
+                  {
+                    id: 'BOTH',
+                    name: 'Mixed',
+                  },
+                ].map((preference) => (
+                  <MenuItem
+                    key={preference.id}
+                    value={preference.id}
+                    onClick={() => props.onIrrigation?.(preference)}
+                  >
+                    {preference.name}
                   </MenuItem>
                 ))}
               </Select>
@@ -93,8 +129,9 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 inputVariant="outlined"
                 label="Start Date"
                 format="DD/MM/yyyy"
-                value={startDate}
-                onChange={(date) => setStartDate(date)}
+                // onChange={(date) => setStartDate(date)}
+                value={props.startDate}
+                onChange={(date) => props.onStartDate?.(date)}
                 className={'date-picker'}
                 fullWidth
               />
@@ -109,10 +146,10 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 autoOk
                 variant="inline"
                 inputVariant="outlined"
-                label="Start Date"
+                label="Supply Date"
                 format="DD/MM/yyyy"
-                value={endDate}
-                onChange={(date) => setEndDate(date)}
+                value={props.supplyDate}
+                onChange={(date) => props.onSupplyDate?.(date)}
                 className={'date-picker'}
                 fullWidth
               />
@@ -120,7 +157,7 @@ const ProductionPlan = (props: ProductionPlanProps) => {
           </div>
           {farmFields.length > 0 && !props.includeFundingInfo && (
             <>
-              <div className="title">Farm fields</div>
+              <div className="title">Farm fields (optional)</div>
               {selectedFarmFields.map((field) => (
                 <div className="row" key={field.id}>
                   <div className="col-6">{field.info.fieldName}</div>
@@ -150,9 +187,9 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                         })) || []
                       }
                       selectedOptions={selectedFarmFields}
-                      onSelect={(field) =>
-                        setSelectedFarmFields([...selectedFarmFields, field])
-                      }
+                      onSelect={(field) => {
+                        setSelectedFarmFields([...selectedFarmFields, field]);
+                      }}
                     />
                   </div>
                 </div>
