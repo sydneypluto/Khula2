@@ -168,7 +168,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <EditTeamMemberPermissions
             loggedInUser={props.user}
-            supplierId={sidePanelData?.id}
+            userId={sidePanelData?.userId}
           />
         );
       case ESidePanelView.REMOVE_TEAM_MEMBER:
