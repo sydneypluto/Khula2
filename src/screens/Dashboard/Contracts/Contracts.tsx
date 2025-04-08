@@ -13,19 +13,22 @@ import {
   TablePagination,
   Button,
 } from '@material-ui/core';
-import {apiGetUser} from './utils/graph';
+import {apiGetContracts, apiGetUser} from './utils/graph';
 import {IUser} from 'constants/interfaces';
 import AddIcon from '@material-ui/icons/Add';
 import {ESidePanelView} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
+import {IContract} from './models';
+import {useSelector} from 'react-redux';
 
 type ContractsProps = RouteComponentProps<{customerUserId: string}>;
 
 const Contracts = (props: ContractsProps) => {
   const {customerUserId} = props.match.params;
+  const sidePanel = useSelector((state: any) => state.sidepanel);
   const [customerData, setCustomerData] = useState<IUser>();
-  const [pagedData /* , setPagedData*/] = useState<any>([]);
-  const [data /* , setData*/] = useState<any>([]);
+  //   const [pagedData /* , setPagedData*/] = useState<any>([]);
+  const [data, setData] = useState<Array<IContract>>([]);
   const [isLoading /* , setIsLoading*/] = useState(true);
   const [page /* , setPage*/] = useState(0);
   const [rowsPerPage /* , setRowsPerPage*/] = useState(10);
@@ -38,12 +41,22 @@ const Contracts = (props: ContractsProps) => {
         console.error(error);
       });
   }, []);
+  useEffect(() => {
+    if (customerData?.farmer?.id) {
+      apiGetContracts(customerData?.farmer?.id as any).then((contracts) => {
+        setData(contracts);
+      });
+    }
+  }, [customerData, sidePanel]);
   const openAddContract = () => {
     reduxToggleSidePanel(
       true,
       {
         panelType: ESidePanelView.ADD_CUSTOMER_CONTRACT,
-        data: {farmId: customerData?.farmer?.farm?.id},
+        data: {
+          farmId: customerData?.farmer?.farm?.id,
+          farmerId: customerData?.farmer?.id,
+        },
       },
       false,
     );
@@ -96,47 +109,43 @@ const Contracts = (props: ContractsProps) => {
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell className="clickable">Date</TableCell>
-                <TableCell className="clickable">Farmer</TableCell>
-
-                <TableCell className="clickable">Client</TableCell>
-
-                <TableCell className="clickable">Crop</TableCell>
-
-                <TableCell className="clickable">Contract Type</TableCell>
-
+                <TableCell>Date</TableCell>
+                <TableCell>Contract Type</TableCell>
+                <TableCell>Farmer</TableCell>
+                <TableCell>Client</TableCell>
+                <TableCell>Crop</TableCell>
+                <TableCell>Variety</TableCell>
                 <TableCell>Hectares</TableCell>
-                <TableCell>Value</TableCell>
-                <TableCell>Status</TableCell>
+                <TableCell>Fields</TableCell>
                 <TableCell></TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {pagedData.map((cust: any) => {
-                const fullName = `${cust.farmer.name} ${cust.farmer.surname}`;
-                const farmName = cust.farmer.farm?.name || '';
-                const farmHectares = cust.farmer.farm?.sizeHectares || '';
-                const province = cust.farmer.farm?.province || '';
-                const address = cust.farmer.address || '';
+              {data?.map((contract: IContract) => {
+                const farmName = contract?.farmer?.farm?.name || '';
 
                 return (
                   <TableRow
-                    key={cust.farmer.id}
+                    key={contract.id}
                     onClick={() => null}
                     style={{cursor: 'pointer'}}
                   >
-                    <TableCell>{fullName}</TableCell>
+                    <TableCell>{contract.createdAt}</TableCell>
+                    <TableCell>{contract.contractType?.name}</TableCell>
                     <TableCell>{farmName}</TableCell>
-                    <TableCell>{farmHectares}</TableCell>
-                    <TableCell>{province}</TableCell>
-                    <TableCell>{address}</TableCell>
+                    <TableCell>{contract?.buyer?.company?.name}</TableCell>
+                    <TableCell>{contract?.produce?.name}</TableCell>
+                    <TableCell>{contract?.variety?.name}</TableCell>
+                    <TableCell>{contract?.hectaresPlanted}</TableCell>
+                    <TableCell>{contract?.fields?.length}</TableCell>
+                    <TableCell></TableCell>
                   </TableRow>
                 );
               })}
 
               {/* If no data */}
-              {pagedData.length === 0 && !isLoading && (
+              {data.length === 0 && !isLoading && (
                 <TableRow>
                   <TableCell colSpan={5}>No farmers found</TableCell>
                 </TableRow>
