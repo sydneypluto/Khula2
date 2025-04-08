@@ -31,6 +31,7 @@ import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
 import MenuSection from './components/MenuSection';
+import {apiGetContracts} from 'screens/Dashboard/Contracts/utils/graph';
 const moment = require('moment');
 
 interface MatchParams {
@@ -68,20 +69,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
   const [numQuotes, setNumQuotes] = useState(0);
   const [numOrders, setNumOrders] = useState(0);
   const [totalOrdersPastYear, setTotalOrdersPastYear] = useState(0);
-
+  const [countContracts, setCountContracts] = useState(0);
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
       .then(async (user) => {
         setCustomerData(user);
-        console.log('latLong:', user?.farmer?.farm?.latLong);
         if (user?.farmer?.farm?.latLong) {
           const coords = parseLatLong(user.farmer.farm.latLong);
-          console.log('coords:', coords);
-          console.log(
-            'user.farmer.farm.farmPolygons:',
-            user.farmer.farm.farmPolygons,
-          );
           setMapCoords(coords);
           setPolygons(user.farmer.farm.farmPolygons ?? []);
         }
@@ -102,6 +97,9 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           user.farmer.id,
         ).then((stats) => {
           setTotalOrdersPastYear(stats.invoicesTotal);
+        });
+        await apiGetContracts(user?.farmer?.id as any).then((contracts) => {
+          setCountContracts(contracts?.length);
         });
       })
       .catch((err) => {
@@ -248,13 +246,13 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <GoogleMap
                   mapContainerStyle={{width: '100%', height: '100%'}}
                   zoom={15}
-                  center={{lat: -28.7111303, lng: 32.0354438}}
+                  center={{lat: mapCoords?.lat, lng: mapCoords?.lng}}
                   mapTypeId="hybrid"
                   onLoad={(map) => {
                     mapRef.current = map;
                   }}
                 >
-                  {polygons.map((polygon: any, index: number) => (
+                  {polygons?.map((polygon: any, index: number) => (
                     <Polygon
                       key={polygon.id || index}
                       paths={polygon.coordinates}
@@ -401,7 +399,9 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Box className="summary-bottom flex-1" style={{flex: 1}}>
                 <Typography className="summary-label">Contracts</Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">1</Typography>
+                  <Typography className="summary-value">
+                    {countContracts}
+                  </Typography>
                 </Box>
               </Box>
               <FontAwesomeIcon
