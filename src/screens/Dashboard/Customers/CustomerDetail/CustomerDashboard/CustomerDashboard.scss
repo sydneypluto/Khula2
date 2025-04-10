@@ -305,6 +305,10 @@
     grid-row: 5 / span 1;
   }
 
+  .quotes-card, .orders-card, .contracts-card {
+    cursor: pointer;
+  }
+
   /* --------------------------------------------------------
      MENU SECTION (4 clickable rows)
   -------------------------------------------------------- */

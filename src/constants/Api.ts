@@ -761,7 +761,7 @@ export async function apiFindTeamMember(
 
 export async function apiGetDepotOrders(
   limit?: number,
-  farmerId?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -954,7 +954,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
 
 export async function apiGetDepotQuotes(
   limit?: number,
-  farmerId?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {

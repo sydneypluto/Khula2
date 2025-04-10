@@ -36,6 +36,7 @@ import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
 import moment from 'moment';
+import {NavigationService} from 'services/index';
 
 interface MatchParams {
   customerUserId: string;
@@ -338,7 +339,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* QUOTES CARD */}
-        <Box className="quotes-card card-section">
+        <Box
+          className="quotes-card card-section"
+          onClick={() => {
+            NavigationService.navigate(
+              `/quotes?userId=${customerData?.id || ''}`,
+            );
+          }}
+        >
           {isLoading ? (
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
@@ -361,7 +369,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* ORDERS CARD */}
-        <Box className="orders-card card-section">
+        <Box
+          className="orders-card card-section"
+          onClick={() => {
+            NavigationService.navigate(
+              `/orders?userId=${customerData?.id || ''}`,
+            );
+          }}
+        >
           {isLoading ? (
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
