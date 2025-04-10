@@ -3,8 +3,16 @@ import {RouteComponentProps, Link} from 'react-router-dom';
 import {Box, Typography, Breadcrumbs} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
-import {ISupplierUserProfile, IUser} from 'constants/interfaces';
-import {apiGetDepotStatistics, apiGetUser} from 'constants/Api';
+import {
+  IFdApplicationType,
+  ISupplierUserProfile,
+  IUser,
+} from 'constants/interfaces';
+import {
+  apiGetDepotStatistics,
+  apiGetUser,
+  apiGetUserFdApplications,
+} from 'constants/Api';
 import {GoogleMap, LoadScript, Polygon} from '@react-google-maps/api';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -73,6 +81,7 @@ function CustomerDashboard(props: CustomerDashboardProps) {
   const [numQuotes, setNumQuotes] = useState(0);
   const [numOrders, setNumOrders] = useState(0);
   const [totalOrdersPastYear, setTotalOrdersPastYear] = useState(0);
+  const [application, setApplication] = useState<IFdApplicationType>();
 
   useEffect(() => {
     setIsLoading(true);
@@ -102,6 +111,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           user.farmer.id,
         ).then((stats) => {
           setTotalOrdersPastYear(stats.invoicesTotal);
+        });
+      })
+      .then(async () => {
+        // todo new endpoint for user applications by externalUserId
+        await apiGetUserFdApplications(customerUserId).then((applications) => {
+          setApplication(applications?.[0]);
         });
       })
       .catch((err) => {
@@ -450,24 +465,28 @@ function CustomerDashboard(props: CustomerDashboardProps) {
             </Box>
 
             {/* Funding applications */}
-            <Box
-              className="menu-item"
-              onClick={() => {
-                props.history.push({
-                  pathname: `/customers/dashboard/${customerUserId}/funding-applications`,
-                  state: {origin: 'farmers'},
-                });
-              }}
-            >
-              <Box className="icon-container">
-                <FontAwesomeIcon icon={faMoneyCheck} />
+            {application && (
+              <Box
+                className="menu-item"
+                onClick={() => {
+                  props.history.push({
+                    pathname: `/applications/${application.id}`,
+                    state: {origin: 'farmers'},
+                  });
+                }}
+              >
+                <Box className="icon-container">
+                  <FontAwesomeIcon icon={faMoneyCheck} />
+                </Box>
+                <Typography className="menu-label">
+                  Funding applications
+                </Typography>
+                <FontAwesomeIcon
+                  icon={faChevronRight}
+                  className="menu-chevron"
+                />
               </Box>
-              <Typography className="menu-label">
-                Funding applications
-              </Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-
+            )}
             {/* Programs */}
             <Box className="menu-item">
               <Box className="icon-container">
