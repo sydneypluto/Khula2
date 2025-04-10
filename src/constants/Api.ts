@@ -761,7 +761,7 @@ export async function apiFindTeamMember(
 
 export async function apiGetDepotOrders(
   limit?: number,
-  farmerId?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -954,7 +954,7 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
 
 export async function apiGetDepotQuotes(
   limit?: number,
-  farmerId?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -4884,6 +4884,33 @@ export async function apiGetFdApplication(
           }`;
       graphqlRequestHandler('getFDApplicationById', query, variables, headers)
         .then((applications: IFdApplicationType) => resolve(applications))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetUserFdApplications(
+  userId: number | string,
+): Promise<IFdApplicationType[] | null> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId: parseInt(userId as any)};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: Float!){
+            getFDApplicationsByUser(userId: $userId){
+              id
+              createdAt
+              applicationState
+            }
+          }`;
+      graphqlRequestHandler(
+        'getFDApplicationsByUser',
+        query,
+        variables,
+        headers,
+      )
+        .then((applications: IFdApplicationType[]) => resolve(applications))
         .catch((error) => reject(error));
     });
   });

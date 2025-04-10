@@ -3,9 +3,10 @@ import {
   IFarmInputQuote,
   IRouteScreenProps,
   ISupplierUserProfile,
+  IUser,
   QuotationStatus,
 } from 'constants/interfaces';
-import {apiGetDepotQuotes} from 'constants/Api';
+import {apiGetDepotQuotes, apiGetUser} from 'constants/Api';
 import {
   Box,
   Button,
@@ -48,19 +49,36 @@ class Quotes extends React.Component<QuotesProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     fetchSize: number;
+    user?: IUser;
+    farmerId?: string;
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     fetchSize: 20,
+    user: undefined,
+    farmerId: undefined,
   };
 
   componentDidMount() {
     const {quoteState} = this.props;
     const noQuotes = !quoteState.quotes?.length;
-    this.setState({isLoading: noQuotes}, () => {
-      this.loadQuotes();
-    });
+    const queryParams = new URLSearchParams(this.props.location.search);
+    const userId = queryParams.get('userId');
+
+    Promise.resolve()
+      .then(() => {
+        if (userId)
+          return apiGetUser(userId).catch((err) => {
+            console.error('Failed to fetch user:', err);
+          });
+      })
+      .then((user) => {
+        this.setState(
+          {isLoading: noQuotes, user, farmerId: user?.farmer?.id},
+          () => this.loadQuotes(),
+        );
+      });
   }
 
   loadQuotes() {
@@ -72,14 +90,17 @@ class Quotes extends React.Component<QuotesProps> {
     );
     const noQuotes = !quotes?.length;
 
-    if (quotesAreExpired || noQuotes) this.refreshQuotes();
+    if (quotesAreExpired || noQuotes || this.state.farmerId)
+      this.refreshQuotes();
   }
 
   refreshQuotes() {
+    const {fetchSize, farmerId} = this.state;
+
     this.setState({isRefreshing: true}, () => {
-      apiGetDepotQuotes(this.state.fetchSize)
+      apiGetDepotQuotes(fetchSize, farmerId)
         .then((quotes: IFarmInputQuote[]) => {
-          reduxSetQuotes(quotes);
+          if (!farmerId) reduxSetQuotes(quotes);
           this.setState({showRefreshedSnackbar: true});
         })
         .catch((err) => {
@@ -108,6 +129,7 @@ class Quotes extends React.Component<QuotesProps> {
       isRefreshing,
       showRefreshedSnackbar,
       fetchSize,
+      user,
     } = this.state;
 
     const isAdmin = this.props.user.isAdmin;
@@ -117,10 +139,12 @@ class Quotes extends React.Component<QuotesProps> {
       ESupplierUserPermissions.QUOTE_WRITE,
     );
 
+    const userFullName = user ? user?.name + ' ' + user?.surname : '';
+
     return (
       <div className="table-screen quotes-container">
         <Typography variant="h5" className="page-title">
-          Quotes
+          Quotes{userFullName ? ': ' + userFullName : ''}
         </Typography>
         <Route
           render={() => (
@@ -181,17 +205,17 @@ class Quotes extends React.Component<QuotesProps> {
   }
 }
 
-const useQuery=()=> {
+const useQuery = () => {
   return new URLSearchParams(useLocation().search);
-}
+};
 
-const QuotesTable=(props: {
+const QuotesTable = (props: {
   isAdmin: boolean;
   quotes: IFarmInputQuote[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-})=> {
+}) => {
   const {quotes, isAdmin, isLoading, isRefreshing, onRefresh} = props;
 
   const query = useQuery();
@@ -232,7 +256,7 @@ const QuotesTable=(props: {
       }}
     />
   );
-}
+};
 
 const mapStateToProps = (state: any) => {
   return {
