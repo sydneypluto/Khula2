@@ -14,6 +14,7 @@
 @use "Team/Team.scss";
 @use "utils/index.scss";
 @use "Wallet/Wallet.scss";
+@use "Contracts/Contracts.scss";
 @use "../../assets/styles/colors.scss";
 @use "utils/Drawer/Drawer";
 @use '../../assets/styles/colors' as *;
@@ -114,7 +115,10 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
     margin-bottom: 100px;
 
     .page-title {
-        margin-bottom: 1rem;
+        // margin-bottom: 1rem;
+        font-weight: 700;
+        margin-bottom: 4px; // changed from 8px to 4px for consistency
+        color: #013333;
     }
 
     .actions-row {

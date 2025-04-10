@@ -30,6 +30,7 @@ import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Pro
 
 // NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
+import AddContracts from './Panels/Contracts/AddContracts';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -135,6 +136,8 @@ const SidePanel = (props: SidePanelProps) => {
       // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return 'Create New Contract';
 
       default:
         return null;
@@ -174,6 +177,8 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddQuote user={props.user} productState={props.productState} />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return <AddContracts data={sidePanelData} />;
       case ESidePanelView.ADD_DEPOT:
         return <AddOrUpdateDepot user={props.user} />;
       case ESidePanelView.EDIT_DEPOT:

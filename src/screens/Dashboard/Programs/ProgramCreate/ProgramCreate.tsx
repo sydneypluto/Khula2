@@ -143,7 +143,7 @@ export function ProgramCreate(props: {
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
 
-    apiGenerateKhulaProgram({...program, lines: programLines}).then((res) => {
+    apiGenerateKhulaProgram({...program, lines: programLines}).then(() => {
       setIsCreatingProgram(false);
       NavigationService.navigate('/programs');
     });
@@ -196,7 +196,7 @@ export function ProgramCreate(props: {
       Na: soilData?.Na || 0,
       P: soilData?.P || 0,
       ph: soilData?.pH || 0,
-      exchangeableAcidity: soilData?.exhangableAcidity || 0,
+      exchangeableAcidity: soilData?.exchangeableAcidity || 0,
       totalCations: soilData?.cations || 0,
     };
     const produce = allProduce.find((item) => item.id === program?.produceId);

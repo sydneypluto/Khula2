@@ -1,7 +1,7 @@
-import moment from 'moment';
 import configFile from '../config.json';
-import dotenv from 'dotenv';
 import {IFdApplicationType} from 'constants/interfaces';
+const moment = require('moment');
+const dotenv = require('dotenv');
 
 dotenv.config();
 const config: any = configFile;
@@ -78,6 +78,7 @@ export enum ESidePanelView {
   COPY_PROGRAM_LINE = 'copy_program_line',
   // New entry for soil data
   ADD_SOIL_DATA = 'add_soil_data',
+  ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
 }
 
 export enum ESupplierUserPermissions {
