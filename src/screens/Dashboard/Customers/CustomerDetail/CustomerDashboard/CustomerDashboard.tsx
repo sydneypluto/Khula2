@@ -29,6 +29,11 @@ import {
   faTree,
   faMapMarkerAlt,
   faUser,
+  faWheat,
+  faMoneyCheck,
+  faLayerGroup,
+  faFileAlt,
+  faCalculator,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './CustomerDashboard.scss';
@@ -39,8 +44,8 @@ import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
 import {apiGetContracts} from 'screens/Dashboard/Contracts/utils/graph';
-const moment = require('moment');
 import {NavigationService} from 'services/index';
+const moment = require('moment');
 
 interface MatchParams {
   customerUserId: string;
