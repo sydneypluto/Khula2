@@ -131,7 +131,7 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 format="DD/MM/yyyy"
                 // onChange={(date) => setStartDate(date)}
                 value={props.startDate}
-                onChange={(date) => props.onStartDate?.(date)}
+                onChange={(date) => props.onStartDate?.(date as any)}
                 className={'date-picker'}
                 fullWidth
               />
@@ -149,7 +149,7 @@ const ProductionPlan = (props: ProductionPlanProps) => {
                 label="Supply Date"
                 format="DD/MM/yyyy"
                 value={props.supplyDate}
-                onChange={(date) => props.onSupplyDate?.(date)}
+                onChange={(date) => props.onSupplyDate?.(date as any)}
                 className={'date-picker'}
                 fullWidth
               />

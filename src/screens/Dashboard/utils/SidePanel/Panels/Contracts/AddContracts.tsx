@@ -110,8 +110,8 @@ const AddContracts = (props: AddContractsProps) => {
       deliveryTermsId: deliveryTerm?.id,
       hectaresPlanted: Number(hectares),
       estimatedHarvestQuantity: Number(estimatedYield),
-      plantedDate: (startDate as any)?.format('DD/MM/YYYY'),
-      estimatedSupplyDate: (supplyDate as any)?.format('DD/MM/YYYY'),
+      plantedDate: (startDate as any)?.toISOString(),
+      estimatedSupplyDate: (supplyDate as any)?.toISOString(),
       ...(fees.length > 0 && {
         fees: fees.map((fee) => ({
           id: fee.id,
