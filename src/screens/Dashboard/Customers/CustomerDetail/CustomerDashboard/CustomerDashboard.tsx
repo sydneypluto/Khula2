@@ -15,17 +15,12 @@ import {
   faFileInvoice,
   faTruck,
   faHandshake,
-  faWheat,
-  faMoneyCheck,
-  faLayerGroup,
-  faFileAlt,
   faComments,
   faEnvelope,
   faPhoneAlt,
   faTree,
   faMapMarkerAlt,
   faUser,
-  faCalculator,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './CustomerDashboard.scss';
@@ -35,7 +30,9 @@ import patternImage from '../../../../../assets/images/patternImage.png';
 import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
-import moment from 'moment';
+import MenuSection from './components/MenuSection';
+import {apiGetContracts} from 'screens/Dashboard/Contracts/utils/graph';
+const moment = require('moment');
 
 interface MatchParams {
   customerUserId: string;
@@ -72,13 +69,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
   const [numQuotes, setNumQuotes] = useState(0);
   const [numOrders, setNumOrders] = useState(0);
   const [totalOrdersPastYear, setTotalOrdersPastYear] = useState(0);
-
+  const [countContracts, setCountContracts] = useState(0);
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
       .then(async (user) => {
         setCustomerData(user);
-
         if (user?.farmer?.farm?.latLong) {
           const coords = parseLatLong(user.farmer.farm.latLong);
           setMapCoords(coords);
@@ -101,6 +97,9 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           user.farmer.id,
         ).then((stats) => {
           setTotalOrdersPastYear(stats.invoicesTotal);
+        });
+        await apiGetContracts(user?.farmer?.id as any).then((contracts) => {
+          setCountContracts(contracts?.length);
         });
       })
       .catch((err) => {
@@ -247,13 +246,13 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                 <GoogleMap
                   mapContainerStyle={{width: '100%', height: '100%'}}
                   zoom={15}
-                  center={mapCoords}
+                  center={{lat: mapCoords?.lat, lng: mapCoords?.lng}}
                   mapTypeId="hybrid"
                   onLoad={(map) => {
                     mapRef.current = map;
                   }}
                 >
-                  {polygons.map((polygon: any, index: number) => (
+                  {polygons?.map((polygon: any, index: number) => (
                     <Polygon
                       key={polygon.id || index}
                       paths={polygon.coordinates}
@@ -384,7 +383,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* CONTRACTS CARD */}
-        <Box className="contracts-card card-section">
+        <Box
+          className="contracts-card card-section pointer"
+          onClick={() => {
+            props.history.push(`/contracts/${customerUserId}`);
+          }}
+        >
           {isLoading ? (
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
@@ -392,86 +396,24 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               <Box className="icon-container">
                 <FontAwesomeIcon icon={faHandshake} />
               </Box>
-              <Box className="summary-bottom">
+              <Box className="summary-bottom flex-1" style={{flex: 1}}>
                 <Typography className="summary-label">Contracts</Typography>
                 <Box className="value-row">
-                  <Typography className="summary-value">1</Typography>
-                  <FontAwesomeIcon
-                    icon={faChevronRight}
-                    className="value-chevron"
-                  />
+                  <Typography className="summary-value">
+                    {countContracts}
+                  </Typography>
                 </Box>
               </Box>
+              <FontAwesomeIcon
+                icon={faChevronRight}
+                className="value-chevron"
+              />
             </Box>
           )}
         </Box>
 
         {/* MENU SECTION */}
-        <Box className="menu-section card-section">
-          <Box className="menu-list" mt={2}>
-            {/* Bookkeeping AI */}
-            <Box
-              className="menu-item"
-              onClick={() => {
-                props.history.push(
-                  `/customers/dashboard/${customerUserId}/bookkeeping-ai`,
-                );
-              }}
-            >
-              <Box className="icon-container ai-gradient">
-                <FontAwesomeIcon icon={faCalculator} />
-              </Box>
-              <Typography className="menu-label">Bookkeeping AI</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-
-            {/* Production plan */}
-            <Box className="menu-item">
-              <Box className="icon-container">
-                <FontAwesomeIcon icon={faWheat} />
-              </Box>
-              <Typography className="menu-label">Production plan</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-
-            {/* Funding applications */}
-            <Box
-              className="menu-item"
-              onClick={() => {
-                props.history.push({
-                  pathname: `/customers/dashboard/${customerUserId}/funding-applications`,
-                  state: {origin: 'farmers'},
-                });
-              }}
-            >
-              <Box className="icon-container">
-                <FontAwesomeIcon icon={faMoneyCheck} />
-              </Box>
-              <Typography className="menu-label">
-                Funding applications
-              </Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-
-            {/* Programs */}
-            <Box className="menu-item">
-              <Box className="icon-container">
-                <FontAwesomeIcon icon={faLayerGroup} />
-              </Box>
-              <Typography className="menu-label">Programs</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-
-            {/* Reports */}
-            <Box className="menu-item">
-              <Box className="icon-container">
-                <FontAwesomeIcon icon={faFileAlt} />
-              </Box>
-              <Typography className="menu-label">Reports</Typography>
-              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
-            </Box>
-          </Box>
-        </Box>
+        <MenuSection customerUserId={customerUserId} />
       </Box>
     </Box>
   );

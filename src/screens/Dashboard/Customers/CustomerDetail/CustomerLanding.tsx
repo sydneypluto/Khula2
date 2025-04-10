@@ -3,17 +3,16 @@ import AppBar from '@material-ui/core/AppBar';
 import Toolbar from '@material-ui/core/Toolbar';
 import IconButton from '@material-ui/core/IconButton';
 import CloseIcon from '@material-ui/icons/Close';
-import {Box, Grid, Paper, Tab, Tabs, Typography} from '@material-ui/core';
+import {Grid, Paper, Typography} from '@material-ui/core';
 import React, {useCallback, useEffect, useState} from 'react';
-import {FarmDetailCard} from 'screens/Dashboard/Orders/FarmerDetailCard/FarmDetailCard';
 import {Route} from 'react-router-dom';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import {apiGetUser} from 'constants/Api';
 import {CustomerFinancials} from './CustomerFinancials';
-import { ProgramCreate } from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
-import { CreateProgramState } from 'appredux/reducers/reducer-create-program';
-import { ProductState } from 'appredux/reducers/reducer-products';
-import { CustomerDetail } from './CustomerDetail';
+import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
+import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
+import {ProductState} from 'appredux/reducers/reducer-products';
+import {CustomerDetail} from './CustomerDetail';
 
 export function CustomerLanding(props: {
   user: ISupplierUserProfile;
@@ -25,10 +24,10 @@ export function CustomerLanding(props: {
   const {customerUserId} = props;
   const [activeTab, setActiveTab] = useState('snapshot');
 
-  const [tabIndex, _] = useState(0);
+  const [tabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
 
-  const [loadingCustomer,setIsLoadingCustomer] = useState<boolean>(false);
+  const [loadingCustomer, setIsLoadingCustomer] = useState<boolean>(false);
   const [customer, setCustomer] = useState<IUser>();
 
   const customerFullName = customer?.farmer
@@ -115,11 +114,11 @@ export function CustomerLanding(props: {
               </div>
             </div>
             <div className="mt-4 p-4 border rounded-lg">
-              {activeTab === 'financial-info' && <CustomerFinancials {...props} />}
-              {activeTab === 'programs' && <ProgramCreate {...props
-              } />}
-               {activeTab === 'chat' && <CustomerDetail {...props
-              } />}
+              {activeTab === 'financial-info' && (
+                <CustomerFinancials {...props} />
+              )}
+              {activeTab === 'programs' && <ProgramCreate {...props} />}
+              {activeTab === 'chat' && <CustomerDetail {...props} />}
             </div>
           </Grid>
         </Paper>
