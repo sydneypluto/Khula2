@@ -4890,22 +4890,22 @@ export async function apiGetFdApplication(
 }
 
 export async function apiGetUserFdApplications(
-  userId: number | string,
+  externalUserId: number | string,
 ): Promise<IFdApplicationType[] | null> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {userId: parseInt(userId as any)};
+    const variables = {externalUserId};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: Float!){
-            getFDApplicationsByUser(userId: $userId){
+          query variables($externalUserId: ID!){
+            getFDApplicationsByExternalUser(externalUserId: $externalUserId){
               id
               createdAt
               applicationState
             }
           }`;
       graphqlRequestHandler(
-        'getFDApplicationsByUser',
+        'getFDApplicationsByExternalUser',
         query,
         variables,
         headers,
