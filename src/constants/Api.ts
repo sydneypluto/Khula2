@@ -533,6 +533,7 @@ export async function apiGetTeam(): Promise<ISupplierUserProfile[]> {
                         latlong
                         isActive
                         isAdmin
+                        userId
                         depot{
                             id
                             nulandisId
@@ -4735,6 +4736,7 @@ export async function apiGetFdApplication(
                 phoneNumber
                 creditScore
                 externalId
+                idNumber
               }
               company{
                 id
