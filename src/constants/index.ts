@@ -79,6 +79,12 @@ export enum ESidePanelView {
   // New entry for soil data
   ADD_SOIL_DATA = 'add_soil_data',
   ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
+  ADD_FD_USER = 'add_fd_user',
+  EDIT_FD_USER = 'edit_fd_user',
+  ADD_FD_FARM = 'add_fd_farm',
+  EDIT_FD_FARM = 'edit_fd_farm',
+  ADD_FD_COMPANY = 'add_fd_company',
+  EDIT_FD_COMPANY = 'edit_fd_company',
 }
 
 export enum ESupplierUserPermissions {

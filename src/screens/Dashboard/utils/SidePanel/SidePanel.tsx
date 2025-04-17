@@ -5,7 +5,10 @@ import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
+  IFdFarm,
+  IFdUser,
   ISidePanel,
+  ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {IconButton, Typography} from '@material-ui/core';
@@ -27,10 +30,11 @@ import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
 import AddOrUpdateProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgram';
 import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgramLine';
-
-// NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
 import AddContracts from './Panels/Contracts/AddContracts';
+import AddOrUpdateFdUser from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdUser';
+import AddOrUpdateFdFarm from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFarm';
+import AddOrUpdateFdCompany from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdCompany';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -138,7 +142,24 @@ const SidePanel = (props: SidePanelProps) => {
         return 'Soil Data';
       case ESidePanelView.ADD_CUSTOMER_CONTRACT:
         return 'Create New Contract';
-
+      case ESidePanelView.ADD_FD_USER:
+        return 'Add FdUser';
+      case ESidePanelView.EDIT_FD_USER: {
+        const fdUser = sidePanelData as Partial<IFdUser>;
+        return `Edit ${fdUser.name} ${fdUser.surname}`;
+      }
+      case ESidePanelView.ADD_FD_FARM:
+        return 'Add Farm';
+      case ESidePanelView.EDIT_FD_FARM: {
+        const farm = sidePanelData as Partial<IFdFarm>;
+        return `Edit ${farm.name}`;
+      }
+      case ESidePanelView.ADD_FD_COMPANY:
+        return 'Add Company';
+      case ESidePanelView.EDIT_FD_COMPANY: {
+        const company = sidePanelData as Partial<ISupplierCompanyProfile>;
+        return `Edit ${company.name}`;
+      }
       default:
         return null;
     }
@@ -257,10 +278,22 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
 
-      // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return <AddOrUpdateSoilData soilData={sidePanelData} />;
-
+      case ESidePanelView.ADD_FD_USER:
+        return <AddOrUpdateFdUser user={props.user} />;
+      case ESidePanelView.EDIT_FD_USER:
+        return <AddOrUpdateFdUser user={props.user} fdUser={sidePanelData} />;
+      case ESidePanelView.ADD_FD_FARM:
+        return <AddOrUpdateFdFarm user={props.user} />;
+      case ESidePanelView.EDIT_FD_FARM:
+        return <AddOrUpdateFdFarm user={props.user} farm={sidePanelData} />;
+      case ESidePanelView.ADD_FD_COMPANY:
+        return <AddOrUpdateFdCompany user={props.user} />;
+      case ESidePanelView.EDIT_FD_COMPANY:
+        return (
+          <AddOrUpdateFdCompany user={props.user} company={sidePanelData} />
+        );
       default:
         return null;
     }

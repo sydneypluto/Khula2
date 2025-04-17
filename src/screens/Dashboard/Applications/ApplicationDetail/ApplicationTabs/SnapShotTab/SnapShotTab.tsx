@@ -1,5 +1,12 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {Box, Divider, Paper, Typography} from '@material-ui/core';
+import {
+  Box,
+  Divider,
+  IconButton,
+  Paper,
+  Typography,
+  Tooltip as MuiTooltip,
+} from '@material-ui/core';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
@@ -10,7 +17,11 @@ import {
 } from '@fortawesome/pro-regular-svg-icons';
 import './SnapShotTab.scss';
 import {IFdApplicationType} from 'constants/interfaces';
-import {_NumberWithSpaces, _TotalFundingAsk} from 'constants/index';
+import {
+  _NumberWithSpaces,
+  _TotalFundingAsk,
+  ESidePanelView,
+} from 'constants/index';
 import {
   Bar,
   BarChart,
@@ -29,6 +40,8 @@ import {
   getTotalProductionCosts,
   // eslint-disable-next-line max-len
 } from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
+import EditIcon from '@material-ui/icons/Edit';
+import {reduxToggleSidePanel} from 'appredux/actions';
 
 interface FinancialRow {
   year: number;
@@ -219,10 +232,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     [application],
   );
 
-  useEffect(() => {
-    console.log(financialData);
-  }, [financialData]);
-
   // Colors for bars
   // const yieldColorPast = '#bfbfbf';
   // const yieldColorProjected = '#2AB573';
@@ -254,6 +263,22 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     () => getBarChartData(application, selectedProductionPlanId),
     [application, selectedProductionPlanId],
   );
+
+  const handleEditUser = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_USER,
+      data: application?.applyingUser,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
+  const handleEditFarm = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_FARM,
+      data: application?.farm,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
 
   return (
     <Box className="snapshot-tab">
@@ -325,7 +350,20 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
 
         <Box className="profile-lower">
           <Box className="customer-profile">
-            <Typography className="customer-label">Customer Profile</Typography>
+            <Box
+              display="flex"
+              flexDirection="row"
+              justifyContent="space-between"
+            >
+              <Typography className="customer-label">
+                Customer Profile
+              </Typography>
+              <MuiTooltip title="Edit Customer Profile">
+                <IconButton size="small" onClick={handleEditUser}>
+                  <EditIcon fontSize="inherit" />
+                </IconButton>
+              </MuiTooltip>
+            </Box>
             <Box className="customer-row">
               <Typography className="customer-name">{userName()}</Typography>
               <Typography className="customer-email">
@@ -338,7 +376,18 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           </Box>
 
           <Box className="farm-profile">
-            <Typography className="farm-label">Farm Profile</Typography>
+            <Box
+              display="flex"
+              flexDirection="row"
+              justifyContent="space-between"
+            >
+              <Typography className="farm-label">Farm Profile</Typography>
+              <MuiTooltip title="Edit Farm Profile">
+                <IconButton size="small" onClick={handleEditFarm}>
+                  <EditIcon fontSize="inherit" />
+                </IconButton>
+              </MuiTooltip>
+            </Box>
             <Box className="farm-row">
               <Typography className="farm-hectares">
                 {application?.farm?.ownedHectares} ha owned
