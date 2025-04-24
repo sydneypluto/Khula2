@@ -18,13 +18,21 @@ export function FdUserForm(props: {
   onCancel?: () => any;
   readonly?: boolean;
 }) {
-  const {handleSubmit, control} = useForm<Partial<IFdUser>>({
+  type Submission = {
+    name: string;
+    surname: string;
+    idNumber: string;
+    email: string;
+    phoneNumber: string;
+  };
+
+  const {handleSubmit, control} = useForm<Submission>({
     defaultValues: {
       ...props.user,
     },
   });
 
-  const onSubmit = (data: Partial<IFdUser>) => {
+  const onSubmit = (data: Partial<Submission>) => {
     props.onSubmit(data);
   };
 
