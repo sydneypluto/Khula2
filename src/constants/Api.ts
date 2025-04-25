@@ -72,6 +72,7 @@ import {
   IFdApplicationType,
   IFdUser,
   ITraderApplication,
+  IFdCrop,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5016,6 +5017,26 @@ export async function apiGetUserTraderApplications(
         headers,
       )
         .then((applications: ITraderApplication[]) => resolve(applications))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdCrops(): Promise<IFdCrop[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            getAllFDCrops{
+              id
+              name
+              active
+            }
+          }`;
+      graphqlRequestHandler('getAllFDCrops', query, variables, headers)
+        .then((crops: IFdCrop[]) => resolve(crops || []))
         .catch((error) => reject(error));
     });
   });

@@ -18,13 +18,22 @@ export function FdFarmForm(props: {
   onCancel?: () => any;
   readonly?: boolean;
 }) {
-  const {handleSubmit, control} = useForm<Partial<IFdFarm>>({
+  type Submission = {
+    name: string;
+    description?: string;
+    numberOfLeasedHectares?: number;
+    ownedHectares?: number;
+    irrigatedHectares?: number;
+    drylandHectares?: number;
+  };
+
+  const {handleSubmit, control} = useForm<Partial<Submission>>({
     defaultValues: {
       ...props.farm,
     },
   });
 
-  const onSubmit = (data: Partial<IFdFarm>) => {
+  const onSubmit = (data: Partial<Submission>) => {
     props.onSubmit(data);
   };
 

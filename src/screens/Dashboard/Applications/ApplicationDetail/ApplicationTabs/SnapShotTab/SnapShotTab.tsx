@@ -280,6 +280,14 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditProductionPlans = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLANS,
+      data: application?.productionPlans,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="snapshot-tab">
       <Paper className="snapshot-top-bar" elevation={0}>
@@ -410,9 +418,20 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
       <Box className="bottom-row">
         {/* Production History & Plan (Bar Chart) */}
         <Paper className="snapshot-card production-history" elevation={0}>
-          <Typography className="production-plan-label">
-            2025 PRODUCTION PLAN
-          </Typography>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="space-between"
+          >
+            <Typography className="production-plan-label">
+              2025 PRODUCTION PLAN
+            </Typography>
+            <MuiTooltip title="Edit Production Plans">
+              <IconButton size="small" onClick={handleEditProductionPlans}>
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
           <Box className="production-plan-crops">
             {application?.productionPlans?.map((plan) => (
               <Box

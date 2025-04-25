@@ -6,6 +6,7 @@ import {
   IDepot,
   IFarmInputProduct,
   IFdFarm,
+  IFdProductionPlan,
   IFdUser,
   ISidePanel,
   ISupplierCompanyProfile,
@@ -35,6 +36,9 @@ import AddContracts from './Panels/Contracts/AddContracts';
 import AddOrUpdateFdUser from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdUser';
 import AddOrUpdateFdFarm from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFarm';
 import AddOrUpdateFdCompany from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdCompany';
+import EditFdProductionPlans from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdProductionPlans';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdProductionPlan from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionPlan';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -159,6 +163,13 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.EDIT_FD_COMPANY: {
         const company = sidePanelData as Partial<ISupplierCompanyProfile>;
         return `Edit ${company.name}`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLANS: {
+        return `Edit Production Plans`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLAN: {
+        const plan = sidePanelData as Partial<IFdProductionPlan>;
+        return !plan ? `Add Production Plan` : `Edit ${plan.crop?.name}`;
       }
       default:
         return null;
@@ -293,6 +304,14 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.EDIT_FD_COMPANY:
         return (
           <AddOrUpdateFdCompany user={props.user} company={sidePanelData} />
+        );
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLANS:
+        return (
+          <EditFdProductionPlans user={props.user} plans={sidePanelData} />
+        );
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLAN:
+        return (
+          <AddOrUpdateFdProductionPlan user={props.user} plan={sidePanelData} />
         );
       default:
         return null;

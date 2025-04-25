@@ -85,6 +85,8 @@ export enum ESidePanelView {
   EDIT_FD_FARM = 'edit_fd_farm',
   ADD_FD_COMPANY = 'add_fd_company',
   EDIT_FD_COMPANY = 'edit_fd_company',
+  EDIT_FD_PRODUCTION_PLANS = 'edit_fd_production_plans',
+  EDIT_FD_PRODUCTION_PLAN = 'edit_fd_production_plan',
 }
 
 export enum ESupplierUserPermissions {
