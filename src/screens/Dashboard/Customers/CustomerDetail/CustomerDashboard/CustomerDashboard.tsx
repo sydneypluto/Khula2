@@ -3,8 +3,16 @@ import {RouteComponentProps, Link} from 'react-router-dom';
 import {Box, Typography, Breadcrumbs} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
-import {ISupplierUserProfile, IUser} from 'constants/interfaces';
-import {apiGetDepotStatistics, apiGetUser} from 'constants/Api';
+import {
+  IFdApplicationType,
+  ISupplierUserProfile,
+  IUser,
+} from 'constants/interfaces';
+import {
+  apiGetDepotStatistics,
+  apiGetUser,
+  apiGetUserFdApplications,
+} from 'constants/Api';
 import {GoogleMap, LoadScript, Polygon} from '@react-google-maps/api';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -21,6 +29,11 @@ import {
   faTree,
   faMapMarkerAlt,
   faUser,
+  faWheat,
+  faMoneyCheck,
+  faLayerGroup,
+  faFileAlt,
+  faCalculator,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './CustomerDashboard.scss';
@@ -30,8 +43,8 @@ import patternImage from '../../../../../assets/images/patternImage.png';
 import iconGrid from '../../../../../assets/images/icongrid.png';
 import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
-import MenuSection from './components/MenuSection';
 import {apiGetContracts} from 'screens/Dashboard/Contracts/utils/graph';
+import {NavigationService} from 'services/index';
 const moment = require('moment');
 
 interface MatchParams {
@@ -70,6 +83,8 @@ function CustomerDashboard(props: CustomerDashboardProps) {
   const [numOrders, setNumOrders] = useState(0);
   const [totalOrdersPastYear, setTotalOrdersPastYear] = useState(0);
   const [countContracts, setCountContracts] = useState(0);
+  const [application, setApplication] = useState<IFdApplicationType>();
+
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
@@ -100,6 +115,12 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         });
         await apiGetContracts(user?.farmer?.id as any).then((contracts) => {
           setCountContracts(contracts?.length);
+        });
+      })
+      .then(async () => {
+        // todo new endpoint for user applications by externalUserId
+        await apiGetUserFdApplications(customerUserId).then((applications) => {
+          setApplication(applications?.[0]);
         });
       })
       .catch((err) => {
@@ -337,7 +358,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* QUOTES CARD */}
-        <Box className="quotes-card card-section">
+        <Box
+          className="quotes-card card-section"
+          onClick={() => {
+            NavigationService.navigate(
+              `/quotes?userId=${customerData?.id || ''}`,
+            );
+          }}
+        >
           {isLoading ? (
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
@@ -360,7 +388,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* ORDERS CARD */}
-        <Box className="orders-card card-section">
+        <Box
+          className="orders-card card-section"
+          onClick={() => {
+            NavigationService.navigate(
+              `/orders?userId=${customerData?.id || ''}`,
+            );
+          }}
+        >
           {isLoading ? (
             <Skeleton variant="rect" width="100%" height={80} />
           ) : (
@@ -413,7 +448,75 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         </Box>
 
         {/* MENU SECTION */}
-        <MenuSection customerUserId={customerUserId} />
+        <Box className="menu-section card-section">
+          <Box className="menu-list" mt={2}>
+            {/* Bookkeeping AI */}
+            <Box
+              className="menu-item"
+              onClick={() => {
+                props.history.push(
+                  `/customers/dashboard/${customerUserId}/bookkeeping-ai`,
+                );
+              }}
+            >
+              <Box className="icon-container ai-gradient">
+                <FontAwesomeIcon icon={faCalculator} />
+              </Box>
+              <Typography className="menu-label">Bookkeeping AI</Typography>
+              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+            </Box>
+
+            {/* Production plan */}
+            <Box className="menu-item">
+              <Box className="icon-container">
+                <FontAwesomeIcon icon={faWheat} />
+              </Box>
+              <Typography className="menu-label">Production plan</Typography>
+              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+            </Box>
+
+            {/* Funding applications */}
+            {application && (
+              <Box
+                className="menu-item"
+                onClick={() => {
+                  props.history.push({
+                    pathname: `/applications/${application.id}`,
+                    state: {origin: 'farmers'},
+                  });
+                }}
+              >
+                <Box className="icon-container">
+                  <FontAwesomeIcon icon={faMoneyCheck} />
+                </Box>
+                <Typography className="menu-label">
+                  Funding applications
+                </Typography>
+                <FontAwesomeIcon
+                  icon={faChevronRight}
+                  className="menu-chevron"
+                />
+              </Box>
+            )}
+            {/* Programs */}
+            <Box className="menu-item">
+              <Box className="icon-container">
+                <FontAwesomeIcon icon={faLayerGroup} />
+              </Box>
+              <Typography className="menu-label">Programs</Typography>
+              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+            </Box>
+
+            {/* Reports */}
+            <Box className="menu-item">
+              <Box className="icon-container">
+                <FontAwesomeIcon icon={faFileAlt} />
+              </Box>
+              <Typography className="menu-label">Reports</Typography>
+              <FontAwesomeIcon icon={faChevronRight} className="menu-chevron" />
+            </Box>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );
