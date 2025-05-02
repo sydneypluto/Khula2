@@ -229,8 +229,11 @@ class Inventory extends React.Component<ProductsProps> {
 
     return (
       <div className="table-screen inventory-container">
-        <Typography variant="h5" className="page-title">
+        <Typography variant="h4" className="page-title">
           Inventory
+        </Typography>
+        <Typography variant="body1" className="page-subtitle">
+          Your depot inventory
         </Typography>
         <Box className="actions-row">
           {isLoading && (

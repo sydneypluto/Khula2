@@ -14,8 +14,6 @@ import {connect} from 'react-redux';
 import {apiGetDepotStatistics} from 'constants/Api';
 import moment from 'moment';
 import {Skeleton} from '@material-ui/lab';
-import InviteCodePanel from '../Customers/InviteCodePanel/InviteCodePanel';
-import AuthenticatedUserService from 'services/AuthenticatedUserService';
 import {PermissionsService} from 'services/PermissionsService';
 
 const startOfToday = moment().startOf('day').toDate();
@@ -117,17 +115,16 @@ class Overview extends React.Component<UserDetails> {
 
     return (
       <div className="overview-container roboto">
-
-        {/*{permissionsService.shouldShowCustomers() &&* /}
+        {/* {permissionsService.shouldShowCustomers() &&* /}
         {/*  AuthenticatedUserService.getInvitationCode()?.length > 0 && (*/}
         {/*    <InviteCodePanel notInCustomers />*/}
         {/*  )}*/}
-
-        <Typography variant="subtitle1">Overview</Typography>
-        <Typography variant="h4">{getGreeting(user.name)}</Typography>
+        <Typography variant="h4" className="page-title">
+          {getGreeting(user.name)}
+        </Typography>
         <Typography
-          variant="body2"
-          className="page-title"
+          variant="body1"
+          className="page-subtitle"
           hidden={!permissionsService.shouldShowAnalytics()}
         >
           {"Here's what's happening today"}

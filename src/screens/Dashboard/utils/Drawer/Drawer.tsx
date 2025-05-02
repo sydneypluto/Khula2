@@ -1,7 +1,7 @@
-import React, { ReactNode } from 'react';
+import React, {ReactNode} from 'react';
 import './Drawer.scss';
-import { reduxClearAll } from 'appredux/actions';
-import { lshREMOVEAUTH } from 'services/LocalStorageService';
+import {reduxClearAll} from 'appredux/actions';
+import {lshREMOVEAUTH} from 'services/LocalStorageService';
 import NavigationService from 'services/NavigationService';
 import {
   Box,
@@ -19,19 +19,18 @@ import {
   Button,
   withWidth,
 } from '@material-ui/core';
-import { UpdatePasswordDialog } from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
-import { PERSISTOR } from 'appredux/index';
-import { PermissionsService } from 'services/PermissionsService';
+import {UpdatePasswordDialog} from 'components/UpdatePasswordDialog/UpdatePasswordDialog';
+import {PERSISTOR} from 'appredux/index';
+import {PermissionsService} from 'services/PermissionsService';
 import BrowserNotificationService from 'services/BrowserNotificationService';
-import { Breakpoint } from '@material-ui/core/styles/createBreakpoints';
-import { ISupplierUserProfile } from 'constants/interfaces';
-import { connect } from 'react-redux';
-import { NavLink } from 'react-router-dom';
+import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
+import {ISupplierUserProfile} from 'constants/interfaces';
+import {connect} from 'react-redux';
+import {NavLink} from 'react-router-dom';
 import smallLogo from 'assets/images/logo.png';
 
-
 // Font Awesome icons - Regular
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faBars,
   faBell,
@@ -44,7 +43,6 @@ import {
   faTruck,
   faBuilding,
   faMoneyBillWave,
-  faCartFlatbedBoxes,
   faBarsProgress,
 } from '@fortawesome/pro-regular-svg-icons';
 
@@ -78,7 +76,7 @@ class Drawer extends React.Component<DrawerProps> {
   }
 
   handleUpdatePassword() {
-    this.setState({ updatePasswordDialogOpen: true });
+    this.setState({updatePasswordDialogOpen: true});
     this.handleMenuClose();
   }
 
@@ -88,11 +86,11 @@ class Drawer extends React.Component<DrawerProps> {
   }
 
   handleMenuOpen(event: React.MouseEvent<HTMLElement>) {
-    this.setState({ userMenuAnchorElement: event.currentTarget });
+    this.setState({userMenuAnchorElement: event.currentTarget});
   }
 
   handleMenuClose() {
-    this.setState({ userMenuAnchorElement: null });
+    this.setState({userMenuAnchorElement: null});
   }
 
   getDepotName(user: ISupplierUserProfile) {
@@ -111,7 +109,7 @@ class Drawer extends React.Component<DrawerProps> {
   }
 
   render() {
-    const { user, width, isDrawerOpen, onDrawerClose, isMinimized } = this.props;
+    const {user, width, isDrawerOpen, onDrawerClose, isMinimized} = this.props;
     const userFullName = `${user.name} ${user.surname}`;
     const permissionsService = new PermissionsService(user);
     const isDrawerHidden = width === 'xs' || width === 'sm';
@@ -159,8 +157,8 @@ class Drawer extends React.Component<DrawerProps> {
             <Menu
               anchorEl={this.state.userMenuAnchorElement}
               keepMounted
-              anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-              transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+              anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+              transformOrigin={{vertical: 'top', horizontal: 'center'}}
               open={Boolean(this.state.userMenuAnchorElement)}
               onClose={() => this.handleMenuClose()}
             >
@@ -170,15 +168,18 @@ class Drawer extends React.Component<DrawerProps> {
                   console.log('TODO: show notifications');
                 }}
               >
-                <FontAwesomeIcon icon={faBell} style={{ marginRight: 8 }} />
+                <FontAwesomeIcon icon={faBell} style={{marginRight: 8}} />
                 Notifications
               </MenuItem>
               <MenuItem onClick={() => this.handleUpdatePassword()}>
-                <FontAwesomeIcon icon={faPenToSquare} style={{ marginRight: 8 }} />
+                <FontAwesomeIcon
+                  icon={faPenToSquare}
+                  style={{marginRight: 8}}
+                />
                 Edit Profile
               </MenuItem>
               <MenuItem onClick={() => this.handleLogOut()}>
-                <FontAwesomeIcon icon={faSignOutAlt} style={{ marginRight: 8 }} />
+                <FontAwesomeIcon icon={faSignOutAlt} style={{marginRight: 8}} />
                 Logout
               </MenuItem>
             </Menu>
@@ -187,7 +188,7 @@ class Drawer extends React.Component<DrawerProps> {
           <UpdatePasswordDialog
             user={user}
             open={this.state.updatePasswordDialogOpen}
-            onClose={() => this.setState({ updatePasswordDialogOpen: false })}
+            onClose={() => this.setState({updatePasswordDialogOpen: false})}
           />
 
           {/* We only show the divider if there's text below */}
@@ -227,8 +228,7 @@ class Drawer extends React.Component<DrawerProps> {
               hidden={!permissionsService.shouldShowCustomers()}
             />
 
-
-            {!isMinimized && <Divider style={{ margin: '8px 0' }} />}
+            {!isMinimized && <Divider style={{margin: '8px 0'}} />}
 
             <DrawerListItem
               to="/programs"
@@ -251,15 +251,8 @@ class Drawer extends React.Component<DrawerProps> {
               icon={<FontAwesomeIcon icon={faTruck} />}
               hidden={!permissionsService.shouldShowOrders()}
             />
-            <DrawerListItem
-              to="/funding"
-              title="Logistics"
-              notExact
-              icon={<FontAwesomeIcon icon={faCartFlatbedBoxes} />}
-              hidden={!permissionsService.shouldShowFundingApplications()}
-            />
 
-            {!isMinimized && <Divider style={{ margin: '8px 0' }} />}
+            {!isMinimized && <Divider style={{margin: '8px 0'}} />}
 
             <DrawerListItem
               to="/inventory"
@@ -280,6 +273,29 @@ class Drawer extends React.Component<DrawerProps> {
               icon={<FontAwesomeIcon icon={faBuilding} />}
               hidden={!permissionsService.shouldShowCompany()}
             />
+
+            {!isMinimized && <Divider style={{margin: '8px 0'}} />}
+
+            <DrawerListItem
+              to="/purchase-orders"
+              title="Purchase Orders"
+              icon={<FontAwesomeIcon icon={faBuilding} />}
+              hidden={!permissionsService.shouldShowProducts()}
+            />
+            <DrawerListItem
+              to="/order-bundles"
+              title="Order Bundles"
+              notExact
+              icon={<FontAwesomeIcon icon={faBuilding} />}
+              hidden={!permissionsService.shouldShowCompany()}
+            />
+            <DrawerListItem
+              to="/onboard"
+              title="Onboarding"
+              notExact
+              icon={<FontAwesomeIcon icon={faBuilding} />}
+              hidden={!permissionsService.shouldShowCompany()}
+            />
           </List>
 
           <Box flex={1} />
@@ -290,7 +306,6 @@ class Drawer extends React.Component<DrawerProps> {
             </div>
           )}
 
-
           {/* Keep the contact card at the bottom hidden if minimized */}
           {!isMinimized && (
             <>
@@ -298,11 +313,7 @@ class Drawer extends React.Component<DrawerProps> {
               <Box className="contact-us-container">
                 <Card className="contact-us-card" variant="outlined">
                   <Box className="contact-us-content">
-                    <img
-                      src={KhulaLogo}
-                      alt="Khula!"
-                      className="khula-logo"
-                    />
+                    <img src={KhulaLogo} alt="Khula!" className="khula-logo" />
                     <Button
                       variant="text"
                       className="contact-us-button"
@@ -321,7 +332,6 @@ class Drawer extends React.Component<DrawerProps> {
   }
 }
 
-/** Single nav item. */
 function DrawerListItem(props: {
   to: string;
   title: string;

@@ -143,8 +143,11 @@ class Quotes extends React.Component<QuotesProps> {
 
     return (
       <div className="table-screen quotes-container">
-        <Typography variant="h5" className="page-title">
+        <Typography variant="h4" className="page-title">
           Quotes{userFullName ? ': ' + userFullName : ''}
+        </Typography>
+        <Typography variant="body1" className="page-subtitle">
+          Your depot quotes
         </Typography>
         <Route
           render={() => (
