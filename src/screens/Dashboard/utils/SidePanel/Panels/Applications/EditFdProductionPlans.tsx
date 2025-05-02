@@ -19,7 +19,7 @@ const EditFdProductionPlans = (props: {
 }) => {
   const [plans] = useState(props.plans || []);
 
-  const handleEdit = (plan: IFdProductionPlan) => {
+  const handleEditPlan = (plan: IFdProductionPlan) => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLAN,
       data: plan,
@@ -33,6 +33,14 @@ const EditFdProductionPlans = (props: {
       data: undefined,
     };
     reduxToggleSidePanel(true, type, false);
+  };
+
+  const handleEditHistory = (plan: IFdProductionPlan) => {
+    // const type = {
+    //   panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLAN,
+    //   data: plan,
+    // };
+    // reduxToggleSidePanel(true, type, false);
   };
 
   // return mui list of plans. use plan.crop.name as title. each line should have a chevron icon
@@ -52,7 +60,7 @@ const EditFdProductionPlans = (props: {
       </Box>
       <List>
         {plans.map((plan) => (
-          <ListItem key={plan.id} button onClick={() => handleEdit(plan)}>
+          <ListItem key={plan.id} button onClick={() => handleEditPlan(plan)}>
             <Box display="flex" justifyContent="space-between" width="100%">
               <ListItemText primary={plan.crop?.name} />
               <ListItemSecondaryAction>
@@ -65,6 +73,27 @@ const EditFdProductionPlans = (props: {
       <Button variant="text" fullWidth onClick={handleAdd} color={'primary'}>
         Add
       </Button>
+      <Box marginLeft={1} marginTop={2}>
+        <Typography variant="subtitle2" gutterBottom>
+          Production History
+        </Typography>
+      </Box>
+      <List>
+        {plans.map((plan) => (
+          <ListItem
+            key={plan.id}
+            button
+            onClick={() => handleEditHistory(plan)}
+          >
+            <Box display="flex" justifyContent="space-between" width="100%">
+              <ListItemText primary={plan.crop?.name} />
+              <ListItemSecondaryAction>
+                <ChevronRightIcon />
+              </ListItemSecondaryAction>
+            </Box>
+          </ListItem>
+        ))}
+      </List>
     </Box>
   );
 };

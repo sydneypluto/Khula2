@@ -426,7 +426,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
             <Typography className="production-plan-label">
               2025 PRODUCTION PLAN
             </Typography>
-            <MuiTooltip title="Edit Production Plans">
+            <MuiTooltip title="Edit Production Plans and History">
               <IconButton size="small" onClick={handleEditProductionPlans}>
                 <EditIcon fontSize="inherit" />
               </IconButton>
@@ -458,7 +458,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
             <Typography variant="body2" className="graph-subtitle">
               (2022, 2023, 2024, 2025)
             </Typography>
-
             <Box className="chart-wrapper">
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
