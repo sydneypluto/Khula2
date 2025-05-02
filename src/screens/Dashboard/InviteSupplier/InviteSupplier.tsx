@@ -5,7 +5,6 @@ import {
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {apiOnboardSupplier, OnboardSupplierInput} from 'constants/Api';
-import {Typography} from '@material-ui/core';
 import {connect} from 'react-redux';
 import {
   InviteSupplierForm,
@@ -57,9 +56,9 @@ class InviteSupplier extends React.Component<InviteProps> {
 
     return (
       <div className="table-screen invite-supplier-container">
-        <Typography variant="h5" className="page-title">
-          Onboard Supplier
-        </Typography>
+        {/* <Typography variant="h5" className="page-title">*/}
+        {/*  Onboard Supplier*/}
+        {/* </Typography>*/}
         <InviteSupplierForm
           user={this.props.user}
           isLoading={isLoading}

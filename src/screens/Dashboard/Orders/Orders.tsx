@@ -113,8 +113,11 @@ class Orders extends React.Component<OrdersProps> {
     return (
       <>
         <div className="table-screen orders-container">
-          <Typography variant="h5" className="page-title">
+          <Typography variant="h4" className="page-title">
             Orders
+          </Typography>
+          <Typography variant="body1" className="page-subtitle">
+            Your depot orders
           </Typography>
           <Route
             render={() => (
@@ -166,11 +169,11 @@ class Orders extends React.Component<OrdersProps> {
   }
 }
 
-const useQuery=()=> {
+const useQuery = () => {
   return new URLSearchParams(useLocation().search);
-}
+};
 
-const OrdersTable=(props: {
+const OrdersTable = (props: {
   isAdmin: boolean;
   canWriteOrders: boolean;
   canManageOrderPayments: boolean;
@@ -178,7 +181,7 @@ const OrdersTable=(props: {
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-})=> {
+}) => {
   const {
     invoices,
     isAdmin,
@@ -232,7 +235,7 @@ const OrdersTable=(props: {
       }}
     />
   );
-}
+};
 
 const mapStateToProps = (state: any) => {
   return {

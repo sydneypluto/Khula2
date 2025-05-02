@@ -1,25 +1,12 @@
 @use "../../../assets/styles/colors.scss";
 
 .customers-container {
-  padding: 16px;
-
-  // Match the "heading" style in Programs
-  .page-title {
-    font-weight: 700;
-    margin-bottom: 4px; // changed from 8px to 4px for consistency
-    color: #013333;
-  }
-
-  // Match "subheading" in Programs
-  .customers-subheading {
-    margin-bottom: 16px;
-    color: #6b6b6b;
-  }
+  padding: 0;
 
   .customers-section {
     background-color: #fff;
     border-radius: 8px;
-    padding: 16px;
+    padding: 0;
   }
 
   // Matches the .search-row style from Programs

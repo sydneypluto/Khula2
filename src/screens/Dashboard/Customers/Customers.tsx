@@ -1,10 +1,11 @@
+/* eslint-disable no-invalid-this */
 import React from 'react';
 import {
   IRouteScreenProps,
   ISupplierUserProfile,
   ISupportCustomer,
 } from 'constants/interfaces';
-import { apiGetSupportCustomers } from 'constants/Api';
+import {apiGetSupportCustomers} from 'constants/Api';
 import {
   Box,
   Button,
@@ -20,22 +21,19 @@ import {
   TableContainer,
   TablePagination,
 } from '@material-ui/core';
-import { connect } from 'react-redux';
-import { Route } from 'react-router-dom';
-import { NavigationService } from 'services/index';
+import {connect} from 'react-redux';
+import {Route} from 'react-router-dom';
+import {NavigationService} from 'services/index';
 import AddIcon from '@material-ui/icons/Add';
-import { ESupplierUserPermissions } from 'constants/index';
-import { reduxToggleSidePanel } from 'appredux/actions';
-import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
-import AuthenticatedUserService from 'services/AuthenticatedUserService';
-import { PermissionsService } from 'services/PermissionsService';
-import { ChangeAccountManagerDialog } from 'components/Farmer/ChangeAccountManagerDialog';
+import {ESupplierUserPermissions} from 'constants/index';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {PermissionsService} from 'services/PermissionsService';
+import {ChangeAccountManagerDialog} from 'components/Farmer/ChangeAccountManagerDialog';
 import SearchIcon from '@material-ui/icons/Search';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
-import { Skeleton } from '@material-ui/lab';
-import { ESidePanelView } from 'constants/index'; // Ensure this import is present
-
+import {Skeleton} from '@material-ui/lab';
+import {ESidePanelView} from 'constants/index'; // Ensure this import is present
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -79,21 +77,21 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
   }
 
   fetchCustomers() {
-    this.setState({ isLoading: true }, () => {
+    this.setState({isLoading: true}, () => {
       apiGetSupportCustomers()
         .then((customers) => {
-          this.setState({ customers, isLoading: false });
+          this.setState({customers, isLoading: false});
         })
         .catch((err) => {
           alert('Error loading customers');
           console.error(err);
-          this.setState({ customers: [], isLoading: false });
+          this.setState({customers: [], isLoading: false});
         });
     });
   }
 
   refreshCustomers() {
-    this.setState({ isRefreshing: true }, () => {
+    this.setState({isRefreshing: true}, () => {
       apiGetSupportCustomers()
         .then((customers) => {
           this.setState({
@@ -105,18 +103,20 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
         .catch((err) => {
           alert('Error refreshing customers');
           console.error(err);
-          this.setState({ customers: [], isRefreshing: false });
+          this.setState({customers: [], isRefreshing: false});
         });
     });
   }
 
   openAddCustomer() {
-    reduxToggleSidePanel(true, { panelType: ESidePanelView.ADD_CUSTOMER }, false);
+    reduxToggleSidePanel(true, {panelType: ESidePanelView.ADD_CUSTOMER}, false);
   }
 
   // Updated to navigate to /customers/dashboard/:id
   openCustomerDetail(customer: ISupportCustomer) {
-    NavigationService.navigate(`/customers/dashboard/${customer.farmer.userId}`);
+    NavigationService.navigate(
+      `/customers/dashboard/${customer.farmer.userId}`,
+    );
   }
 
   onChangeAccountManager(customer: ISupportCustomer) {
@@ -127,24 +127,24 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
   }
 
   handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    this.setState({ search: e.target.value, page: 0 });
+    this.setState({search: e.target.value, page: 0});
   };
 
   // Toggling table sort
   toggleSort = (field: string) => {
-    const { sortField, sortAsc } = this.state;
+    const {sortField, sortAsc} = this.state;
     if (sortField === field) {
       // If clicking the same column, flip asc/desc
-      this.setState({ sortAsc: !sortAsc });
+      this.setState({sortAsc: !sortAsc});
     } else {
       // Otherwise, switch to new field and default to ascending
-      this.setState({ sortField: field, sortAsc: true });
+      this.setState({sortField: field, sortAsc: true});
     }
   };
 
   // Pagination
   handleChangePage = (_event: unknown, newPage: number) => {
-    this.setState({ page: newPage });
+    this.setState({page: newPage});
   };
 
   handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -156,7 +156,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
 
   // Filter & sort logic
   getFilteredAndSortedCustomers(): ISupportCustomer[] {
-    const { customers, search, sortField, sortAsc } = this.state;
+    const {customers, search, sortField, sortAsc} = this.state;
     const lowerSearch = search.toLowerCase();
 
     // 1) Filter
@@ -204,7 +204,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
   render() {
     const {
       isLoading,
-      isRefreshing,
+      // isRefreshing,
       showRefreshedSnackbar,
       showChangeAccountManagerDialog,
       customerToEdit,
@@ -217,22 +217,25 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
 
     const permissions = new PermissionsService(this.props.user);
     const canAdd = permissions.hasPermission(
-      ESupplierUserPermissions.CUSTOMER_ADD
+      ESupplierUserPermissions.CUSTOMER_ADD,
     );
 
     // Filter/sort all customers
     const data = this.getFilteredAndSortedCustomers();
     // Slice for pagination
-    const pagedData = data.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
+    const pagedData = data.slice(
+      page * rowsPerPage,
+      page * rowsPerPage + rowsPerPage,
+    );
 
     return (
-      <div className="customers-container">
-
-
-        <Typography variant="h5" className="page-title">
+      <div className="customers-container table-container">
+        <Typography variant="h4" className="page-title">
           Farmers
         </Typography>
-
+        <Typography variant="body1" className="page-subtitle">
+          List of your farmers
+        </Typography>
         <Route
           render={() => (
             <div className="customers-section">
@@ -245,16 +248,12 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                     value={search}
                     onChange={this.handleSearchChange}
                     className="search-input"
-                    inputProps={{ 'aria-label': 'search farmers' }}
+                    inputProps={{'aria-label': 'search farmers'}}
                   />
                 </Paper>
 
                 <div className="actions-right">
-                  <Button
-                    variant="outlined"
-                    className="filter-button"
-                    disabled
-                  >
+                  <Button variant="outlined" className="filter-button" disabled>
                     Filter
                   </Button>
 
@@ -283,7 +282,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                     variant="rect"
                     width="100%"
                     height={35}
-                    style={{ borderRadius: 4 }}
+                    style={{borderRadius: 4}}
                   />
                   <Box height={8} />
                   {/* Table rows skeleton - 5 rows */}
@@ -293,7 +292,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                       variant="rect"
                       width="100%"
                       height={30}
-                      style={{ borderRadius: 4, marginBottom: 6 }}
+                      style={{borderRadius: 4, marginBottom: 6}}
                     />
                   ))}
                 </Box>
@@ -368,7 +367,8 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                         {pagedData.map((cust) => {
                           const fullName = `${cust.farmer.name} ${cust.farmer.surname}`;
                           const farmName = cust.farmer.farm?.name || '';
-                          const farmHectares = cust.farmer.farm?.sizeHectares || '';
+                          const farmHectares =
+                            cust.farmer.farm?.sizeHectares || '';
                           const province = cust.farmer.farm?.province || '';
                           const address = cust.farmer.address || '';
 
@@ -376,7 +376,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                             <TableRow
                               key={cust.farmer.id}
                               onClick={() => this.openCustomerDetail(cust)}
-                              style={{ cursor: 'pointer' }}
+                              style={{cursor: 'pointer'}}
                             >
                               <TableCell>{fullName}</TableCell>
                               <TableCell>{farmName}</TableCell>
@@ -411,9 +411,9 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
 
               {/* Snackbars & dialogs */}
               <Snackbar
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
                 open={showRefreshedSnackbar}
-                onClose={() => this.setState({ showRefreshedSnackbar: false })}
+                onClose={() => this.setState({showRefreshedSnackbar: false})}
                 autoHideDuration={3000}
                 message="Customers refreshed"
               />

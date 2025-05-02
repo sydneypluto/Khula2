@@ -69,11 +69,11 @@ const Applications = () => {
   });
 
   return (
-    <Box className="applications-container" p={2}>
-      <Typography variant="h4" className="heading">
+    <Box className="applications-container table-screen">
+      <Typography variant="h4" className="page-title">
         Funding Applications
       </Typography>
-      <Typography variant="body1" className="subheading">
+      <Typography variant="body1" className="page-subtitle">
         List of farmers who have applied for funding
       </Typography>
       <Box className="search-row">

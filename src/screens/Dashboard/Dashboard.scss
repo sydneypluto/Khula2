@@ -2,7 +2,6 @@
 @use "Company/Company.scss";
 @use "Customers/Customers.scss";
 @use "Depots/Depots.scss";
-@use "Funding/Funding.scss";
 @use "Inventory/Inventory.scss";
 @use "InviteSupplier/InviteSupplier.scss";
 @use "Orders/Orders.scss";
@@ -70,7 +69,7 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
                 box-shadow: 0 2px 4px rgba(0,0,0,0.06);
 
                 /* If you want internal padding for the content */
-                padding: 16px;
+                padding: 2rem;
 
                 /* overflow if needed */
                 overflow: auto;
@@ -99,6 +98,17 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
     a:-webkit-any-link {
         text-decoration: none;
     }
+
+    .page-title {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: #013333;
+    }
+
+    .page-subtitle {
+        margin-bottom: 1rem;
+        color: #6b6b6b;
+    }
 }
 
 .MuiListItem-root.Mui-selected {
@@ -111,15 +121,8 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
 }
 
 .table-screen {
-    margin: 2rem;
-    margin-bottom: 100px;
-
-    .page-title {
-        // margin-bottom: 1rem;
-        font-weight: 700;
-        margin-bottom: 4px; // changed from 8px to 4px for consistency
-        color: #013333;
-    }
+    margin: 0;
+    padding: 0;
 
     .actions-row {
         display: flex;

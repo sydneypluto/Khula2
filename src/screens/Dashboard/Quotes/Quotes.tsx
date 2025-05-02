@@ -119,8 +119,11 @@ class Quotes extends React.Component<QuotesProps> {
 
     return (
       <div className="table-screen quotes-container">
-        <Typography variant="h5" className="page-title">
+        <Typography variant="h4" className="page-title">
           Quotes
+        </Typography>
+        <Typography variant="body1" className="page-subtitle">
+          Your depot quotes
         </Typography>
         <Route
           render={() => (
@@ -181,17 +184,17 @@ class Quotes extends React.Component<QuotesProps> {
   }
 }
 
-const useQuery=()=> {
+const useQuery = () => {
   return new URLSearchParams(useLocation().search);
-}
+};
 
-const QuotesTable=(props: {
+const QuotesTable = (props: {
   isAdmin: boolean;
   quotes: IFarmInputQuote[];
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-})=> {
+}) => {
   const {quotes, isAdmin, isLoading, isRefreshing, onRefresh} = props;
 
   const query = useQuery();
@@ -232,7 +235,7 @@ const QuotesTable=(props: {
       }}
     />
   );
-}
+};
 
 const mapStateToProps = (state: any) => {
   return {
