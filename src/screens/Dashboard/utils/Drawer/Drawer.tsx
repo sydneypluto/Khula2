@@ -44,6 +44,9 @@ import {
   faBuilding,
   faMoneyBillWave,
   faBarsProgress,
+  faFile,
+  faCubes,
+  faInboxIn,
 } from '@fortawesome/pro-regular-svg-icons';
 
 // **Import the SVG logo** directly
@@ -279,22 +282,22 @@ class Drawer extends React.Component<DrawerProps> {
             <DrawerListItem
               to="/purchase-orders"
               title="Purchase Orders"
-              icon={<FontAwesomeIcon icon={faBuilding} />}
-              hidden={!permissionsService.shouldShowProducts()}
+              icon={<FontAwesomeIcon icon={faFile} />}
+              hidden={!user.isKhulaAdmin}
             />
             <DrawerListItem
               to="/order-bundles"
               title="Order Bundles"
               notExact
-              icon={<FontAwesomeIcon icon={faBuilding} />}
-              hidden={!permissionsService.shouldShowCompany()}
+              icon={<FontAwesomeIcon icon={faCubes} />}
+              hidden={!user.isKhulaAdmin}
             />
             <DrawerListItem
               to="/onboard"
               title="Onboarding"
               notExact
-              icon={<FontAwesomeIcon icon={faBuilding} />}
-              hidden={!permissionsService.shouldShowCompany()}
+              icon={<FontAwesomeIcon icon={faInboxIn} />}
+              hidden={!user.isKhulaAdmin}
             />
           </List>
 
