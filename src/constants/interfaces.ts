@@ -17,6 +17,11 @@ export enum EGPAY_ACCOUNT_TYPE {
   KHULA_FEES = 'KHULA_FEES',
 }
 
+export enum EFarmLayer {
+  NDVI = 'NDVI',
+  MOISTURE = 'MOISTURE',
+  CHLOROPHYLL = 'CHLOROPHYLL',
+}
 export interface ICOA {
   description: string;
   _id: string;
@@ -444,7 +449,7 @@ export interface IFarm {
   province: string;
   latLong: string;
   farmPolygons: IPolygonData[];
-  fields:IPolygonData[]
+  fields: IPolygonData[];
 }
 interface IPolygonProduce {
   id: string;
@@ -707,6 +712,8 @@ export interface IUser {
 export interface ILayerResponse {
   url: string;
   error: string;
+  riskLevel: string;
+  layer: EFarmLayer;
 }
 export interface IPolygonInput {
   info?: IPolygonInfoInput;
@@ -736,13 +743,13 @@ export interface IPolygonSoilDataInput {
 }
 export interface IPolygonInfoInput {
   hectares?: number;
-  produceId?: string|number;
+  produceId?: string | number;
   variety?: string;
   plantedOn?: string;
   plantPopulation?: number;
   irrigation?: string;
   expectedYield: number;
-  fieldName:string
+  fieldName: string;
 }
 
 export interface ISupportCustomer {

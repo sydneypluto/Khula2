@@ -10,7 +10,7 @@ import {
   ISupplierUserProfile,
   IUser,
 } from 'constants/interfaces';
-import {apiGetNDVI, apiGetUser} from 'constants/Api';
+import {apiFieldLayers, apiGetUser} from 'constants/Api';
 import {
   GoogleMap,
   LoadScript,
@@ -30,6 +30,7 @@ import {
   faCalendar,
 } from '@fortawesome/pro-light-svg-icons';
 
+// eslint-disable-next-line max-len
 import LayerSelector from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/LayerSelector';
 import OverlayImage from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/OverlayImage';
 import {MuiPickersUtilsProvider, Calendar} from '@material-ui/pickers';
@@ -38,7 +39,9 @@ import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
 
 import {FieldView} from './components/FieldView';
+// eslint-disable-next-line max-len
 import {AddNewFieldForm} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/AddNewFieldForm';
+// eslint-disable-next-line max-len
 import AddDataButtons from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/AddDataButtons';
 
 type DrawingModeType = 'POLYGON' | null;
@@ -50,7 +53,11 @@ interface MatchParams {
 interface CustomerDashboardProps extends RouteComponentProps<MatchParams> {
   user: ISupplierUserProfile;
 }
-
+export enum EFarmLayer {
+  NDVI = 'NDVI',
+  MOISTURE = 'MOISTURE',
+  CHLOROPHYLL = 'CHLOROPHYLL',
+}
 // Parse lat/long from "lat,lng" string
 function parseLatLong(latLong?: string) {
   if (!latLong) return {lat: -29.0, lng: 25.0};
@@ -82,16 +89,6 @@ function getPolygonCentroid(coords: {lat: number; lng: number}[]) {
 
 // Our layer options
 const layerOptions = [
-  // {
-  //   key: 'risk',
-  //   icon: (
-  //     <FontAwesomeIcon
-  //       icon={faTriangleExclamation}
-  //       style={{color: '#259D64', height: 24, width: 24}}
-  //     />
-  //   ),
-  //   label: 'Risk',
-  // },
   {
     key: 'chlorophyll',
     icon: (
@@ -101,6 +98,7 @@ const layerOptions = [
       />
     ),
     label: 'Chlorophyll',
+    valueItem: EFarmLayer.CHLOROPHYLL,
   },
   {
     key: 'ndvi',
@@ -111,6 +109,7 @@ const layerOptions = [
       />
     ),
     label: 'NDVI',
+    valueItem: EFarmLayer.NDVI,
   },
 
   {
@@ -122,29 +121,20 @@ const layerOptions = [
       />
     ),
     label: 'Moisture',
-  },
-  {
-    key: 'weather1',
-    icon: (
-      <FontAwesomeIcon
-        icon={faHandHoldingSeedling}
-        style={{color: '#259D64', height: 24, width: 24}}
-      />
-    ),
-    label: 'Weather',
+    valueItem: EFarmLayer.MOISTURE,
   },
   // {
-  //   key: 'moisture2',
+  //   key: 'weather1',
   //   icon: (
   //     <FontAwesomeIcon
-  //       icon={faDroplet}
+  //       icon={faHandHoldingSeedling}
   //       style={{color: '#259D64', height: 24, width: 24}}
   //     />
   //   ),
-  //   label: 'Moisture',
+  //   label: 'Weather',
+  //   valueItem: EFarmLayer.WEATHER,
   // },
 ];
-
 function CustomerDashboardMapping(props: CustomerDashboardProps) {
   const {customerUserId} = props.match.params;
   const mapRef = useRef<google.maps.Map | null>(null);
@@ -166,9 +156,10 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   );
 
   // NDVI data
-  const [ndviData, setNdviData] = useState<ILayerResponse[]>([]);
   const [showLayers, setShowLayers] = useState<boolean>(false);
 
+  // Layer data
+  const [layerData, setLayerData] = useState<Array<ILayerResponse[]>>([]);
   // Date picking
   const [startDate, setStartDate] = useState<Moment | null>(null);
   const [endDate, setEndDate] = useState<Moment | null>(null);
@@ -318,10 +309,12 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
 
   // ===== Layer logic
   const handleLayerSelect = (key: string) => {
+    console.log('key', key);
+
     const found =
       layerOptions.find((option) => option.key === key) ?? layerOptions[0];
     setSelectedLayer(found);
-    getMapLayers();
+    layerData.length == 0 && getMapLayers();
   };
 
   const getMapLayers = async () => {
@@ -329,7 +322,7 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
     try {
       setLayersLoading(true);
       const responseArr = await Promise.all([
-        apiGetNDVI(
+        apiFieldLayers(
           new Date(startDate?.toDate() || moment().toDate())
             .toISOString()
             .split('T')[0],
@@ -339,7 +332,9 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
           polygons.map((item) => ({coordinates: item.coordinates})),
         ),
       ]);
-      setNdviData(responseArr[0]);
+
+      setLayerData(responseArr[0]);
+      // setNdviData(responseArr[0]);
       setShowLayers(true);
     } catch (e) {
       console.error('Error fetching map layers', e);
@@ -349,17 +344,6 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   };
 
   // ===== Date logic
-  const isInRange = (date: Moment) => {
-    if (!startDate || !endDate) return false;
-    return (
-      isAfter(date.toDate(), startOfDay(startDate.toDate())) &&
-      isAfter(startOfDay(endDate.toDate()), date.toDate())
-    );
-  };
-  const isStartOrEnd = (date: Moment) =>
-    (startDate && date.isSame(startDate, 'day')) ||
-    (endDate && date.isSame(endDate, 'day'));
-
   const handleDateChange = (date: Moment | null) => {
     if (!date) return;
     if (!startDate || endDate) {
@@ -384,7 +368,15 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
     setStartDate(null);
     setEndDate(null);
   };
-
+  const getlayerUrl = (
+    polygonLayerData: ILayerResponse[],
+    layerType: EFarmLayer,
+  ): string => {
+    const layerItem = polygonLayerData?.find(
+      (item) => item.layer === layerType,
+    );
+    return layerItem?.url ?? '';
+  };
   // ===== Render
   const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
 
@@ -489,10 +481,14 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
                             onClick={() => handlePolygonClick(polygon)}
                           />
                         ) : (
-                          ndviData.length > index && (
+                          layerData.length > 0 && (
                             <OverlayImage
+                              key={`${selectedLayer.valueItem}-${polygon.id}`} // ← force re-mount when layer changes
                               polygonPaths={polygon.coordinates}
-                              url={ndviData[index].url}
+                              url={getlayerUrl(
+                                layerData[index],
+                                selectedLayer.valueItem,
+                              )}
                             />
                           )
                         )}
