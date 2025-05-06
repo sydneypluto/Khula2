@@ -5355,8 +5355,6 @@ export async function apiGetAccountStatement(
   return lshGETAUTH().then((token) => {
     const headers = {Authorization: token};
     const query = `
-    // eslint-disable-next-line max-len
-    
       query getFarmerInputsWalletAccountStatement($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
         getFarmerInputsWalletAccountStatement(gpayId: $gpayId, period: $period, accountType: $accountType) {
           accountName
