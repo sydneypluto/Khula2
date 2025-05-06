@@ -3,8 +3,9 @@ import {
   IFarmInputInvoice,
   IRouteScreenProps,
   ISupplierUserProfile,
+  IUser,
 } from 'constants/interfaces';
-import {apiGetDepotOrders} from 'constants/Api';
+import {apiGetDepotOrders, apiGetUser} from 'constants/Api';
 import {
   Box,
   Button,
@@ -43,19 +44,39 @@ class Orders extends React.Component<OrdersProps> {
     isRefreshing: boolean;
     showRefreshedSnackbar: boolean;
     fetchSize: number;
+    user?: IUser;
+    farmerId?: string;
   } = {
     isLoading: true,
     isRefreshing: false,
     showRefreshedSnackbar: false,
     fetchSize: 20,
+    user: undefined,
+    farmerId: undefined,
   };
 
   componentDidMount() {
-    const {invoiceState} = this.props;
-    const noInvoices = !invoiceState.invoices?.length;
-    this.setState({isLoading: noInvoices}, () => {
-      this.loadOrders();
-    });
+    const queryParams = new URLSearchParams(this.props.location.search);
+    const userId = queryParams.get('userId');
+    const noOrders = !this.props.invoiceState.invoices?.length;
+
+    Promise.resolve()
+      .then(() => {
+        if (userId)
+          return apiGetUser(userId).catch((err) => {
+            console.error('Failed to fetch user:', err);
+          });
+      })
+      .then((user) => {
+        this.setState(
+          {
+            isLoading: noOrders,
+            user,
+            farmerId: user?.farmer?.id,
+          },
+          () => this.loadOrders(),
+        );
+      });
   }
 
   loadOrders() {
@@ -67,12 +88,15 @@ class Orders extends React.Component<OrdersProps> {
     );
     const noInvoices = !invoices?.length;
 
-    if (invoicesAreExpired || noInvoices) this.refreshOrders();
+    if (invoicesAreExpired || noInvoices || this.state.farmerId)
+      this.refreshOrders();
   }
 
   refreshOrders() {
+    const {fetchSize, farmerId} = this.state;
+
     this.setState({isRefreshing: true}, () => {
-      apiGetDepotOrders(this.state.fetchSize)
+      apiGetDepotOrders(fetchSize, farmerId)
         .then((invoices: IFarmInputInvoice[]) => {
           reduxSetInvoices(invoices);
           this.setState({showRefreshedSnackbar: true});
@@ -99,6 +123,7 @@ class Orders extends React.Component<OrdersProps> {
       isRefreshing,
       showRefreshedSnackbar,
       fetchSize,
+      user,
     } = this.state;
 
     const isAdmin = this.props.user.isAdmin;
@@ -110,11 +135,16 @@ class Orders extends React.Component<OrdersProps> {
       ESupplierUserPermissions.ORDER_MANAGE_PAYMENTS,
     );
 
+    const userFullName = user ? `${user.name} ${user.surname}` : '';
+
     return (
       <>
         <div className="table-screen orders-container">
-          <Typography variant="h5" className="page-title">
-            Orders
+          <Typography variant="h4" className="page-title">
+            Orders{userFullName ? `: ${userFullName}` : ''}
+          </Typography>
+          <Typography variant="body1" className="page-subtitle">
+            Your depot orders
           </Typography>
           <Route
             render={() => (
@@ -166,11 +196,11 @@ class Orders extends React.Component<OrdersProps> {
   }
 }
 
-const useQuery=()=> {
+const useQuery = () => {
   return new URLSearchParams(useLocation().search);
-}
+};
 
-const OrdersTable=(props: {
+const OrdersTable = (props: {
   isAdmin: boolean;
   canWriteOrders: boolean;
   canManageOrderPayments: boolean;
@@ -178,7 +208,7 @@ const OrdersTable=(props: {
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: VoidFunction;
-})=> {
+}) => {
   const {
     invoices,
     isAdmin,
@@ -232,7 +262,7 @@ const OrdersTable=(props: {
       }}
     />
   );
-}
+};
 
 const mapStateToProps = (state: any) => {
   return {

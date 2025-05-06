@@ -10,11 +10,12 @@ $table-body-font-size: 14px;
 
 // The main container for the supplier table
 .khula-supplier-table-container {
-  border-radius: 15px;
-  border: 1px solid #e7e5e4;
 
   .khula-supplier-table-header-container {
-    padding: 20px;
+    display: flex;
+    flex-direction: row;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
 
     .MuiButton-root {
       border-color: rgba(0, 0, 0, 0.12);

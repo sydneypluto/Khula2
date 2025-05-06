@@ -30,8 +30,10 @@ import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Pro
 
 // NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
+import AddContracts from './Panels/Contracts/AddContracts';
 
 // **NEW** import for the wallet restriction panel
+// eslint-disable-next-line max-len
 import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
 
 /**
@@ -138,6 +140,8 @@ const SidePanel = (props: SidePanelProps) => {
       // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return 'Create New Contract';
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -175,7 +179,7 @@ const SidePanel = (props: SidePanelProps) => {
         return (
           <EditTeamMemberPermissions
             loggedInUser={props.user}
-            supplierId={sidePanelData?.id}
+            userId={sidePanelData?.userId}
           />
         );
       case ESidePanelView.REMOVE_TEAM_MEMBER:
@@ -184,6 +188,8 @@ const SidePanel = (props: SidePanelProps) => {
         return <AddQuote user={props.user} productState={props.productState} />;
       case ESidePanelView.ADD_CUSTOMER:
         return <AddCustomer />;
+      case ESidePanelView.ADD_CUSTOMER_CONTRACT:
+        return <AddContracts data={sidePanelData} />;
       case ESidePanelView.ADD_DEPOT:
         return <AddOrUpdateDepot user={props.user} />;
       case ESidePanelView.EDIT_DEPOT:

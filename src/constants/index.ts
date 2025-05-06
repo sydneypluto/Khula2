@@ -1,7 +1,7 @@
-import moment from 'moment';
 import configFile from '../config.json';
-import dotenv from 'dotenv';
 import {IFdApplicationType} from 'constants/interfaces';
+const moment = require('moment');
+const dotenv = require('dotenv');
 
 dotenv.config();
 const config: any = configFile;
@@ -80,6 +80,7 @@ export enum ESidePanelView {
   ADD_SOIL_DATA = 'add_soil_data',
   ADD_WALLET_RESTRICTION = 'add_wallet_restriction',
   EDIT_WALLET_RESTRICTION = 'edit_wallet_restriction',
+  ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
 }
 
 export enum ESupplierUserPermissions {
@@ -290,4 +291,7 @@ export enum EDocType {
   SUPPLIER_MOU = 'SUPPLIER_MOU',
   CONSENT_FORM = 'CONSENT_FORM',
   APPLICANTS_ID = 'APPLICANTS_ID',
+  // todo where do these docs come from
+  TEMP_TAX_CLEARANCE_CERTIFICATE = 'TEMP_TAX_CLEARANCE_CERTIFICATE',
+  TEMP_LETTER_OF_GOOD_STANDING = 'TEMP_LETTER_OF_GOOD_STANDING',
 }

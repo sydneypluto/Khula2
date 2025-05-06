@@ -19,24 +19,25 @@ import {
 
 function buildProductionData(application?: IFdApplicationType) {
   if (!application) return [];
-  const data: any[] = [];
-  application.productionPlans?.forEach((productionPlan) => {
-    const cropName = productionPlan.crop?.name;
-    data.push({
-      year: 2025,
-      [cropName + 'Hectares']: productionPlan.numberOfHectares,
-      [cropName + 'Yield']: productionPlan.estimatedYield,
-    });
+  const yearDataMap: Record<number, any> = {};
+
+  application.productionPlans?.forEach((plan) => {
+    const cropName = plan.crop?.name;
+    if (!yearDataMap[2025]) yearDataMap[2025] = {year: 2025};
+    yearDataMap[2025][`${cropName}Hectares`] = plan.numberOfHectares;
+    yearDataMap[2025][`${cropName}Yield`] = plan.estimatedYield;
   });
-  application.productionHistory?.forEach((productionHistory) => {
-    const cropName = productionHistory.crop?.name;
-    data.push({
-      year: productionHistory.year,
-      [cropName + 'Hectares']: productionHistory.numberOfHectaresFarmed,
-      [cropName + 'Yield']: productionHistory.yieldPerHectare,
-    });
+
+  application.productionHistory?.forEach((history) => {
+    const cropName = history.crop?.name;
+    if (!yearDataMap[history.year])
+      yearDataMap[history.year] = {year: history.year};
+    yearDataMap[history.year][`${cropName}Hectares`] =
+      history.numberOfHectaresFarmed;
+    yearDataMap[history.year][`${cropName}Yield`] = history.yieldPerHectare;
   });
-  return data.sort((a, b) => a.year - b.year);
+
+  return Object.values(yearDataMap).sort((a, b) => a.year - b.year);
 }
 
 function getLineKeys(
@@ -50,13 +51,7 @@ function getLineKeys(
   });
 }
 
-const colorMap: Record<string, string> = {
-  potato: '#FF9800', // orange
-  maize: '#FFD700', // gold
-  chillies: '#9C27B0', // purple
-};
-
-const lineColors: string[] = ['#FF9800', '#FFD700', '#9C27B0'];
+const lineColors: string[] = ['#0055ff', '#ff8800', '#9C27B0'];
 
 const yearFormatter = (val: number) =>
   val === 2025 ? '2025 (Projected)' : String(val);
@@ -83,7 +78,7 @@ const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
   // If the line is active or if we are showing all
   function getStrokeColor(lineKey: string, index: number) {
     if (activeLineKey === 'all' || activeLineKey === lineKey) {
-      return colorMap[index % lineColors.length];
+      return lineColors[index % lineColors.length];
     }
     return '#ccc'; // gray out inactive
   }
@@ -97,7 +92,7 @@ const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
         color: getStrokeColor(key, index),
       })),
     ];
-  }, [lineKeys]);
+  }, [lineKeys, activeLineKey]);
 
   const yAxisLabel =
     viewOption === 'area' ? 'Area planted (ha)' : 'Yield (t/ha)';

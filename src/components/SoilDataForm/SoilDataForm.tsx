@@ -37,7 +37,7 @@ interface SoilDataFormProps {
 }
 
 export function SoilDataForm(props: SoilDataFormProps) {
-  const {onSubmit, onCancel, initialSoilData} = props;
+  const {onSubmit, initialSoilData} = props;
   const {handleSubmit, control, reset, watch} = useForm<ISoilData>({
     defaultValues: {
       soilType: initialSoilData?.soilType || '',

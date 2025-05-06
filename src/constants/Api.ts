@@ -175,6 +175,7 @@ export async function apiLOGIN(
   });
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention
 export const apiGetNDVI = async (
   startDate: string,
   endDate: string,
@@ -189,12 +190,45 @@ export const apiGetNDVI = async (
       getNDVI(polygons: $polygons, endDate: $endDate, startDate: $startDate) {
         url
         error
+       
       }
     } 
   `;
     const variables = {startDate, endDate, polygons};
     return new Promise(async (resolve, reject) => {
       graphqlRequestHandler('getNDVI', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+};
+
+export const apiFieldLayers = async (
+  startDate: string,
+  endDate: string,
+  polygons?: IPolygonData[],
+): Promise<ILayerResponse[][]> => {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const query = `
+    query variables ($polygons: [PolygonInput!]!, $startDate: String!, $endDate: String!) {
+      getFieldLayers(polygons: $polygons, endDate: $endDate, startDate: $startDate) {
+        url
+        error
+         riskLevel
+        layer
+      }
+    } 
+  `;
+    const variables = {startDate, endDate, polygons};
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('getFieldLayers', query, variables, headers)
         .then((data) => {
           resolve(data);
         })
@@ -731,6 +765,7 @@ export async function apiFindTeamMember(
                   latlong
                   isActive
                   isAdmin
+                  userId  
                   depot{
                       id
                       nulandisId
@@ -796,16 +831,17 @@ export async function apiFindTeamMember(
 
 export async function apiGetDepotOrders(
   limit?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputInvoice[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {limit};
+    const variables = {limit, farmerId};
     return new Promise((resolve, reject) => {
       const query = `
-                query variables($limit: Int){
-                    farmInputInvoicesForSupplier(limit: $limit){
+                query variables($limit: Int, $farmerId: ID){
+                    farmInputInvoicesForSupplier(limit: $limit, farmerId: $farmerId){
                         id
                         invoiceNumber
                         insertedDate
@@ -988,16 +1024,17 @@ export async function apiGetDepotOrder(id: number): Promise<IFarmInputInvoice> {
 
 export async function apiGetDepotQuotes(
   limit?: number,
+  farmerId?: number | string,
 ): Promise<IFarmInputQuote[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
     };
-    const variables = {limit};
+    const variables = {limit, farmerId};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($limit: Int){
-              farmInputQuotationsForSupplier(limit: $limit){
+          query variables($limit: Int, $farmerId: ID){
+              farmInputQuotationsForSupplier(limit: $limit, farmerId: $farmerId){
                   id
                   quoteNumber
                   insertedOn
@@ -2029,6 +2066,7 @@ export async function apiGetDepotStatistics(
   startDate?: Date,
   endDate?: Date,
   depotIds?: number[],
+  farmerId?: string | number,
 ): Promise<IDepotStatistics> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -2038,11 +2076,12 @@ export async function apiGetDepotStatistics(
       startDate: startDate?.toString(),
       endDate: endDate?.toString(),
       depotIds: depotIds,
+      farmerId: farmerId,
     };
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($startDate: String, $endDate: String, $depotIds: [ID!]){
-            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds){
+          query variables($startDate: String, $endDate: String, $depotIds: [ID!], $farmerId: ID){
+            depotStatistics(startDate: $startDate, endDate: $endDate, depotIds: $depotIds, farmerId: $farmerId){
               startDate
               endDate
               
@@ -2579,7 +2618,6 @@ export async function apiGetUser(userId: string): Promise<IUser> {
               latLong
               image
               farmer{
-                __typename
                 id
                 name
                 surname
@@ -3129,20 +3167,20 @@ export async function apiCancelProductPromotion(
 }
 
 export async function apiGetSupplierPermissions(
-  supplierId?: number | string,
+  userId?: number | string,
 ): Promise<ISupplierUserPermission[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {supplierId};
+    const variables = {userId};
     return new Promise((resolve, reject) => {
       const query = `
           query variables(
-            $supplierId: ID
+            $userId: ID
             $limit: Int
             $offset: Int
           ){
             farmInputSupplierPermissions(
-              supplierId: $supplierId
+              userId: $userId
               limit: $limit
               offset: $offset
             ){
@@ -3164,20 +3202,20 @@ export async function apiGetSupplierPermissions(
 }
 
 export async function apiUpdateSupplierPermissions(
-  supplierId: number | string,
+  userId: number | string,
   permissionIds: (number | string)[],
 ): Promise<IGenericResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {supplierId, permissionIds};
+    const variables = {userId, permissionIds};
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
-            $supplierId: ID!
+            $userId: ID!
             $permissionIds: [ID!]!
           ){
             FarmInputSupplierPermissionsSave(
-              supplierId: $supplierId
+              userId: $userId
               permissionIds: $permissionIds
             )
           }`;
@@ -5071,6 +5109,33 @@ export async function apiGetFdApplication(
   });
 }
 
+export async function apiGetUserFdApplications(
+  userId: number | string,
+): Promise<IFdApplicationType[] | null> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {userId: parseInt(userId as any)};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($userId: Float!){
+            getFDApplicationsByUser(userId: $userId){
+              id
+              createdAt
+              applicationState
+            }
+          }`;
+      graphqlRequestHandler(
+        'getFDApplicationsByUser',
+        query,
+        variables,
+        headers,
+      )
+        .then((applications: IFdApplicationType[]) => resolve(applications))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetFdGetUser(
   id: number | string,
 ): Promise<IFdUser | null> {
@@ -5289,8 +5354,9 @@ export async function apiGetAccountStatement(
 ): Promise<IGpayAccount> {
   return lshGETAUTH().then((token) => {
     const headers = {Authorization: token};
-
     const query = `
+    // eslint-disable-next-line max-len
+    
       query getFarmerInputsWalletAccountStatement($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
         getFarmerInputsWalletAccountStatement(gpayId: $gpayId, period: $period, accountType: $accountType) {
           accountName

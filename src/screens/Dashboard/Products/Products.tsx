@@ -265,8 +265,11 @@ class Products extends React.Component<ProductsProps> {
 
     return (
       <div className="table-screen products-container">
-        <Typography variant="h5" className="page-title">
+        <Typography variant="h4" className="page-title">
           Products
+        </Typography>
+        <Typography variant="body1" className="page-subtitle">
+          Your company products
         </Typography>
         <Box className="actions-row">
           {canWriteProducts && (
@@ -340,12 +343,12 @@ class Products extends React.Component<ProductsProps> {
   }
 }
 
-const RemoveProductDialog=(props: {
+const RemoveProductDialog = (props: {
   open: boolean;
   product?: IFarmInputProduct;
   onConfirm: () => any;
   onCancel: () => any;
-})=> {
+}) => {
   return (
     <Dialog open={props.open} onClose={props.onCancel}>
       <DialogTitle>Confirm Remove Product</DialogTitle>
@@ -363,15 +366,15 @@ const RemoveProductDialog=(props: {
       </DialogActions>
     </Dialog>
   );
-}
+};
 
-const CancelPromotionDialog=(props: {
+const CancelPromotionDialog = (props: {
   open: boolean;
   product?: IFarmInputProduct;
   isLoading: boolean;
   onConfirm: () => any;
   onCancel: () => any;
-})=> {
+}) => {
   return (
     <Dialog open={props.open} onClose={props.onCancel}>
       <DialogTitle>Confirm Cancel Promotion</DialogTitle>
@@ -396,7 +399,7 @@ const CancelPromotionDialog=(props: {
       </DialogActions>
     </Dialog>
   );
-}
+};
 
 const mapStateToProps = (state: any) => {
   return {

@@ -18,7 +18,8 @@ import {
 type MonthlyCosts = {
   total: string;
   months: string[];
-  frequency: 'monthly' | 'once-off';
+  quarters: string[];
+  frequency: 'monthly' | 'once-off' | 'quarterly';
 };
 
 function buildFinancialProjectionData(application?: IFdApplicationType) {
@@ -95,6 +96,10 @@ export function getTotalOperatingCosts(costs: IFdOperatingCost[]) {
         case 'monthly':
           const numMonths = monthlyCosts.months?.length || 0;
           total += parseFloat(monthlyCosts.total) * numMonths;
+          break;
+        case 'quarterly':
+          const numQuarters = monthlyCosts.quarters?.length || 0;
+          total += parseFloat(monthlyCosts.total) * numQuarters;
           break;
         case 'once-off':
           total += parseFloat(monthlyCosts.total);

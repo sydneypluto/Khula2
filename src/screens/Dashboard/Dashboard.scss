@@ -2,7 +2,6 @@
 @use "Company/Company.scss";
 @use "Customers/Customers.scss";
 @use "Depots/Depots.scss";
-@use "Funding/Funding.scss";
 @use "Inventory/Inventory.scss";
 @use "InviteSupplier/InviteSupplier.scss";
 @use "Orders/Orders.scss";
@@ -14,6 +13,7 @@
 @use "Team/Team.scss";
 @use "utils/index.scss";
 @use "Wallet/Wallet.scss";
+@use "Contracts/Contracts.scss";
 @use "../../assets/styles/colors.scss";
 @use "utils/Drawer/Drawer";
 @use '../../assets/styles/colors' as *;
@@ -88,7 +88,7 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
                 margin-bottom: 1.1rem;
                 border: 1px solid Drawer.$border-color-light;
                 box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
-                padding: 16px;
+                padding: 2rem;
                 overflow: auto;
                 transition: width 0.3s ease-in-out;
             }
@@ -116,6 +116,17 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
     a:-webkit-any-link {
         text-decoration: none;
     }
+
+    .page-title {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: #013333;
+    }
+
+    .page-subtitle {
+        margin-bottom: 1rem;
+        color: #6b6b6b;
+    }
 }
 
 .MuiListItem-root.Mui-selected {
@@ -128,12 +139,8 @@ Drawer.$drawer-width: 2vw; // The width of your open drawer
 }
 
 .table-screen {
-    margin: 2rem;
-    margin-bottom: 100px;
-
-    .page-title {
-        margin-bottom: 1rem;
-    }
+    margin: 0;
+    padding: 0;
 
     .actions-row {
         display: flex;

@@ -144,7 +144,7 @@ export function ProgramCreate(props: {
   const handleProgramCreate = () => {
     setIsCreatingProgram(true);
 
-    apiGenerateKhulaProgram({...program, lines: programLines}).then((res) => {
+    apiGenerateKhulaProgram({...program, lines: programLines}).then(() => {
       setIsCreatingProgram(false);
       NavigationService.navigate('/programs');
     });

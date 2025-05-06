@@ -130,8 +130,9 @@ $bg-opacity: 0.2;
     }
 
     .side-panel-view {
+      flex: 1;
       //height: 92%; // Fill the full height of the parent container
-      overflow: auto; // Add scroll if needed
+      overflow-y: scroll; // Add scroll if needed
       border-radius: 16px; // Maintain the rounded corners for inner content
     }
   }
@@ -284,6 +285,7 @@ $bg-opacity: 0.2;
     .form {
       display: flex;
       flex-direction: column;
+      justify-content: flex-start;
 
       .MuiFormControl-root,
       .MuiFormControlLabel-root,
