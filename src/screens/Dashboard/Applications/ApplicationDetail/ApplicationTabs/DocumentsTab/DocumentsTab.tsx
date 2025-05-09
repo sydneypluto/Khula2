@@ -6,6 +6,7 @@ import {
   faInfoCircle,
   faDownload,
   faStore,
+  faUpload,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './DocumentsTab.scss';
@@ -280,6 +281,12 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({
                         {/*  className="action-icon"*/}
                         {/*  style={{color: iconColor}}*/}
                         {/* />*/}
+                        <FontAwesomeIcon
+                          icon={faUpload}
+                          className="action-icon"
+                          style={{color: iconColor}}
+                          onClick={() => {}}
+                        />
                         <FontAwesomeIcon
                           icon={faDownload}
                           className="action-icon"

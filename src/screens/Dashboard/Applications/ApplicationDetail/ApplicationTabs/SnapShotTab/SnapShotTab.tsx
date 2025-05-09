@@ -281,6 +281,14 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditFinancialHistory = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_FINANCIAL_HISTORY,
+      data: application?.financialPerformance,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   const handleEditProductionPlans = () => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLANS,
@@ -537,9 +545,20 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
 
         {/* Financial Projections (Line Chart) */}
         <Paper className="snapshot-card financial-projections" elevation={0}>
-          <Typography className="graph-title" gutterBottom>
-            Financial Projections
-          </Typography>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="space-between"
+          >
+            <Typography className="graph-title" gutterBottom>
+              Financial Projections
+            </Typography>
+            <MuiTooltip title="Edit Customer Profile">
+              <IconButton size="small" onClick={handleEditFinancialHistory}>
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
           <Typography variant="body2" className="graph-subtitle">
             Past 3 years + Projected (2025)
           </Typography>

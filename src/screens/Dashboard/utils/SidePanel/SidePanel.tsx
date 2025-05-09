@@ -42,6 +42,8 @@ import EditFdProductionPlans from 'screens/Dashboard/utils/SidePanel/Panels/Appl
 import AddOrUpdateFdProductionPlan from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionPlan';
 // eslint-disable-next-line max-len
 import AddOrUpdateFdProductionHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionHistory';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdFinancialHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFinancialHistory';
 
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
@@ -188,6 +190,8 @@ const SidePanel = (props: SidePanelProps) => {
         const {cropName} = sidePanelData as ProductionHistorySidePanelData;
         return `Edit ${cropName} Production History`;
       }
+      case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY:
+        return 'Edit Financial History';
       default:
         return null;
     }
@@ -348,6 +352,14 @@ const SidePanel = (props: SidePanelProps) => {
             user={props.user}
             cropId={cropId}
             allHistory={history}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY: {
+        return (
+          <AddOrUpdateFdFinancialHistory
+            user={props.user}
+            allHistory={sidePanelData}
           />
         );
       }
