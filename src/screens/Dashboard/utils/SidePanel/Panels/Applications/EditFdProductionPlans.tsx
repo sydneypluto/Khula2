@@ -20,6 +20,8 @@ import {ProductionHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/
 
 const EditFdProductionPlans = (props: {
   user: ISupplierUserProfile;
+  applicationId: number;
+  farmId: number;
   plans?: IFdProductionPlan[];
   history?: IFdProductionHistory[];
 }) => {
@@ -28,7 +30,10 @@ const EditFdProductionPlans = (props: {
   const handleEditPlan = (plan: IFdProductionPlan) => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLAN,
-      data: plan,
+      data: {
+        applicationId: props.applicationId,
+        plan,
+      },
     };
     reduxToggleSidePanel(true, type, false);
   };
@@ -36,7 +41,9 @@ const EditFdProductionPlans = (props: {
   const handleAdd = () => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLAN,
-      data: undefined,
+      data: {
+        applicationId: props.applicationId,
+      },
     };
     reduxToggleSidePanel(true, type, false);
   };
@@ -45,6 +52,8 @@ const EditFdProductionPlans = (props: {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_HISTORY,
       data: {
+        applicationId: props.applicationId,
+        farmId: props.farmId,
         cropId: plan.crop!.id,
         cropName: plan.crop!.name,
         history: props.history,

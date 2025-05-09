@@ -5,6 +5,7 @@ import {Route} from 'react-router-dom';
 import {IFdFarm, ISupplierUserProfile} from 'constants/interfaces';
 import {FdFarmForm} from 'components/applications/FdFarmForm';
 import {reduxToggleSidePanel} from 'appredux/actions';
+import {apiUpdateFarm} from 'constants/Api';
 
 const AddOrUpdateFdFarm = (props: {
   user: ISupplierUserProfile;
@@ -21,7 +22,15 @@ const AddOrUpdateFdFarm = (props: {
   const handleSubmit = (farm: Partial<IFdFarm>) => {
     if (!canWrite) return;
     setIsLoading(true);
-    new Promise((resolve) => setTimeout(resolve, 1000))
+    apiUpdateFarm({
+      farmId: parseInt(farm.id!),
+      name: farm.name,
+      description: farm.description,
+      numberOfLeasedHectares: farm.numberOfLeasedHectares,
+      ownedHectares: farm.ownedHectares,
+      irrigatedHectares: farm.irrigatedHectares,
+      drylandHectares: farm.drylandHectares,
+    })
       .then((farmUpdate) => {
         setHasSuccessfullyCreatedFarm(true);
       })
@@ -77,10 +86,10 @@ const AddOrUpdateFdFarm = (props: {
                 color="primary"
                 disabled={isLoading}
                 onClick={() => {
-                  reduxToggleSidePanel(false, null);
+                  window.location.reload();
                 }}
               >
-                View Farms
+                Refresh
               </Button>
             </div>
           </div>

@@ -37,6 +37,10 @@ export function FdProductionPlanForm(props: {
   const {handleSubmit, control} = useForm<Partial<Submission>>({
     defaultValues: {
       ...props.productionPlan,
+      cropId: props.productionPlan?.crop?.id,
+      plantingDate: props.productionPlan?.plantingDate
+        ? props.productionPlan.plantingDate.split('T')[0]
+        : undefined,
     },
   });
 
@@ -83,7 +87,7 @@ export function FdProductionPlanForm(props: {
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={4}>
               <Controller
                 name="numberOfHectares"
                 control={control}
@@ -106,7 +110,7 @@ export function FdProductionPlanForm(props: {
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={4}>
               <Controller
                 name="estimatedYield"
                 control={control}
@@ -129,7 +133,7 @@ export function FdProductionPlanForm(props: {
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={4}>
               <Controller
                 name="estimatedPrice"
                 control={control}
@@ -235,7 +239,7 @@ export function FdProductionPlanForm(props: {
                 }}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={6}>
               <Controller
                 name="areaOfDryLand"
                 control={control}
@@ -255,7 +259,7 @@ export function FdProductionPlanForm(props: {
                 )}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={6}>
               <Controller
                 name="areaUnderIrrigation"
                 control={control}

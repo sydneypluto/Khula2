@@ -73,6 +73,12 @@ import {
   IFdUser,
   ITraderApplication,
   IFdCrop,
+  IFdFarm,
+  IUpdateFdFarm,
+  ISaveFdProductionPlanDto,
+  IFdProductionPlan,
+  ISaveFdProductionHistory,
+  IFdProductionHistory,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -4746,6 +4752,7 @@ export async function apiGetFdApplication(
               farm{
                 id
                 name
+                description
                 numberOfLeasedHectares
                 ownedHectares
                 irrigatedHectares
@@ -4775,6 +4782,11 @@ export async function apiGetFdApplication(
                 numberOfHectares
                 estimatedYield
                 estimatedPrice
+                plantingDate
+                irrigation
+                plantPopulation
+                areaOfDryLand
+                areaUnderIrrigation
               }
               team{
                 id
@@ -4882,6 +4894,9 @@ export async function apiGetFdApplication(
                 year
                 numberOfHectaresFarmed
                 yieldPerHectare
+                farm{
+                  id
+                }
               }
             }
           }`;
@@ -5037,6 +5052,109 @@ export async function apiGetFdCrops(): Promise<IFdCrop[]> {
           }`;
       graphqlRequestHandler('getAllFDCrops', query, variables, headers)
         .then((crops: IFdCrop[]) => resolve(crops || []))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFarm(farmData: IUpdateFdFarm): Promise<IFdFarm> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($farmData: UpdateFarmDTO!) {
+          updateFDFarm(farmData: $farmData) {
+            id
+            name
+            address
+            description
+            numberOfLeasedHectares
+            leaseEndDate
+            ownedHectares
+            farmArrangement
+            fullTimeFarming
+            irrigatedHectares
+            drylandHectares
+            borehole
+            dam
+            river
+          }
+        }`;
+      graphqlRequestHandler('updateFDFarm', query, variables, headers)
+        .then((farm: IFdFarm) => resolve(farm))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdProductionPlans(
+  productionPlansData: ISaveFdProductionPlanDto[],
+): Promise<IFdProductionPlan[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionPlansData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables(
+          $productionPlansData: [SaveProductionPlanDTO!]!
+        ) {
+          createFDAddProductionPlans(productionPlansData: $productionPlansData) {
+            id
+            crop {
+              id
+              name
+            }
+            numberOfHectares
+            estimatedYield
+            plantingDate
+            irrigation
+            plantPopulation
+            estimatedPrice
+            areaOfDryLand
+            areaUnderIrrigation
+          }
+        }`;
+      graphqlRequestHandler(
+        'createFDAddProductionPlans',
+        query,
+        variables,
+        headers,
+      )
+        .then((productionPlans: IFdProductionPlan[]) =>
+          resolve(productionPlans),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdProductionHistory(
+  productionHistoryData: ISaveFdProductionHistory,
+): Promise<IFdProductionHistory> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionHistoryData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variable($productionHistoryData: ProductionHistoryDTO!) {
+          createFDProductionHistory(productionHistoryData: $productionHistoryData) {
+            id
+            numberOfHectaresFarmed
+            yieldPerHectare
+            year
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'createFDProductionHistory',
+        query,
+        variables,
+        headers,
+      )
+        .then((productionHistory: IFdProductionHistory) =>
+          resolve(productionHistory),
+        )
         .catch((error) => reject(error));
     });
   });

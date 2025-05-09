@@ -1292,3 +1292,45 @@ export interface IFdProductionHistory {
   farm?: IFdFarm;
   application?: IFdApplicationType;
 }
+
+export interface IUpdateFdFarm {
+  name?: string;
+  description?: string;
+  numberOfLeasedHectares?: number;
+  ownedHectares?: number;
+  isLeased?: boolean;
+  farmArrangement?: EFarmArrangement;
+  irrigatedHectares?: number;
+  drylandHectares?: number;
+  leaseEndDate?: string;
+  river?: boolean;
+  dam?: boolean;
+  borehole?: boolean;
+  applyingUserId?: number;
+  farmId?: number;
+  waterRights?: boolean;
+}
+
+export interface ISaveFdProductionPlanDto {
+  id?: number;
+  cropId: number;
+  numberOfHectares: number;
+  estimatedYield: number;
+  plantingDate?: Date;
+  irrigation?: EIrrigation;
+  plantPopulation?: number;
+  estimatedPrice?: number;
+  applicationId?: number;
+  areaOfDryLand?: number;
+  areaUnderIrrigation?: number;
+}
+
+export interface ISaveFdProductionHistory {
+  id?: string;
+  cropId: number;
+  numberOfHectaresFarmed: number;
+  yieldPerHectare: number;
+  year: number;
+  farmId: number;
+  applicationId: number;
+}

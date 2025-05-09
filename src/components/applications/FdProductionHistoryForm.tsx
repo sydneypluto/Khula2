@@ -9,6 +9,7 @@ export type Submission = {
   numberOfHectaresFarmed: number;
   yieldPerHectare: number;
   year: number;
+  farmId?: number;
 };
 
 export function FdProductionHistoryForm(props: {
@@ -42,7 +43,11 @@ export function FdProductionHistoryForm(props: {
   return (
     <div className="generic-form-container production-history-form">
       <div className="form-container">
-        <form className="form" onSubmit={handleSubmit(onSubmit)}>
+        <form
+          className="form"
+          onSubmit={handleSubmit(onSubmit)}
+          style={{width: '100%'}}
+        >
           {fields.map((field, index) => (
             <Grid container spacing={2} className="form-section" key={field.id}>
               <Grid item xs={12}>
@@ -68,7 +73,7 @@ export function FdProductionHistoryForm(props: {
                       fullWidth
                       type="number"
                       value={value || ''}
-                      onChange={onChange}
+                      onChange={(e) => onChange(parseFloat(e.target.value))}
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly}
@@ -88,7 +93,7 @@ export function FdProductionHistoryForm(props: {
                       fullWidth
                       type="number"
                       value={value || ''}
-                      onChange={onChange}
+                      onChange={(e) => onChange(parseFloat(e.target.value))}
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly}
