@@ -6,6 +6,7 @@ import {
   IDepot,
   IFarmInputProduct,
   IFdFarm,
+  IFdProductionHistory,
   IFdProductionPlan,
   IFdUser,
   ISidePanel,
@@ -39,13 +40,23 @@ import AddOrUpdateFdCompany from 'screens/Dashboard/utils/SidePanel/Panels/Appli
 import EditFdProductionPlans from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdProductionPlans';
 // eslint-disable-next-line max-len
 import AddOrUpdateFdProductionPlan from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionPlan';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdProductionHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionHistory';
 
-/**
- * Example shape for passing "inventory" data to the side panel
- */
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
+};
+
+export type ProductionPlanAndHistorySidePanelData = {
+  plans: IFdProductionPlan[];
+  history: IFdProductionHistory[];
+};
+
+export type ProductionHistorySidePanelData = {
+  history: IFdProductionHistory[];
+  cropId: string;
+  cropName: string;
 };
 
 type SidePanelProps = {
@@ -169,7 +180,13 @@ const SidePanel = (props: SidePanelProps) => {
       }
       case ESidePanelView.EDIT_FD_PRODUCTION_PLAN: {
         const plan = sidePanelData as Partial<IFdProductionPlan>;
-        return !plan ? `Add Production Plan` : `Edit ${plan.crop?.name}`;
+        return !plan
+          ? `Add Production Plan`
+          : `Edit ${plan.crop?.name} Production Plan`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_HISTORY: {
+        const {cropName} = sidePanelData as ProductionHistorySidePanelData;
+        return `Edit ${cropName} Production History`;
       }
       default:
         return null;
@@ -306,13 +323,34 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateFdCompany user={props.user} company={sidePanelData} />
         );
       case ESidePanelView.EDIT_FD_PRODUCTION_PLANS:
+        const {
+          plans,
+          history,
+        } = sidePanelData as ProductionPlanAndHistorySidePanelData;
         return (
-          <EditFdProductionPlans user={props.user} plans={sidePanelData} />
+          <EditFdProductionPlans
+            user={props.user}
+            plans={plans}
+            history={history}
+          />
         );
       case ESidePanelView.EDIT_FD_PRODUCTION_PLAN:
         return (
           <AddOrUpdateFdProductionPlan user={props.user} plan={sidePanelData} />
         );
+      case ESidePanelView.EDIT_FD_PRODUCTION_HISTORY: {
+        const {
+          history,
+          cropId,
+        } = sidePanelData as ProductionHistorySidePanelData;
+        return (
+          <AddOrUpdateFdProductionHistory
+            user={props.user}
+            cropId={cropId}
+            allHistory={history}
+          />
+        );
+      }
       default:
         return null;
     }

@@ -1,5 +1,9 @@
 import React, {useState} from 'react';
-import {IFdProductionPlan, ISupplierUserProfile} from 'constants/interfaces';
+import {
+  IFdProductionHistory,
+  IFdProductionPlan,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {
   List,
@@ -12,10 +16,12 @@ import {
 } from '@material-ui/core';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
 import {ESidePanelView} from 'constants/index';
+import {ProductionHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 const EditFdProductionPlans = (props: {
   user: ISupplierUserProfile;
   plans?: IFdProductionPlan[];
+  history?: IFdProductionHistory[];
 }) => {
   const [plans] = useState(props.plans || []);
 
@@ -36,20 +42,16 @@ const EditFdProductionPlans = (props: {
   };
 
   const handleEditHistory = (plan: IFdProductionPlan) => {
-    // const type = {
-    //   panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLAN,
-    //   data: plan,
-    // };
-    // reduxToggleSidePanel(true, type, false);
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_PRODUCTION_HISTORY,
+      data: {
+        cropId: plan.crop!.id,
+        cropName: plan.crop!.name,
+        history: props.history,
+      } as ProductionHistorySidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
   };
-
-  // return mui list of plans. use plan.crop.name as title. each line should have a chevron icon
-
-  // const handleCancel = () => {
-  //   reduxToggleSidePanel(false, null);
-  // };
-  //
-  // const canWrite = true;
 
   return (
     <Box margin={'1rem'}>

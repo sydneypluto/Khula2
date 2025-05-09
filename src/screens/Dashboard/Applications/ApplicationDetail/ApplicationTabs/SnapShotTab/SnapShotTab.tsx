@@ -42,6 +42,7 @@ import {
 } from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
 import EditIcon from '@material-ui/icons/Edit';
 import {reduxToggleSidePanel} from 'appredux/actions';
+import {ProductionPlanAndHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 interface FinancialRow {
   year: number;
@@ -283,7 +284,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
   const handleEditProductionPlans = () => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLANS,
-      data: application?.productionPlans,
+      data: {
+        plans: application?.productionPlans,
+        history: application?.productionHistory,
+      } as ProductionPlanAndHistorySidePanelData,
     };
     reduxToggleSidePanel(true, type, false);
   };
