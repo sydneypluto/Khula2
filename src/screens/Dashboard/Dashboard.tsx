@@ -23,7 +23,6 @@ import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCre
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
 
-// Import FundingApplications and AIBookkeeper
 import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
 import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeeper/AIBookkeeper';
 
@@ -33,7 +32,6 @@ import Contracts from './Contracts/Contracts';
 // eslint-disable-next-line max-len
 import CustomerDashboardMapping from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/CustomerDashboardMapping';
 
-/* Import your WalletScreen component */
 import WalletScreen from 'screens/Dashboard/Customers/CustomerDetail/WalletScreen/WalletScreen';
 
 type DashboardProps = {
@@ -211,11 +209,7 @@ class Dashboard extends React.Component<DashboardProps> {
                 )}
 
                 {permissionsService.shouldShowOrderBundles() && (
-                  <Route
-                    path="/order-bundles"
-                    exact
-                    component={OrderBundles}
-                  />
+                  <Route path="/order-bundles" exact component={OrderBundles} />
                 )}
 
                 {/* Route for the wallet screen */}
@@ -242,7 +236,7 @@ class Dashboard extends React.Component<DashboardProps> {
   }
 }
 
-function LocationListener(props: { onLocationChange: VoidFunction }) {
+function LocationListener(props: {onLocationChange: VoidFunction}) {
   const location = useLocation();
   useEffect(() => {
     if (location.pathname) {

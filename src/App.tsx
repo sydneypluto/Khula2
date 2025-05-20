@@ -50,6 +50,7 @@ class App extends React.Component<AppProps> {
     NavigationService.setTopLevelNavigator(history);
     SocketService.setupSocket();
     dotenv.config();
+    console.log('Environment:', process.env.REACT_APP_ENV);
     if (JSON.stringify(user) === '{}') {
       this.setState({loading: true}, () => {
         lshGETAUTH()

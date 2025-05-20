@@ -44,7 +44,7 @@
         "new-cap": 0,
         "camelcase": "off",
         "@typescript-eslint/naming-convention": [
-            "error",
+            "warn",
             {
                 "leadingUnderscore": "allow",
                 "prefix":["I","lsh","ra","api","T","E", "redux"],

@@ -40,7 +40,7 @@ app.get('*', function (req, res) {
   res.sendFile(path.join(__dirname, 'build', 'index.html'));
 });
 
-const PORT =  8888;
+const PORT = process.env.PORT || 8888;
 
 /* Start server */
 server.listen(PORT, function () {

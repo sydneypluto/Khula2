@@ -1,9 +1,9 @@
 {
     "local": {
         "imageApiRoot": "https://www.khuladev.co.za/ProducePic/",
-            "graphApi": "http://192.168.68.161:5001/graphql",
-        "nodeApi": "http://192.168.68.161:5001",
-        "fileApi": "http://192.168.68.161:5001/fileUpload",
+        "graphApi": "http://localhost:5000/graphql",
+        "nodeApi": "http://localhost:5000",
+        "fileApi": "http://localhost:5000/fileUpload",
         "farmerSiteUrl": "https://farmer.khuladev.co.za",
         "analyticsApi": "https://analytics.khuladev.co.za",
         "firebaseConfig": {
