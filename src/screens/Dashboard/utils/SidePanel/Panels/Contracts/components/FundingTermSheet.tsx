@@ -3,7 +3,6 @@ import React from 'react';
 
 type FundingTermSheetProps = {};
 
-// eslint-disable-next-line unused-imports/no-unused-vars-ts
 const FundingTermSheet = (props: FundingTermSheetProps) => {
   return (
     <div>

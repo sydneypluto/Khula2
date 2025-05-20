@@ -34,7 +34,6 @@ import {
 import LayerSelector from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/LayerSelector';
 import OverlayImage from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/OverlayImage';
 import {MuiPickersUtilsProvider, Calendar} from '@material-ui/pickers';
-import {isAfter, startOfDay} from 'date-fns';
 import MomentUtils from '@date-io/moment';
 import moment, {Moment} from 'moment';
 
@@ -593,15 +592,8 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
                               (endDate && mDay.isSame(endDate, 'day')) ||
                               (startDate &&
                                 endDate &&
-                                isAfter(
-                                  mDay.toDate(),
-                                  startOfDay(startDate.toDate()),
-                                ) &&
-                                isAfter(
-                                  startOfDay(endDate.toDate()),
-                                  mDay.toDate(),
-                                ));
-
+                                mDay.isAfter(startDate.startOf('day')) &&
+                                mDay.isBefore(startDate.endOf('day')));
                             return React.cloneElement(dayComponent, {
                               style: {
                                 ...dayComponent.props.style,
