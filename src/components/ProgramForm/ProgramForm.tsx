@@ -288,7 +288,12 @@ export function ProgramForm(props: {
 
   return (
     <div className="program-form-container">
-      <form className="form" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form"
+        onSubmit={handleSubmit((submission) => {
+          onSubmit(submission as any);
+        })}
+      >
         <Grid container spacing={2} className="form-section">
           {/* Farmer */}
           <Grid item xs={12} className="form-row">
