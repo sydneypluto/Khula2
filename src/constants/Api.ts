@@ -2209,18 +2209,7 @@ export async function apiSearchFarmers(
                       
                       
                         farmPolygons{
-                     info{
-                        hectares
-                        produce{
-                          id
-                          name
-                        }
-                        fieldName
-                        variety
-                        plantPopulation
-                        irrigation
-                        expectedYield
-                      }
+                   
                       
                       
                       
@@ -3534,18 +3523,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                       numberOfEmployees
                       province
                         farmPolygons{
-                     info{
-                        hectares
-                        produce{
-                          id
-                          name
-                        }
-                        fieldName
-                        variety
-                        plantPopulation
-                        irrigation
-                        expectedYield
-                      }
+                    
                       soilData{
                         soilType
                         P
@@ -5355,7 +5333,8 @@ export async function apiGetAccountStatement(
   return lshGETAUTH().then((token) => {
     const headers = {Authorization: token};
     const query = `
-      query getFarmerInputsWalletAccountStatement($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
+      query getFarmerInputsWalletAccountStatement
+      ($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
         getFarmerInputsWalletAccountStatement(gpayId: $gpayId, period: $period, accountType: $accountType) {
           accountName
           AccountBalance

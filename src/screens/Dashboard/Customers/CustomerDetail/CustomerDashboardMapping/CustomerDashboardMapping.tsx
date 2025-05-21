@@ -73,7 +73,7 @@ function parseLatLong(latLong?: string) {
 
 // Approximate polygon centroid by averaging lat/lng
 function getPolygonCentroid(coords: {lat: number; lng: number}[]) {
-  if (!coords.length) return {lat: 0, lng: 0};
+  if (!coords?.length) return {lat: 0, lng: 0};
   let latSum = 0;
   let lngSum = 0;
   coords.forEach((pt) => {
@@ -317,6 +317,11 @@ function CustomerDashboardMapping(props: CustomerDashboardProps) {
   };
 
   const getMapLayers = async () => {
+    console.log(
+      polygons
+        .filter((item) => item.coordinates)
+        .map((item) => ({coordinates: item.coordinates})),
+    );
     if (polygons.length < 1) return;
     try {
       setLayersLoading(true);
