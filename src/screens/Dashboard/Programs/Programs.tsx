@@ -1,3 +1,4 @@
+/* eslint-disable no-invalid-this */
 import React from 'react';
 import {connect} from 'react-redux';
 import {IRouteScreenProps, ISupplierUserProfile} from 'constants/interfaces';
@@ -27,11 +28,8 @@ import {faPlus, faPenToSquare} from '@fortawesome/pro-regular-svg-icons';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {_NumberWithSpaces, ESidePanelView, formatDate} from 'constants/index';
 import {IFarmInputProgramInput} from 'appredux/reducers/reducer-programs';
-// import { Route, Switch } from 'react-router-dom';  // <— No longer needed for ProgramCreate route here
-// import { ProgramCreate } from './ProgramCreate/ProgramCreate'; // <— If we're deferring to Dashboard.tsx, remove or comment out
 import './Programs.scss';
 import {apiGetInputPrograms} from 'constants/Api';
-import {AppLoader} from 'AppLoader';
 
 type ProgramsProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -168,15 +166,15 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
     );
 
     return (
-      <Box className="programs-container">
+      <Box className="programs-container table-screen">
         {loading ? (
           <CircularProgress size={40} thickness={4} />
         ) : (
           <Box>
-            <Typography variant="h4" className="heading">
+            <Typography variant="h4" className="page-title">
               Programs
             </Typography>
-            <Typography variant="body1" className="subheading">
+            <Typography variant="body1" className="page-subtitle">
               Tailored seed, chemical and fertiliser plans for farmers
             </Typography>
 
@@ -244,12 +242,15 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                     const productsCount = prog.lines ? prog.lines.length : 0;
                     const value = `R ${
                       prog?.lines
-                        ? prog?.lines.reduce((acc, line) => {
-                            return (
-                              acc +
-                              (line.quantity ?? 0) * (line.product?.price ?? 0)
-                            );
-                          }, 0).toFixed(2)
+                        ? prog?.lines
+                            .reduce((acc, line) => {
+                              return (
+                                acc +
+                                (line.quantity ?? 0) *
+                                  (line.product?.price ?? 0)
+                              );
+                            }, 0)
+                            .toFixed(2)
                         : 0
                     }`;
 
@@ -257,10 +258,12 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                     const isApproved = prog.status === 'Approved';
                     const actionLabel = isApproved ? 'Edit' : 'Add';
                     const actionIcon = isApproved ? faPenToSquare : faPlus;
-                    const date=(new Date(parseFloat(dateStr) * 1000)).toISOString()
+                    const date = new Date(
+                      parseFloat(dateStr) * 1000,
+                    ).toISOString();
                     return (
                       <TableRow key={prog.id}>
-                        <TableCell>{formatDate(date,'YYYY-MM-DD')}</TableCell>
+                        <TableCell>{formatDate(date, 'YYYY-MM-DD')}</TableCell>
                         <TableCell>{farmName}</TableCell>
                         <TableCell>{cropName}</TableCell>
                         <TableCell>{prog.type || ''}</TableCell>

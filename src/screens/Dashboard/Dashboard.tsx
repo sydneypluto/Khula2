@@ -19,7 +19,6 @@ import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 import Programs from 'screens/Dashboard/Programs/Programs';
-import Funding from 'screens/Dashboard/Funding/Funding';
 import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
@@ -172,10 +171,6 @@ class Dashboard extends React.Component<DashboardProps> {
                       />
                     )}
                   />
-                )}
-
-                {permissionsService.shouldShowFundingApplications() && (
-                  <Route path="/funding" exact component={Funding} />
                 )}
 
                 {!permissionsService.shouldShowCompany() && (

@@ -169,8 +169,11 @@ function Analytics(props: AnalyticsProps) {
   return (
     <div className="analytics-container page-container roboto">
       <div className="header-container">
-        <Typography variant="h5" className="page-title">
+        <Typography variant="h4" className="page-title">
           Analytics
+        </Typography>
+        <Typography variant="body1" className="page-subtitle">
+          Product and sales analytics for your depot
         </Typography>
         <MuiPickersUtilsProvider utils={MomentUtils}>
           <Grid container spacing={1}>

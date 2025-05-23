@@ -140,8 +140,11 @@ class Orders extends React.Component<OrdersProps> {
     return (
       <>
         <div className="table-screen orders-container">
-          <Typography variant="h5" className="page-title">
+          <Typography variant="h4" className="page-title">
             Orders{userFullName ? `: ${userFullName}` : ''}
+          </Typography>
+          <Typography variant="body1" className="page-subtitle">
+            Your depot orders
           </Typography>
           <Route
             render={() => (
