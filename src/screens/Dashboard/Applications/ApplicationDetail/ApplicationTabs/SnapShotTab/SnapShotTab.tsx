@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {Box, Divider, Paper, Typography} from '@material-ui/core';
+import {Box, Button, Divider, Paper, Typography} from '@material-ui/core';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
@@ -95,6 +95,7 @@ const tooltipNameMap: Record<string, string> = {
 
 type SnapShotTabProps = {
   application?: IFdApplicationType;
+  onDownload: () => void;
 };
 
 function getBarChartData(
@@ -182,12 +183,11 @@ const orderMap: Record<string, number> = {
 
 const SnapShotTab: React.FC<SnapShotTabProps> = ({
   application,
+  onDownload,
 }: SnapShotTabProps) => {
   const creditScore = 680;
-  const [
-    selectedProductionPlanId,
-    setSelectedProductionPlanId,
-  ] = useState<string>();
+  const [selectedProductionPlanId, setSelectedProductionPlanId] =
+    useState<string>();
   const [activeMetric, setActiveMetric] = useState<
     | 'all'
     | 'revenue'
@@ -222,12 +222,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
   useEffect(() => {
     console.log(financialData);
   }, [financialData]);
-
-  // Colors for bars
-  // const yieldColorPast = '#bfbfbf';
-  // const yieldColorProjected = '#2AB573';
-  // const hectaresColorPast = '#9e9e9e';
-  // const hectaresColorProjected = '#013333';
 
   function userName() {
     if (!application) return '';
@@ -318,11 +312,16 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 Credit Score: {application?.applyingUser?.creditScore || ''}
               </Typography>
             </Box>
+            <Box>
+              {/* DOWNLOAD BUTTON */}
+              <Button onClick={onDownload}>Download to Excel</Button>
+            </Box>
           </Box>
         </Box>
 
         <Divider className="top-bar-divider" />
 
+        {/* Profile Lower */}
         <Box className="profile-lower">
           <Box className="customer-profile">
             <Typography className="customer-label">Customer Profile</Typography>
@@ -521,9 +520,8 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                         stroke={stroke}
                         dot={{r: 3}}
                         activeDot={{r: 5}}
-                        // strokeDasharray="0"
                       />
-                      {/* /!* Dotted portion (2024->2025) *!/*/}
+                      {/* Dotted portion (2024->2025) */}
                       <Line
                         data={dottedData}
                         dataKey={key}

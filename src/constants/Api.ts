@@ -4941,6 +4941,7 @@ export async function apiGetFdApplication(
               farm{
                 id
                 name
+                description
                 numberOfLeasedHectares
                 ownedHectares
                 irrigatedHectares
@@ -4968,6 +4969,10 @@ export async function apiGetFdApplication(
                   name
                 }
                 numberOfHectares
+                plantingDate
+                plantPopulation
+                areaUnderIrrigation
+                irrigation
                 estimatedYield
                 estimatedPrice
               }
