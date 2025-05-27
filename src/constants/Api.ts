@@ -81,6 +81,8 @@ import {
   IFdProductionHistory,
   ISaveFdFinancialPerformance,
   IFdFinancialPerformance,
+  IFdApplicationDocType,
+  ISaveFdDoc,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5189,6 +5191,48 @@ export async function apiUpdateFdFinancialPerformance(
         .then((financialPerformance: IFdFinancialPerformance) =>
           resolve(financialPerformance),
         )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateFdApplicationDoc(
+  applicationDocData: ISaveFdDoc,
+): Promise<IFdApplicationDocType> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {applicationDocData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($applicationDocData: CreateApplicationDocDTO!) {
+          FDCreateApplicationDoc(applicationDocData: $applicationDocData) {
+            id
+            documentType
+            updatedAt
+          }
+        }
+      `;
+      graphqlRequestHandler('FDCreateApplicationDoc', query, variables, headers)
+        .then((doc: IFdApplicationDocType) => resolve(doc))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteFdApplicationDoc(
+  docId: number,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {docId};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($docId: Float!) {
+          FDDeleteApplicationDoc(docId: $docId)
+        }
+      `;
+      graphqlRequestHandler('FDDeleteApplicationDoc', query, variables, headers)
+        .then((deleted: boolean) => resolve(deleted))
         .catch((error) => reject(error));
     });
   });

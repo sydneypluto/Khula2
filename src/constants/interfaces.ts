@@ -1343,3 +1343,9 @@ export interface ISaveFdFinancialPerformance {
   companyId: number;
   applicationId: number;
 }
+
+export interface ISaveFdDoc {
+  documentType: EDocType;
+  filePath: string;
+  applicationId: number;
+}
