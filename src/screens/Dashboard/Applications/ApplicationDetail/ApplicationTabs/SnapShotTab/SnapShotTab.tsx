@@ -265,13 +265,13 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     [application, selectedProductionPlanId],
   );
 
-  const handleEditUser = () => {
-    const type = {
-      panelType: ESidePanelView.EDIT_FD_USER,
-      data: application?.applyingUser,
-    };
-    reduxToggleSidePanel(true, type, false);
-  };
+  // const handleEditUser = () => {
+  //   const type = {
+  //     panelType: ESidePanelView.EDIT_FD_USER,
+  //     data: application?.applyingUser,
+  //   };
+  //   reduxToggleSidePanel(true, type, false);
+  // };
 
   const handleEditFarm = () => {
     const type = {
@@ -380,11 +380,11 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Typography className="customer-label">
                 Customer Profile
               </Typography>
-              <MuiTooltip title="Edit Customer Profile">
-                <IconButton size="small" onClick={handleEditUser}>
-                  <EditIcon fontSize="inherit" />
-                </IconButton>
-              </MuiTooltip>
+              {/* <MuiTooltip title="Edit Customer Profile">*/}
+              {/*  <IconButton size="small" onClick={handleEditUser}>*/}
+              {/*    <EditIcon fontSize="inherit" />*/}
+              {/*  </IconButton>*/}
+              {/* </MuiTooltip>*/}
             </Box>
             <Box className="customer-row">
               <Typography className="customer-name">{userName()}</Typography>
