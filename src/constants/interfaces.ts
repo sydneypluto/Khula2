@@ -1334,3 +1334,12 @@ export interface ISaveFdProductionHistory {
   farmId: number;
   applicationId: number;
 }
+
+export interface ISaveFdFinancialPerformance {
+  year: number;
+  revenue: number;
+  expenses: number;
+  profit: number;
+  companyId: number;
+  applicationId: number;
+}

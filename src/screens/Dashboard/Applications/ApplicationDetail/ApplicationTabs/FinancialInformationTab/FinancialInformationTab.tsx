@@ -24,6 +24,7 @@ import {
 import EditIcon from '@material-ui/icons/Edit';
 import {ESidePanelView} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
+import {FinancialHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type MonthlyCosts = {
   total: string;
@@ -267,7 +268,13 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
   const handleEditFinancialHistory = () => {
     const type = {
       panelType: ESidePanelView.EDIT_FD_FINANCIAL_HISTORY,
-      data: application?.financialPerformance,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        companyId: application?.company?.id
+          ? parseInt(application.company?.id)
+          : -1,
+        history: application?.financialPerformance || [],
+      } as FinancialHistorySidePanelData,
     };
     reduxToggleSidePanel(true, type, false);
   };

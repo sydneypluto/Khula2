@@ -6,6 +6,7 @@ import {
   IDepot,
   IFarmInputProduct,
   IFdFarm,
+  IFdFinancialPerformance,
   IFdProductionHistory,
   IFdProductionPlan,
   IFdUser,
@@ -68,6 +69,12 @@ export type ProductionHistorySidePanelData = {
   history: IFdProductionHistory[];
   cropId: string;
   cropName: string;
+};
+
+export type FinancialHistorySidePanelData = {
+  applicationId: number;
+  companyId: number;
+  history: IFdFinancialPerformance[];
 };
 
 type SidePanelProps = {
@@ -383,10 +390,17 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY: {
+        const {
+          applicationId,
+          companyId,
+          history,
+        } = sidePanelData as FinancialHistorySidePanelData;
         return (
           <AddOrUpdateFdFinancialHistory
             user={props.user}
-            allHistory={sidePanelData}
+            allHistory={history}
+            applicationId={applicationId}
+            companyId={companyId}
           />
         );
       }

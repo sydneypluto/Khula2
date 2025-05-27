@@ -79,6 +79,8 @@ import {
   IFdProductionPlan,
   ISaveFdProductionHistory,
   IFdProductionHistory,
+  ISaveFdFinancialPerformance,
+  IFdFinancialPerformance,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5154,6 +5156,38 @@ export async function apiUpdateFdProductionHistory(
       )
         .then((productionHistory: IFdProductionHistory) =>
           resolve(productionHistory),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdFinancialPerformance(
+  financialPerformanceData: ISaveFdFinancialPerformance,
+): Promise<IFdFinancialPerformance> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {financialPerformanceData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variable($financialPerformanceData: CreateFinancialPerformanceDTO!) {
+          upsertFDFinancialPerformance(financialPerformanceData: $financialPerformanceData) {
+            id
+            year
+            revenue
+            expenses
+            profit
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'upsertFDFinancialPerformance',
+        query,
+        variables,
+        headers,
+      )
+        .then((financialPerformance: IFdFinancialPerformance) =>
+          resolve(financialPerformance),
         )
         .catch((error) => reject(error));
     });

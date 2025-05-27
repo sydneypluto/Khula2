@@ -64,7 +64,9 @@ export function FdFinancialHistoryForm(props: {
                       fullWidth
                       type="number"
                       value={value || ''}
-                      onChange={onChange}
+                      onChange={(e) =>
+                        onChange(parseFloat(e.target.value) || '')
+                      }
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly}
@@ -84,7 +86,9 @@ export function FdFinancialHistoryForm(props: {
                       fullWidth
                       type="number"
                       value={value || ''}
-                      onChange={onChange}
+                      onChange={(e) =>
+                        onChange(parseFloat(e.target.value) || '')
+                      }
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly}
@@ -104,7 +108,9 @@ export function FdFinancialHistoryForm(props: {
                       fullWidth
                       type="number"
                       value={value || ''}
-                      onChange={onChange}
+                      onChange={(e) =>
+                        onChange(parseFloat(e.target.value) || '')
+                      }
                       error={!!error}
                       helperText={error ? error.message : null}
                       disabled={props.readonly}
