@@ -21,7 +21,6 @@ import {
   DialogContent,
   DialogTitle,
   Grid,
-  Hidden,
   Paper,
   Snackbar,
   Tab,
@@ -95,14 +94,11 @@ export const QuoteDetail = (props: {
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
-  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] = useState(
-    false,
-  );
+  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] =
+    useState(false);
   const [isDownloadingQuote, setIsDownloadingQuote] = useState(false);
-  const [
-    showCreateOrderConfirmation,
-    setShowCreateOrderConfirmation,
-  ] = useState(false);
+  const [showCreateOrderConfirmation, setShowCreateOrderConfirmation] =
+    useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
@@ -376,7 +372,7 @@ export const QuoteDetail = (props: {
                 <CircularProgress color="inherit" size={20} thickness={6} />
               ) : (
                 <GetAppIcon />
-              )} 
+              )}
             </IconButton>
           </Tooltip>
 
@@ -443,7 +439,7 @@ export const QuoteDetail = (props: {
           </div>
         </Toolbar>
       </AppBar>
- 
+
       <AppBar
         position="relative"
         elevation={0}
@@ -570,11 +566,9 @@ export const QuoteDetail = (props: {
           quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
           onConfirm={(isVatExempt, logisticsTypeId, logisticsCost) =>
-            handleCreateOrder(
-              isVatExempt,
-              logisticsTypeId,
-              logisticsCost,
-            ).then(() => NavigationService.navigate('/orders'))
+            handleCreateOrder(isVatExempt, logisticsTypeId, logisticsCost).then(
+              () => NavigationService.navigate('/orders'),
+            )
           }
         />
         <DeleteQuoteConfirmationDialog

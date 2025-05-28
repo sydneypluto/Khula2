@@ -41,7 +41,7 @@ export function SoilDataForm(props: SoilDataFormProps) {
   const {handleSubmit, control, reset, watch} = useForm<ISoilData>({
     defaultValues: {
       soilType: initialSoilData?.soilType || '',
-      ph: initialSoilData?.ph ,
+      ph: initialSoilData?.ph,
       P: initialSoilData?.P,
       K: initialSoilData?.K,
       Ca: initialSoilData?.Ca,

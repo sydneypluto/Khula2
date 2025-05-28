@@ -34,6 +34,7 @@ root.render(
   </SocketEventProvider>,
 );
 
+// eslint-disable-next-line @typescript-eslint/naming-convention,require-jsdoc
 function PageViewLogger() {
   const analytics = useAnalytics();
   const location = useLocation();

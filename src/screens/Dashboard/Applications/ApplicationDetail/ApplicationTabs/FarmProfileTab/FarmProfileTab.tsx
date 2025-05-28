@@ -1,12 +1,19 @@
 import React, {useMemo, useState} from 'react';
-import {Box, Divider, Paper, Typography} from '@material-ui/core';
+import {
+  Box,
+  Divider,
+  IconButton,
+  Paper,
+  Tooltip as MuiTooltip,
+  Typography,
+} from '@material-ui/core';
 
 import {faLeaf as faLeafThin} from '@fortawesome/pro-thin-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 
 import './FarmProfileTab.scss';
 import {IFdApplicationType} from 'constants/interfaces';
-import {formatDate} from 'constants/index';
+import {ESidePanelView, formatDate} from 'constants/index';
 import {
   CartesianGrid,
   Line,
@@ -16,6 +23,8 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import EditIcon from '@material-ui/icons/Edit';
+import {reduxToggleSidePanel} from 'appredux/actions';
 
 function buildProductionData(application?: IFdApplicationType) {
   if (!application) return [];
@@ -126,13 +135,32 @@ const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
       .map((customer) => customer.crop);
   };
 
+  const handleEditFarm = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_FARM,
+      data: application?.farm,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="farm-profile-tab">
       {/* Left Card: Farm Details */}
       <Paper className="farm-details-card" elevation={0}>
-        <Typography className="farm-details-heading" gutterBottom>
-          Farm Details
-        </Typography>
+        <Box
+          display="flex"
+          flexDirection="row"
+          justifyContent="space-between"
+          alignItems="center"
+          marginBottom={2}
+        >
+          <Typography className="farm-details-heading">Farm Profile</Typography>
+          <MuiTooltip title="Edit Farm Profile">
+            <IconButton size="small" onClick={handleEditFarm}>
+              <EditIcon fontSize="inherit" />
+            </IconButton>
+          </MuiTooltip>
+        </Box>
 
         <Box className="detail-row">
           <Typography className="detail-label">Farm Location</Typography>

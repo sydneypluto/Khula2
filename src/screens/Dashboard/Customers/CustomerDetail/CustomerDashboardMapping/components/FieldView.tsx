@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/pro-regular-svg-icons';
 
 import {IPolygonData} from 'constants/interfaces';
+// eslint-disable-next-line max-len
 import {FieldOverview} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/FieldOverview';
 
 import './FieldView.scss';
@@ -33,13 +34,9 @@ interface FieldViewProps {
   onSelectField?: (field: IPolygonData) => void;
 }
 
-/**
- * A small helper to convert "LOW", "MODERATE", or "HIGH"
- * into the user-facing text & styling you used before.
- */
 function formatRiskLevel(risk: string | undefined): string {
   if (!risk) return 'No Data';
-  const normalized = risk.trim().toLowerCase();  // trim and lowercase
+  const normalized = risk.trim().toLowerCase(); // trim and lowercase
   console.log('Risk check:', risk, '=>', normalized); // see EXACT text
 
   if (normalized.includes('low')) return 'Low';
@@ -48,17 +45,10 @@ function formatRiskLevel(risk: string | undefined): string {
   return 'No Data';
 }
 
-
 export const FieldView: React.FC<FieldViewProps> = (props) => {
-  const {
-    fields,
-    farmName,
-    openPolygon,
-    selectedFieldId,
-    onSelectField,
-  } = props;
+  const {fields, farmName, openPolygon, selectedFieldId, onSelectField} = props;
 
-  const [checked, setChecked] = React.useState<string[]>([]);
+  const [checked] = React.useState<string[]>([]);
   const [viewField, setViewField] = React.useState<boolean>(false);
   const [fieldData, setFieldData] = React.useState<IPolygonData | null>(null);
 
@@ -188,7 +178,8 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
                   </div>
 
                   <div className="field-name">
-                    <strong>{field?.info?.fieldName ?? index}</strong> | {crop} {hectares} Ha
+                    <strong>{field?.info?.fieldName ?? index}</strong> | {crop}{' '}
+                    {hectares} Ha
                   </div>
 
                   {!disabled && (
@@ -229,7 +220,7 @@ export const FieldView: React.FC<FieldViewProps> = (props) => {
                 }
                 // Take the most recent risk entry
                 const latestRisk = fieldData.risks[fieldData.risks.length - 1];
-        // @ts-ignore
+                // @ts-ignore
                 return [
                   {
                     label: 'NDVI',

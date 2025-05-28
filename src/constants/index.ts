@@ -44,7 +44,8 @@ export const _GetDefaultProfileImage = () =>
   'https://khula-farmer-profiles.s3.amazonaws.com/produceImages/1586127697179_.png';
 
 export const _IsLink = (url: string) => {
-  const regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
+  const regexp =
+    /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
   return regexp.test(url);
 };
 
@@ -81,6 +82,16 @@ export enum ESidePanelView {
   ADD_WALLET_RESTRICTION = 'add_wallet_restriction',
   EDIT_WALLET_RESTRICTION = 'edit_wallet_restriction',
   ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
+  ADD_FD_USER = 'add_fd_user',
+  EDIT_FD_USER = 'edit_fd_user',
+  ADD_FD_FARM = 'add_fd_farm',
+  EDIT_FD_FARM = 'edit_fd_farm',
+  ADD_FD_COMPANY = 'add_fd_company',
+  EDIT_FD_COMPANY = 'edit_fd_company',
+  EDIT_FD_PRODUCTION_PLANS = 'edit_fd_production_plans',
+  EDIT_FD_PRODUCTION_PLAN = 'edit_fd_production_plan',
+  EDIT_FD_PRODUCTION_HISTORY = 'edit_fd_production_history',
+  EDIT_FD_FINANCIAL_HISTORY = 'edit_fd_financial_history',
 }
 
 export enum ESupplierUserPermissions {

@@ -94,12 +94,14 @@ class Wallet extends React.Component<WalletProps> {
         })
         .then(async () => {
           const hasPinCode = await apiUserHasWalletPinCode(
-            this.props.user.userId
+            this.props.user.userId,
           );
           this.setState({hasPinCode});
         })
         .catch((err) => {
-          alert('Failed to load statement at the moment. Please try again later');
+          alert(
+            'Failed to load statement at the moment. Please try again later',
+          );
           console.error(err);
           this.setState({statement: undefined, isLoading: false});
         });
@@ -111,7 +113,7 @@ class Wallet extends React.Component<WalletProps> {
     this.setState({isRefreshing: true}, () => {
       this.getStatement(
         this.state.startDate || startDate,
-        this.state.endDate || endDate
+        this.state.endDate || endDate,
       )
         .then((statement) => {
           this.setState({
@@ -121,7 +123,9 @@ class Wallet extends React.Component<WalletProps> {
           });
         })
         .catch((err) => {
-          alert('Failed to load statement at the moment. Please try again later');
+          alert(
+            'Failed to load statement at the moment. Please try again later',
+          );
           console.error(err);
           this.setState({
             statement: undefined,
@@ -135,7 +139,7 @@ class Wallet extends React.Component<WalletProps> {
     return apiGetWalletStatement(
       this.props.user,
       startDate.toDate(),
-      endDate.toDate()
+      endDate.toDate(),
     );
   }
 
@@ -259,7 +263,7 @@ class Wallet extends React.Component<WalletProps> {
           <KhulaSupplierTable
             headers={walletTableHeaders()}
             rows={walletTableRows(statement?.Statement || [], (transaction) =>
-              this.setState({withdrawTransaction: transaction})
+              this.setState({withdrawTransaction: transaction}),
             )}
             defaultSortField={'formattedDate'}
             defaultSortIsAscending={false}
@@ -272,7 +276,9 @@ class Wallet extends React.Component<WalletProps> {
               const purchaseOrder =
                 statement?.Statement?.[row.id as number]?.inputsPurchaseOrder;
               if (!purchaseOrder) return;
-              NavigationService.navigate(`/purchase-orders/${purchaseOrder.id}`);
+              NavigationService.navigate(
+                `/purchase-orders/${purchaseOrder.id}`,
+              );
             }}
           />
           <Snackbar

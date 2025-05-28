@@ -1,5 +1,12 @@
 import React, {useMemo, useState} from 'react';
-import {Box, Divider, Paper, Typography} from '@material-ui/core';
+import {
+  Box,
+  Divider,
+  IconButton,
+  Paper,
+  Tooltip as MuiTooltip,
+  Typography,
+} from '@material-ui/core';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faChevronDown,
@@ -14,6 +21,10 @@ import {
   IFdProductionCost,
   IFdProductionPlan,
 } from 'constants/interfaces';
+import EditIcon from '@material-ui/icons/Edit';
+import {ESidePanelView} from 'constants/index';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {FinancialHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type MonthlyCosts = {
   total: string;
@@ -200,9 +211,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     2025,
   );
 
-  const allData = useMemo(() => buildFinancialProjectionData(application), [
-    application,
-  ]);
+  const allData = useMemo(
+    () => buildFinancialProjectionData(application),
+    [application],
+  );
 
   const yearData = useMemo(
     () => allData.find((yearData) => yearData.year === selectedYear),
@@ -210,9 +222,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
   );
 
   const cropData = useMemo(() => buildCropCardData(application), [application]);
-  const operatingCostsData = useMemo(() => getOperatingCostData(application), [
-    application,
-  ]);
+  const operatingCostsData = useMemo(
+    () => getOperatingCostData(application),
+    [application],
+  );
 
   // Simple currency format
   const formatCurrency = (val: number) =>
@@ -227,10 +240,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
   }
 
   const prevYear = useMemo(() => getPrevYear(selectedYear), [selectedYear]);
-  const prevData = useMemo(() => allData.find((d) => d.year === prevYear), [
-    allData,
-    selectedYear,
-  ]);
+  const prevData = useMemo(
+    () => allData.find((d) => d.year === prevYear),
+    [allData, selectedYear],
+  );
 
   // Helper for % change
   function getPercentChange(currentVal: number, prevVal: number | undefined) {
@@ -254,11 +267,38 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     return {...cat, fraction, color};
   });
 
+  const handleEditFinancialHistory = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_FINANCIAL_HISTORY,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        companyId: application?.company?.id
+          ? parseInt(application.company?.id)
+          : -1,
+        history: application?.financialPerformance || [],
+      } as FinancialHistorySidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="financial-information-tab">
       {/* LEFT CARD => Financial History */}
       <Paper className="financial-history-card" elevation={0}>
-        <Typography className="history-heading">Financial History</Typography>
+        <Box
+          display="flex"
+          flexDirection="row"
+          justifyContent="space-between"
+          marginBottom={1}
+          alignItems="center"
+        >
+          <Typography className="history-heading">Financial History</Typography>
+          <MuiTooltip title="Edit Customer Profile">
+            <IconButton size="small" onClick={handleEditFinancialHistory}>
+              <EditIcon fontSize="inherit" />
+            </IconButton>
+          </MuiTooltip>
+        </Box>
 
         <Box className="history-toggle">
           {[2025, 2024, 2023, 2022].map((year) => {
