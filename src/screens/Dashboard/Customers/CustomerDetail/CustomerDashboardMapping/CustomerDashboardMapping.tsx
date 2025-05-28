@@ -28,7 +28,7 @@ import {
   faDroplet,
   faLayerGroup,
   faCalendar,
-} from '@fortawesome/pro-light-svg-icons';
+} from '@fortawesome/pro-regular-svg-icons';
 
 // eslint-disable-next-line max-len
 import LayerSelector from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/LayerSelector';

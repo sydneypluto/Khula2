@@ -4737,7 +4737,11 @@ export async function apiGetInputPrograms(
                 id
                 name
                 surname
-              }
+                farm{
+                  id
+                   farmName
+                }
+               }
               produceId
               produce{
                 id
@@ -4941,6 +4945,7 @@ export async function apiGetFdApplication(
               farm{
                 id
                 name
+                description
                 numberOfLeasedHectares
                 ownedHectares
                 irrigatedHectares
@@ -4968,6 +4973,10 @@ export async function apiGetFdApplication(
                   name
                 }
                 numberOfHectares
+                plantingDate
+                plantPopulation
+                areaUnderIrrigation
+                irrigation
                 estimatedYield
                 estimatedPrice
               }

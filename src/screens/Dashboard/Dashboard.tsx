@@ -19,7 +19,6 @@ import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 import Programs from 'screens/Dashboard/Programs/Programs';
-import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
 
@@ -33,6 +32,7 @@ import Contracts from './Contracts/Contracts';
 import CustomerDashboardMapping from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/CustomerDashboardMapping';
 
 import WalletScreen from 'screens/Dashboard/Customers/CustomerDetail/WalletScreen/WalletScreen';
+import ProgramPage from 'screens/Dashboard/Programs/ProgramCreate/ProgramPage';
 
 type DashboardProps = {
   history?: any;
@@ -94,15 +94,12 @@ class Dashboard extends React.Component<DashboardProps> {
             <div className="main-content-container">
               <Switch>
                 <Route path="/" exact component={Overview} />
-
                 {permissionsService.shouldShowAnalytics() && (
                   <Route path="/analytics" exact component={Analytics} />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route path="/customers" exact component={Customers} />
                 )}
-
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route path="/applications" exact component={Applications} />
                 )}
@@ -113,7 +110,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={ApplicationDetail}
                   />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route
                     path="/customers/dashboard/:customerUserId"
@@ -121,7 +117,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={CustomerDashboard}
                   />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route
                     path="/customers/dashboard/:customerUserId/mapping"
@@ -129,7 +124,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={CustomerDashboardMapping}
                   />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route
                     path="/contracts/:customerUserId"
@@ -137,7 +131,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={Contracts}
                   />
                 )}
-
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route
                     path="/customers/dashboard/:customerUserId/funding-applications"
@@ -145,7 +138,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={FundingApplications}
                   />
                 )}
-
                 {/* AI Bookkeeper */}
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route
@@ -154,23 +146,18 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={AIBookkeeper}
                   />
                 )}
-
                 {permissionsService.shouldShowProducts() && (
                   <Route path="/products" exact component={Products} />
                 )}
-
                 {permissionsService.shouldShowInventory() && (
                   <Route path="/inventory" exact component={Inventory} />
                 )}
-
                 {permissionsService.shouldShowQuotes() && (
                   <Route path="/quotes" exact component={Quotes} />
                 )}
-
                 {permissionsService.shouldShowOrders() && (
                   <Route path="/orders" exact component={Orders} />
                 )}
-
                 {permissionsService.shouldShowPurchaseOrders() && (
                   <Route
                     path="/purchase-orders"
@@ -180,38 +167,33 @@ class Dashboard extends React.Component<DashboardProps> {
                 )}
 
                 {permissionsService.shouldShowPrograms() && (
-                  <Route path="/programs" exact component={Programs} />
-                )}
+                  <>
+                    {/* List */}
+                    <Route path="/programs" exact component={Programs} />
 
-                {permissionsService.shouldShowPrograms() && (
-                  <Route
-                    path="/programs/create"
-                    exact
-                    render={() => (
-                      <ProgramCreate
-                        user={this.props.user}
-                        productState={this.props.productState}
-                        createProgramState={this.props.createProgramState}
-                      />
-                    )}
-                  />
-                )}
+                    {/* Create – declare BEFORE :id so “create” doesn’t get captured as an id */}
+                    <Route
+                      path="/programs/create"
+                      exact
+                      component={ProgramPage}
+                    />
 
+                    {/* View / edit existing */}
+                    <Route path="/programs/:id" exact component={ProgramPage} />
+                  </>
+                )}
                 {!permissionsService.shouldShowCompany() && (
                   <Route path="/team" component={Team} />
                 )}
                 {permissionsService.shouldShowCompany() && (
                   <Route path="/company" component={Company} />
                 )}
-
                 {permissionsService.shouldShowOnboard() && (
                   <Route path="/onboard" exact component={Invite} />
                 )}
-
                 {permissionsService.shouldShowOrderBundles() && (
                   <Route path="/order-bundles" exact component={OrderBundles} />
                 )}
-
                 {/* Route for the wallet screen */}
                 {permissionsService.shouldShowCustomers() && (
                   <Route

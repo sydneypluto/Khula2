@@ -19,6 +19,7 @@ import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
 import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
 // eslint-disable-next-line max-len
 import FarmProfileTab from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FarmProfileTab/FarmProfileTab';
+import {exportFdApplicationToExcel} from './ApplicationTabs/utils/exportFdApplicationToExcel';
 
 interface LocationState {
   origin?: string;
@@ -41,10 +42,8 @@ function ApplicationDetail(props: ApplicationDetailProps) {
   const [application, setApplication] = useState<
     IFdApplicationType | undefined
   >(undefined);
-  const [
-    traderApplication,
-    setTraderApplication,
-  ] = useState<ITraderApplication>();
+  const [traderApplication, setTraderApplication] =
+    useState<ITraderApplication>();
 
   const origin = props.location.state?.origin || 'applications';
 
@@ -75,6 +74,31 @@ function ApplicationDetail(props: ApplicationDetailProps) {
       })
       .finally(() => setIsLoading(false));
   }, [applicationId]);
+
+  /* ---------- handler for “Download to Excel” ---------- */
+  const handleDownload = async () => {
+    try {
+      /* always re-fetch the FD application to ensure freshest data */
+      const fdApp = await apiGetFdApplication(parseInt(applicationId));
+      if (!fdApp) return alert('No data returned');
+
+      /* use the traderApplication we already have; fall back to a quick fetch if still undefined */
+      let kycApp = traderApplication;
+      if (!kycApp && fdApp.applyingUser?.externalId) {
+        const list = await apiGetUserTraderApplications(
+          fdApp.applyingUser.externalId,
+        );
+        kycApp = list.find((a) => a.tradeType === 'SUPPLIER');
+      }
+
+      /* new exporter signature: (fundingApp, traderApp?) */
+      exportFdApplicationToExcel(fdApp, kycApp);
+    } catch (err) {
+      console.error('Download failed:', err);
+      alert('Could not generate Excel – see console for details.');
+    }
+  };
+  /* ----------------------------------------------------- */
 
   const farmName = application?.farm?.name || 'Farm Name';
 
@@ -142,7 +166,12 @@ function ApplicationDetail(props: ApplicationDetailProps) {
           </Box>
 
           <Box className="tab-content">
-            {tabValue === 0 && <SnapShotTab application={application} />}
+            {tabValue === 0 && (
+              <SnapShotTab
+                application={application}
+                onDownload={handleDownload} /* ⬅️ Pass the callback */
+              />
+            )}
             {tabValue === 1 && (
               <CustomerProfileKycTab traderApplication={traderApplication} />
             )}
