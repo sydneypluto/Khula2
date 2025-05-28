@@ -13,6 +13,8 @@ import {
   apiGetUser,
   apiGetUserFdApplications,
 } from 'constants/Api';
+import WalletList from './Wallets/WalletList';
+
 import {GoogleMap, LoadScript, Polygon} from '@react-google-maps/api';
 
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -34,14 +36,11 @@ import {
   faLayerGroup,
   faFileAlt,
   faCalculator,
+  faExclamationCircle,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './CustomerDashboard.scss';
 
-import absaLogo from '../../../../../assets/images/absa.png';
-import patternImage from '../../../../../assets/images/patternImage.png';
-import iconGrid from '../../../../../assets/images/icongrid.png';
-import khulaLogo from '../../../../../assets/images/khulawhite.png';
 import {_NumberWithSpaces, GOOGLE_API_KEY} from 'constants/index';
 import {apiGetContracts} from 'screens/Dashboard/Contracts/utils/graph';
 import {NavigationService} from 'services/index';
@@ -55,6 +54,7 @@ interface CustomerDashboardProps extends RouteComponentProps<MatchParams> {
   user: ISupplierUserProfile;
 }
 
+// Helper to parse latLong
 function parseLatLong(latLong?: string) {
   if (!latLong) return {lat: -29.0, lng: 25.0};
   const parts = latLong.split(',');
@@ -85,6 +85,13 @@ function CustomerDashboard(props: CustomerDashboardProps) {
   const [countContracts, setCountContracts] = useState(0);
   const [application, setApplication] = useState<IFdApplicationType>();
 
+  // We'll track high+mid NDVI, Chlorophyll, moisture
+  const [riskCounts, setRiskCounts] = useState({
+    ndvi: {high: 0, mid: 0},
+    chlorophyll: {high: 0, mid: 0},
+    moisture: {high: 0, mid: 0},
+  });
+
   useEffect(() => {
     setIsLoading(true);
     apiGetUser(customerUserId)
@@ -93,7 +100,8 @@ function CustomerDashboard(props: CustomerDashboardProps) {
         if (user?.farmer?.farm?.latLong) {
           const coords = parseLatLong(user.farmer.farm.latLong);
           setMapCoords(coords);
-          setPolygons(user.farmer.farm.farmPolygons ?? []);
+          // fetch fields with .risks
+          setPolygons(user.farmer.farm.fields ?? []);
         }
 
         await apiGetDepotStatistics(
@@ -129,9 +137,69 @@ function CustomerDashboard(props: CustomerDashboardProps) {
       .finally(() => setIsLoading(false));
   }, [customerUserId]);
 
+  // Recompute whenever polygons changes
+  useEffect(() => {
+    // Reset counts
+    const newCounts = {
+      ndvi: {high: 0, mid: 0},
+      chlorophyll: {high: 0, mid: 0},
+      moisture: {high: 0, mid: 0},
+    };
+
+    polygons.forEach((field) => {
+      if (!field.risks || field.risks.length === 0) return;
+      const latestRisk = field.risks[field.risks.length - 1];
+
+      // NDVI
+      const ndviLevel = latestRisk?.ndviRiskLevel?.toLowerCase() || '';
+      if (ndviLevel.includes('high')) newCounts.ndvi.high++;
+      else if (ndviLevel.includes('moderate') || ndviLevel.includes('medium')) {
+        newCounts.ndvi.mid++;
+      }
+
+      // Chlorophyll
+      const chlLevel = latestRisk?.clRiskLevel?.toLowerCase() || '';
+      if (chlLevel.includes('high')) newCounts.chlorophyll.high++;
+      else if (chlLevel.includes('moderate') || chlLevel.includes('medium')) {
+        newCounts.chlorophyll.mid++;
+      }
+
+      // Moisture
+      const moistureLevel = latestRisk?.moistureRiskLevel?.toLowerCase() || '';
+      if (moistureLevel.includes('high')) newCounts.moisture.high++;
+      else if (
+        moistureLevel.includes('moderate') ||
+        moistureLevel.includes('medium')
+      ) {
+        newCounts.moisture.mid++;
+      }
+    });
+
+    setRiskCounts(newCounts);
+  }, [polygons]);
+
   const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
 
-  // Render
+  // Build an array for the top-right risk card
+  // We'll show each label if there's at least 1 high or mid
+  const riskIndicators = [
+    {
+      label: 'NDVI',
+      high: riskCounts.ndvi.high,
+      mid: riskCounts.ndvi.mid,
+    },
+    {
+      label: 'Chlorophyll',
+      high: riskCounts.chlorophyll.high,
+      mid: riskCounts.chlorophyll.mid,
+    },
+    {
+      label: 'Moisture',
+      high: riskCounts.moisture.high,
+      mid: riskCounts.moisture.mid,
+    },
+  ].filter((r) => r.high > 0 || r.mid > 0);
+
   return (
     <Box className="customer-dashboard-container">
       {/* Breadcrumb */}
@@ -214,44 +282,9 @@ function CustomerDashboard(props: CustomerDashboardProps) {
           )}
         </Box>
 
-        {/* KHULA WALLET */}
-        <Box className="khula-wallet card-section khula-card">
-          {isLoading ? (
-            <Skeleton variant="rect" width="100%" height={80} />
-          ) : (
-            <Box className="khula-card-content">
-              <img
-                src={iconGrid}
-                alt="pattern"
-                className="khula-pattern-image"
-              />
-              <img src={khulaLogo} alt="Khula logo" className="khula-logo" />
-              <Typography className="khula-wallet-label">
-                Khula wallet
-              </Typography>
-              <Typography className="khula-wallet-balance">
-                R48 000.00
-              </Typography>
-            </Box>
-          )}
-        </Box>
-
-        {/* ABSA WALLET */}
-        <Box className="absa-wallet card-section absa-card">
-          {isLoading ? (
-            <Skeleton variant="rect" width="100%" height={80} />
-          ) : (
-            <Box className="absa-card-content">
-              <img src={patternImage} alt="pattern" className="pattern-image" />
-              <img src={absaLogo} alt="Absa logo" className="absa-logo" />
-              <Typography className="absa-wallet-label">
-                ABSA TPFM Account
-              </Typography>
-              <Typography className="absa-wallet-balance">
-                R250 000.00
-              </Typography>
-            </Box>
-          )}
+        {/* WALLETS SECTION */}
+        <Box className="wallet-section card-section">
+          <WalletList customerUserId={customerUserId} />
         </Box>
 
         {/* MAP SECTION - no padding, map is 100% flush */}
@@ -266,11 +299,14 @@ function CustomerDashboard(props: CustomerDashboardProps) {
               >
                 <GoogleMap
                   mapContainerStyle={{width: '100%', height: '100%'}}
-                  zoom={15}
+                  zoom={16}
                   center={{lat: mapCoords?.lat, lng: mapCoords?.lng}}
-                  mapTypeId="hybrid"
                   onLoad={(map) => {
                     mapRef.current = map;
+                  }}
+                  options={{
+                    mapTypeId: 'satellite',
+                    disableDefaultUI: true,
                   }}
                 >
                   {polygons?.map((polygon: any, index: number) => (
@@ -290,10 +326,39 @@ function CustomerDashboard(props: CustomerDashboardProps) {
                   ))}
                 </GoogleMap>
               </LoadScript>
+
+              {/* Risk-Indicators Card (top-right) */}
+              <Box className="map-risk-card">
+                {riskIndicators.map((risk) => {
+                  // Example label like: "NDVI (1 high, 2 mid fields)"
+                  // or if mid=0, just show high. If high=0, just show mid. etc.
+                  // We'll build a sub-label:
+                  let display = '';
+                  if (risk.high > 0 && risk.mid > 0) {
+                    display = `${risk.high} high, ${risk.mid} mid`;
+                  } else if (risk.high > 0) {
+                    display = `${risk.high} high`;
+                  } else if (risk.mid > 0) {
+                    display = `${risk.mid} mid`;
+                  }
+                  return (
+                    <Box key={risk.label} className="risk-item high">
+                      <FontAwesomeIcon
+                        icon={faExclamationCircle}
+                        className="risk-icon"
+                      />
+                      {risk.label} ({display} fields)
+                    </Box>
+                  );
+                })}
+              </Box>
+
               <Box className="map-overlay-button">
                 <button
                   onClick={() => {
-                    console.log('Open full map for coords', mapCoords);
+                    NavigationService.navigate(
+                      `/customers/dashboard/${customerUserId}/mapping`,
+                    );
                   }}
                 >
                   Open Map

@@ -113,7 +113,7 @@ export function getTotalOperatingCosts(costs: IFdOperatingCost[]) {
     return total;
   } catch (e) {
     console.error('Failed to calculate totalOperatingCosts', e);
-    alert('Failed to calculate operating costs. Please try again later.');
+    // alert('Failed to calculate operating costs. Please try again later.');
     return 0;
   }
 }
@@ -165,7 +165,7 @@ function getOperatingCostData(application?: IFdApplicationType) {
       });
     } catch (e) {
       console.error('Failed to get operatingCostData', e);
-      alert('Failed to calculate operating costs. Please try again later.');
+      // alert('Failed to calculate operating costs. Please try again later.');
     }
   }
   return {

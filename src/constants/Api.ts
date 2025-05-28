@@ -72,6 +72,12 @@ import {
   IFdApplicationType,
   IFdUser,
   ITraderApplication,
+  ILayerResponse,
+  IPolygonData,
+  ILinkedGpayAccount,
+  EGPAY_ACCOUNT_TYPE,
+  IGpayAccount,
+  IPolygonInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -168,6 +174,70 @@ export async function apiLOGIN(
       });
   });
 }
+
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const apiGetNDVI = async (
+  startDate: string,
+  endDate: string,
+  polygons?: IPolygonData[],
+): Promise<ILayerResponse[]> => {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const query = `
+    query variables ($polygons: [PolygonInput!]!, $startDate: String!, $endDate: String!) {
+      getNDVI(polygons: $polygons, endDate: $endDate, startDate: $startDate) {
+        url
+        error
+       
+      }
+    } 
+  `;
+    const variables = {startDate, endDate, polygons};
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('getNDVI', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+};
+
+export const apiFieldLayers = async (
+  startDate: string,
+  endDate: string,
+  polygons?: IPolygonData[],
+): Promise<ILayerResponse[][]> => {
+  return lshGETAUTH().then((data) => {
+    const headers = {
+      Authorization: data,
+    };
+    const query = `
+    query variables ($polygons: [PolygonInput!]!, $startDate: String!, $endDate: String!) {
+      getFieldLayers(polygons: $polygons, endDate: $endDate, startDate: $startDate) {
+        url
+        error
+         riskLevel
+        layer
+      }
+    } 
+  `;
+    const variables = {startDate, endDate, polygons};
+    return new Promise(async (resolve, reject) => {
+      graphqlRequestHandler('getFieldLayers', query, variables, headers)
+        .then((data) => {
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  });
+};
 
 export async function apiGenerateAiProgram(
   soilSampleData: ISoilSampling,
@@ -2096,19 +2166,55 @@ export async function apiSearchFarmers(
                       turnover
                       numberOfEmployees
                       province
-                        farmPolygons{
-                     info{
-                        hectares
-                        produce{
-                          id
-                          name
+                      fields{
+                            soilData{
+                            soilType
+                            P
+                            K
+                            Ca
+                            Mg
+                            Na
+                            pH
+                            cations
+                            anions
+                            exchangeableAcidity
+                          }
+                           id
+                           coordinates{
+                            lat
+                            lng
+                          }
+                          risks{
+                            analysisDate
+                            ndviRiskLevel
+                            moistureRiskLevel
+                            clRiskLevel
+                            averageRainFall
+                            maxTemperature
+                            minTemperature
+                          }
+                        info{
+                          hectares
+                          fieldName
+                          variety
+                          plantPopulation
+                          irrigation
+                          expectedYield
+                          produce{
+                            id
+                            name
+                          }
                         }
-                        fieldName
-                        variety
-                        plantPopulation
-                        irrigation
-                        expectedYield
-                      }
+                  }
+                      
+                      
+                        farmPolygons{
+                   
+                      
+                      
+                      
+                      
+                      
                       soilData{
                         soilType
                         P
@@ -2490,8 +2596,7 @@ export async function apiGetUser(userId: string): Promise<IUser> {
     const headers = {Authorization: data};
     const variables = {userId};
     return new Promise((resolve, reject) => {
-      const query = `
-          query variables($userId: ID){
+      const query = `query variables($userId: ID){
             user(userId: $userId){
               id
               name
@@ -2518,6 +2623,34 @@ export async function apiGetUser(userId: string): Promise<IUser> {
                     numberOfEmployees
                     province
                     latLong
+                  fields{
+                    id
+                     coordinates{
+                      lat
+                      lng
+                    }
+                    risks{
+                      analysisDate
+                      ndviRiskLevel
+                      moistureRiskLevel
+                      clRiskLevel
+                      averageRainFall
+                      maxTemperature
+                      minTemperature
+                    }
+                    info{
+                      hectares
+                      fieldName
+                      variety
+                      plantPopulation
+                      irrigation
+                      expectedYield
+                      produce{
+                        id
+                        name
+                      }
+                    }
+                  }
                      farmPolygons{
                     coordinates{
                       lat
@@ -2530,6 +2663,35 @@ export async function apiGetUser(userId: string): Promise<IUser> {
           }`;
       graphqlRequestHandler('user', query, variables, headers)
         .then((user: IUser) => resolve(user))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiSavePolygons(
+  polygons: IPolygonInput,
+  farmId: number,
+): Promise<IGenericType> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {polygons, farmId};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($farmId:ID!,$polygons:[PolygonInput]) {
+            saveFarmPolygonSupplier(
+             farmId:$farmId,polygons:$polygons
+            ) {
+              success
+              message
+            }
+          }`;
+      graphqlRequestHandler(
+        'saveFarmPolygonSupplier',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericType) => resolve(response))
         .catch((error) => reject(error));
     });
   });
@@ -3310,6 +3472,49 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                   address
                   userId
                   farm{
+                  
+                  
+                  fields{
+                            soilData{
+                            soilType
+                            P
+                            K
+                            Ca
+                            Mg
+                            Na
+                            pH
+                            cations
+                            anions
+                            exchangeableAcidity
+                          }
+                           id
+                           coordinates{
+                            lat
+                            lng
+                          }
+                          risks{
+                            analysisDate
+                            ndviRiskLevel
+                            moistureRiskLevel
+                            clRiskLevel
+                            averageRainFall
+                            maxTemperature
+                            minTemperature
+                          }
+                        info{
+                          hectares
+                          fieldName
+                          variety
+                          plantPopulation
+                          irrigation
+                          expectedYield
+                          produce{
+                            id
+                            name
+                          }
+                        }
+                  }
+                  
                       id
                       name
                       sizeHectares
@@ -3318,18 +3523,7 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
                       numberOfEmployees
                       province
                         farmPolygons{
-                     info{
-                        hectares
-                        produce{
-                          id
-                          name
-                        }
-                        fieldName
-                        variety
-                        plantPopulation
-                        irrigation
-                        expectedYield
-                      }
+                    
                       soilData{
                         soilType
                         P
@@ -4645,6 +4839,10 @@ export async function apiGetProduce(
             getAllProduce(produceIds: $produceIds){
               id
               name
+              variety{
+                id
+                name
+              }
             }
           }`;
       graphqlRequestHandler('getAllProduce', query, variables, headers)
@@ -5015,6 +5213,215 @@ export async function apiGetUserTraderApplications(
       )
         .then((applications: ITraderApplication[]) => resolve(applications))
         .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFarmerLinkedAccounts(
+  farmerId: string,
+): Promise<ILinkedGpayAccount[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    // Provide farmerId as a variable
+    const variables = {farmerId};
+
+    // Include ($farmerId: ID!) in the query signature
+    // Then pass farmerId into getFarmerInputsLinkedAccounts(farmerId: $farmerId)
+    const query = `
+      query getFarmerInputsLinkedAccounts($farmerId: ID!) {
+        getFarmerInputsLinkedAccounts(farmerId: $farmerId) {
+          id
+          company {
+            id
+            name
+            image
+          }
+          accounts {
+            id
+            accountType
+            accountName
+            AccountBalance
+            AvailableBalance
+            withdrawable
+            accountNumber
+          }
+          withdrawableAmounts {
+            id
+            transactionName
+            amount
+            availableBalance
+            withdrawalRequests {
+              id
+              transactionName
+              amount
+              approved
+            }
+          }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFarmerInputsLinkedAccounts',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          // Adjust based on how your handler returns data:
+          // e.g. if response = { data: { getFarmerInputsLinkedAccounts: ... } }
+          // you might do:
+          // resolve(response.data.getFarmerInputsLinkedAccounts);
+
+          resolve(response);
+        })
+        .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiGetAccountRestrictions(id: string): Promise<any[]> {
+  // The id param is your account ID (string or number). We'll cast to string if needed
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    // Same query from your RN code, but updated for the web environment
+    const query = `
+      query getAccountRestrictions($id: ID!) {
+        getAccountRestrictions(id: $id) {
+          id
+          subCategory {
+            id
+            name
+            image
+          }
+          restictionAmount
+        }
+      }
+    `;
+
+    const variables = {id}; // pass the ID as a GraphQL variable
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('getAccountRestrictions', query, variables, headers)
+        .then((response: any) => {
+          // Depending on how your graphqlRequestHandler is structured,
+          // you might need to do response.data.getAccountRestrictions:
+          // E.g. if response = { data: { getAccountRestrictions: [...] } }
+          if (response?.data?.getAccountRestrictions) {
+            resolve(response.data.getAccountRestrictions);
+          } else {
+            // Or if the entire data is returned directly, just do resolve(response)
+            resolve(response);
+          }
+        })
+        .catch((error: any) => {
+          reject(error);
+        });
+    });
+  });
+}
+
+export async function apiGetAccountStatement(
+  gpayId: string,
+  accountType: EGPAY_ACCOUNT_TYPE,
+  startDate?: string,
+  endDate?: string,
+): Promise<IGpayAccount> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const query = `
+      query getFarmerInputsWalletAccountStatement
+      ($gpayId: ID, $period: StatementPeriodInput, $accountType: ACCOUNT_TYPE) {
+        getFarmerInputsWalletAccountStatement(gpayId: $gpayId, period: $period, accountType: $accountType) {
+          accountName
+          AccountBalance
+          AvailableBalance
+          Statement {
+            TransactionDate
+            SyncDate
+            Description
+            Reference
+            SupplierBankReference
+            Amount
+            InvoiceNumber
+          }
+        }
+      }
+    `;
+
+    // GraphQL variables
+    const variables = {
+      gpayId,
+      accountType,
+      period: {
+        startDate: startDate,
+        endDate: endDate,
+      },
+    };
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFarmerInputsWalletAccountStatement',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          if (response?.data?.getFarmerInputsWalletAccountStatement) {
+            resolve(response.data.getFarmerInputsWalletAccountStatement);
+          } else {
+            resolve(response);
+          }
+        })
+        .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateAccountRestriction(
+  accountId: string,
+  categoryId: string,
+  amount: number,
+): Promise<{success: boolean; message: string}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const mutation = `
+      mutation createAccountRestriction($accountId: ID!, $categoryId: ID!, $amount: Float!) {
+        createAccountRestriction(accountId: $accountId, categoryId: $categoryId, amount: $amount) {
+          success
+          message
+        }
+      }
+    `;
+
+    // GraphQL variables
+    const variables = {
+      accountId,
+      categoryId,
+      amount,
+    };
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'createAccountRestriction',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((response: any) => {
+          if (response?.data?.createAccountRestriction) {
+            // e.g. { success: true, message: "Restriction created" }
+            resolve(response.data.createAccountRestriction);
+          } else {
+            // fallback if something unexpected
+            resolve(response);
+          }
+        })
+        .catch((error: any) => reject(error));
     });
   });
 }

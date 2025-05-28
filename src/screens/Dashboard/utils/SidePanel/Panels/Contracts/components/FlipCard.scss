@@ -20,11 +20,9 @@ $input-width: 200px;
     }
 
     .flip-card-front {
-      transform: rotateY(0deg) translateZ(#{$input-height / 2});
       z-index: 1;
     }
     .flip-card-back {
-      transform: rotateX(90deg) translateZ(#{$input-height / 2});
     }
     .row {
       display: flex !important;
@@ -34,11 +32,9 @@ $input-width: 200px;
 
     &.flipped {
       .flip-card-front {
-        transform: rotateX(-90deg) translateZ(#{$input-height / 2});
       }
       .flip-card-back {
         display: block;
-        transform: rotateY(0deg) translateZ(#{$input-height / 2});
         z-index: 1;
       }
     }

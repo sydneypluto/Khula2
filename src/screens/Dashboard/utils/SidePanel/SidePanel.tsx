@@ -32,6 +32,10 @@ import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Pro
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
 import AddContracts from './Panels/Contracts/AddContracts';
 
+// **NEW** import for the wallet restriction panel
+// eslint-disable-next-line max-len
+import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
+
 /**
  * Example shape for passing "inventory" data to the side panel
  */
@@ -133,11 +137,17 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.COPY_PROGRAM_LINE:
         return 'Add Program Line';
 
-      // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
+      // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
       case ESidePanelView.ADD_CUSTOMER_CONTRACT:
         return 'Create New Contract';
+
+      // NEW for wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return 'Add Wallet Restriction';
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return 'Edit Wallet Restriction';
 
       default:
         return null;
@@ -149,6 +159,7 @@ const SidePanel = (props: SidePanelProps) => {
     switch (panelType) {
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
+
       case ESidePanelView.ADD_TEAM_MEMBER:
         return (
           <AddOrUpdateTeamMember
@@ -260,6 +271,23 @@ const SidePanel = (props: SidePanelProps) => {
       // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return <AddOrUpdateSoilData soilData={sidePanelData} />;
+
+      // NEW wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+            onRestrictionAdded={sidePanelData?.onRestrictionAdded} // <-- add this
+          />
+        );
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+          />
+        );
 
       default:
         return null;

@@ -24,7 +24,6 @@
     position: relative;
     overflow: hidden;
 
-    /* If you want to remove padding for the entire card, you can use this .no-padding modifier */
     &.no-padding {
       padding: 0 !important;
     }
@@ -84,11 +83,11 @@
       font-size: 14px;
       font-weight: 400;
       margin-bottom: 12px;
-    }
 
-    .detail-icon {
-      margin-right: 10px;
-      font-size: 14px;
+      .detail-icon {
+        margin-right: 10px;
+        font-size: 14px;
+      }
     }
   }
 
@@ -118,12 +117,36 @@
   /* --------------------------------------------------------
      WALLET & MAP SECTIONS
   -------------------------------------------------------- */
+  .wallet-section.card-section {
+    background: none !important;  /* Remove the parent grey background */
+    overflow: visible !important;  /* Allow child wallet cards to show fully */
+    border-radius: 0 !important;   /* Let the .wallet-card manage its own radius */
+    padding: 0 !important;         /* Remove extra padding around the wallets */
+  }
+
+  .wallet-section {
+    grid-column: 1 / span 3;
+    grid-row: 5 / span 2;
+
+    &.card-section {
+      background: none !important;
+      overflow: visible !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+    }
+
+    .wallet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  }
+
   .khula-wallet {
     grid-column: 1 / span 3;
     grid-row: 5 / span 2;
   }
 
-  /* Khula wallet: teal card (#013333) with iconGrid pattern */
   .khula-card {
     background-color: #013333;
     border-radius: 12px;
@@ -239,12 +262,12 @@
   .map-section {
     grid-column: 4 / span 9;
     grid-row: 1 / span 4;
-    padding: 0 !important; // override card-section padding
+    padding: 0 !important;
 
     .mini-map-container {
       position: relative;
       width: 100%;
-      height: 100%; // fill entire card
+      height: 100%;
       border-radius: 8px;
       overflow: hidden;
       background-color: #ccc;
@@ -255,24 +278,65 @@
         border: 0;
       }
 
+      /* Button for opening the full map (bottom-right) */
       .map-overlay-button {
         position: absolute;
         right: 10px;
         bottom: 10px;
 
         button {
-          background-color: rgba(0, 0, 0, 0.6);
-          color: #fff;
+          border-radius: 100px;    /* 100px radius */
+          background-color: #f5f5f4; /* Light gray background */
+          color: #013333;           /* Text color */
+          font-size: 14px;          /* Font size */
+          padding: 8px 16px;        /* Some padding for a neat button size */
           border: none;
-          padding: 6px 12px;
-          border-radius: 4px;
           cursor: pointer;
-          font-weight: 600;
+          outline: none;
 
           &:hover {
-            background-color: rgba(0, 0, 0, 0.8);
+            background-color: #ebebea;
           }
         }
+      }
+
+      /* NEW: Risks card (top-right corner) */
+      .map-risk-card {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 999;
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 8px 12px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+
+      .risk-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: bolder;
+
+        &.high {
+          color: #b30000;
+        }
+
+        &.medium {
+          color: #ff9900;
+        }
+
+        &.low {
+          color: #267373;
+        }
+      }
+
+      .risk-icon {
+        font-size: 14px;
       }
     }
   }
@@ -315,59 +379,58 @@
   .menu-section {
     grid-column: 7 / span 6;
     grid-row: 6 / span 3;
-  }
 
-  .menu-list {
-    display: flex;
-    flex-direction: column;
-    margin-top: 2px;
-  }
-
-  .menu-item {
-    display: flex;
-    align-items: center;
-    padding: 12px 0;
-    border-radius: 8px;
-    cursor: pointer;
-    border-bottom: 2px solid #FFFFFF;
-
-    &:hover {
-      background-color: #ECF9F9;
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      margin-top: 2px;
     }
 
-    .icon-container {
-      width: 32px;
-      height: 32px;
-      background-color: #D5EDED;
-      border-radius: 8px;
+    .menu-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin-right: 15px;
+      padding: 12px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      border-bottom: 2px solid #FFFFFF;
 
-      i {
-        font-size: 12px;
+      &:hover {
+        background-color: #ECF9F9;
+      }
+
+      .icon-container {
+        width: 32px;
+        height: 32px;
+        background-color: #D5EDED;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+
+        i {
+          font-size: 12px;
+          color: #267373;
+        }
+      }
+
+      .menu-label {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 500;
         color: #267373;
       }
-    }
 
-    .menu-label {
-      flex: 1;
-      font-size: 14px;
-      font-weight: 500;
-      color: #267373;
-    }
+      .menu-chevron {
+        font-size: 16px;
+        color: #267373;
+      }
 
-    .menu-chevron {
-      font-size: 16px;
-      color: #267373;
-    }
-  }
-
-  /* Modifier for Bookkeeping AI to have a gradient background behind the icon */
-  .menu-item.ai-gradient {
-    .icon-container {
-      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      &.ai-gradient {
+        .icon-container {
+          background: linear-gradient(135deg, #6a11cb, #2575fc);
+        }
+      }
     }
   }
 
@@ -423,10 +486,7 @@
     cursor: pointer;
   }
 
-  /* --------------------------------------------------------
-   Make Quotes, Orders, Contracts cards smaller
-   and center the icon vertically
-  -------------------------------------------------------- */
+  /* Smaller cards (Quotes, Orders, Contracts) */
   .quotes-card .summary-card,
   .orders-card .summary-card,
   .contracts-card .summary-card {

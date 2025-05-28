@@ -3,7 +3,7 @@ import React from 'react';
 
 type FundingTermSheetProps = {};
 
-const FundingTermSheet = (props: FundingTermSheetProps) => {
+const FundingTermSheet = (_props: FundingTermSheetProps) => {
   return (
     <div>
       <div className="title">Funding term sheet</div>

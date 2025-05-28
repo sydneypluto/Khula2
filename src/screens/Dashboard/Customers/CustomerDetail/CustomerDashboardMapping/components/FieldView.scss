@@ -1,0 +1,458 @@
+.fieldview-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* =======================
+   SEARCH BAR
+======================= */
+.my-custom-search-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  width: 376px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 8px;
+  background-color: #fff;
+
+  .search-icon {
+    color: #259d64;
+    margin: 0 6px;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background-color: transparent;
+  }
+}
+
+/* =======================
+   CARD / PAPER REPLACEMENT
+======================= */
+.fieldview-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  width: 360px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* =======================
+   PROFILE ROW
+======================= */
+.profile-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .profile-image {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .profile-farmname {
+    margin-left: 12px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #013333;
+  }
+
+  .online-indicator {
+    margin-left: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: green;
+  }
+}
+
+/* =======================
+   ICON BLOCKS
+======================= */
+.icon-block-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  .icon-block {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    border-radius: 16px;
+    background-color: #d4eceb;
+    cursor: default;
+    color: #013333;
+    padding: 10px 12px;
+
+    &.clickable {
+      cursor: pointer;
+    }
+
+    .icon-bg {
+      width: 40px;
+      height: 40px;
+      background-color: #ecf9f9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon {
+      font-size: 18px;
+      color: #013333;
+    }
+
+    .icon-label {
+      margin-left: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #013333;
+    }
+  }
+}
+
+/* =======================
+   FIELD SEARCH INPUT
+======================= */
+.field-search-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  /* gap: 8px; if desired */
+}
+
+.field-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px 8px;
+  background-color: #fff;
+  height: 20px;
+
+  .field-search-icon {
+    color: #259d64;
+    margin: 0 6px;
+  }
+
+  .field-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background-color: transparent;
+  }
+}
+
+.field-search-tune-button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: #333;
+  padding: 0 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+/* =======================
+   FIELD LIST
+======================= */
+.field-list {
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.field-list-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e7e5e4;
+  color: #003d2a;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background-color: #fafaf9;
+  height: 35px;
+
+  &.clickable {
+    cursor: pointer;
+  }
+
+  &.disabled {
+    color: #ccc;
+    cursor: default;
+  }
+
+  .checkbox-wrapper {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    margin-right: 8px;
+    margin-left: 4px;
+  }
+
+  /* Hide the real checkbox visually, but keep it accessible */
+  .checkbox-wrapper input[type='checkbox'] {
+    opacity: 0;
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  /* The box we style as the 'check' area */
+  .checkmark {
+    width: 20px;
+    height: 20px;
+    background-color: #ecf9f9;
+    border: 2px solid #89d4d4;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  /* Show check if input is checked */
+  .checkbox-wrapper input[type='checkbox']:checked + .checkmark {
+    background-color: #259d64;
+    border-color: #259d64;
+    position: relative;
+  }
+
+  /* We can show a small checkmark inside if we want */
+  .checkbox-wrapper input[type='checkbox']:checked + .checkmark::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .field-name {
+    flex: 1;
+    font-weight: 400;
+  }
+
+  .right-arrow {
+    margin-left: auto;
+    color: seagreen;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* -------------------------------------------
+   NEW / UPDATED STYLES for FieldOverview
+------------------------------------------- */
+
+/* Main container for the entire FieldOverview card */
+.field-overview-container {
+  max-width: 600px;
+  margin: 0 auto; /* center horizontally if desired */
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: sans-serif;
+}
+
+.field-overview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .left-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .back-button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 18px;
+      color: #013333;
+      padding: 0;
+      display: flex;
+      align-items: center;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+
+      .field-name {
+        font-size: 24px;
+        font-weight: 700;
+        color: #013333;
+      }
+
+      .field-subtitle {
+        font-size: 14px;
+        font-weight: 400;
+        color: #6b6b6b;
+      }
+    }
+  }
+
+  .edit-button {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #A8A29D;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Action buttons row, each with an icon to the left */
+.overview-action-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+
+  .action-button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* icon + text left-aligned */
+    justify-content: flex-start;
+    width: 120px;            /* or adjust to your preferred width */
+    min-height: 75px;       /* enough space for icon + text */
+    background-color: #d4eceb;
+    border-radius: 8px;
+    padding: 12px 16px;      /* top/left padding for the icon area */
+    color: #013333;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+
+    &.clickable {
+      cursor: pointer;
+    }
+
+    &:hover {
+      opacity: 0.9;
+
+      .icon-bg{
+        background-color: #AADBDB;
+      }
+
+    }
+
+    /* The icon background block (40x40), placed in the top-left */
+    .icon-bg {
+      width: 30px;
+      height: 30px;
+      background-color: #ecf9f9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;   /* space below the icon block for text */
+    }
+
+    /* The FontAwesome icon inside the .icon-bg */
+    .action-icon {
+      font-size: 12px;
+      color: #013333;
+    }
+
+    /* The text label, placed under the icon */
+    .action-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #013333;
+      line-height: 1.2;
+    }
+  }
+  }
+
+
+/* 2-column grid for detail items like Variety, Planted, etc. */
+.overview-details-grid {
+  display: grid;
+  grid-gap: 14px; /* spacing between rows */
+  margin-bottom: 20px;
+
+  /* Each detail item is effectively a 2-column layout:
+     - Column 1: label
+     - Column 2: value
+     so they both remain left-aligned in their own columns. */
+  .detail-item {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    /* The first column is 120px wide (adjust as needed),
+       and the second takes the remaining space. */
+
+    .detail-label {
+      font-size: 14px;
+      font-weight: 400;
+      color: #6b6b6b;
+      text-align: left; /* ensures label is left-aligned */
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: #013333;
+      text-align: left; /* left-align the value in its own column */
+    }
+  }
+}
+
+
+.risk-tags-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+
+  .risk-tag {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 80px;
+
+    .risk-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #013333; /* Always #013333 */
+    }
+
+    .risk-level {
+      font-size: 14px;
+      font-weight: 500;
+      /* color comes from inline style in JSX */
+    }
+  }
+}
+
+.field-list-item.field-selected {
+  background-color: #e9f8f1; /* a subtle green highlight */
+}

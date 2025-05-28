@@ -288,7 +288,12 @@ export function ProgramForm(props: {
 
   return (
     <div className="program-form-container">
-      <form className="form" onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="form"
+        onSubmit={handleSubmit((submission) => {
+          onSubmit(submission as any);
+        })}
+      >
         <Grid container spacing={2} className="form-section">
           {/* Farmer */}
           <Grid item xs={12} className="form-row">
@@ -334,16 +339,16 @@ export function ProgramForm(props: {
               render={({field: {onChange}, fieldState: {error}}) => (
                 <Autocomplete
                   id="fieldPolygon"
-                  options={selectedFarmer?.farm?.farmPolygons || []}
+                  options={selectedFarmer?.farm?.fields || []}
                   getOptionLabel={(polygon) =>
-                    `${polygon.info.fieldName} - ${polygon.info.hectares}ha`
+                    `${polygon?.info?.fieldName} - ${polygon?.info?.hectares}ha`
                   }
                   disabled={props.readonly || isLoading}
                   size="small"
                   onChange={(event, newValue) => {
                     onChange(newValue);
                     if (newValue) {
-                      const {produce, hectares} = newValue.info;
+                      const {produce, hectares} = newValue.info as any;
                       if (produce) {
                         setValue('produceId', String(produce.id), {
                           shouldDirty: true,

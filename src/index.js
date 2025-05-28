@@ -34,7 +34,6 @@ root.render(
   </SocketEventProvider>,
 );
 
-// eslint-disable-next-line @typescript-eslint/naming-convention,require-jsdoc
 function PageViewLogger() {
   const analytics = useAnalytics();
   const location = useLocation();
@@ -42,9 +41,7 @@ function PageViewLogger() {
   // we only log on first render and when the `pathname` changes
   useEffect(() => {
     analytics.logEvent('page-view', {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       page_title: location.pathname,
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       path_name: location.pathname,
     });
   }, [location.pathname, analytics]);

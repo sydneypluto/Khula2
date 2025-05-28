@@ -9,6 +9,19 @@ import {
   ETraderTradeType,
 } from 'constants/index';
 
+export type ID = string | number;
+
+export enum EGPAY_ACCOUNT_TYPE {
+  NOMINATED_ACCOUNT = 'NOMINATED_ACCOUNT',
+  TPFM = 'TPFM',
+  KHULA_FEES = 'KHULA_FEES',
+}
+
+export enum EFarmLayer {
+  NDVI = 'NDVI',
+  MOISTURE = 'MOISTURE',
+  CHLOROPHYLL = 'CHLOROPHYLL',
+}
 export interface ICOA {
   description: string;
   _id: string;
@@ -122,7 +135,7 @@ export interface ISupplierUserProfile {
   pictureUrl?: string;
   latlong?: string;
   isActive: boolean;
-  depot?: IDepot; // todo deprecate ISupplierUserProfile depot field
+  depot?: IDepot;
   depots?: IDepot[];
   invitationCode?: string;
   userId: string;
@@ -291,6 +304,7 @@ export interface IProduce {
   id: string;
   name: string;
   category: string;
+  variety: IGenericType[];
 }
 
 export interface IVoucherTypeCreation {
@@ -435,6 +449,7 @@ export interface IFarm {
   province: string;
   latLong: string;
   farmPolygons: IPolygonData[];
+  fields: IPolygonData[];
 }
 interface IPolygonProduce {
   id: string;
@@ -464,9 +479,12 @@ interface IPolygonSoilData {
   exchangeableAcidity: number;
 }
 
-interface IPolygonData {
-  info: IPolygonInfo;
-  soilData: IPolygonSoilData;
+export interface IPolygonData {
+  id?: string;
+  info?: IPolygonInfo;
+  soilData?: IPolygonSoilData;
+  coordinates: ICoordinateInput[];
+  risks?: string[];
 }
 export interface IFarmInputOrder {
   id: number;
@@ -658,7 +676,7 @@ export interface ISupplierAnalytics {
   mostPopular: {
     productId: number;
     numberOfViews: number;
-    product?: IFarmInputProduct; // added
+    product?: IFarmInputProduct;
   }[];
 }
 
@@ -689,6 +707,49 @@ export interface IUser {
   company?: ISupplierCompanyProfile;
   farmer: IFarmer;
   hasPin: boolean;
+}
+
+export interface ILayerResponse {
+  url: string;
+  error: string;
+  riskLevel: string;
+  layer: EFarmLayer;
+}
+export interface IPolygonInput {
+  info?: IPolygonInfoInput;
+  soilData?: IPolygonSoilDataInput;
+  coordinates: ICoordinateInput[];
+}
+export interface ICoordinateInput {
+  lat: number;
+  lng: number;
+}
+
+export interface IPolygonSoilDataInput {
+  dateCollected?: string;
+  soilType?: string;
+  pH?: number;
+  P?: number;
+  K?: number;
+  Ca?: number;
+  Mg?: number;
+  Na?: number;
+  cations?: number;
+  exchangeableAcidity?: number;
+  anions?: number;
+  Zn?: number;
+  Mn?: number;
+  Cu?: number;
+}
+export interface IPolygonInfoInput {
+  hectares?: number;
+  produceId?: string | number;
+  variety?: string;
+  plantedOn?: string;
+  plantPopulation?: number;
+  irrigation?: string;
+  expectedYield: number;
+  fieldName: string;
 }
 
 export interface ISupportCustomer {
@@ -735,7 +796,8 @@ export interface ISupplierCompanyPermissions {
   programsViewOnly: boolean;
 }
 
-export type ISupplierCompanyPermissionsInput = Partial<ISupplierCompanyPermissions>;
+export type ISupplierCompanyPermissionsInput =
+  Partial<ISupplierCompanyPermissions>;
 
 export interface ISupplierUserPermission {
   id: number;
@@ -951,14 +1013,13 @@ export interface IFarmInputProgram {
   status: string;
   hectares: number;
   lines: IFarmInputProgramLine[];
-  // todo program select 'farm' field
 }
 
 export interface IFarmInputProgramInput {
   id?: string;
   active?: boolean;
   farmerId?: string;
-  farmerEmail?: string; // todo program query farmer by farmerId
+  farmerEmail?: string;
   produceId?: string;
   type?: string;
   status?: string;
@@ -1291,4 +1352,109 @@ export interface IFdProductionHistory {
   year: number;
   farm?: IFdFarm;
   application?: IFdApplicationType;
+}
+
+export interface IGenericTypeItem {
+  id?: number;
+  type?: string;
+  name?: string;
+  otherType?: string;
+  isActive: boolean;
+  category?: any;
+}
+
+export interface ICompany {
+  id: number;
+  name: string;
+  image: string;
+  province: string;
+  location?: string;
+  tradingName?: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  city?: string;
+  latlong?: string;
+  vatNumber?: string;
+  buyerType?: IGenericTypeItem;
+  companyCategory?: IGenericTypeItem;
+  companyType?: IGenericTypeItem;
+  maxLeadTime?: number;
+  load?: IGenericTypeItem;
+  haveLogistics: Boolean;
+  logisticsRegisteredForFood: Boolean;
+  logisticsRefrigerated: Boolean;
+  maxLogisticsTravel?: string;
+  rebate?: string;
+  startTradingTime?: string;
+  endTradingTime?: string;
+  openingTime?: string;
+  closingTime?: string;
+  deliveryStartTime?: string;
+  deliveryEndTime?: string;
+  certification?: Array<IGenericTypeItem>;
+  directorsDocuments: [string];
+  companyRegistrationNumber?: string;
+  taxNumber?: string;
+  areaCode?: string;
+  bank?: IGenericTypeItem;
+  bankAccountType?: IGenericTypeItem;
+  bankAccountNumber?: string;
+  bankBranchCode?: string;
+  chepAccount?: string;
+  taxClearanceLink?: string;
+  bankConfirmationLink?: string;
+  companyTermsOfTradeLink?: string;
+  companyRegistrationLink?: string;
+  gpayAccountBalance?: number;
+}
+
+export interface IClientProfile {
+  id: number;
+  company: ICompany;
+}
+
+export interface ITransactionItem {
+  TransactionDate: string;
+  SyncDate: string;
+  Description: string;
+  Reference: string;
+  SupplierBankReference?: string;
+  Amount: number;
+}
+
+export interface IGpayAccount {
+  id: ID;
+  accountType: EGPAY_ACCOUNT_TYPE;
+  accountNumber: string;
+  accountName: string;
+  company: ICompany;
+  client: IClientProfile;
+  fromDate: string;
+  toDate: string;
+  AccountBalance: number;
+  OutstandingRequisitions: string;
+  AvailableBalance: number;
+  Statement: ITransactionItem[];
+}
+
+export interface ILinkedGpayAccount {
+  id: ID;
+  withdrawableAmounts: IAccountWithdrawableAmounts[];
+  company: ICompany;
+  accounts: IGpayAccount[];
+}
+
+export interface IWithdrawalRequests {
+  id: ID;
+  transactionName: String;
+  amount: number;
+  approved: Boolean;
+}
+
+export interface IAccountWithdrawableAmounts {
+  id: ID;
+  transactionName: String;
+  amount: number;
+  availableBalance: number;
+  withdrawalRequests: IWithdrawalRequests[];
 }

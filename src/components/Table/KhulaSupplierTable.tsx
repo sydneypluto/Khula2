@@ -42,7 +42,7 @@ export type HeaderConfig = {
 
 export type Row = {
   id: string | number;
-  [field: string]: string | number | Date | undefined | ReactNode;
+  [field: string]: string | number | Date | undefined | ReactNode | any;
 };
 
 export type Filter = {
@@ -293,10 +293,7 @@ export function KhulaSupplierTable(props: {
                           : null
                       }
                     >
-                      {
-                        // @ts-ignore
-                        row[header.field]
-                      }
+                      {row[header.field] as any}
                     </TableCell>
                   ))}
               </TableRow>

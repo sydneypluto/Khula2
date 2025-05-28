@@ -28,24 +28,24 @@ class Header extends React.Component<HeaderProps> {
     return (
       <AppBar position="static" className={'header'} elevation={0}>
         <Toolbar variant="dense">
-          <Hidden mdUp>
+          <div >
             <Box mr={0.5} ml={-2}>
               <IconButton title="menu" onClick={this.props.onMenuClick}>
                 <MenuIcon fontSize={'small'} />
               </IconButton>
             </Box>
-          </Hidden>
+          </div>
           <Box className="logo-container">
             <img src={Logo} alt="logo" />
           </Box>
           <Box className="header-padding" />
-          <Hidden xsDown>
+          <div >
             <Box className="title-container">
               <Typography variant="h6" color={'textPrimary'}>
                 Supplier Dashboard
               </Typography>
             </Box>
-          </Hidden>
+          </div>
           <Box mr={0.5}>
             <HeaderNotifications />
           </Box>
