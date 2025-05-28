@@ -45,7 +45,12 @@ import AddOrUpdateFdProductionPlan from 'screens/Dashboard/utils/SidePanel/Panel
 import AddOrUpdateFdProductionHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionHistory';
 // eslint-disable-next-line max-len
 import AddOrUpdateFdFinancialHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFinancialHistory';
+// eslint-disable-next-line max-len
+import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
 
+/**
+ * Example shape for passing "inventory" data to the side panel
+ */
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
@@ -208,6 +213,13 @@ const SidePanel = (props: SidePanelProps) => {
       }
       case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY:
         return 'Edit Financial History';
+
+      // NEW for wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return 'Add Wallet Restriction';
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return 'Edit Wallet Restriction';
+
       default:
         return null;
     }
@@ -343,12 +355,8 @@ const SidePanel = (props: SidePanelProps) => {
           <AddOrUpdateFdCompany user={props.user} company={sidePanelData} />
         );
       case ESidePanelView.EDIT_FD_PRODUCTION_PLANS: {
-        const {
-          applicationId,
-          farmId,
-          plans,
-          history,
-        } = sidePanelData as ProductionPlanAndHistorySidePanelData;
+        const {applicationId, farmId, plans, history} =
+          sidePanelData as ProductionPlanAndHistorySidePanelData;
         return (
           <EditFdProductionPlans
             user={props.user}
@@ -360,10 +368,8 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_PRODUCTION_PLAN: {
-        const {
-          applicationId,
-          plan,
-        } = sidePanelData as ProductionPlanSidePanelData;
+        const {applicationId, plan} =
+          sidePanelData as ProductionPlanSidePanelData;
         return (
           <AddOrUpdateFdProductionPlan
             user={props.user}
@@ -373,12 +379,8 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_PRODUCTION_HISTORY: {
-        const {
-          applicationId,
-          farmId,
-          history,
-          cropId,
-        } = sidePanelData as ProductionHistorySidePanelData;
+        const {applicationId, farmId, history, cropId} =
+          sidePanelData as ProductionHistorySidePanelData;
         return (
           <AddOrUpdateFdProductionHistory
             user={props.user}
@@ -390,11 +392,8 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY: {
-        const {
-          applicationId,
-          companyId,
-          history,
-        } = sidePanelData as FinancialHistorySidePanelData;
+        const {applicationId, companyId, history} =
+          sidePanelData as FinancialHistorySidePanelData;
         return (
           <AddOrUpdateFdFinancialHistory
             user={props.user}
@@ -404,6 +403,24 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
       }
+
+      // NEW wallet restrictions
+      case ESidePanelView.ADD_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+            onRestrictionAdded={sidePanelData?.onRestrictionAdded} // <-- add this
+          />
+        );
+      case ESidePanelView.EDIT_WALLET_RESTRICTION:
+        return (
+          <AddOrUpdateWalletRestrictions
+            walletId={sidePanelData?.walletId} // pass it here
+            restriction={sidePanelData?.restriction} // or wherever you keep the old data
+          />
+        );
+
       default:
         return null;
     }

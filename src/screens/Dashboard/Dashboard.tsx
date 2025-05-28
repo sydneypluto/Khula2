@@ -19,17 +19,20 @@ import Inventory from 'screens/Dashboard/Inventory/Inventory';
 import PurchaseOrders from 'screens/Dashboard/PurchaseOrders/PurchaseOrders';
 import OrderBundles from 'screens/Dashboard/OrderBundles/OrderBundles';
 import Programs from 'screens/Dashboard/Programs/Programs';
-import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
 
-// Import FundingApplications and AIBookkeeper
 import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
 import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeeper/AIBookkeeper';
 
 import './Dashboard.scss';
 import ApplicationDetail from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationDetail';
 import Contracts from './Contracts/Contracts';
+// eslint-disable-next-line max-len
+import CustomerDashboardMapping from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/CustomerDashboardMapping';
+
+import WalletScreen from 'screens/Dashboard/Customers/CustomerDetail/WalletScreen/WalletScreen';
+import ProgramPage from 'screens/Dashboard/Programs/ProgramCreate/ProgramPage';
 
 type DashboardProps = {
   history?: any;
@@ -54,6 +57,11 @@ class Dashboard extends React.Component<DashboardProps> {
   render() {
     const permissionsService = new PermissionsService(this.props.user);
     const pathname = window.location.pathname;
+
+    // 1) Detect if user is on the '/mapping' route
+    const isMappingRoute = pathname.includes('/mapping');
+
+    // 2) Also handle minimized logic for your existing design
     const isMinimized =
       pathname.startsWith('/customers/dashboard/') ||
       pathname.startsWith('/applications/');
@@ -62,31 +70,36 @@ class Dashboard extends React.Component<DashboardProps> {
       <div className="dashboard-container roboto">
         <Intercom />
 
-        <div className="body-section">
-          <div className="drawer-section open">
-            <Drawer
-              isDrawerOpen={this.state.isDrawerOpen}
-              onDrawerClose={() => this.closeDrawer()}
-              isMinimized={isMinimized}
-            />
-            <LocationListener onLocationChange={() => this.closeDrawer()} />
-          </div>
+        {/*
+          3) If isMappingRoute === true, add the 'no-sidebars' class
+             so we hide Drawer and SidePanel in the layout (full-width).
+        */}
+        <div className={`body-section ${isMappingRoute ? 'no-sidebars' : ''}`}>
+          {/* Drawer on the left, hidden when mapping */}
+          {!isMappingRoute && (
+            <div className="drawer-section open">
+              <Drawer
+                isDrawerOpen={this.state.isDrawerOpen}
+                onDrawerClose={() => this.closeDrawer()}
+                isMinimized={isMinimized}
+              />
+              <LocationListener onLocationChange={() => this.closeDrawer()} />
+            </div>
+          )}
 
+          {/* Main content area */}
           <div
             className={`content-section open ${isMinimized ? 'minimized' : ''}`}
           >
             <div className="main-content-container">
               <Switch>
                 <Route path="/" exact component={Overview} />
-
                 {permissionsService.shouldShowAnalytics() && (
                   <Route path="/analytics" exact component={Analytics} />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route path="/customers" exact component={Customers} />
                 )}
-
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route path="/applications" exact component={Applications} />
                 )}
@@ -97,7 +110,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={ApplicationDetail}
                   />
                 )}
-
                 {permissionsService.shouldShowCustomers() && (
                   <Route
                     path="/customers/dashboard/:customerUserId"
@@ -105,7 +117,13 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={CustomerDashboard}
                   />
                 )}
-
+                {permissionsService.shouldShowCustomers() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId/mapping"
+                    exact
+                    component={CustomerDashboardMapping}
+                  />
+                )}
                 {permissionsService.shouldShowCustomers() && (
                   <Route
                     path="/contracts/:customerUserId"
@@ -113,7 +131,6 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={Contracts}
                   />
                 )}
-
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route
                     path="/customers/dashboard/:customerUserId/funding-applications"
@@ -121,8 +138,7 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={FundingApplications}
                   />
                 )}
-
-                {/** NEW ROUTE for AI Bookkeeper */}
+                {/* AI Bookkeeper */}
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route
                     path="/customers/dashboard/:customerUserId/bookkeeping-ai"
@@ -130,23 +146,18 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={AIBookkeeper}
                   />
                 )}
-
                 {permissionsService.shouldShowProducts() && (
                   <Route path="/products" exact component={Products} />
                 )}
-
                 {permissionsService.shouldShowInventory() && (
                   <Route path="/inventory" exact component={Inventory} />
                 )}
-
                 {permissionsService.shouldShowQuotes() && (
                   <Route path="/quotes" exact component={Quotes} />
                 )}
-
                 {permissionsService.shouldShowOrders() && (
                   <Route path="/orders" exact component={Orders} />
                 )}
-
                 {permissionsService.shouldShowPurchaseOrders() && (
                   <Route
                     path="/purchase-orders"
@@ -156,44 +167,51 @@ class Dashboard extends React.Component<DashboardProps> {
                 )}
 
                 {permissionsService.shouldShowPrograms() && (
-                  <Route path="/programs" exact component={Programs} />
-                )}
+                  <>
+                    {/* List */}
+                    <Route path="/programs" exact component={Programs} />
 
-                {permissionsService.shouldShowPrograms() && (
-                  <Route
-                    path="/programs/create"
-                    exact
-                    render={() => (
-                      <ProgramCreate
-                        user={this.props.user}
-                        productState={this.props.productState}
-                        createProgramState={this.props.createProgramState}
-                      />
-                    )}
-                  />
-                )}
+                    {/* Create – declare BEFORE :id so “create” doesn’t get captured as an id */}
+                    <Route
+                      path="/programs/create"
+                      exact
+                      component={ProgramPage}
+                    />
 
+                    {/* View / edit existing */}
+                    <Route path="/programs/:id" exact component={ProgramPage} />
+                  </>
+                )}
                 {!permissionsService.shouldShowCompany() && (
                   <Route path="/team" component={Team} />
                 )}
                 {permissionsService.shouldShowCompany() && (
                   <Route path="/company" component={Company} />
                 )}
-
                 {permissionsService.shouldShowOnboard() && (
                   <Route path="/onboard" exact component={Invite} />
                 )}
-
                 {permissionsService.shouldShowOrderBundles() && (
                   <Route path="/order-bundles" exact component={OrderBundles} />
+                )}
+                {/* Route for the wallet screen */}
+                {permissionsService.shouldShowCustomers() && (
+                  <Route
+                    path="/customers/dashboard/:customerUserId/wallets/:walletId"
+                    exact
+                    component={WalletScreen}
+                  />
                 )}
               </Switch>
             </div>
           </div>
 
-          <div className="right-sidebar-section">
-            <SidePanel />
-          </div>
+          {/* Right side panel, hidden when mapping */}
+          {!isMappingRoute && (
+            <div className="right-sidebar-section">
+              <SidePanel />
+            </div>
+          )}
         </div>
       </div>
     );

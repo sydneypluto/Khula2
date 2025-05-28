@@ -44,7 +44,8 @@ export const _GetDefaultProfileImage = () =>
   'https://khula-farmer-profiles.s3.amazonaws.com/produceImages/1586127697179_.png';
 
 export const _IsLink = (url: string) => {
-  const regexp = /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
+  const regexp =
+    /(ftp|http|https):\/\/(\w+:{0,1}\w*@)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%@!]))?/;
   return regexp.test(url);
 };
 
@@ -78,6 +79,8 @@ export enum ESidePanelView {
   COPY_PROGRAM_LINE = 'copy_program_line',
   // New entry for soil data
   ADD_SOIL_DATA = 'add_soil_data',
+  ADD_WALLET_RESTRICTION = 'add_wallet_restriction',
+  EDIT_WALLET_RESTRICTION = 'edit_wallet_restriction',
   ADD_CUSTOMER_CONTRACT = 'add_customer_contract',
   ADD_FD_USER = 'add_fd_user',
   EDIT_FD_USER = 'edit_fd_user',

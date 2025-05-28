@@ -21,7 +21,6 @@ import {
   DialogContent,
   DialogTitle,
   Grid,
-  Hidden,
   Paper,
   Snackbar,
   Tab,
@@ -95,14 +94,11 @@ export const QuoteDetail = (props: {
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
-  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] = useState(
-    false,
-  );
+  const [showSubmittedQuoteSnackbar, setShowSubmittedQuoteSnackbar] =
+    useState(false);
   const [isDownloadingQuote, setIsDownloadingQuote] = useState(false);
-  const [
-    showCreateOrderConfirmation,
-    setShowCreateOrderConfirmation,
-  ] = useState(false);
+  const [showCreateOrderConfirmation, setShowCreateOrderConfirmation] =
+    useState(false);
   const [isCreatingOrder, setIsCreatingOrder] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
@@ -381,7 +377,7 @@ export const QuoteDetail = (props: {
           </Tooltip>
 
           {/* Our custom "MyHidden" wrapper around Hidden, to fix the children type error */}
-          <Hidden xsDown>
+          <div>
             <Box display="flex" flexDirection="row" alignItems="center">
               {canWriteQuote && (
                 <Tooltip
@@ -440,7 +436,7 @@ export const QuoteDetail = (props: {
                 </Tooltip>
               )}
             </Box>
-          </Hidden>
+          </div>
         </Toolbar>
       </AppBar>
 
@@ -570,11 +566,9 @@ export const QuoteDetail = (props: {
           quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
           onConfirm={(isVatExempt, logisticsTypeId, logisticsCost) =>
-            handleCreateOrder(
-              isVatExempt,
-              logisticsTypeId,
-              logisticsCost,
-            ).then(() => NavigationService.navigate('/orders'))
+            handleCreateOrder(isVatExempt, logisticsTypeId, logisticsCost).then(
+              () => NavigationService.navigate('/orders'),
+            )
           }
         />
         <DeleteQuoteConfirmationDialog

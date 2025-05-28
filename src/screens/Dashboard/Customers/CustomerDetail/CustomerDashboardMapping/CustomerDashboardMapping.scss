@@ -1,0 +1,178 @@
+.customer-dashboard-container-mapping {
+  /* Fill the entire viewport (assuming parent .body-section.no-sidebars is 100vw x 100vh). */
+  width: 100%;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  position: relative;
+
+  /* Breadcrumb row at the top */
+  .breadcrumb-row {
+    margin-left: 16px;
+    margin-top: 16px;
+    margin-bottom: 0;
+    z-index: 20; /* ensures it stays above the map if the map is absolute */
+  }
+
+  /* The main grid for the mapping layout */
+  .dashboard-grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(10, minmax(80px, auto));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    border-radius: 8px !important;
+  }
+
+  /* Generic card-section with no padding used for the map section */
+  .card-section {
+    background: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    position: relative;
+
+    &.no-padding {
+      padding: 0 !important;
+    }
+  }
+
+  /* =======================
+     MAP SECTION
+  ======================== */
+  .map-section {
+    grid-column: 1 / span 12;
+    grid-row: 1 / span 10;
+    border-radius: 8px !important;
+
+    .mini-map-container {
+      position: relative;
+      width: 98vw;
+      height: 92vh;
+      margin: 1rem; /* or your existing margins */
+      //margin-bottom: 2rem;
+      background-color: #ccc; /* optional placeholder */
+      border-radius: 10px;
+      overflow: hidden;
+
+      .mini-map {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        /* No border-radius needed here if the parent is clipping */
+      }
+    }
+  }
+
+  /* Overlays or controls pinned to bottom-right */
+  .bottom-right-box {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+  }
+
+  /* The row for AddDataButtons in the bottom-middle */
+  .bottom-middle-box {
+    position: fixed;
+    bottom: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: row;
+    background: white;
+    gap: 1rem;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+  }
+
+  /* =======================
+     LAYER FAB + LAYER SELECTOR
+  ======================== */
+  .layer-fab-button {
+    position: absolute;
+    bottom: 60px;
+    right: 40px;
+    z-index: 9999;
+    width: 50px;
+    height: 50px;
+    background: #fff;
+    color: #013333;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  .layer-selector-wrapper {
+    position: absolute;
+    bottom: 60px;
+    right: 100px; /* place it ~60px left of the fab */
+    z-index: 9999;
+  }
+
+  /* =======================
+     SEPARATE TOP-RIGHT BOXES
+  ======================== */
+
+  /* 1) The date picker container */
+  .top-right-dates-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+
+    .dates-paper {
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .dates-popup {
+      margin-top: 8px;
+
+      .dates-popup-paper {
+        padding: 16px;
+        border-radius: 16px;
+        width: 320px;
+      }
+    }
+  }
+
+  /* 2) The AddNewFieldForm container */
+  .top-right-fieldform-container {
+    position: absolute;
+    top: 20px; /* or adjust as needed */
+    right: 20px;
+    z-index: 10;
+    width: 450px;
+
+    /* If you want extra styling (background, etc.) for the form, add here */
+  }
+
+  /* =======================
+     LABEL FOR POLYGONS
+  ======================== */
+  .polygon-label {
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    width: 55px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    text-align: center;
+    white-space: nowrap;
+
+    /* So clicks pass through to the map/polygon beneath: */
+    pointer-events: none;
+  }
+}

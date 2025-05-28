@@ -14,7 +14,7 @@ import createProgram from './reducer-create-program';
 import programs from './reducer-programs';
 import applications from './reducer-applications';
 
-export default combineReducers({
+const rootReducer = combineReducers({
   user,
   sidepanel,
   products,
@@ -30,3 +30,7 @@ export default combineReducers({
   programs,
   applications,
 });
+
+export type RootState = ReturnType<typeof rootReducer>;
+
+export default rootReducer;

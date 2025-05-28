@@ -124,7 +124,7 @@ export function getTotalOperatingCosts(costs: IFdOperatingCost[]) {
     return total;
   } catch (e) {
     console.error('Failed to calculate totalOperatingCosts', e);
-    alert('Failed to calculate operating costs. Please try again later.');
+    // alert('Failed to calculate operating costs. Please try again later.');
     return 0;
   }
 }
@@ -176,7 +176,7 @@ function getOperatingCostData(application?: IFdApplicationType) {
       });
     } catch (e) {
       console.error('Failed to get operatingCostData', e);
-      alert('Failed to calculate operating costs. Please try again later.');
+      // alert('Failed to calculate operating costs. Please try again later.');
     }
   }
   return {
@@ -211,9 +211,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     2025,
   );
 
-  const allData = useMemo(() => buildFinancialProjectionData(application), [
-    application,
-  ]);
+  const allData = useMemo(
+    () => buildFinancialProjectionData(application),
+    [application],
+  );
 
   const yearData = useMemo(
     () => allData.find((yearData) => yearData.year === selectedYear),
@@ -221,9 +222,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
   );
 
   const cropData = useMemo(() => buildCropCardData(application), [application]);
-  const operatingCostsData = useMemo(() => getOperatingCostData(application), [
-    application,
-  ]);
+  const operatingCostsData = useMemo(
+    () => getOperatingCostData(application),
+    [application],
+  );
 
   // Simple currency format
   const formatCurrency = (val: number) =>
@@ -238,10 +240,10 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
   }
 
   const prevYear = useMemo(() => getPrevYear(selectedYear), [selectedYear]);
-  const prevData = useMemo(() => allData.find((d) => d.year === prevYear), [
-    allData,
-    selectedYear,
-  ]);
+  const prevData = useMemo(
+    () => allData.find((d) => d.year === prevYear),
+    [allData, selectedYear],
+  );
 
   // Helper for % change
   function getPercentChange(currentVal: number, prevVal: number | undefined) {
