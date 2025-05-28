@@ -28,14 +28,17 @@ import {faPlus, faPenToSquare} from '@fortawesome/pro-regular-svg-icons';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {_NumberWithSpaces, ESidePanelView, formatDate} from 'constants/index';
 import {IFarmInputProgramInput} from 'appredux/reducers/reducer-programs';
-import './Programs.scss';
 import {apiGetInputPrograms} from 'constants/Api';
+
+import './Programs.scss';
+
+/* ────────────────────────────────────────────────
+   Augmented row type (adds `farmName` from API)
+   ────────────────────────────────────────────── */
+type ProgramRow = IFarmInputProgramInput & {farmName: string};
 
 type ProgramsProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
-  allPrograms: IFarmInputProgramInput[]; // from Redux
-  // If ProgramCreate needs more props from Redux (productState, createProgramState, etc.),
-  // add them here.
 };
 
 type ProgramsStateLocal = {
@@ -44,14 +47,14 @@ type ProgramsStateLocal = {
   page: number;
   rowsPerPage: number;
   sortField: string;
-  programs: IFarmInputProgramInput[];
+  programs: ProgramRow[];
   loading: boolean;
 };
 
 class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
   state: ProgramsStateLocal = {
     search: '',
-    sortAsc: true,
+    sortAsc: false, // ↓ newest first by default
     page: 0,
     rowsPerPage: 10,
     sortField: 'createdDate',
@@ -59,11 +62,8 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
     loading: true,
   };
 
-  /**
-   * Instead of routing to /programs/create, we open the side panel
-   * with panelType = ESidePanelView.ADD_PROGRAM
-   * This ensures the side panel with ProgramForm is shown.
-   */
+  /* ---------- helpers ---------- */
+
   openCreateProgram = () => {
     reduxToggleSidePanel(
       true,
@@ -72,73 +72,78 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
     );
   };
 
-  handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     this.setState({search: e.target.value, page: 0});
+
+  handleOpenProgram = (id?: number | string) => {
+    if (id === undefined) return;
+    this.props.history.push(`/programs/${id}`);
   };
-  getPrograms = () => {
+
+  /* ---------- lifecycle ---------- */
+
+  componentDidMount() {
     apiGetInputPrograms().then((res) => {
-      console.log('Programs:', res);
-      const programs: IFarmInputProgramInput[] = res.map((p: any) => {
-        return {
-          id: p.id,
-          createdDate: p.createdDate,
-          farmerId: p.farmerId,
-          produceId: p.produceId,
-          type: p.type,
-          status: p.status,
-          hectares: p.hectares,
-          lines: p.lines,
-          produce: p.produce,
-        };
-      });
+      const programs: ProgramRow[] = res.map((p: any) => ({
+        id: p.id,
+        createdDate: p.createdDate,
+        farmerId: p.farmerId,
+        produceId: p.produceId,
+        type: p.type,
+        status: p.status,
+        hectares: p.hectares,
+        lines: p.lines,
+        produce: p.produce,
+        farmName: p.farmer?.farm?.farmName ?? `Farm #${p.farmerId ?? ''}`,
+      }));
+
+      /* newest → oldest */
+      programs.sort((a, b) => Number(b.createdDate) - Number(a.createdDate));
+
       this.setState({programs, loading: false});
     });
-  };
-  componentDidMount() {
-    this.getPrograms();
   }
+
+  /* ---------- table utils ---------- */
+
   toggleSort = (field: string) => {
     const {sortField, sortAsc} = this.state;
-    if (sortField === field) {
-      this.setState({sortAsc: !sortAsc});
-    } else {
-      this.setState({sortField: field, sortAsc: true});
-    }
+    this.setState({
+      sortField: field,
+      sortAsc: sortField === field ? !sortAsc : false, // newest first when switching field
+    });
   };
 
   handleChangePage = (
-    event: React.MouseEvent<HTMLButtonElement> | null,
+    _e: React.MouseEvent<HTMLButtonElement> | null,
     newPage: number,
-  ) => {
-    this.setState({page: newPage});
-  };
+  ) => this.setState({page: newPage});
 
-  handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    this.setState({
-      rowsPerPage: parseInt(event.target.value, 10),
-      page: 0,
-    });
-  };
+  handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) =>
+    this.setState({rowsPerPage: parseInt(e.target.value, 10), page: 0});
 
-  getFilteredAndSortedData(): IFarmInputProgramInput[] {
-    const {allPrograms} = this.props;
-    const {search, sortField, sortAsc} = this.state;
+  getFilteredAndSortedData(): ProgramRow[] {
+    const {programs, search, sortField, sortAsc} = this.state;
+    const searchText = search.toLowerCase();
 
-    // 1. Filter by search
-    const filtered = allPrograms.filter((prog) => {
-      const farmName = `Farm #${prog.farmerId ?? ''}`;
-      const searchText = search.toLowerCase();
+    const filtered = programs.filter((p) => {
       return (
-        farmName.toLowerCase().includes(searchText) ||
-        (prog.type || '').toLowerCase().includes(searchText) ||
-        (prog.status || '').toLowerCase().includes(searchText)
+        (p.farmName ?? '').toLowerCase().includes(searchText) ||
+        (p.type || '').toLowerCase().includes(searchText) ||
+        (p.status || '').toLowerCase().includes(searchText)
       );
     });
 
-    // 2. Sort
     filtered.sort((a, b) => {
-      const aVal = (a as any)[sortField];
-      const bVal = (b as any)[sortField];
+      const aVal =
+        sortField === 'createdDate'
+          ? Number(a.createdDate)
+          : (a as any)[sortField];
+      const bVal =
+        sortField === 'createdDate'
+          ? Number(b.createdDate)
+          : (b as any)[sortField];
+
       if (aVal < bVal) return sortAsc ? -1 : 1;
       if (aVal > bVal) return sortAsc ? 1 : -1;
       return 0;
@@ -147,18 +152,11 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
     return filtered;
   }
 
-  render() {
-    const {
-      search,
-      page,
-      rowsPerPage,
-      sortField,
-      sortAsc,
-      loading,
-      programs,
-    } = this.state;
+  /* ---------- render ---------- */
 
-    // Get processed data
+  render() {
+    const {search, page, rowsPerPage, sortField, sortAsc, loading} = this.state;
+
     const data = this.getFilteredAndSortedData();
     const pagedData = data.slice(
       page * rowsPerPage,
@@ -171,6 +169,7 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
           <CircularProgress size={40} thickness={4} />
         ) : (
           <Box>
+            {/* ------ Header ------ */}
             <Typography variant="h4" className="page-title">
               Programs
             </Typography>
@@ -178,8 +177,8 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               Tailored seed, chemical and fertiliser plans for farmers
             </Typography>
 
+            {/* ------ Search & actions ------ */}
             <Box className="search-row">
-              {/* Search bar on the left */}
               <Paper component="form" className="search-paper">
                 <SearchIcon className="search-icon" />
                 <InputBase
@@ -191,7 +190,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                 />
               </Paper>
 
-              {/* Buttons on the right */}
               <Box className="actions-right">
                 <Button variant="outlined" className="filter-button">
                   Filter
@@ -207,6 +205,7 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               </Box>
             </Box>
 
+            {/* ------ Table ------ */}
             <TableContainer component={Paper} className="table-container">
               <Table size="small">
                 <TableHead>
@@ -235,36 +234,43 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                 </TableHead>
 
                 <TableBody>
-                  {programs.map((prog) => {
+                  {pagedData.map((prog) => {
                     const dateStr = (prog.createdDate || '').substring(0, 10);
-                    const farmName = `Farm #${prog.farmerId ?? ''}`;
-                    const cropName = `${prog.produce.name ?? ''}`;
-                    const productsCount = prog.lines ? prog.lines.length : 0;
+                    const dateISO = new Date(
+                      parseFloat(dateStr) * 1000,
+                    ).toISOString();
+
+                    const cropName = prog.produce?.name ?? '';
+                    const productsCount = prog.lines?.length ?? 0;
                     const value = `R ${
-                      prog?.lines
-                        ? prog?.lines
-                            .reduce((acc, line) => {
-                              return (
+                      prog.lines
+                        ? prog.lines
+                            .reduce(
+                              (acc, line) =>
                                 acc +
                                 (line.quantity ?? 0) *
-                                  (line.product?.price ?? 0)
-                              );
-                            }, 0)
+                                  (line.product?.price ?? 0),
+                              0,
+                            )
                             .toFixed(2)
                         : 0
                     }`;
 
-                    // If "Approved" => show an "Edit" button; otherwise => "Add"
-                    const isApproved = prog.status === 'Approved';
-                    const actionLabel = isApproved ? 'Edit' : 'Add';
-                    const actionIcon = isApproved ? faPenToSquare : faPlus;
-                    const date = new Date(
-                      parseFloat(dateStr) * 1000,
-                    ).toISOString();
+                    const hasLines = productsCount > 0;
+                    const actionLabel = hasLines ? 'View' : 'Add';
+                    const actionIcon = hasLines ? faPenToSquare : faPlus;
+
                     return (
-                      <TableRow key={prog.id}>
-                        <TableCell>{formatDate(date, 'YYYY-MM-DD')}</TableCell>
-                        <TableCell>{farmName}</TableCell>
+                      <TableRow
+                        key={prog.id}
+                        hover
+                        className="clickable-row"
+                        onClick={() => this.handleOpenProgram(prog.id)}
+                      >
+                        <TableCell>
+                          {formatDate(dateISO, 'YYYY-MM-DD')}
+                        </TableCell>
+                        <TableCell>{prog.farmName}</TableCell>
                         <TableCell>{cropName}</TableCell>
                         <TableCell>{prog.type || ''}</TableCell>
                         <TableCell>{productsCount}</TableCell>
@@ -272,7 +278,13 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                         <TableCell>{_NumberWithSpaces(value)}</TableCell>
                         <TableCell>{prog.status || ''}</TableCell>
                         <TableCell>
-                          <Button className="table-action-button">
+                          <Button
+                            className="table-action-button"
+                            onClick={(e) => {
+                              e.stopPropagation(); // prevent row click
+                              this.handleOpenProgram(prog.id);
+                            }}
+                          >
                             <FontAwesomeIcon icon={actionIcon} />
                             {actionLabel}
                           </Button>
@@ -292,6 +304,7 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               </Table>
             </TableContainer>
 
+            {/* ------ Pagination ------ */}
             <TablePagination
               component="div"
               count={data.length}
@@ -300,11 +313,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               rowsPerPage={rowsPerPage}
               onChangeRowsPerPage={this.handleChangeRowsPerPage}
             />
-
-            {/*
-          Removed or commented out the Switch/Route for /programs/create,
-          because we want to rely on the route declared in Dashboard.tsx.
-        */}
           </Box>
         )}
       </Box>
@@ -312,11 +320,9 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
   }
 }
 
-const mapStateToProps = (state: any) => {
-  return {
-    user: state.user,
-    allPrograms: state.programs.allPrograms,
-  };
-};
+/* We only need the user slice now */
+const mapStateToProps = (state: any) => ({
+  user: state.user,
+});
 
 export default connect(mapStateToProps)(Programs);

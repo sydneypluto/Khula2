@@ -442,6 +442,7 @@ export interface IFarm {
   polygons: any;
   id: number;
   name: string;
+  farmName: string;
   sizeHectares: string;
   type: string;
   turnover: string;

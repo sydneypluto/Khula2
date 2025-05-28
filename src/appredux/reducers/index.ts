@@ -1,3 +1,4 @@
+// appredux/reducers/index.ts
 import {combineReducers} from 'redux';
 import user from './reducer-user';
 import sidepanel from './reducer-sidepanel';
@@ -14,7 +15,8 @@ import createProgram from './reducer-create-program';
 import programs from './reducer-programs';
 import applications from './reducer-applications';
 
-export default combineReducers({
+/* ---------- combine all slices ---------- */
+const rootReducer = combineReducers({
   user,
   sidepanel,
   products,
@@ -30,3 +32,9 @@ export default combineReducers({
   programs,
   applications,
 });
+
+/* ---------- expose RootState type for typed selectors ---------- */
+export type RootState = ReturnType<typeof rootReducer>;
+
+/* ---------- default export stays the same ---------- */
+export default rootReducer;

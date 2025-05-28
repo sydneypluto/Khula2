@@ -4737,7 +4737,11 @@ export async function apiGetInputPrograms(
                 id
                 name
                 surname
-              }
+                farm{
+                  id
+                   farmName
+                }
+               }
               produceId
               produce{
                 id
