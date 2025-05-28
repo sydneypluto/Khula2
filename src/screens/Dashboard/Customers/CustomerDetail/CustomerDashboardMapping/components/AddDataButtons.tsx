@@ -8,7 +8,7 @@ import {
   faTrash,
   faRotateLeft,
   faCheck,
-} from '@fortawesome/pro-light-svg-icons';
+} from '@fortawesome/pro-regular-svg-icons';
 import Add from '@material-ui/icons/Add';
 
 /**
