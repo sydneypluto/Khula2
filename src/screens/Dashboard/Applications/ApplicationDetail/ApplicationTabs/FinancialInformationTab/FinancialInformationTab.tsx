@@ -281,6 +281,17 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditOperatingCosts = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_OPERATING_COSTS,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        operatingCosts: application?.operatingCosts || [],
+      },
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="financial-information-tab">
       {/* LEFT CARD => Financial History */}
@@ -481,9 +492,20 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
 
         {/* 2) Projected Operating Costs */}
         <Paper className="operating-costs-card" elevation={0}>
-          <Typography className="op-costs-heading">
-            PROJECTED OPERATING COSTS
-          </Typography>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="space-between"
+          >
+            <Typography className="op-costs-heading">
+              PROJECTED OPERATING COSTS
+            </Typography>
+            <MuiTooltip title="Edit Costs">
+              <IconButton size="small" onClick={handleEditOperatingCosts}>
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
           <Divider className="heading-divider" />
 
           <Typography className="op-costs-total">

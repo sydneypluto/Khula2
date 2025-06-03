@@ -89,6 +89,8 @@ import {
   EGPAY_ACCOUNT_TYPE,
   IGpayAccount,
   IPolygonInput,
+  ISaveFdOperatingCost,
+  IFdOperatingCost,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5645,6 +5647,52 @@ export async function apiDeleteFdApplicationDoc(
       `;
       graphqlRequestHandler('FDDeleteApplicationDoc', query, variables, headers)
         .then((deleted: boolean) => resolve(deleted))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdOperatingExpenses(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDExpenses {
+              id
+              name
+            }
+        }
+      `;
+      graphqlRequestHandler('getAllFDExpenses', query, variables, headers)
+        .then((expenses: IGenericType[]) => resolve(expenses))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdOperatingCost(
+  operatingCostData: ISaveFdOperatingCost,
+): Promise<IFdOperatingCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {operatingCostData};
+    return new Promise((resolve, reject) => {
+      const mutation = `
+        mutation upsertFDOperatingCost($operatingCostData: CreateOperatingCostDTO!) {
+          upsertFDOperatingCost(operatingCostData: $operatingCostData) {
+            id
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'upsertFDOperatingCost',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((result: IFdOperatingCost) => resolve(result))
         .catch((error) => reject(error));
     });
   });

@@ -1516,3 +1516,11 @@ export interface ISaveFdDoc {
   filePath: string;
   applicationId: number;
 }
+
+export interface ISaveFdOperatingCost {
+  id?: number;
+  monthlyCosts: string;
+  year: number;
+  expenseId: number;
+  applicationId: number;
+}
