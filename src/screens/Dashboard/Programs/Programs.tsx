@@ -33,9 +33,12 @@ import {apiGetInputPrograms} from 'constants/Api';
 import './Programs.scss';
 
 /* ────────────────────────────────────────────────
-   Augmented row type (adds `farmName` from API)
+   Augmented row type
    ────────────────────────────────────────────── */
-type ProgramRow = IFarmInputProgramInput & {farmName: string};
+type ProgramRow = IFarmInputProgramInput & {
+  farmName: string;
+  userId: number | string | null; // 🆕
+};
 
 type ProgramsProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -54,7 +57,7 @@ type ProgramsStateLocal = {
 class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
   state: ProgramsStateLocal = {
     search: '',
-    sortAsc: false, // ↓ newest first by default
+    sortAsc: false,
     page: 0,
     rowsPerPage: 10,
     sortField: 'createdDate',
@@ -75,9 +78,13 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
   handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     this.setState({search: e.target.value, page: 0});
 
-  handleOpenProgram = (id?: number | string) => {
-    if (id === undefined) return;
-    this.props.history.push(`/programs/${id}`);
+  handleOpenProgram = (row: ProgramRow) => {
+    if (!row) return;
+    console.log('[Programs] navigating with userId →', row.userId);
+    this.props.history.push({
+      pathname: `/programs/${row.id}`,
+      state: {userId: row.userId},
+    });
   };
 
   /* ---------- lifecycle ---------- */
@@ -95,11 +102,10 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
         lines: p.lines,
         produce: p.produce,
         farmName: p.farmer?.farm?.farmName ?? `Farm #${p.farmerId ?? ''}`,
+        userId: p.farmer?.userId ?? null,
       }));
 
-      /* newest → oldest */
       programs.sort((a, b) => Number(b.createdDate) - Number(a.createdDate));
-
       this.setState({programs, loading: false});
     });
   }
@@ -110,7 +116,7 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
     const {sortField, sortAsc} = this.state;
     this.setState({
       sortField: field,
-      sortAsc: sortField === field ? !sortAsc : false, // newest first when switching field
+      sortAsc: sortField === field ? !sortAsc : false,
     });
   };
 
@@ -156,7 +162,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
 
   render() {
     const {search, page, rowsPerPage, sortField, sortAsc, loading} = this.state;
-
     const data = this.getFilteredAndSortedData();
     const pagedData = data.slice(
       page * rowsPerPage,
@@ -169,7 +174,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
           <CircularProgress size={40} thickness={4} />
         ) : (
           <Box>
-            {/* ------ Header ------ */}
             <Typography variant="h4" className="page-title">
               Programs
             </Typography>
@@ -177,7 +181,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               Tailored seed, chemical and fertiliser plans for farmers
             </Typography>
 
-            {/* ------ Search & actions ------ */}
             <Box className="search-row">
               <Paper component="form" className="search-paper">
                 <SearchIcon className="search-icon" />
@@ -205,7 +208,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               </Box>
             </Box>
 
-            {/* ------ Table ------ */}
             <TableContainer component={Paper} className="table-container">
               <Table size="small">
                 <TableHead>
@@ -265,7 +267,7 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                         key={prog.id}
                         hover
                         className="clickable-row"
-                        onClick={() => this.handleOpenProgram(prog.id)}
+                        onClick={() => this.handleOpenProgram(prog)} // 🆕 pass full row
                       >
                         <TableCell>
                           {formatDate(dateISO, 'YYYY-MM-DD')}
@@ -281,8 +283,9 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
                           <Button
                             className="table-action-button"
                             onClick={(e) => {
-                              e.stopPropagation(); // prevent row click
-                              this.handleOpenProgram(prog.id);
+                              e.stopPropagation();
+                              console.log(prog);
+                              this.handleOpenProgram(prog); // 🆕
                             }}
                           >
                             <FontAwesomeIcon icon={actionIcon} />
@@ -304,7 +307,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
               </Table>
             </TableContainer>
 
-            {/* ------ Pagination ------ */}
             <TablePagination
               component="div"
               count={data.length}
@@ -320,7 +322,6 @@ class Programs extends React.Component<ProgramsProps, ProgramsStateLocal> {
   }
 }
 
-/* We only need the user slice now */
 const mapStateToProps = (state: any) => ({
   user: state.user,
 });

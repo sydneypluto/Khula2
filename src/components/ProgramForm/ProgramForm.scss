@@ -1,20 +1,30 @@
+/* -----------------  ProgramForm.scss  ----------------- */
 @use "../../assets/styles/colors.scss";
 
-
+// make the outer container a flex box so the form can grow/shrink with the panel height
 .program-form-container {
+  display: flex;
+  flex-grow: 1;
 
+  /* ------------------------------------------------------------------ */
+  /* FORM — *this* is now the only scroll container inside the side-panel */
+  /* ------------------------------------------------------------------ */
   .form {
+    flex: 1;                 // fill the full height that .side-panel-view gives us
     display: flex;
     flex-direction: column;
-    height: 100%;
+    overflow-y: auto;        // internal scrolling lives here
+    height: auto;
 
+    /* ---------------------------------------------------------------- */
+    /* MAIN GRID OF FIELDS                                              */
+    /* ---------------------------------------------------------------- */
     .form-section {
       display: grid;
       grid-template-columns: 25% 1fr;
       gap: 15px;
-      flex-grow: 1;
-      overflow: auto;
-      padding-bottom: 50px;
+      flex: 0 0 auto;        // don’t grow — let .form handle scroll
+      padding-bottom: 50px;  // space so last field isn’t hidden by sticky bar
     }
 
     .form-row {
@@ -34,47 +44,54 @@
       }
     }
 
-    /* NEW SEARCH BAR styling: matches input fields in size & alignment */
+    /* ---------------------------------------------------------------- */
+    /* SEARCH BAR (same width & look as TextField)                      */
+    /* ---------------------------------------------------------------- */
     .new-farmer-search-bar {
       display: flex;
       align-items: center;
-      border: 1px solid #e0e0e0;
-      border-radius: 4px;
-      width: 93%; /* same width as .input */
-      background-color: #fff;
-      padding: 8px 12px; /* horizontal padding */
-
-      .search-icon {
-        color: #999;
-        margin-right: 8px;
-        font-size: 1rem;
-      }
+      border: 1px solid #E7E5E4;
+      border-radius: 8px;
+      width: 100%;
+      background-color: #FFFFFF;
+      padding: 8px 12px;
 
       .search-input {
         border: none;
         outline: none;
-        flex: 1; /* take remaining space */
-        font-size: 14px;
-        padding: 8px 0; /* vertical padding to match .input fields */
-        color: #333;
+        flex: 1;
+        font-size: 16px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 400;
+        color: #013333;
       }
 
       .search-loader {
         margin-left: 8px;
       }
+
+      .search-icon {
+        font-size: 1rem;
+        color: #013333;
+        margin-left: 8px;   // pinned to far-right
+      }
     }
 
+    /* ---------------------------------------------------------------- */
+    /* STICKY BUTTON FOOTER                                             */
+    /* ---------------------------------------------------------------- */
     .sticky-buttons {
-      display: flex;
-      width: 110%;
       position: sticky;
       bottom: 0;
-      background: #fff;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
       gap: 10px;
       padding: 10px 0;
+      width: 100%;
+      background: #FFFFFF;
+      border-top: 1px solid #E7E5E4;
       z-index: 10;
-      border-top: 1px solid #e0e0e0;
-      margin-top:21.5rem;
 
       .left-button,
       .right-button {
@@ -102,7 +119,7 @@
         color: #013333;
       }
 
-      .cancel-button{
+      .cancel-button {
         background-color: #FFFFFF;
         box-shadow: none;
       }
@@ -115,7 +132,9 @@
   }
 }
 
-/* Program line form styles, if needed */
+/* -------------------------------------------------------------------- */
+/* PROGRAM-LINE FORM (unchanged except for same scroll pattern)         */
+/* -------------------------------------------------------------------- */
 .program-line-form-container {
   .form-container {
     padding: 1rem;
@@ -129,7 +148,6 @@
       display: grid;
       grid-template-columns: 25% 1fr;
       gap: 15px;
-      overflow: auto;
       padding-bottom: 50px;
     }
 

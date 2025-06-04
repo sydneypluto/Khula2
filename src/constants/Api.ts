@@ -4733,8 +4733,27 @@ export async function apiGetInputPrograms(
               updatedDate
               active
               farmerId
+              fundingApplication{
+              id
+              applyingUser{
+              id
+              externalId
+              }
+              user{
+              id
+              }
+              progress
+              fundingAsk{
+              fundingRequestCosts{
+              id
+              label
+              cost
+              }
+              }
+            }
               farmer{
                 id
+                userId
                 name
                 surname
                 farm{
@@ -5104,15 +5123,22 @@ export async function apiGetUserFdApplications(
     const variables = {userId: parseInt(userId as any)};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: Float!){
-            getFDApplicationsByUser(userId: $userId){
+          query variables($userId: ID!){
+            getFDApplicationsByExternalUser(externalUserId: $userId){
               id
               createdAt
               applicationState
+              fundingAsk{
+              fundingRequestCosts{
+                  id
+                  label
+                  cost
+                }
+              }
             }
           }`;
       graphqlRequestHandler(
-        'getFDApplicationsByUser',
+        'getFDApplicationsByExternalUser',
         query,
         variables,
         headers,
@@ -5431,6 +5457,156 @@ export async function apiCreateAccountRestriction(
           }
         })
         .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiGetProgramsByFundingApplication(
+  applicationId: string | number,
+): Promise<IFarmInputProgram[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {applicationId};
+
+    const query = `
+      query GetProgramsByFundingApplication($applicationId: ID!) {
+        findAllByFundingApplicationId(applicationId: $applicationId) {
+          id
+          createdDate
+          updatedDate
+          active
+          type
+          status
+          hectares
+
+          produce {
+            id
+            name
+          }
+          farmer {
+            id
+            name
+            surname
+          }
+          lines {
+            id
+            product {
+              name
+              price
+            }
+            quantity
+          }
+        }
+      }
+    `;
+
+    return new Promise<IFarmInputProgram[]>((resolve, reject) => {
+      graphqlRequestHandler(
+        'findAllByFundingApplicationId', // <- root field to extract
+        query,
+        variables,
+        headers,
+      )
+        .then((programs: IFarmInputProgram[]) => resolve(programs))
+        .catch((err) => reject(err));
+    });
+  });
+}
+
+export async function apiLinkProgramToFundingApplication(
+  programId: string | number,
+  applicationId: string | number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {programId, applicationId};
+
+    const mutation = `
+      mutation LinkProgramToFundingApplication($programId: ID!, $applicationId: ID!) {
+        linkProgramToFundingApplication(
+          programId: $programId
+          applicationId: $applicationId
+        ) {
+          success
+          message
+        }
+      }
+    `;
+
+    return new Promise<IGenericResponse>((resolve, reject) => {
+      graphqlRequestHandler(
+        'linkProgramToFundingApplication', // <- root field to extract
+        mutation,
+        variables,
+        headers,
+      )
+        .then((resp: IGenericResponse) => resolve(resp))
+        .catch((err) => reject(err));
+    });
+  });
+}
+
+export async function apiUnlinkProgramFromFundingApplication(
+  programId: string | number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {programId};
+
+    const mutation = `
+      mutation UnlinkProgramFromFundingApplication($programId: ID!) {
+        unlinkProgramFromFundingApplication(programId: $programId) {
+          success
+          message
+        }
+      }
+    `;
+
+    return new Promise<IGenericResponse>((resolve, reject) => {
+      graphqlRequestHandler(
+        'unlinkProgramFromFundingApplication', // root field
+        mutation,
+        variables,
+        headers,
+      )
+        .then((resp: IGenericResponse) => resolve(resp))
+        .catch((err) => reject(err));
+    });
+  });
+}
+
+export async function apiUpdateFundingApplicationLink(
+  programId: string | number,
+  applicationId: string | number,
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {programId, applicationId};
+
+    const mutation = `
+      mutation UpdateFundingApplicationLink(
+        $programId: ID!
+        $applicationId: ID!
+      ) {
+        updateFundingApplicationLink(
+          programId: $programId
+          applicationId: $applicationId
+        ) {
+          success
+          message
+        }
+      }
+    `;
+
+    return new Promise<IGenericResponse>((resolve, reject) => {
+      graphqlRequestHandler(
+        'updateFundingApplicationLink', // <- root field
+        mutation,
+        variables,
+        headers,
+      )
+        .then((resp: IGenericResponse) => resolve(resp))
+        .catch((err) => reject(err));
     });
   });
 }

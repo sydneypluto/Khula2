@@ -17,20 +17,16 @@ import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/Custo
 import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
 import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
 import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
-// eslint-disable-next-line max-len
-import FarmProfileTab from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FarmProfileTab/FarmProfileTab';
+import FarmProfileTab from './ApplicationTabs/FarmProfileTab/FarmProfileTab';
+import ProgramsTab from './ApplicationTabs/ProgramsTab/ProgramsTab'; // ⬅️ NEW IMPORT
 import {exportFdApplicationToExcel} from './ApplicationTabs/utils/exportFdApplicationToExcel';
 
 interface LocationState {
   origin?: string;
 }
-
-// 2) Define the match params (URL params).
 interface MatchParams {
   applicationId: string;
 }
-
-// 3) Extend RouteComponentProps with your MatchParams and custom LocationState.
 interface ApplicationDetailProps
   extends RouteComponentProps<MatchParams, any, LocationState> {
   user: ISupplierUserProfile;
@@ -39,32 +35,27 @@ interface ApplicationDetailProps
 function ApplicationDetail(props: ApplicationDetailProps) {
   const {applicationId} = props.match.params;
   const [isLoading, setIsLoading] = useState(true);
-  const [application, setApplication] = useState<
-    IFdApplicationType | undefined
-  >(undefined);
+  const [application, setApplication] = useState<IFdApplicationType>();
   const [traderApplication, setTraderApplication] =
     useState<ITraderApplication>();
 
   const origin = props.location.state?.origin || 'applications';
-
   const [tabValue, setTabValue] = useState(0);
 
   useEffect(() => {
     setIsLoading(true);
     apiGetFdApplication(parseInt(applicationId))
-      .then((application) => {
-        setApplication(application || undefined);
-        return application;
+      .then((app) => {
+        setApplication(app || undefined);
+        return app;
       })
-      .then(async (application) => {
-        if (!application) return;
-        const applications = await apiGetUserTraderApplications(
-          application.applyingUser!.externalId,
+      .then(async (app) => {
+        if (!app) return;
+        const list = await apiGetUserTraderApplications(
+          app.applyingUser!.externalId,
         );
-        const supplierApplication = applications.find(
-          (application) => application.tradeType === 'SUPPLIER',
-        );
-        setTraderApplication(supplierApplication);
+        const supplierApp = list.find((a) => a.tradeType === 'SUPPLIER');
+        setTraderApplication(supplierApp);
       })
       .catch((err) => {
         alert(
@@ -75,14 +66,11 @@ function ApplicationDetail(props: ApplicationDetailProps) {
       .finally(() => setIsLoading(false));
   }, [applicationId]);
 
-  /* ---------- handler for “Download to Excel” ---------- */
   const handleDownload = async () => {
     try {
-      /* always re-fetch the FD application to ensure freshest data */
       const fdApp = await apiGetFdApplication(parseInt(applicationId));
       if (!fdApp) return alert('No data returned');
 
-      /* use the traderApplication we already have; fall back to a quick fetch if still undefined */
       let kycApp = traderApplication;
       if (!kycApp && fdApp.applyingUser?.externalId) {
         const list = await apiGetUserTraderApplications(
@@ -90,25 +78,20 @@ function ApplicationDetail(props: ApplicationDetailProps) {
         );
         kycApp = list.find((a) => a.tradeType === 'SUPPLIER');
       }
-
-      /* new exporter signature: (fundingApp, traderApp?) */
       exportFdApplicationToExcel(fdApp, kycApp);
     } catch (err) {
       console.error('Download failed:', err);
       alert('Could not generate Excel – see console for details.');
     }
   };
-  /* ----------------------------------------------------- */
 
   const farmName = application?.farm?.name || 'Farm Name';
-
-  // Handle tab change
-  const handleTabChange = (event: React.ChangeEvent<{}>, newValue: number) => {
+  const handleTabChange = (_: React.ChangeEvent<{}>, newValue: number) =>
     setTabValue(newValue);
-  };
 
   return (
     <Box className="application-detail-container">
+      {/* ──────────── Breadcrumbs ──────────── */}
       <Breadcrumbs
         aria-label="breadcrumb"
         className="breadcrumb-row"
@@ -129,12 +112,12 @@ function ApplicationDetail(props: ApplicationDetailProps) {
             Farmers
           </Link>
         )}
-
         <Typography color="textPrimary" style={{fontWeight: 700}}>
           {application?.id}
         </Typography>
       </Breadcrumbs>
 
+      {/* ──────────── Content ──────────── */}
       {isLoading ? (
         <Skeleton variant="rect" width="100%" height={200} />
       ) : (
@@ -148,6 +131,7 @@ function ApplicationDetail(props: ApplicationDetailProps) {
             </Typography>
           </Box>
 
+          {/* ───── Tabs header ───── */}
           <Box className="tabs-section">
             <Tabs
               value={tabValue}
@@ -160,16 +144,18 @@ function ApplicationDetail(props: ApplicationDetailProps) {
               <Tab label="Customer Profile (KYC)" />
               <Tab label="Farm Profile" />
               <Tab label="Financial Information" />
+              <Tab label="Programs" /> {/* ⬅️ NEW TAB */}
               <Tab label="Documents" />
               <Tab label="Previous Applications" />
             </Tabs>
           </Box>
 
+          {/* ───── Tabs content ───── */}
           <Box className="tab-content">
             {tabValue === 0 && (
               <SnapShotTab
                 application={application}
-                onDownload={handleDownload} /* ⬅️ Pass the callback */
+                onDownload={handleDownload}
               />
             )}
             {tabValue === 1 && (
@@ -179,8 +165,9 @@ function ApplicationDetail(props: ApplicationDetailProps) {
             {tabValue === 3 && (
               <FinancialInformationTab application={application} />
             )}
-            {tabValue === 4 && <DocumentsTab application={application} />}
-            {tabValue === 5 && <PreviousApplicationsTab />}
+            {tabValue === 4 && <ProgramsTab applicationId={application?.id} />}
+            {tabValue === 5 && <DocumentsTab application={application} />}
+            {tabValue === 6 && <PreviousApplicationsTab />}
           </Box>
         </Box>
       )}
@@ -192,5 +179,4 @@ const mapStateToProps = (state: any) => ({
   user: state.user as ISupplierUserProfile,
 });
 
-// 4) Wrap with connect as you had before.
 export default connect(mapStateToProps)(ApplicationDetail);

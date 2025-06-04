@@ -1,76 +1,62 @@
+/* ================================================================
+   sidepanel.scss  (complete file, incl. sticky-footer adjustments)
+   ================================================================*/
 @use "Panels/Panels.scss";
 @use '../../../../assets/styles/colors' as *;
-
 
 $panel-width: 600px;
 $panel-width-wide: 800px;
 $bg-opacity: 0.2;
 
+/* ---------------------------------------------------------------
+   ROOT CONTAINER
+   ---------------------------------------------------------------*/
 .sidepanel-container {
   color: $grey;
   position: absolute;
-  right: -$panel-width; /* Ensure it's hidden initially off the right */
+  right: -$panel-width;            /* start off-screen */
   z-index: 12;
   display: flex;
-  -webkit-transition: all 0.3s ease-in-out;
-  -moz-transition: all 0.3s ease-in-out;
-  -ms-transition: all 0.3s ease-in-out;
-  -o-transition: all 0.3s ease-in-out;
   transition: all 0.3s ease-in-out;
 
+  &.open {
+    right: 0;                      /* slide in */
+    height: 98vh;                  /* <- match inner content */
+  }
 
+  /* ---- title bar (unchanged) ---- */
   .sidepanel-title-bar {
     position: relative;
+
     .title {
       flex: 1;
       margin-left: 1rem;
     }
   }
 
+  /* ---- default form overrides (unchanged) ---- */
   .form {
     margin: 1.5rem;
     width: 90%;
     height: 100%;
 
-    .text-input {
-      width: 100%;
-      margin-top: 0.5rem;
-    }
-
-    .MuiAutocomplete-root {
-      //margin-top: 0.5rem;
-    }
-
-    .MuiAutocomplete-inputRoot {
-      //padding: 1rem !important;
-      //margin-top: 0.5rem;
-      //background-color: $bg-color;
-      //font-size: 12px;
-    }
+    .text-input       { width: 100%; margin-top: .5rem; }
+    .MuiAutocomplete-root       { /* reserved */ }
+    .MuiAutocomplete-inputRoot  { /* reserved */ }
 
     .btns {
       margin-top: 2rem;
       justify-content: flex-end;
 
-      .secondary-btn {
-        margin-right: 1rem;
-      }
-
-      .primary-btn {
-      }
+      .secondary-btn { margin-right: 1rem; }
     }
   }
 
-  .form .MuiOutlinedInput-input {
-    font-size: 16px;
-    font-weight: 300;
-  }
+  .form .MuiOutlinedInput-input { font-size: 16px; font-weight: 300; }
 
-  &.open {
-    right: 0; /* Slide the panel into view from the right */
-    height: 95vh; /* Fixed height when open */
-  }
-
+  /* -------------------------------------------------------------
+     DARK OVERLAY  (unchanged)
+     -------------------------------------------------------------*/
   .sidepanel-opacity {
     flex: 1;
     background-color: $black;
@@ -78,50 +64,37 @@ $bg-opacity: 0.2;
     width: 100vw;
     height: 100vh;
 
-    &.open {
-      display: block;
-      animation-delay: 0.3s;
-      -webkit-animation: fadeInFromNone 0.3s ease-out;
-      -moz-animation: fadeInFromNone 0.3s ease-out;
-      -o-animation: fadeInFromNone 0.3s ease-out;
-      animation: fadeInFromNone 0.3s ease-out;
-    }
-
-    &.closed {
-      display: none;
-      -webkit-animation: fadeOutToNone 0.2s ease-out;
-      -moz-animation: fadeOutToNone 0.2s ease-out;
-      -o-animation: fadeOutToNone 0.2s ease-out;
-      animation: fadeOutToNone 0.2s ease-out;
-    }
+    &.open   { display:block; animation-delay:.3s; animation:fadeInFromNone .3s ease-out; }
+    &.closed { display:none ; animation:fadeOutToNone .2s ease-out; }
   }
 
+  /* -------------------------------------------------------------
+     MAIN PANEL CARD
+     -------------------------------------------------------------*/
   .sidepanel-content {
+    /* NEW → make it a column flex box so child .side-panel-view can flex:1 */
+    display: flex;
+    flex-direction: column;
+
     width: $panel-width;
-    box-shadow: -2px 2px 6px #00000029;
-    background-color: #FCFCFD; // Light background
+    height: 98vh;                       /* full height inside container */
     position: absolute;
-    // Position from the edges to create margin
     right: 8px;
     top: 8px;
     bottom: 0;
-    border-radius: 16px; // Consistent border radius
-    height: 98vh;
+    border-radius: 16px;
+    box-shadow: -2px 2px 6px #00000029;
+    background-color: #FCFCFD;
 
-    // Let the "wide" version only affect the width, not the height
-    &.wide {
-      width: $panel-width-wide;
-    }
+    &.wide { width: $panel-width-wide; }
 
     .sidepanel-header {
-
-      margin-top:3.5rem;
-      padding:1.5rem;
+      margin-top: 3.5rem;
+      padding: 1.5rem;
       color: #013333;
-
+      position: relative;
     }
 
-    // The close icon stays the same
     .close-ic {
       position: absolute;
       right: 1rem;
@@ -129,152 +102,37 @@ $bg-opacity: 0.2;
       z-index: 2;
     }
 
+    /* ---------------------------------------------------------
+       **FIX** → this is now just a flex container; scrolling
+       happens inside the <form>.  We hide overflow here so the
+       sticky footer can pin to the bottom of the form.
+       ---------------------------------------------------------*/
     .side-panel-view {
-      flex: 1;
-      //height: 92%; // Fill the full height of the parent container
-      overflow-y: scroll; // Add scroll if needed
-      border-radius: 16px; // Maintain the rounded corners for inner content
+      flex: 1;                         /* take remaining height */
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;                /* was `scroll` – changed */
+      border-radius: 16px;
     }
   }
-
 }
 
-@-webkit-keyframes fadeInFromNone {
-  0% {
-    display: none;
-    opacity: 0;
-  }
+/* ---------------------------------------------------------------
+   KEYFRAMES  (unchanged)
+   ---------------------------------------------------------------*/
+@-webkit-keyframes fadeInFromNone { 0%{display:none;opacity:0;}1%{display:block;opacity:0;}100%{display:block;opacity:$bg-opacity;} }
+@-moz-keyframes    fadeInFromNone { 0%{display:none;opacity:0;}1%{display:block;opacity:0;}100%{display:block;opacity:$bg-opacity;} }
+@-o-keyframes      fadeInFromNone { 0%{display:none;opacity:0;}1%{display:block;opacity:0;}100%{display:block;opacity:$bg-opacity;} }
+@keyframes         fadeInFromNone { 0%{display:none;opacity:0;}1%{display:block;opacity:0;}100%{display:block;opacity:$bg-opacity;} }
 
-  1% {
-    display: block;
-    opacity: 0;
-  }
+@-webkit-keyframes fadeOutToNone { 0%{display:block;opacity:$bg-opacity;}1%{display:none;opacity:0;}100%{display:none;opacity:0;} }
+@-moz-keyframes    fadeOutToNone { 0%{display:block;opacity:$bg-opacity;}1%{display:none;opacity:0;}100%{display:none;opacity:0;} }
+@-o-keyframes      fadeOutToNone { 0%{display:block;opacity:$bg-opacity;}1%{display:none;opacity:0;}100%{display:none;opacity:0;} }
+@keyframes         fadeOutToNone { 0%{display:block;opacity:$bg-opacity;}1%{display:none;opacity:0;}100%{display:none;opacity:0;} }
 
-  100% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-}
-
-@-moz-keyframes fadeInFromNone {
-  0% {
-    display: none;
-    opacity: 0;
-  }
-
-  1% {
-    display: block;
-    opacity: 0;
-  }
-
-  100% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-}
-
-@-o-keyframes fadeInFromNone {
-  0% {
-    display: none;
-    opacity: 0;
-  }
-
-  1% {
-    display: block;
-    opacity: 0;
-  }
-
-  100% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-}
-
-@keyframes fadeInFromNone {
-  0% {
-    display: none;
-    opacity: 0;
-  }
-
-  1% {
-    display: block;
-    opacity: 0;
-  }
-
-  100% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-}
-
-@-webkit-keyframes fadeOutToNone {
-  0% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-
-  1% {
-    display: none;
-    opacity: 0;
-  }
-
-  100% {
-    display: none;
-    opacity: 0;
-  }
-}
-
-@-moz-keyframes fadeOutToNone {
-  0% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-
-  1% {
-    display: none;
-    opacity: 0;
-  }
-
-  100% {
-    display: none;
-    opacity: 0;
-  }
-}
-
-@-o-keyframes fadeOutToNone {
-  0% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-
-  1% {
-    display: none;
-    opacity: 0;
-  }
-
-  100% {
-    display: none;
-    opacity: 0;
-  }
-}
-
-@keyframes fadeOutToNone {
-  0% {
-    display: block;
-    opacity: $bg-opacity;
-  }
-
-  1% {
-    display: none;
-    opacity: 0;
-  }
-
-  100% {
-    display: none;
-    opacity: 0;
-  }
-}
-
+/* ---------------------------------------------------------------
+   GENERIC-FORM & SUCCESS SECTIONS  (unchanged)
+   ---------------------------------------------------------------*/
 .generic-form-container {
   display: flex;
   height: 98vh;
@@ -287,84 +145,38 @@ $bg-opacity: 0.2;
       flex-direction: column;
       justify-content: flex-start;
 
-      .MuiFormControl-root,
-      .MuiFormControlLabel-root,
-      .input {
-        //margin-bottom: 1rem;
-      }
-
       .MuiAutocomplete-inputRoot,
-      .MuiOutlinedInput-input {
-        background-color: white;
-      }
+      .MuiOutlinedInput-input { background-color: #fff; }
 
-      .MuiOutlinedInput-input {
-        font-size: 16px;
-        font-weight: 300;
-      }
-
-      .MuiOutlinedInput-multiline {
-        padding: 0;
-      }
+      .MuiOutlinedInput-input { font-size:16px; font-weight:300; }
+      .MuiOutlinedInput-multiline { padding:0; }
 
       .google-places-search-container .google-places-search-inner-container {
-        margin: 0;
-        input {
-          border-color: rgba(0, 0, 0, 0.23) !important;
-        }
+        margin:0;
+        input { border-color:rgba(0,0,0,.23) !important; }
       }
 
-      .form-section {
-        margin-bottom: 1rem;
-      }
+      .form-section { margin-bottom:1rem; }
 
       .photo-upload-container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+        display:flex; flex-direction:column; justify-content:center; align-items:center;
 
-        .avatar {
-          width: 100px;
-          height: 100px;
-        }
-
-        .avatar-border {
-          border-width: 2px;
-          border-color: lightgrey;
-          border-style: solid;
-        }
+        .avatar        { width:100px; height:100px; }
+        .avatar-border { border:2px solid lightgrey; }
       }
 
-      .accordion-title {
-        font-weight: 400;
-      }
+      .accordion-title { font-weight:400; }
     }
   }
 }
 
 .side-panel-success-container {
-  display: flex;
-  flex-direction: column;
-  height: 98vh;
-  justify-content: center;
-  align-items: center;
+  display:flex; flex-direction:column; height:98vh; justify-content:center; align-items:center;
 
-  .mid-section {
-    margin-bottom: 4rem;
-  }
-
-  .success-msg {
-    text-align: center;
-  }
-
+  .mid-section { margin-bottom:4rem; }
+  .success-msg { text-align:center; }
   .btn-container {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 4rem;
-
-    .alt-button {
-      margin-bottom: 1rem;
-    }
+    display:flex; flex-direction:column; margin-bottom:4rem;
+    .alt-button { margin-bottom:1rem; }
   }
 }
