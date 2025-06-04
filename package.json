@@ -3,8 +3,8 @@
   "version": "11.1.0",
   "private": true,
   "scripts": {
-    "start": "NODE_OPTIONS='--openssl-legacy-provider' npm-run-all -p watch-css start-react",
-    "build": "NODE_OPTIONS='--openssl-legacy-provider' npm-run-all -p build-css build-react",
+    "start": "npm-run-all -p watch-css start-react",
+    "build": "npm-run-all -p build-css build-react",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "build-css": "sass --no-source-map src/assets/styles:src/assets/styles",

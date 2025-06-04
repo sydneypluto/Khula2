@@ -5,7 +5,7 @@ import {
   faBarsProgress,
   faRectangleHistory,
   faFileCirclePlus,
-} from '@fortawesome/pro-light-svg-icons'; // or pro-regular, depending on your license
+} from '@fortawesome/pro-regular-svg-icons'; // or pro-regular, depending on your license
 
 import {faEdit} from '@fortawesome/pro-regular-svg-icons';
 

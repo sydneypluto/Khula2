@@ -1,4 +1,3 @@
-// reducer-create-program.ts
 import {
   ADD_CREATE_PROGRAM_LINE,
   CLEAR_CREATE_PROGRAM,
