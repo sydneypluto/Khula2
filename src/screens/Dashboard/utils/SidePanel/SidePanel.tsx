@@ -6,7 +6,9 @@ import {
   IDepot,
   IFarmInputProduct,
   IFdFarm,
+  IFdFarmAssetType,
   IFdFinancialPerformance,
+  IFdOperatingCost,
   IFdProductionHistory,
   IFdProductionPlan,
   IFdUser,
@@ -47,6 +49,11 @@ import AddOrUpdateFdProductionHistory from 'screens/Dashboard/utils/SidePanel/Pa
 import AddOrUpdateFdFinancialHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFinancialHistory';
 // eslint-disable-next-line max-len
 import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
+import EditFdOperatingCosts from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdOperatingCosts';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdOperatingCost from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdOperatingCost';
+import EditFdAssets from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdAssets';
+import AddOrUpdateFdAsset from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdAsset';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -80,6 +87,28 @@ export type FinancialHistorySidePanelData = {
   applicationId: number;
   companyId: number;
   history: IFdFinancialPerformance[];
+};
+
+export type OperatingCostsSidePanelData = {
+  applicationId: number;
+  operatingCosts: IFdOperatingCost[];
+};
+
+export type OperatingCostSidePanelData = {
+  applicationId: number;
+  operatingCost?: IFdOperatingCost;
+};
+
+export type AssetsSidePanelData = {
+  applicationId: number;
+  farmId: number;
+  assets: IFdFarmAssetType[];
+};
+
+export type AssetSidePanelData = {
+  applicationId: number;
+  farmId: number;
+  asset?: IFdFarmAssetType;
 };
 
 type SidePanelProps = {
@@ -213,6 +242,18 @@ const SidePanel = (props: SidePanelProps) => {
       }
       case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY:
         return 'Edit Financial History';
+      case ESidePanelView.EDIT_FD_OPERATING_COSTS:
+        return 'Edit Operating Costs';
+      case ESidePanelView.EDIT_FD_OPERATING_COST:
+        const {operatingCost} = sidePanelData as OperatingCostSidePanelData;
+        if (!operatingCost?.expense?.name) return 'Add Operating Cost';
+        else return `Edit ${operatingCost.expense.name}`;
+      case ESidePanelView.EDIT_FD_ASSETS:
+        return 'Edit Assets';
+      case ESidePanelView.EDIT_FD_ASSET:
+        const {asset} = sidePanelData as AssetSidePanelData;
+        if (!asset?.description) return 'Add Asset';
+        else return `Edit ${asset.description}`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -400,6 +441,52 @@ const SidePanel = (props: SidePanelProps) => {
             allHistory={history}
             applicationId={applicationId}
             companyId={companyId}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_OPERATING_COSTS: {
+        const {applicationId, operatingCosts} =
+          sidePanelData as OperatingCostsSidePanelData;
+        return (
+          <EditFdOperatingCosts
+            user={props.user}
+            applicationId={applicationId}
+            operatingCosts={operatingCosts}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_OPERATING_COST: {
+        const {applicationId, operatingCost} =
+          sidePanelData as OperatingCostSidePanelData;
+        return (
+          <AddOrUpdateFdOperatingCost
+            user={props.user}
+            applicationId={applicationId}
+            operatingCost={operatingCost}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_ASSETS: {
+        const {applicationId, farmId, assets} =
+          sidePanelData as AssetsSidePanelData;
+        return (
+          <EditFdAssets
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            assets={assets}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_ASSET: {
+        const {applicationId, farmId, asset} =
+          sidePanelData as AssetSidePanelData;
+        return (
+          <AddOrUpdateFdAsset
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            asset={asset}
           />
         );
       }

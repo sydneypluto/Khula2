@@ -89,6 +89,10 @@ import {
   EGPAY_ACCOUNT_TYPE,
   IGpayAccount,
   IPolygonInput,
+  ISaveFdOperatingCost,
+  IFdOperatingCost,
+  IFdFarmAssetList,
+  ISaveFdFarmAsset,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5074,6 +5078,17 @@ export async function apiGetFdApplication(
                 year
                 value
                 condition
+                pricePerUnit
+                capacity
+                assetType
+                farm{
+                  id
+                }
+                assetListItem{
+                  id
+                  name
+                  assetCategory        
+                }
               }
               liabilities{
                 id
@@ -5645,6 +5660,105 @@ export async function apiDeleteFdApplicationDoc(
       `;
       graphqlRequestHandler('FDDeleteApplicationDoc', query, variables, headers)
         .then((deleted: boolean) => resolve(deleted))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdOperatingExpenses(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDExpenses {
+              id
+              name
+            }
+        }
+      `;
+      graphqlRequestHandler('getAllFDExpenses', query, variables, headers)
+        .then((expenses: IGenericType[]) => resolve(expenses))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdOperatingCost(
+  operatingCostData: ISaveFdOperatingCost,
+): Promise<IFdOperatingCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {operatingCostData};
+    return new Promise((resolve, reject) => {
+      const mutation = `
+        mutation upsertFDOperatingCost($operatingCostData: CreateOperatingCostDTO!) {
+          upsertFDOperatingCost(operatingCostData: $operatingCostData) {
+            id
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'upsertFDOperatingCost',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((result: IFdOperatingCost) => resolve(result))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdAssets(): Promise<IFdFarmAssetList[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDFarmAssetList {
+              id
+              name
+              assetCategory
+              assetUnit
+              description
+          }
+        }
+      `;
+      graphqlRequestHandler('getAllFDFarmAssetList', query, variables, headers)
+        .then((assets: IFdFarmAssetList[]) => resolve(assets))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFarmAsset(
+  assetData: ISaveFdFarmAsset,
+): Promise<IFdFarmAssetList> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {assetData};
+    const mutation = `
+      mutation upsertFarmAsset($assetData: FarmAssetDTO!) {
+        upsertFarmAsset(assetData: $assetData) {
+          id
+          description
+          year
+          condition
+          value
+          pricePerUnit
+          model
+          make
+          capacity
+          assetType
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFarmAsset', mutation, variables, headers)
+        .then((result: IFdFarmAssetList) => resolve(result))
         .catch((error) => reject(error));
     });
   });

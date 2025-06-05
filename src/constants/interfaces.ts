@@ -1165,6 +1165,7 @@ export interface IFdFarmAssetType {
   capacity: string;
   model: string;
   make: string;
+  pricePerUnit: number;
   assetType: EAssetType;
   assetListItem?: IFdFarmAssetList;
 }
@@ -1173,6 +1174,8 @@ export interface IFdFarmAssetList {
   id: string;
   name: string;
   description: string;
+  assetCategory: string;
+  assetUnit: string;
 }
 
 export interface IFdFundingAsk {
@@ -1514,5 +1517,29 @@ export interface ISaveFdFinancialPerformance {
 export interface ISaveFdDoc {
   documentType: EDocType;
   filePath: string;
+  applicationId: number;
+}
+
+export interface ISaveFdOperatingCost {
+  id?: number;
+  monthlyCosts: string;
+  year: number;
+  expenseId: number;
+  applicationId: number;
+}
+
+export interface ISaveFdFarmAsset {
+  id?: number;
+  description?: string;
+  year?: string;
+  condition?: EAssetCondition;
+  value?: number;
+  pricePerUnit?: number;
+  farmId?: number;
+  capacity?: string;
+  model?: string;
+  make?: string;
+  assetType?: EAssetType;
+  assetListId: number;
   applicationId: number;
 }
