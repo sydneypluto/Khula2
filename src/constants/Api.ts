@@ -91,6 +91,8 @@ import {
   IPolygonInput,
   ISaveFdOperatingCost,
   IFdOperatingCost,
+  IFdFarmAssetList,
+  ISaveFdFarmAsset,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5076,6 +5078,17 @@ export async function apiGetFdApplication(
                 year
                 value
                 condition
+                pricePerUnit
+                capacity
+                assetType
+                farm{
+                  id
+                }
+                assetListItem{
+                  id
+                  name
+                  assetCategory        
+                }
               }
               liabilities{
                 id
@@ -5693,6 +5706,59 @@ export async function apiUpsertFdOperatingCost(
         headers,
       )
         .then((result: IFdOperatingCost) => resolve(result))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdAssets(): Promise<IFdFarmAssetList[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDFarmAssetList {
+              id
+              name
+              assetCategory
+              assetUnit
+              description
+          }
+        }
+      `;
+      graphqlRequestHandler('getAllFDFarmAssetList', query, variables, headers)
+        .then((assets: IFdFarmAssetList[]) => resolve(assets))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFarmAsset(
+  assetData: ISaveFdFarmAsset,
+): Promise<IFdFarmAssetList> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {assetData};
+    const mutation = `
+      mutation upsertFarmAsset($assetData: FarmAssetDTO!) {
+        upsertFarmAsset(assetData: $assetData) {
+          id
+          description
+          year
+          condition
+          value
+          pricePerUnit
+          model
+          make
+          capacity
+          assetType
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFarmAsset', mutation, variables, headers)
+        .then((result: IFdFarmAssetList) => resolve(result))
         .catch((error) => reject(error));
     });
   });

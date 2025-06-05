@@ -24,7 +24,10 @@ import {
 import EditIcon from '@material-ui/icons/Edit';
 import {ESidePanelView} from 'constants/index';
 import {reduxToggleSidePanel} from 'appredux/actions';
-import {FinancialHistorySidePanelData} from 'screens/Dashboard/utils/SidePanel/SidePanel';
+import {
+  AssetsSidePanelData,
+  FinancialHistorySidePanelData,
+} from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type MonthlyCosts = {
   total: string;
@@ -292,6 +295,18 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditAssets = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_ASSETS,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        farmId: application?.farm?.id ? parseInt(application.farm.id) : -1,
+        assets: application?.assets || [],
+      } as AssetsSidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="financial-information-tab">
       {/* LEFT CARD => Financial History */}
@@ -544,7 +559,18 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
 
         {/* 3) Assets */}
         <Paper className="assets-card" elevation={0}>
-          <Typography className="assets-heading">ASSETS</Typography>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="space-between"
+          >
+            <Typography className="assets-heading">ASSETS</Typography>
+            <MuiTooltip title="Edit Costs">
+              <IconButton size="small" onClick={handleEditAssets}>
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
           <Divider className="heading-divider" />
 
           <Box className="assets-grid">
