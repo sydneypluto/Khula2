@@ -1019,6 +1019,7 @@ export interface IFarmInputProgram {
 export interface IFarmInputProgramInput {
   id?: string;
   active?: boolean;
+  farmer?: IFarmer;
   farmerId?: string;
   farmerEmail?: string;
   produceId?: string;

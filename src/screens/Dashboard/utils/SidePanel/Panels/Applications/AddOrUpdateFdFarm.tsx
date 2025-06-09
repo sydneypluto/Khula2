@@ -13,9 +13,8 @@ const AddOrUpdateFdFarm = (props: {
 }) => {
   const [farm, setFarm] = useState(props.farm);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasSuccessfullyCreatedFarm, setHasSuccessfullyCreatedFarm] = useState(
-    false,
-  );
+  const [hasSuccessfullyCreatedFarm, setHasSuccessfullyCreatedFarm] =
+    useState(false);
 
   const isAdding = !props.farm;
 

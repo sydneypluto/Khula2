@@ -75,14 +75,15 @@ const FarmProfileTab: React.FC<FarmProfileTabProps> = ({
   const [viewOption, setViewOption] = useState<'area' | 'yield'>('area');
   const [activeLineKey, setActiveLineKey] = useState<'all' | string>('all');
 
-  const productionData = useMemo(() => buildProductionData(application), [
-    application,
-  ]);
+  const productionData = useMemo(
+    () => buildProductionData(application),
+    [application],
+  );
 
-  const lineKeys = useMemo(() => getLineKeys(application, viewOption), [
-    application,
-    viewOption,
-  ]);
+  const lineKeys = useMemo(
+    () => getLineKeys(application, viewOption),
+    [application, viewOption],
+  );
 
   // If the line is active or if we are showing all
   function getStrokeColor(lineKey: string, index: number) {

@@ -46,6 +46,7 @@ import {
   faFile,
   faCubes,
   faInboxIn,
+  faBarsProgress,
 } from '@fortawesome/pro-regular-svg-icons';
 
 // **Import the SVG logo** directly
@@ -232,13 +233,13 @@ class Drawer extends React.Component<DrawerProps> {
 
             {!isMinimized && <Divider style={{margin: '8px 0'}} />}
 
-            {/* <DrawerListItem*/}
-            {/*  to="/programs"*/}
-            {/*  title="Programs"*/}
-            {/*  notExact*/}
-            {/*  icon={<FontAwesomeIcon icon={faBarsProgress} />}*/}
-            {/*  hidden={!permissionsService.shouldShowPrograms()}*/}
-            {/* />*/}
+            <DrawerListItem
+              to="/programs"
+              title="Programs"
+              notExact
+              icon={<FontAwesomeIcon icon={faBarsProgress} />}
+              hidden={!permissionsService.shouldShowPrograms()}
+            />
 
             <DrawerListItem
               to="/quotes"

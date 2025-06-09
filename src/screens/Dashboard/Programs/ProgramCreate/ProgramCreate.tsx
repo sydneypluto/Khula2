@@ -8,14 +8,33 @@ import {
   ISoilData,
   ISoilSampling,
   ISupplierUserProfile,
+  IFdApplicationType,
 } from 'constants/interfaces';
-import {Box, Button, Card, Grid, Snackbar, Typography} from '@material-ui/core';
+import {
+  Box,
+  Button,
+  Card,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Grid,
+  List,
+  ListItem,
+  ListItemText,
+  Radio,
+  Typography,
+  Snackbar,
+  CircularProgress,
+} from '@material-ui/core';
 import {
   apiGenerateAiProgram,
   apiGenerateKhulaProgram,
   apiGetFarmer,
   apiGetProduce,
   apiGetAllInputProducts,
+  apiLinkProgramToFundingApplication,
+  apiGetUserFdApplications,
 } from 'constants/Api';
 import {
   reduxAddCreateProgramLine,
@@ -43,9 +62,11 @@ import Lottie from 'react-lottie';
 import animationData from 'assets/animations/loading-ai.json';
 
 import './ProgramCreate.scss';
+import {ID} from 'aws-sdk/clients/s3';
+import {useLocation} from 'react-router';
 
 /* -------------------------------------------------------------------------- */
-/*  tiny helper                                                               */
+/*  helper                                                                    */
 /* -------------------------------------------------------------------------- */
 const parseApplicationRate = (txt: string) => {
   const parts = txt.split(' ');
@@ -63,6 +84,8 @@ export function ProgramCreate(props: {
   productState: ProductState;
   createProgramState: CreateProgramState;
 }) {
+  const location: any = useLocation();
+  const farmerUserId = location?.state?.userId;
   const program = props.createProgramState.program;
   const programLines = props.createProgramState.lines;
 
@@ -77,32 +100,16 @@ export function ProgramCreate(props: {
     creating: false,
     ai: false,
   });
-  const [aiMsgIdx, setAiIdx] = useState(0);
+  const [aiMsgIdx] = useState(0);
   const [snack, setSnack] = useState(false);
 
-  /* rotating AI messages */
-  const aiMsgs = [
-    'Analyzing program details',
-    'Reviewing soil data',
-    'Comparing input products',
-    'Validating nutrient norms',
-    'Assessing yield targets',
-    'Evaluating water requirements',
-    'Calculating fertiliser ratios',
-    'Mapping field patterns',
-    'Cross-checking historical data',
-    'Finalizing program insights',
-  ];
-  useEffect(() => {
-    if (!flags.ai) return;
-    const id = setInterval(
-      () => setAiIdx((i) => (i + 1) % aiMsgs.length),
-      4000,
-    );
-    return () => clearInterval(id);
-  }, [flags.ai]);
+  /* ---------- link-modal state ---------- */
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [appsLoading, setAppsLoading] = useState(false);
+  const [fdApps, setFdApps] = useState<IFdApplicationType[]>([]);
+  const [selectedAppId, setSelectedAppId] = useState<ID | null>(null);
 
-  /* ---------------- load catalogues ---------------- */
+  /* ---------------- catalogues ---------------- */
   useEffect(() => {
     setFlags((f) => ({...f, products: true}));
     apiGetAllInputProducts()
@@ -110,102 +117,178 @@ export function ProgramCreate(props: {
         setProducts(p);
         reduxSetProducts(p);
       })
+      .catch((err) => console.error('[Products] error:', err))
       .finally(() => setFlags((f) => ({...f, products: false})));
   }, []);
 
   useEffect(() => {
     setFlags((f) => ({...f, produce: true}));
     apiGetProduce()
-      .then(setAllProduce)
+      .then((all) => {
+        setAllProduce(all);
+      })
+      .catch((err) => console.error('[Produce] error:', err))
       .finally(() => setFlags((f) => ({...f, produce: false})));
   }, []);
 
-  /* optional farmer lookup (only runs if we actually have an email) */
-  const fetchFarmer = useCallback((email: string) => {
-    setFlags((f) => ({...f, farmer: true}));
-    apiGetFarmer(email)
-      .then(setFarmer)
-      .finally(() => setFlags((f) => ({...f, farmer: false})));
-  }, []);
+  /* ---------------- farmer init ---------------- */
+  const fetchFarmerRemote = useCallback(
+    (email?: string, id?: number | string) => {
+      console.log(
+        '[FarmerFetch] remote call via',
+        email ? 'email' : 'id',
+        email || id,
+      );
+      setFlags((f) => ({...f, farmer: true}));
+      const req = email ? apiGetFarmer(email) : apiGetFarmer(id as any);
+      req
+        .then((f) => {
+          console.log('[FarmerFetch] success', f?.id);
+          setFarmer(f);
+        })
+        .catch((err) => console.error('[FarmerFetch] error:', err))
+        .finally(() => setFlags((f) => ({...f, farmer: false})));
+    },
+    [],
+  );
 
   useEffect(() => {
-    program?.farmerEmail
-      ? fetchFarmer(program.farmerEmail)
-      : setFarmer(undefined);
-  }, [program?.farmerEmail, fetchFarmer]);
+    console.log('[FarmerInit] checking draft…');
+    if (program?.farmer) {
+      console.log('[FarmerInit] using embedded farmer', program);
+      setFarmer(program?.farmer);
+      return;
+    }
 
-  /* ---------------- save / AI helpers ---------------- */
+    if (program?.farmerEmail || program?.farmerId) {
+      fetchFarmerRemote(program.farmerEmail, program.farmerId);
+    } else {
+      console.log('[FarmerInit] no farmer info present');
+      setFarmer(undefined);
+    }
+  }, [program, fetchFarmerRemote]);
+
+  useEffect(() => {
+    if (farmer) console.log('[state] farmer updated →', farmer.id);
+  }, [farmer]);
+
+  /* ---------------- save ---------------- */
   const handleSave = () => {
+    console.log('[handleSave] saving program:', program);
     setFlags((f) => ({...f, creating: true}));
-    apiGenerateKhulaProgram({...program, lines: programLines}).then(() => {
-      setFlags((f) => ({...f, creating: false}));
-      NavigationService.navigate('/programs');
-    });
+    apiGenerateKhulaProgram({...program, lines: programLines})
+      .then(() => {
+        console.log('[handleSave] success');
+        NavigationService.navigate('/programs');
+      })
+      .catch((err) => console.error('[handleSave] error:', err))
+      .finally(() => setFlags((f) => ({...f, creating: false})));
   };
 
+  /* ---------------- AI ---------------- */
   const handleAI = async () => {
     if (!program) return;
+    console.log('[AI] generating suggestions…');
     setFlags((f) => ({...f, ai: true}));
+    try {
+      const s: any = program.fieldPolygon?.soilData || {};
+      const soil: ISoilData = {
+        Ca: s.Ca ?? 0,
+        K: s.K ?? 0,
+        Mg: s.Mg ?? 0,
+        Na: s.Na ?? 0,
+        P: s.P ?? 0,
+        ph: s.pH ?? 0,
+        exchangeableAcidity: s.exchangeableAcidity ?? 0,
+        totalCations: s.cations ?? 0,
+      };
 
-    /* soil payload */
-    /* --- inside handleAI() -------------------------------------------------- */
-    // before
-    // const s = program.fieldPolygon?.soilData || {};
+      const crop =
+        allProduce.find((p) => p.id === program.produceId)?.name || 'Crop';
+      const soilReq: ISoilSampling = {
+        farmSize: program.hectares || 1,
+        landType: 'Dry land',
+        location: 'Unknown',
+        plantDate: new Date().toISOString(),
+        produce: crop,
+        soilData: soil,
+        soilType: 'Unknown',
+        target: 10,
+        wateringType: 'Unknown',
+      };
 
-    // after  ✅  — just one line changed
-    const s: any = program.fieldPolygon?.soilData || {};
+      const catalogue =
+        products.length > 0 ? products : await apiGetAllInputProducts();
+      const aiLines = await apiGenerateAiProgram(soilReq);
+      console.log('[AI] lines returned:', aiLines.length);
 
-    /* build soil-sample payload */
-    const soil: ISoilData = {
-      Ca: s.Ca ?? 0,
-      K: s.K ?? 0,
-      Mg: s.Mg ?? 0,
-      Na: s.Na ?? 0,
-      P: s.P ?? 0,
-      ph: s.pH ?? 0,
-      exchangeableAcidity: s.exchangeableAcidity ?? 0,
-      totalCations: s.cations ?? 0,
-    };
-
-    const crop =
-      allProduce.find((p) => p.id === program.produceId)?.name || 'Crop';
-    const soilReq: ISoilSampling = {
-      farmSize: program.hectares || 1,
-      landType: 'Dry land',
-      location: 'Unknown',
-      plantDate: new Date().toISOString(),
-      produce: crop,
-      soilData: soil,
-      soilType: 'Unknown',
-      target: 10,
-      wateringType: 'Unknown',
-    };
-
-    /* run AI + ensure we have a catalogue */
-    const catalogue =
-      products.length > 0 ? products : await apiGetAllInputProducts();
-    const aiLines = await apiGenerateAiProgram(soilReq);
-
-    aiLines.forEach((l: any) => {
-      const prod = catalogue.find((p) => p.id === l.product.id);
-      if (!prod) return;
-      const {value, unit, coverage} = parseApplicationRate(l.applicationRate);
-
-      reduxAddCreateProgramLine({
-        productId: String(prod.id),
-        when: l.applicationStage[0].toUpperCase() + l.applicationStage.slice(1),
-        quantity: Math.ceil(value / (prod.size || 1)) * (program.hectares || 1),
-        applicationRate: value,
-        applicationUnit: unit,
-        applicationType: coverage.includes('ha')
-          ? 'Per Hectare'
-          : `Per ${coverage}`,
-        applicationTypePerHectare: coverage.includes('ha') ? 1 : 0,
-        comment: `${l.applicationStyle}\n\nNB: ${l.notes}`,
+      aiLines.forEach((l: any) => {
+        const prod = catalogue.find((p) => p.id === l.product.id);
+        if (!prod) return;
+        const {value, unit, coverage} = parseApplicationRate(l.applicationRate);
+        reduxAddCreateProgramLine({
+          productId: String(prod.id),
+          when:
+            l.applicationStage[0].toUpperCase() + l.applicationStage.slice(1),
+          quantity:
+            Math.ceil(value / (prod.size || 1)) * (program.hectares || 1),
+          applicationRate: value,
+          applicationUnit: unit,
+          applicationType: coverage.includes('ha')
+            ? 'Per Hectare'
+            : `Per ${coverage}`,
+          applicationTypePerHectare: coverage.includes('ha') ? 1 : 0,
+          comment: `${l.applicationStyle}\n\nNB: ${l.notes}`,
+        });
       });
-    });
+    } catch (err) {
+      console.error('[AI] error:', err);
+    } finally {
+      setFlags((f) => ({...f, ai: false}));
+    }
+  };
 
-    setFlags((f) => ({...f, ai: false}));
+  /* ---------------- link-modal helpers ---------------- */
+  const openLinkModal = async () => {
+    const farmerId = farmer?.userId ?? program?.farmerId;
+    console.log('[LinkModal] open request — id =', farmer);
+    if (!farmerId) return alert('Farmer not found.');
+
+    setLinkOpen(true);
+    setAppsLoading(true);
+    try {
+      const apps = (await apiGetUserFdApplications(farmerUserId)) || [];
+      console.log('[LinkModal] applications fetched:', apps);
+      setFdApps(apps);
+      setSelectedAppId(null);
+    } catch (err) {
+      console.error('[LinkModal] fetch error:', err);
+    } finally {
+      setAppsLoading(false);
+    }
+  };
+
+  const handleLinkSave = async () => {
+    if (!selectedAppId) return;
+    if (!program?.id) return alert('Please save the program first.');
+    console.log(
+      '[LinkModal] linking program',
+      program.id,
+      '→ app',
+      selectedAppId,
+    );
+    try {
+      const res = await apiLinkProgramToFundingApplication(
+        program.id,
+        selectedAppId,
+      );
+      console.log('program id and application id:', program.id, selectedAppId);
+      console.log('[LinkModal] link result:', res);
+      alert(res.message);
+    } catch (err) {
+      console.error('[LinkModal] link error:', err);
+    }
+    setLinkOpen(false);
   };
 
   /* ---------------- helpers for display ---------------- */
@@ -216,8 +299,10 @@ export function ProgramCreate(props: {
   /* ---------------------------------------------------------------------- */
   /*  render                                                                */
   /* ---------------------------------------------------------------------- */
+  const aiMsgs: any[] = [];
   return (
     <Box className="create-program">
+      {/* back nav */}
       <Box
         className="back-row"
         onClick={() => NavigationService.navigate('/programs')}
@@ -228,6 +313,7 @@ export function ProgramCreate(props: {
         </Typography>
       </Box>
 
+      {/* content */}
       <Box className="content-wrapper">
         <ProgramCard
           farmer={farmer}
@@ -244,6 +330,12 @@ export function ProgramCreate(props: {
           onSave={handleSave}
         />
 
+        {/* link button */}
+        <Button className="link-fd-btn" onClick={openLinkModal}>
+          Link to Funding Application
+        </Button>
+
+        {/* line actions */}
         <Box className="line-actions-row">
           <Button
             className="add-line-btn"
@@ -263,6 +355,7 @@ export function ProgramCreate(props: {
           </Button>
         </Box>
 
+        {/* AI loader or table */}
         {flags.ai ? (
           <Box className="ai-loader-container">
             <Lottie
@@ -288,20 +381,19 @@ export function ProgramCreate(props: {
                 true,
                 {
                   panelType: ESidePanelView.EDIT_PROGRAM_LINE,
-                  // ――― here: safe-access the element; it will be `undefined`
-                  //       until lines are loaded, which is fine.
                   data: {index: i, data: programLines?.[i]},
                 },
                 false,
               )
             }
-            onCopy={(i) => console.log('copy line', i)}
+            onCopy={(i) => console.log('[Table] copy line', i)}
             onRemove={(i) => reduxRemoveCreateProgramLine(i)}
             onMoveUp={(i) => reduxMoveCreateProgramLineUp(i)}
             onMoveDown={(i) => reduxMoveCreateProgramLineDown(i)}
           />
         )}
 
+        {/* snackbar */}
         <Snackbar
           anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
           open={snack}
@@ -310,14 +402,66 @@ export function ProgramCreate(props: {
           message="Program created"
         />
       </Box>
+
+      {/* link-modal */}
+      <Dialog
+        open={linkOpen}
+        onClose={() => setLinkOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Select Funding Application</DialogTitle>
+        <DialogContent dividers>
+          {appsLoading ? (
+            <CircularProgress size={32} />
+          ) : fdApps.length === 0 ? (
+            <Typography>
+              No funding applications found for this farmer.
+            </Typography>
+          ) : (
+            <List>
+              {fdApps.map((app) => (
+                <ListItem
+                  button
+                  key={app.id}
+                  selected={app.id === selectedAppId}
+                  onClick={() => setSelectedAppId(app.id)}
+                >
+                  <Radio checked={app.id === selectedAppId} />
+                  <ListItemText
+                    primary={`Application #${app.id}`}
+                    secondary={`Created: ${app.createdAt?.substring(
+                      0,
+                      10,
+                    )} • State: ${app.applicationState} • Ask: R ${
+                      app.fundingAsk?.fundingRequestCosts
+                        ?.reduce((acc, c) => acc + (c.cost || 0), 0)
+                        .toLocaleString('en-ZA') ?? '_'
+                    }`}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setLinkOpen(false)}>Cancel</Button>
+          <Button
+            onClick={handleLinkSave}
+            disabled={!selectedAppId}
+            color="primary"
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
 
 /* ====================================================================== */
-/*  Summary card                                                          */
+/*  Summary card                                                           */
 /* ====================================================================== */
-
 function ProgramCard(props: {
   farmer?: IFarmer;
   program?: IFarmInputProgramInput;
@@ -328,7 +472,7 @@ function ProgramCard(props: {
 }) {
   const {farmer, program, cropName, programType, onEdit, onSave} = props;
 
-  /* -------- titles / names -------- */
+  /* names */
   const farmName =
     farmer?.farm?.farmName ??
     farmer?.farm?.name ??
