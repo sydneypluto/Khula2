@@ -5,7 +5,15 @@ import {ESidePanelView} from 'constants/index';
 import {
   IDepot,
   IFarmInputProduct,
+  IFdFarm,
+  IFdFarmAssetType,
+  IFdFinancialPerformance,
+  IFdOperatingCost,
+  IFdProductionHistory,
+  IFdProductionPlan,
+  IFdUser,
   ISidePanel,
+  ISupplierCompanyProfile,
   ISupplierUserProfile,
 } from 'constants/interfaces';
 import {IconButton, Typography} from '@material-ui/core';
@@ -27,14 +35,25 @@ import EditTeamMemberPermissions from 'screens/Dashboard/utils/SidePanel/Panels/
 import AddOrUpdateInventory from 'screens/Dashboard/utils/SidePanel/Panels/Products/AddOrUpdateInventory';
 import AddOrUpdateProgram from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgram';
 import AddOrUpdateProgramLine from 'screens/Dashboard/utils/SidePanel/Panels/Programs/AddOrUpdateProgramLine';
-
-// NEW import for soil data form/panel
 import AddOrUpdateSoilData from 'screens/Dashboard/utils/SidePanel/Panels/SoilData/AddOrUpdateSoilData';
 import AddContracts from './Panels/Contracts/AddContracts';
-
-// **NEW** import for the wallet restriction panel
+import AddOrUpdateFdUser from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdUser';
+import AddOrUpdateFdFarm from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFarm';
+import AddOrUpdateFdCompany from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdCompany';
+import EditFdProductionPlans from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdProductionPlans';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdProductionPlan from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionPlan';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdProductionHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionHistory';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdFinancialHistory from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFinancialHistory';
 // eslint-disable-next-line max-len
 import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Panels/Wallets/AddOrUpdateWalletRestrictions';
+import EditFdOperatingCosts from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdOperatingCosts';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdOperatingCost from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdOperatingCost';
+import EditFdAssets from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdAssets';
+import AddOrUpdateFdAsset from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdAsset';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -42,6 +61,54 @@ import AddOrUpdateWalletRestrictions from 'screens/Dashboard/utils/SidePanel/Pan
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
+};
+
+export type ProductionPlanAndHistorySidePanelData = {
+  applicationId: number;
+  farmId: number;
+  plans: IFdProductionPlan[];
+  history: IFdProductionHistory[];
+};
+
+export type ProductionPlanSidePanelData = {
+  applicationId: number;
+  plan: IFdProductionPlan;
+};
+
+export type ProductionHistorySidePanelData = {
+  applicationId: number;
+  farmId: number;
+  history: IFdProductionHistory[];
+  cropId: string;
+  cropName: string;
+};
+
+export type FinancialHistorySidePanelData = {
+  applicationId: number;
+  companyId: number;
+  history: IFdFinancialPerformance[];
+};
+
+export type OperatingCostsSidePanelData = {
+  applicationId: number;
+  operatingCosts: IFdOperatingCost[];
+};
+
+export type OperatingCostSidePanelData = {
+  applicationId: number;
+  operatingCost?: IFdOperatingCost;
+};
+
+export type AssetsSidePanelData = {
+  applicationId: number;
+  farmId: number;
+  assets: IFdFarmAssetType[];
+};
+
+export type AssetSidePanelData = {
+  applicationId: number;
+  farmId: number;
+  asset?: IFdFarmAssetType;
 };
 
 type SidePanelProps = {
@@ -137,11 +204,56 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.COPY_PROGRAM_LINE:
         return 'Add Program Line';
 
-      // NEW soil data case
+      // NEW: e.g. "ADD_SOIL_DATA" or "EDIT_SOIL_DATA"
       case ESidePanelView.ADD_SOIL_DATA:
         return 'Soil Data';
       case ESidePanelView.ADD_CUSTOMER_CONTRACT:
         return 'Create New Contract';
+      case ESidePanelView.ADD_FD_USER:
+        return 'Add FdUser';
+      case ESidePanelView.EDIT_FD_USER: {
+        const fdUser = sidePanelData as Partial<IFdUser>;
+        return `Edit ${fdUser.name} ${fdUser.surname}`;
+      }
+      case ESidePanelView.ADD_FD_FARM:
+        return 'Add Farm';
+      case ESidePanelView.EDIT_FD_FARM: {
+        const farm = sidePanelData as Partial<IFdFarm>;
+        return `Edit ${farm.name}`;
+      }
+      case ESidePanelView.ADD_FD_COMPANY:
+        return 'Add Company';
+      case ESidePanelView.EDIT_FD_COMPANY: {
+        const company = sidePanelData as Partial<ISupplierCompanyProfile>;
+        return `Edit ${company.name}`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLANS: {
+        return `Edit Production Plans`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLAN: {
+        const {plan} = sidePanelData as ProductionPlanSidePanelData;
+        return !plan
+          ? `Add Production Plan`
+          : `Edit ${plan.crop?.name} Production Plan`;
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_HISTORY: {
+        const {cropName} = sidePanelData as ProductionHistorySidePanelData;
+        return `Edit ${cropName} Production History`;
+      }
+      case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY:
+        return 'Edit Financial History';
+      case ESidePanelView.EDIT_FD_OPERATING_COSTS:
+        return 'Edit Operating Costs';
+      case ESidePanelView.EDIT_FD_OPERATING_COST:
+        const {operatingCost} = sidePanelData as OperatingCostSidePanelData;
+        if (!operatingCost?.expense?.name) return 'Add Operating Cost';
+        else return `Edit ${operatingCost.expense.name}`;
+      case ESidePanelView.EDIT_FD_ASSETS:
+        return 'Edit Assets';
+      case ESidePanelView.EDIT_FD_ASSET:
+        const {asset} = sidePanelData as AssetSidePanelData;
+        if (!asset?.description) return 'Add Asset';
+        else return `Edit ${asset.description}`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -159,7 +271,6 @@ const SidePanel = (props: SidePanelProps) => {
     switch (panelType) {
       case ESidePanelView.INVOICE:
         return <Invoice data={sidePanelData} />;
-
       case ESidePanelView.ADD_TEAM_MEMBER:
         return (
           <AddOrUpdateTeamMember
@@ -268,9 +379,117 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
 
-      // NEW soil data case
       case ESidePanelView.ADD_SOIL_DATA:
         return <AddOrUpdateSoilData soilData={sidePanelData} />;
+      case ESidePanelView.ADD_FD_USER:
+        return <AddOrUpdateFdUser user={props.user} />;
+      case ESidePanelView.EDIT_FD_USER:
+        return <AddOrUpdateFdUser user={props.user} fdUser={sidePanelData} />;
+      case ESidePanelView.ADD_FD_FARM:
+        return <AddOrUpdateFdFarm user={props.user} />;
+      case ESidePanelView.EDIT_FD_FARM:
+        return <AddOrUpdateFdFarm user={props.user} farm={sidePanelData} />;
+      case ESidePanelView.ADD_FD_COMPANY:
+        return <AddOrUpdateFdCompany user={props.user} />;
+      case ESidePanelView.EDIT_FD_COMPANY:
+        return (
+          <AddOrUpdateFdCompany user={props.user} company={sidePanelData} />
+        );
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLANS: {
+        const {applicationId, farmId, plans, history} =
+          sidePanelData as ProductionPlanAndHistorySidePanelData;
+        return (
+          <EditFdProductionPlans
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            plans={plans}
+            history={history}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_PLAN: {
+        const {applicationId, plan} =
+          sidePanelData as ProductionPlanSidePanelData;
+        return (
+          <AddOrUpdateFdProductionPlan
+            user={props.user}
+            applicationId={applicationId}
+            plan={plan}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_HISTORY: {
+        const {applicationId, farmId, history, cropId} =
+          sidePanelData as ProductionHistorySidePanelData;
+        return (
+          <AddOrUpdateFdProductionHistory
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            cropId={cropId}
+            allHistory={history}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_FINANCIAL_HISTORY: {
+        const {applicationId, companyId, history} =
+          sidePanelData as FinancialHistorySidePanelData;
+        return (
+          <AddOrUpdateFdFinancialHistory
+            user={props.user}
+            allHistory={history}
+            applicationId={applicationId}
+            companyId={companyId}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_OPERATING_COSTS: {
+        const {applicationId, operatingCosts} =
+          sidePanelData as OperatingCostsSidePanelData;
+        return (
+          <EditFdOperatingCosts
+            user={props.user}
+            applicationId={applicationId}
+            operatingCosts={operatingCosts}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_OPERATING_COST: {
+        const {applicationId, operatingCost} =
+          sidePanelData as OperatingCostSidePanelData;
+        return (
+          <AddOrUpdateFdOperatingCost
+            user={props.user}
+            applicationId={applicationId}
+            operatingCost={operatingCost}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_ASSETS: {
+        const {applicationId, farmId, assets} =
+          sidePanelData as AssetsSidePanelData;
+        return (
+          <EditFdAssets
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            assets={assets}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_ASSET: {
+        const {applicationId, farmId, asset} =
+          sidePanelData as AssetSidePanelData;
+        return (
+          <AddOrUpdateFdAsset
+            user={props.user}
+            applicationId={applicationId}
+            farmId={farmId}
+            asset={asset}
+          />
+        );
+      }
 
       // NEW wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:

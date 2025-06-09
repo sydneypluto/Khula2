@@ -167,20 +167,17 @@ class Dashboard extends React.Component<DashboardProps> {
                 )}
 
                 {permissionsService.shouldShowPrograms() && (
-                  <>
-                    {/* List */}
-                    <Route path="/programs" exact component={Programs} />
-
-                    {/* Create – declare BEFORE :id so “create” doesn’t get captured as an id */}
-                    <Route
-                      path="/programs/create"
-                      exact
-                      component={ProgramPage}
-                    />
-
-                    {/* View / edit existing */}
-                    <Route path="/programs/:id" exact component={ProgramPage} />
-                  </>
+                  <Route path="/programs" exact component={Programs} />
+                )}
+                {permissionsService.shouldShowPrograms() && (
+                  <Route
+                    path="/programs/create"
+                    exact
+                    component={ProgramPage}
+                  />
+                )}
+                {permissionsService.shouldShowPrograms() && (
+                  <Route path="/programs/:id" exact component={ProgramPage} />
                 )}
                 {!permissionsService.shouldShowCompany() && (
                   <Route path="/team" component={Team} />

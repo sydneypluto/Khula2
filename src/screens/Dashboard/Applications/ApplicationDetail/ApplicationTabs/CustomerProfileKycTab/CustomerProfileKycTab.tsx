@@ -1,5 +1,12 @@
 import React from 'react';
-import {Box, Typography, Paper, Divider} from '@material-ui/core';
+import {
+  Box,
+  Typography,
+  Paper,
+  Divider,
+  Tooltip as MuiTooltip,
+  IconButton,
+} from '@material-ui/core';
 import {
   faUser as faUserThin,
   faIdCard as faIdCardThin,
@@ -12,6 +19,9 @@ import {
   ISupplierCompanyProfile,
   ITraderApplication,
 } from 'constants/interfaces';
+import EditIcon from '@material-ui/icons/Edit';
+import {ESidePanelView} from 'constants/index';
+import {reduxToggleSidePanel} from 'appredux/actions';
 
 function getCreditScoreLabel(score: number) {
   if (score > 600) return 'Good';
@@ -101,14 +111,33 @@ const CustomerProfileKycTab: React.FC<CustomerProfileKycTabProps> = ({
   traderApplication,
 }: CustomerProfileKycTabProps) => {
   const company = traderApplication?.company;
+  const handleEditCompany = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_COMPANY,
+      data: company,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
   return (
     <Box className="customer-profile-kyc-tab">
       {/* Left Card: Company Details */}
       <Paper className="overview-card" elevation={0}>
-        <Typography className="overview-heading" gutterBottom>
-          Company Details
-        </Typography>
-
+        <Box
+          display="flex"
+          flexDirection="row"
+          justifyContent="space-between"
+          alignItems="center"
+          marginBottom={2}
+        >
+          <Typography className="overview-heading" gutterBottom>
+            Company Details
+          </Typography>
+          <MuiTooltip title="Edit Company Details">
+            <IconButton size="small" onClick={handleEditCompany}>
+              <EditIcon fontSize="inherit" />
+            </IconButton>
+          </MuiTooltip>
+        </Box>
         {/* Data Rows */}
         <Box className="detail-row">
           <Typography className="detail-label">Registration name</Typography>

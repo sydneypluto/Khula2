@@ -205,6 +205,11 @@
           }
 
           .row-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 4px;
+            align-items: center;
+            height: 36px;
             width: 60px; /* or auto */
             text-align: right;
             .action-icon {

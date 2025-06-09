@@ -85,28 +85,33 @@ export function PurchaseOrderGpayTransfer(props: {
           </>
         )}
         {/* // todo PO transfer permissions*/}
-        {!props.purchaseOrder.gpayReceiptNo && (
-          <>
-            <Divider />
-            <Box padding={1} display={'flex'} justifyContent={'center'}>
-              <Button
-                variant={'text'}
-                size={'small'}
-                color={'primary'}
-                onClick={() => {
-                  setIsTransferDialogOpen(true);
-                }}
-                disabled={isTransferring}
-              >
-                {isTransferring ? (
-                  <CircularProgress color={'primary'} size={24} thickness={6} />
-                ) : (
-                  'Transfer To AECI Wallet'
-                )}
-              </Button>
-            </Box>
-          </>
-        )}
+        {!props.purchaseOrder.gpayReceiptNo &&
+          props.purchaseOrder.expectedPaymentDate && (
+            <>
+              <Divider />
+              <Box padding={1} display={'flex'} justifyContent={'center'}>
+                <Button
+                  variant={'text'}
+                  size={'small'}
+                  color={'primary'}
+                  onClick={() => {
+                    setIsTransferDialogOpen(true);
+                  }}
+                  disabled={isTransferring}
+                >
+                  {isTransferring ? (
+                    <CircularProgress
+                      color={'primary'}
+                      size={24}
+                      thickness={6}
+                    />
+                  ) : (
+                    'Transfer To AECI Wallet'
+                  )}
+                </Button>
+              </Box>
+            </>
+          )}
       </Card>
       <TransferConfirmationDialog
         isOpen={isTransferDialogOpen}

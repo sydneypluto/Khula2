@@ -34,16 +34,14 @@ interface Props {
 }
 
 export const AddNewFieldSoilData = ({
-                                      initialSoilData,
-                                      onSubmit,
-                                      onCancel,
-                                    }: Props) => {
+  initialSoilData,
+  onSubmit,
+  onCancel,
+}: Props) => {
   // Use "defaultValues" to re-hydrate from initialSoilData
-  const {control, handleSubmit, reset, watch} = useForm<ISoilData>({
+  const {control, handleSubmit, reset} = useForm<ISoilData>({
     defaultValues: initialSoilData || {},
   });
-
-  const selectedSoilType = watch('soilType');
 
   const handleClear = () => {
     reset({});
@@ -59,7 +57,12 @@ export const AddNewFieldSoilData = ({
       margin="auto"
     >
       {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={3}
+      >
         <Typography variant="h6" style={{fontWeight: 600}}>
           Input soil data
         </Typography>
@@ -142,8 +145,16 @@ export const AddNewFieldSoilData = ({
         </Grid>
 
         {/* Action buttons */}
-        <Box mt={4} display="flex" justifyContent="space-between" alignItems="center">
-          <Button onClick={handleClear} style={{color: '#2D9B73', fontWeight: 600}}>
+        <Box
+          mt={4}
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+        >
+          <Button
+            onClick={handleClear}
+            style={{color: '#2D9B73', fontWeight: 600}}
+          >
             Clear All
           </Button>
           <Box display="flex" gridColumnGap={8}>

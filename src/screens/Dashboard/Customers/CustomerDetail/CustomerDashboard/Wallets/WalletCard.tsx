@@ -4,9 +4,9 @@ import './WalletCard.scss'; // optional SCSS
 import icongrid from '../../../../../../assets/images/icongrid.png';
 
 function WalletCard({
-                      wallet,
-                      onClick,
-                    }: {
+  wallet,
+  onClick,
+}: {
   wallet: {
     logo?: string;
     name?: string;
@@ -19,7 +19,7 @@ function WalletCard({
   return (
     <div
       className="wallet-card"
-      style={{ backgroundColor: wallet.backgroundColor || '#013333' }}
+      style={{backgroundColor: wallet.backgroundColor || '#013333'}}
       onClick={onClick}
     >
       {/* Pattern image absolutely positioned behind */}

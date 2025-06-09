@@ -18,7 +18,7 @@
       font-size: 12px;
       color: #79716b;
       font-weight: 500;
-      margin-bottom: 16px;
+      //margin-bottom: 16px;
     }
 
     .detail-row {
@@ -181,7 +181,7 @@
               background-color: #fff;
               border: 2px solid #ddd;
               transform: translateX(-50%);
-              z-index: 999;
+              z-index: 1;
             }
           }
         }

@@ -1,6 +1,6 @@
 /* eslint-disable */
 import React from 'react';
-import { GroundOverlay } from '@react-google-maps/api';
+import {GroundOverlay} from '@react-google-maps/api';
 
 interface IOverlayImageProps {
   url: string;
@@ -8,7 +8,7 @@ interface IOverlayImageProps {
 }
 
 const OverlayImage = (props: IOverlayImageProps) => {
-  console.log("props",props);
+  console.log('props', props);
   const latitudes = props.polygonPaths.map((coord) => coord.lat);
   const longitudes = props.polygonPaths.map((coord) => coord.lng);
 
@@ -24,12 +24,7 @@ const OverlayImage = (props: IOverlayImageProps) => {
     west,
   };
 
-  return (
-    <GroundOverlay
-      url={props.url}
-      bounds={bounds}
-    />
-  );
+  return <GroundOverlay url={props.url} bounds={bounds} />;
 };
 
 export default OverlayImage;

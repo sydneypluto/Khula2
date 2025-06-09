@@ -2,14 +2,7 @@ import React from 'react';
 import Logo from 'assets/images/Logo.svg';
 import {connect} from 'react-redux';
 import {ISupplierUserProfile} from 'constants/interfaces';
-import {
-  AppBar,
-  Box,
-  Hidden,
-  IconButton,
-  Toolbar,
-  Typography,
-} from '@material-ui/core';
+import {AppBar, Box, IconButton, Toolbar, Typography} from '@material-ui/core';
 import {HeaderNotifications} from 'components/HeaderNotifications/HeaderNotifications';
 import MenuIcon from '@material-ui/icons/Menu';
 
@@ -28,7 +21,7 @@ class Header extends React.Component<HeaderProps> {
     return (
       <AppBar position="static" className={'header'} elevation={0}>
         <Toolbar variant="dense">
-          <div >
+          <div>
             <Box mr={0.5} ml={-2}>
               <IconButton title="menu" onClick={this.props.onMenuClick}>
                 <MenuIcon fontSize={'small'} />
@@ -39,7 +32,7 @@ class Header extends React.Component<HeaderProps> {
             <img src={Logo} alt="logo" />
           </Box>
           <Box className="header-padding" />
-          <div >
+          <div>
             <Box className="title-container">
               <Typography variant="h6" color={'textPrimary'}>
                 Supplier Dashboard

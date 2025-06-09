@@ -17,24 +17,22 @@ import {
   IProduce,
 } from 'constants/interfaces';
 import {apiGetProduce, apiSavePolygons} from 'constants/Api';
-import {
-  AddNewFieldSoilData,
-  ISoilData,
-} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/AddNewFieldSoilData';
+// eslint-disable-next-line max-len
+import {AddNewFieldSoilData} from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboardMapping/components/AddNewFieldSoilData';
 
 interface IAddNewFieldFormProps {
   onClose: () => void;
-  drawnPolygon: { size: number; coordinates: Array<{ lat: number; lng: number }> };
+  drawnPolygon: {size: number; coordinates: Array<{lat: number; lng: number}>};
   farmId: number;
   onRemoveDraftPolygon?: () => void;
 }
 
 export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
-                                                                   onClose,
-                                                                   drawnPolygon,
-                                                                   farmId,
-                                                                   onRemoveDraftPolygon,
-                                                                 }) => {
+  onClose,
+  drawnPolygon,
+  farmId,
+  onRemoveDraftPolygon,
+}) => {
   // Full produce list and variety
   const [produce, setProduce] = useState<IProduce[]>([]);
   const [varieties, setVarieties] = useState<IGenericType[]>([]);
@@ -49,8 +47,8 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
   // The main form fields
   const [form, setForm] = useState({
     name: '',
-    crop: '',        // <-- We'll store the produce ID as a string
-    variety: '',     // <-- We'll store the variety ID as a string
+    crop: '', // <-- We'll store the produce ID as a string
+    variety: '', // <-- We'll store the variety ID as a string
     plantingDate: '',
     population: '',
     irrigation: '',
@@ -66,29 +64,28 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
   }, []);
 
   // ========== HANDLERS FOR PRODUCE / VARIETY ==========
-  const handleProduceChange = (e: React.ChangeEvent<{ value: unknown }>) => {
+  const handleProduceChange = (e: React.ChangeEvent<{value: unknown}>) => {
     // Find the produce by ID
     const selected = produce.find((p) => p.id === e.target.value);
     setSelectedProduce(selected || null);
     setVarieties(selected?.variety || []);
 
     // Store the ID in form.crop (so MUI can match the <MenuItem value>)
-    setForm((prev) => ({ ...prev, crop: String(selected?.id || '') }));
+    setForm((prev) => ({...prev, crop: String(selected?.id || '')}));
   };
 
-  const handleVarietyChange = (e: React.ChangeEvent<{ value: unknown }>) => {
+  const handleVarietyChange = (e: React.ChangeEvent<{value: unknown}>) => {
     // Find the variety by ID
     const found = varieties.find((v) => v.id === e.target.value);
     // Store the ID in form.variety
-    setForm((prev) => ({ ...prev, variety: String(found?.id || '') }));
+    setForm((prev) => ({...prev, variety: String(found?.id || '')}));
   };
 
   // For other text fields & string-based selects (e.g. irrigation)
-  const handleChange = (field: string) => (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
-  };
+  const handleChange =
+    (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+      setForm((prev) => ({...prev, [field]: e.target.value}));
+    };
 
   // Basic required check
   const isFormValid = (): boolean => {
@@ -101,14 +98,12 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
       yield: yieldVal,
     } = form;
 
-    return (
-      String(name).trim() &&
+    return String(name).trim() &&
       String(crop).trim() &&
       String(plantingDate).trim() &&
       String(population).trim() &&
       String(irrigation).trim() &&
       String(yieldVal).trim()
-    )
       ? true
       : false;
   };
@@ -121,7 +116,9 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
     const produceId = parseInt(form.crop, 10) || selectedProduce?.id;
 
     // If you need the variety name or ID:
-    const varietyObj = varieties.find((v) => v.id === parseInt(form.variety, 10));
+    const varietyObj = varieties.find(
+      (v) => v.id === parseInt(form.variety, 10),
+    );
     const varietyName = varietyObj?.name || '';
 
     const polygonData: IPolygonInput = {
@@ -138,18 +135,18 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
       coordinates: drawnPolygon.coordinates,
       soilData: soilData
         ? {
-          soilType: soilData.soilType,
-          pH: parseFloat(soilData.pH?.toString() || '0'),
-          P: parseFloat(soilData.P?.toString() || '0'),
-          K: parseFloat(soilData.K?.toString() || '0'),
-          Ca: parseFloat(soilData.Ca?.toString() || '0'),
-          Mg: parseFloat(soilData.Mg?.toString() || '0'),
-          Na: parseFloat(soilData.Na?.toString() || '0'),
-          cations: parseFloat(soilData.cations?.toString() || '0'),
-          exchangeableAcidity: parseFloat(
-            soilData.exchangeableAcidity?.toString() || '0',
-          ),
-        }
+            soilType: soilData.soilType,
+            pH: parseFloat(soilData.pH?.toString() || '0'),
+            P: parseFloat(soilData.P?.toString() || '0'),
+            K: parseFloat(soilData.K?.toString() || '0'),
+            Ca: parseFloat(soilData.Ca?.toString() || '0'),
+            Mg: parseFloat(soilData.Mg?.toString() || '0'),
+            Na: parseFloat(soilData.Na?.toString() || '0'),
+            cations: parseFloat(soilData.cations?.toString() || '0'),
+            exchangeableAcidity: parseFloat(
+              soilData.exchangeableAcidity?.toString() || '0',
+            ),
+          }
         : undefined,
     };
 
@@ -218,8 +215,13 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
       }}
     >
       {/* Header */}
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-        <Typography variant="h6" style={{ fontWeight: 600 }}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        mb={3}
+      >
+        <Typography variant="h6" style={{fontWeight: 600}}>
           Add new field
         </Typography>
         <IconButton onClick={onClose}>
@@ -229,7 +231,7 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
 
       {/* Fields */}
       {[
-        { label: 'Field name', key: 'name', placeholder: 'Enter name' },
+        {label: 'Field name', key: 'name', placeholder: 'Enter name'},
         {
           // ========== Crop Planted (produce) ==========
           label: 'Crop planted',
@@ -247,7 +249,7 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
             <Box display="flex" alignItems="center">
               Variety planted
               <Tooltip title="Type of crop variety">
-                <HelpOutlineIcon fontSize="small" style={{ marginLeft: 4 }} />
+                <HelpOutlineIcon fontSize="small" style={{marginLeft: 4}} />
               </Tooltip>
             </Box>
           ),
@@ -257,7 +259,7 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
           options: varieties,
           onChange: handleVarietyChange,
         },
-        { label: 'Planting date', key: 'plantingDate', type: 'date' },
+        {label: 'Planting date', key: 'plantingDate', type: 'date'},
         {
           label: 'Plant population',
           key: 'population',
@@ -286,9 +288,9 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
           select: true,
           options: ['Funder A', 'Funder B'],
         },
-      ].map(({ label, key, placeholder, type, select, options, onChange }) => (
+      ].map(({label, key, placeholder, type, select, options, onChange}) => (
         <Box key={key} mb={2}>
-          <Typography style={{ fontSize: 14, fontWeight: 500, marginBottom: 4 }}>
+          <Typography style={{fontSize: 14, fontWeight: 500, marginBottom: 4}}>
             {label}
           </Typography>
           <TextField
@@ -300,7 +302,7 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
             fullWidth
             size="small"
             select={Boolean(select)}
-            InputProps={{ style: { backgroundColor: '#fff', borderRadius: 8 } }}
+            InputProps={{style: {backgroundColor: '#fff', borderRadius: 8}}}
           >
             {select &&
               // If it's the "crop" or "variety" array => objects with { id, name }
@@ -326,12 +328,20 @@ export const AddNewFieldForm: React.FC<IAddNewFieldFormProps> = ({
       ))}
 
       {/* Buttons */}
-      <Box mt={4} display="flex" justifyContent="space-between" alignItems="center">
-        <Button onClick={handleClear} style={{ color: '#2D9B73', fontWeight: 600 }}>
+      <Box
+        mt={4}
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+      >
+        <Button
+          onClick={handleClear}
+          style={{color: '#2D9B73', fontWeight: 600}}
+        >
           Clear All
         </Button>
 
-        <Box display="flex" >
+        <Box display="flex">
           <Button
             onClick={() => setSoilDataStep(true)}
             variant="outlined"

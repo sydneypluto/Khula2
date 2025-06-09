@@ -72,12 +72,27 @@ import {
   IFdApplicationType,
   IFdUser,
   ITraderApplication,
+  IFdCrop,
+  IFdFarm,
+  IUpdateFdFarm,
+  ISaveFdProductionPlanDto,
+  IFdProductionPlan,
+  ISaveFdProductionHistory,
+  IFdProductionHistory,
+  ISaveFdFinancialPerformance,
+  IFdFinancialPerformance,
+  IFdApplicationDocType,
+  ISaveFdDoc,
   ILayerResponse,
   IPolygonData,
   ILinkedGpayAccount,
   EGPAY_ACCOUNT_TYPE,
   IGpayAccount,
   IPolygonInput,
+  ISaveFdOperatingCost,
+  IFdOperatingCost,
+  IFdFarmAssetList,
+  ISaveFdFarmAsset,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -603,6 +618,7 @@ export async function apiGetTeam(): Promise<ISupplierUserProfile[]> {
                         latlong
                         isActive
                         isAdmin
+                        userId
                         depot{
                             id
                             nulandisId
@@ -2596,7 +2612,8 @@ export async function apiGetUser(userId: string): Promise<IUser> {
     const headers = {Authorization: data};
     const variables = {userId};
     return new Promise((resolve, reject) => {
-      const query = `query variables($userId: ID){
+      const query = `
+          query variables($userId: ID){
             user(userId: $userId){
               id
               name
@@ -4956,6 +4973,7 @@ export async function apiGetFdApplication(
                 phoneNumber
                 creditScore
                 externalId
+                idNumber
               }
               company{
                 id
@@ -4992,12 +5010,13 @@ export async function apiGetFdApplication(
                   name
                 }
                 numberOfHectares
-                plantingDate
-                plantPopulation
-                areaUnderIrrigation
-                irrigation
                 estimatedYield
                 estimatedPrice
+                plantingDate
+                irrigation
+                plantPopulation
+                areaOfDryLand
+                areaUnderIrrigation
               }
               team{
                 id
@@ -5078,6 +5097,17 @@ export async function apiGetFdApplication(
                 year
                 value
                 condition
+                pricePerUnit
+                capacity
+                assetType
+                farm{
+                  id
+                }
+                assetListItem{
+                  id
+                  name
+                  assetCategory        
+                }
               }
               liabilities{
                 id
@@ -5105,6 +5135,9 @@ export async function apiGetFdApplication(
                 year
                 numberOfHectaresFarmed
                 yieldPerHectare
+                farm{
+                  id
+                }
               }
             }
           }`;
@@ -5116,15 +5149,15 @@ export async function apiGetFdApplication(
 }
 
 export async function apiGetUserFdApplications(
-  userId: number | string,
+  externalUserId: number | string,
 ): Promise<IFdApplicationType[] | null> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
-    const variables = {userId: parseInt(userId as any)};
+    const variables = {externalUserId};
     return new Promise((resolve, reject) => {
       const query = `
-          query variables($userId: ID!){
-            getFDApplicationsByExternalUser(externalUserId: $userId){
+          query variables($externalUserId: ID!){
+            getFDApplicationsByExternalUser(externalUserId: $externalUserId){
               id
               createdAt
               applicationState
@@ -5457,6 +5490,302 @@ export async function apiCreateAccountRestriction(
           }
         })
         .catch((error: any) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdCrops(): Promise<IFdCrop[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query {
+            getAllFDCrops{
+              id
+              name
+              active
+            }
+          }`;
+      graphqlRequestHandler('getAllFDCrops', query, variables, headers)
+        .then((crops: IFdCrop[]) => resolve(crops || []))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFarm(farmData: IUpdateFdFarm): Promise<IFdFarm> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {farmData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($farmData: UpdateFarmDTO!) {
+          updateFDFarm(farmData: $farmData) {
+            id
+            name
+            address
+            description
+            numberOfLeasedHectares
+            leaseEndDate
+            ownedHectares
+            farmArrangement
+            fullTimeFarming
+            irrigatedHectares
+            drylandHectares
+            borehole
+            dam
+            river
+          }
+        }`;
+      graphqlRequestHandler('updateFDFarm', query, variables, headers)
+        .then((farm: IFdFarm) => resolve(farm))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdProductionPlans(
+  productionPlansData: ISaveFdProductionPlanDto[],
+): Promise<IFdProductionPlan[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionPlansData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables(
+          $productionPlansData: [SaveProductionPlanDTO!]!
+        ) {
+          createFDAddProductionPlans(productionPlansData: $productionPlansData) {
+            id
+            crop {
+              id
+              name
+            }
+            numberOfHectares
+            estimatedYield
+            plantingDate
+            irrigation
+            plantPopulation
+            estimatedPrice
+            areaOfDryLand
+            areaUnderIrrigation
+          }
+        }`;
+      graphqlRequestHandler(
+        'createFDAddProductionPlans',
+        query,
+        variables,
+        headers,
+      )
+        .then((productionPlans: IFdProductionPlan[]) =>
+          resolve(productionPlans),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdProductionHistory(
+  productionHistoryData: ISaveFdProductionHistory,
+): Promise<IFdProductionHistory> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionHistoryData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variable($productionHistoryData: ProductionHistoryDTO!) {
+          createFDProductionHistory(productionHistoryData: $productionHistoryData) {
+            id
+            numberOfHectaresFarmed
+            yieldPerHectare
+            year
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'createFDProductionHistory',
+        query,
+        variables,
+        headers,
+      )
+        .then((productionHistory: IFdProductionHistory) =>
+          resolve(productionHistory),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpdateFdFinancialPerformance(
+  financialPerformanceData: ISaveFdFinancialPerformance,
+): Promise<IFdFinancialPerformance> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {financialPerformanceData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variable($financialPerformanceData: CreateFinancialPerformanceDTO!) {
+          upsertFDFinancialPerformance(financialPerformanceData: $financialPerformanceData) {
+            id
+            year
+            revenue
+            expenses
+            profit
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'upsertFDFinancialPerformance',
+        query,
+        variables,
+        headers,
+      )
+        .then((financialPerformance: IFdFinancialPerformance) =>
+          resolve(financialPerformance),
+        )
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiCreateFdApplicationDoc(
+  applicationDocData: ISaveFdDoc,
+): Promise<IFdApplicationDocType> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {applicationDocData};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($applicationDocData: CreateApplicationDocDTO!) {
+          FDCreateApplicationDoc(applicationDocData: $applicationDocData) {
+            id
+            documentType
+            updatedAt
+          }
+        }
+      `;
+      graphqlRequestHandler('FDCreateApplicationDoc', query, variables, headers)
+        .then((doc: IFdApplicationDocType) => resolve(doc))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiDeleteFdApplicationDoc(
+  docId: number,
+): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {docId};
+    return new Promise((resolve, reject) => {
+      const query = `
+        mutation variables($docId: Float!) {
+          FDDeleteApplicationDoc(docId: $docId)
+        }
+      `;
+      graphqlRequestHandler('FDDeleteApplicationDoc', query, variables, headers)
+        .then((deleted: boolean) => resolve(deleted))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdOperatingExpenses(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDExpenses {
+              id
+              name
+            }
+        }
+      `;
+      graphqlRequestHandler('getAllFDExpenses', query, variables, headers)
+        .then((expenses: IGenericType[]) => resolve(expenses))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdOperatingCost(
+  operatingCostData: ISaveFdOperatingCost,
+): Promise<IFdOperatingCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {operatingCostData};
+    return new Promise((resolve, reject) => {
+      const mutation = `
+        mutation upsertFDOperatingCost($operatingCostData: CreateOperatingCostDTO!) {
+          upsertFDOperatingCost(operatingCostData: $operatingCostData) {
+            id
+          }
+        }
+      `;
+      graphqlRequestHandler(
+        'upsertFDOperatingCost',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((result: IFdOperatingCost) => resolve(result))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiGetFdAssets(): Promise<IFdFarmAssetList[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDFarmAssetList {
+              id
+              name
+              assetCategory
+              assetUnit
+              description
+          }
+        }
+      `;
+      graphqlRequestHandler('getAllFDFarmAssetList', query, variables, headers)
+        .then((assets: IFdFarmAssetList[]) => resolve(assets))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFarmAsset(
+  assetData: ISaveFdFarmAsset,
+): Promise<IFdFarmAssetList> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {assetData};
+    const mutation = `
+      mutation upsertFarmAsset($assetData: FarmAssetDTO!) {
+        upsertFarmAsset(assetData: $assetData) {
+          id
+          description
+          year
+          condition
+          value
+          pricePerUnit
+          model
+          make
+          capacity
+          assetType
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFarmAsset', mutation, variables, headers)
+        .then((result: IFdFarmAssetList) => resolve(result))
+        .catch((error) => reject(error));
     });
   });
 }

@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useMemo, useState} from 'react';
 import {Box, Typography, Paper} from '@material-ui/core';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
@@ -6,12 +6,18 @@ import {
   faInfoCircle,
   faDownload,
   faStore,
+  faUpload,
 } from '@fortawesome/pro-regular-svg-icons';
 
 import './DocumentsTab.scss';
 import {IFdApplicationType} from 'constants/interfaces';
 import {EDocType} from 'constants/index';
 import {IconDefinition} from '@fortawesome/fontawesome-svg-core';
+import {
+  apiCreateFdApplicationDoc,
+  apiDeleteFdApplicationDoc,
+  apiUploadFile,
+} from 'constants/Api';
 
 /** Example data for the left column: Signatures Required */
 const signatureDocs = [
@@ -40,6 +46,7 @@ type Doc = {
   type: EDocType;
   name: string;
   status: 'Not Added' | 'Added';
+  id?: number;
   url?: string;
 };
 
@@ -134,6 +141,7 @@ function getSectionData(application?: IFdApplicationType) {
       );
       return {
         ...doc,
+        id: applicationDoc?.id ? parseInt(applicationDoc.id) : undefined,
         status: applicationDoc ? 'Added' : 'Not Added',
         url: applicationDoc?.filePath,
       };
@@ -173,6 +181,49 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({
   application,
 }: DocumentsTabProps) => {
   const sectionData = useMemo(() => getSectionData(application), [application]);
+  const [uploadingDocId, setUploadingDocId] = useState<string | number | null>(
+    null,
+  );
+
+  // Handles upload logic: delete old doc if exists, upload file, create new doc
+  const handleUploadDoc = async (doc: Doc) => {
+    if (!application?.id) return;
+    // Create a hidden file input and trigger click
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '*/*';
+    input.onchange = async (event: any) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      setUploadingDocId(doc.type);
+
+      try {
+        // If doc exists, delete it first
+        if (doc.id) await apiDeleteFdApplicationDoc(Number(doc.id));
+        // Upload file and get url
+        const fileExtension = file.name.split('.').pop()?.substring(0, 4);
+        const fileKey = `fd-application-docs/${application.id}_${
+          doc.type
+        }_${Date.now()}.${fileExtension}`;
+        const filePath = await apiUploadFile(file, fileKey);
+
+        // Create new doc
+        await apiCreateFdApplicationDoc({
+          documentType: doc.type,
+          filePath,
+          applicationId: Number(application.id),
+        });
+        // Optionally, trigger a refresh or callback here
+        window.location.reload(); // crude, but ensures UI updates
+      } catch (e) {
+        alert('Failed to upload document. Please try again.');
+      } finally {
+        setUploadingDocId(null);
+      }
+    };
+    input.click();
+  };
+
   return (
     <Box className="documents-tab">
       {/* LEFT COLUMN: Signatures Required */}
@@ -223,12 +274,6 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({
           SUPPORTING DOCUMENTS
         </Typography>
 
-        {/* /!* Download all button *!/*/}
-        {/* <Button className="download-all-btn">*/}
-        {/*  <FontAwesomeIcon icon={faDownload} className="download-icon" />*/}
-        {/*  Download all*/}
-        {/* </Button>*/}
-
         {/* Each supporting card */}
         {sectionData.map((section, index) => {
           const {bgColor, textColor, label} = getSectionBadgeStyle(
@@ -275,11 +320,28 @@ const DocumentsTab: React.FC<DocumentsTabProps> = ({
                         {doc.status}
                       </Typography>
                       <Box className="row-actions">
-                        {/* <FontAwesomeIcon*/}
-                        {/*  icon={faExternalLink}*/}
-                        {/*  className="action-icon"*/}
-                        {/*  style={{color: iconColor}}*/}
-                        {/* />*/}
+                        {/* Upload icon */}
+                        <FontAwesomeIcon
+                          icon={faUpload}
+                          className="action-icon"
+                          style={{
+                            color: iconColor,
+                            opacity: uploadingDocId === doc.type ? 0.5 : 1,
+                            cursor:
+                              uploadingDocId === doc.type
+                                ? 'not-allowed'
+                                : 'pointer',
+                          }}
+                          onClick={() =>
+                            uploadingDocId !== doc.type && handleUploadDoc(doc)
+                          }
+                          title={
+                            uploadingDocId === doc.type
+                              ? 'Uploading...'
+                              : 'Upload/Replace Document'
+                          }
+                        />
+                        {/* Download icon */}
                         <FontAwesomeIcon
                           icon={faDownload}
                           className="action-icon"
