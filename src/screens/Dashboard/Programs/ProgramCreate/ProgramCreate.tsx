@@ -84,6 +84,7 @@ export function ProgramCreate(props: {
   productState: ProductState;
   createProgramState: CreateProgramState;
 }) {
+  console.log('[ProgramCreate] props:', props);
   const location: any = useLocation();
   const farmerUserId = location?.state?.userId;
   const program = props.createProgramState.program;
@@ -471,6 +472,8 @@ function ProgramCard(props: {
   onSave: VoidFunction;
 }) {
   const {farmer, program, cropName, programType, onEdit, onSave} = props;
+
+  console.log(props, 'ProgramCard props');
 
   /* names */
   const farmName =
