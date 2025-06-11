@@ -1544,3 +1544,14 @@ export interface ISaveFdFarmAsset {
   assetListId: number;
   applicationId: number;
 }
+
+export interface ISaveLiability {
+  id?: number;
+  creditLimitAmount: number;
+  currentBalanceLimit: number;
+  monthlyInstallmentAmount: number;
+  inArrears: boolean;
+  liabilityAccountTypeId: number;
+  lender: string;
+  applicationId: number;
+}

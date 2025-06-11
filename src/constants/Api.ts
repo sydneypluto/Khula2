@@ -93,6 +93,8 @@ import {
   IFdOperatingCost,
   IFdFarmAssetList,
   ISaveFdFarmAsset,
+  IFdLiability,
+  ISaveLiability,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5936,6 +5938,52 @@ export async function apiUpdateFundingApplicationLink(
       )
         .then((resp: IGenericResponse) => resolve(resp))
         .catch((err) => reject(err));
+    });
+  });
+}
+
+export async function apiGetFdLiabilities(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDLiabilityTypes {
+              id
+              name
+          }
+        }
+      `;
+      graphqlRequestHandler('getAllFDLiabilityTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdLiability(
+  liabilityData: ISaveLiability,
+): Promise<IFdLiability> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {liabilityData};
+    const mutation = `
+      mutation upsertFDLiability($liabilityData: CreateLiabilityDTO!) {
+        upsertFDLiability(liabilityData: $liabilityData) {
+          id
+          creditLimitAmount
+          currentBalanceLimit
+          monthlyInstallmentAmount
+          inArrears
+          lender
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFDLiability', mutation, variables, headers)
+        .then((result: IFdLiability) => resolve(result))
+        .catch((error) => reject(error));
     });
   });
 }

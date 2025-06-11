@@ -96,6 +96,8 @@ export enum ESidePanelView {
   EDIT_FD_OPERATING_COST = 'edit_fd_operating_cost',
   EDIT_FD_ASSETS = 'edit_fd_assets',
   EDIT_FD_ASSET = 'edit_fd_asset',
+  EDIT_FD_LIABILITIES = 'edit_fd_liabilities',
+  EDIT_FD_LIABILITY = 'edit_fd_liability',
 }
 
 export enum ESupplierUserPermissions {

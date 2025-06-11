@@ -8,6 +8,7 @@ import {
   IFdFarm,
   IFdFarmAssetType,
   IFdFinancialPerformance,
+  IFdLiability,
   IFdOperatingCost,
   IFdProductionHistory,
   IFdProductionPlan,
@@ -54,6 +55,8 @@ import EditFdOperatingCosts from 'screens/Dashboard/utils/SidePanel/Panels/Appli
 import AddOrUpdateFdOperatingCost from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdOperatingCost';
 import EditFdAssets from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdAssets';
 import AddOrUpdateFdAsset from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdAsset';
+import AddOrUpdateFdLiability from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdLiability';
+import EditFdLiabilities from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdLiabilities';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -109,6 +112,16 @@ export type AssetSidePanelData = {
   applicationId: number;
   farmId: number;
   asset?: IFdFarmAssetType;
+};
+
+export type LiabilitiesSidePanelData = {
+  applicationId: number;
+  liabilities: IFdLiability[];
+};
+
+export type LiabilitySidePanelData = {
+  applicationId: number;
+  liability?: IFdLiability;
 };
 
 type SidePanelProps = {
@@ -254,6 +267,12 @@ const SidePanel = (props: SidePanelProps) => {
         const {asset} = sidePanelData as AssetSidePanelData;
         if (!asset?.description) return 'Add Asset';
         else return `Edit ${asset.description}`;
+      case ESidePanelView.EDIT_FD_LIABILITIES:
+        return 'Edit Liabilities';
+      case ESidePanelView.EDIT_FD_LIABILITY:
+        const {liability} = sidePanelData as LiabilitySidePanelData;
+        if (!liability?.liabilityAccountType?.name) return 'Add Liability';
+        else return `Edit ${liability.liabilityAccountType?.name}`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -487,6 +506,28 @@ const SidePanel = (props: SidePanelProps) => {
             applicationId={applicationId}
             farmId={farmId}
             asset={asset}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_LIABILITIES: {
+        const {applicationId, liabilities} =
+          sidePanelData as LiabilitiesSidePanelData;
+        return (
+          <EditFdLiabilities
+            user={props.user}
+            applicationId={applicationId}
+            liabilities={liabilities}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_LIABILITY: {
+        const {applicationId, liability} =
+          sidePanelData as LiabilitySidePanelData;
+        return (
+          <AddOrUpdateFdLiability
+            user={props.user}
+            applicationId={applicationId}
+            liability={liability}
           />
         );
       }
