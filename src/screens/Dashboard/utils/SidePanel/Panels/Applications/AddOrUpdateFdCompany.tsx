@@ -15,10 +15,8 @@ const AddOrUpdateFdCompany = (props: {
 }) => {
   const [company, setCompany] = useState(props.company);
   const [isLoading, setIsLoading] = useState(false);
-  const [
-    hasSuccessfullyCreatedCompany,
-    setHasSuccessfullyCreatedCompany,
-  ] = useState(false);
+  const [hasSuccessfullyCreatedCompany, setHasSuccessfullyCreatedCompany] =
+    useState(false);
 
   const isAdding = !props.company;
 

@@ -1,0 +1,27 @@
+.programs-tab-container {
+  padding: 24px;
+
+  .table-container {
+    margin-top: 12px;
+  }
+
+  .clickable-row {
+    cursor: pointer;
+  }
+
+  .table-action-button {
+    font-size: 0.75rem;
+    text-transform: none;
+    padding: 4px 8px;
+
+    svg {
+      margin-right: 4px;
+    }
+  }
+
+  .no-programs-cell {
+    text-align: center;
+    padding: 24px 0;
+    color: #7a7a7a;
+  }
+}

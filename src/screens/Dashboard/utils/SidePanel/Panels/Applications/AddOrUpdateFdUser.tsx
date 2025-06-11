@@ -12,9 +12,8 @@ const AddOrUpdateFdUser = (props: {
 }) => {
   const [fdUser, setFdUser] = useState(props.fdUser);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasSuccessfullyCreatedUser, setHasSuccessfullyCreatedUser] = useState(
-    false,
-  );
+  const [hasSuccessfullyCreatedUser, setHasSuccessfullyCreatedUser] =
+    useState(false);
 
   const isAdding = !props.fdUser;
 
