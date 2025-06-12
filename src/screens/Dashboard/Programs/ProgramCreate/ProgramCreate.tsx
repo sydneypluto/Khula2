@@ -331,11 +331,6 @@ export function ProgramCreate(props: {
           onSave={handleSave}
         />
 
-        {/* link button */}
-        <Button className="link-fd-btn" onClick={openLinkModal}>
-          Link to Funding Application
-        </Button>
-
         {/* line actions */}
         <Box className="line-actions-row">
           <Button
@@ -353,6 +348,13 @@ export function ProgramCreate(props: {
           <Button className="auto-create-btn" onClick={handleAI}>
             <FontAwesomeIcon icon={faSparkles} className="ai-icon" />
             AI Autocreate
+          </Button>
+
+          <Button
+            className="add-line-btn" /* re-use the green style */
+            onClick={openLinkModal}
+          >
+            Link to Funding Application
           </Button>
         </Box>
 
