@@ -93,6 +93,7 @@ import {
   IFdOperatingCost,
   IFdFarmAssetList,
   ISaveFdFarmAsset,
+  IAiBusinessPlan,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5937,5 +5938,96 @@ export async function apiUpdateFundingApplicationLink(
         .then((resp: IGenericResponse) => resolve(resp))
         .catch((err) => reject(err));
     });
+  });
+}
+
+export async function apiGenerateBusinessPlan(
+  applicationId: number | string,
+): Promise<IAiBusinessPlan> {
+  /* 1️⃣  fetch auth-token first */
+  const token = await lshGETAUTH();
+
+  /* 2️⃣  GraphQL payload */
+  const variables = {applicationId: Number(applicationId)};
+  const query = `
+    query variables($applicationId: Float!){
+      generateAiBusinessPlan(applicationId: $applicationId){
+        executiveSummary
+        companyOverview{
+          owner
+          experience
+          farmName
+          landDetails
+          waterRights
+        }
+        assets{
+          description{risks strengths notes}
+          content{name value year condition}
+        }
+        liabilities{
+          description{risks strengths notes}
+          content{name limit balance installment}
+        }
+        fundingRequest{
+          description{risks strengths notes}
+          content{name value}
+        }
+        productionPlan{
+          description{risks strengths notes}
+          content{
+            crop
+            hectares
+            plantingDate
+            plantPopulationPerHectare
+            irrigation
+            estimatedYieldTPerHectare
+            estimatedPricePerT
+          }
+        }
+        productionCosts{
+          description{risks strengths notes}
+          content{name value}
+        }
+        operatingCosts{
+          description{risks strengths notes}
+          content{name value}
+        }
+        financialProjections{
+          description{risks strengths notes}
+          content{revenue costs netProfit}
+        }
+        team{
+          description{risks strengths notes}
+          content{name role}
+        }
+        customers{
+          description{risks strengths notes}
+          content{name crops}
+        }
+        suppliers{name crops}
+        applicationStrengths
+        applicationWeaknesses
+        applicationMitigation{
+          description
+          content{risk mitigation}
+        }
+        productionHistory{
+          description{risks strengths notes}
+          content{year crop hectares yield}
+        }
+        financialHistory{
+          description{risks strengths notes}
+          content{year revenue costs netProfit}
+        }
+        conclusion{
+          description
+          recommendations
+        }
+      }
+    }`;
+
+  /* 3️⃣  make request */
+  return graphqlRequestHandler('generateAiBusinessPlan', query, variables, {
+    Authorization: token,
   });
 }

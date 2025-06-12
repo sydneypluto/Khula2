@@ -1544,3 +1544,88 @@ export interface ISaveFdFarmAsset {
   assetListId: number;
   applicationId: number;
 }
+/* -------------------------------------------------------------------------- */
+/*  AI-generated Business-plan                                                */
+/* -------------------------------------------------------------------------- */
+export interface IAiBusinessPlan {
+  /* ---------- plain strings ---------- */
+  executiveSummary: string;
+  applicationStrengths: string[];
+  applicationWeaknesses: string[];
+
+  /* ---------- simple objects ---------- */
+  companyOverview: {
+    owner: string;
+    experience: string;
+    farmName: string;
+    landDetails: string;
+    waterRights: boolean;
+  };
+
+  /* ---------- list with description & content ---------- */
+  assets: Described<{
+    name: string;
+    value: string | number;
+    year: string;
+    condition: string;
+  }>;
+  liabilities: Described<{
+    name: string;
+    limit: number;
+    balance: number;
+    installment: number;
+  }>;
+  fundingRequest: Described<{name: string; value: string | number}>;
+  productionPlan: Described<{
+    crop: string;
+    hectares: number;
+    plantingDate: string;
+    plantPopulationPerHectare: number;
+    irrigation: string;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    estimatedYieldTPerHectare: number;
+    estimatedPricePerT: number;
+  }>;
+  productionCosts: Described<{name: string; value: string | number}>;
+  operatingCosts: Described<{name: string; value: string | number}>;
+  financialProjections: Described<{
+    revenue: number;
+    costs: number;
+    netProfit: number;
+  }>;
+  team: Described<{name: string; role: string}>;
+  customers: Described<{name: string; crops: string[]}>;
+  suppliers: {name: string; crops: string[]}[];
+
+  /* ---------- nested array with description ---------- */
+  productionHistory: Described<{
+    year: number;
+    crop: string;
+    hectares: number;
+    yield: number;
+  }>;
+  financialHistory: Described<{
+    year: number;
+    revenue: number;
+    costs: number;
+    netProfit: number;
+  }>;
+
+  /* ---------- mitigation & conclusion ---------- */
+  applicationMitigation: {
+    description: string;
+    content: {risk: string; mitigation: string}[];
+  };
+  conclusion: {
+    description: string;
+    recommendations: string;
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Re-usable helper                                                          */
+/* -------------------------------------------------------------------------- */
+type Described<T> = {
+  description: {risks?: string; strengths?: string; notes?: string};
+  content: T | T[];
+};

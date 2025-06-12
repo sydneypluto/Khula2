@@ -4,7 +4,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {apiGetInputProgram} from 'constants/Api';
 
 import {
-  reduxClearCreateProgram, // already exists in actions.ts
+  // already exists in actions.ts
   reduxSetCreateProgram, // already exists in actions.ts
 } from 'appredux/actions';
 
@@ -39,15 +39,16 @@ export default function ProgramPage() {
   const [loading, setLoading] = useState<boolean>(!!id);
 
   /* ----- Redux slices ProgramCreate expects ----- */
-  const user = useSelector((s: RootState) => s.user);
+  const user = useSelector((s: RootState) => {
+    return s.user;
+  });
   const productState = useSelector((s: RootState) => s.products);
   const createProgramState = useSelector((s: RootState) => s.createProgram);
-
   /* ----- fetch / reset logic ----- */
   useEffect(() => {
     if (!id) {
       // CREATE MODE → blank draft
-      dispatch(reduxClearCreateProgram());
+      // dispatch(reduxClearCreateProgram());
       return;
     }
 
