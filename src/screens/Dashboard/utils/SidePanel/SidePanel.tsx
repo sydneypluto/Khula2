@@ -10,6 +10,7 @@ import {
   IFdFinancialPerformance,
   IFdLiability,
   IFdOperatingCost,
+  IFdProductionCost,
   IFdProductionHistory,
   IFdProductionPlan,
   IFdUser,
@@ -57,6 +58,8 @@ import EditFdAssets from 'screens/Dashboard/utils/SidePanel/Panels/Applications/
 import AddOrUpdateFdAsset from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdAsset';
 import AddOrUpdateFdLiability from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdLiability';
 import EditFdLiabilities from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdLiabilities';
+// eslint-disable-next-line max-len
+import AddOrUpdateFdProductionCost from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionCost';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -122,6 +125,11 @@ export type LiabilitiesSidePanelData = {
 export type LiabilitySidePanelData = {
   applicationId: number;
   liability?: IFdLiability;
+};
+
+export type ProductionCostSidePanelData = {
+  applicationId: number;
+  productionCost: IFdProductionCost;
 };
 
 type SidePanelProps = {
@@ -273,6 +281,9 @@ const SidePanel = (props: SidePanelProps) => {
         const {liability} = sidePanelData as LiabilitySidePanelData;
         if (!liability?.liabilityAccountType?.name) return 'Add Liability';
         else return `Edit ${liability.liabilityAccountType?.name}`;
+      case ESidePanelView.EDIT_FD_PRODUCTION_COST:
+        const {productionCost} = sidePanelData as ProductionCostSidePanelData;
+        return `Edit ${productionCost.crop?.name} Production Costs`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -528,6 +539,17 @@ const SidePanel = (props: SidePanelProps) => {
             user={props.user}
             applicationId={applicationId}
             liability={liability}
+          />
+        );
+      }
+      case ESidePanelView.EDIT_FD_PRODUCTION_COST: {
+        const {applicationId, productionCost} =
+          sidePanelData as ProductionCostSidePanelData;
+        return (
+          <AddOrUpdateFdProductionCost
+            user={props.user}
+            applicationId={applicationId}
+            productionCost={productionCost}
           />
         );
       }

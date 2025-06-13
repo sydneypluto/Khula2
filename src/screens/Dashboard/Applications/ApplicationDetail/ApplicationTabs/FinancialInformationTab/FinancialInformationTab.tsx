@@ -28,6 +28,7 @@ import {
   AssetsSidePanelData,
   FinancialHistorySidePanelData,
   LiabilitiesSidePanelData,
+  ProductionCostSidePanelData,
 } from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type MonthlyCosts = {
@@ -158,6 +159,7 @@ function buildCropCardData(application?: IFdApplicationType) {
       revenue,
       grossProfit,
       costs: {
+        id: costs?.id || '',
         seed: seedCost,
         fertilizer: fertilizerCost,
         chemical: chemicalCost,
@@ -319,6 +321,19 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditProductionCost = (productionCostId: string) => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_PRODUCTION_COST,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        productionCost: application?.productionCosts?.find(
+          (cost) => cost.id === productionCostId,
+        )!,
+      } as ProductionCostSidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="financial-information-tab">
       {/* LEFT CARD => Financial History */}
@@ -426,6 +441,14 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
                     <Typography className="crop-title">
                       {crop?.name} ({hectares}Ha)
                     </Typography>
+                    <MuiTooltip title="Edit Product Costs">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleEditProductionCost(costs.id)}
+                      >
+                        <EditIcon fontSize="inherit" />
+                      </IconButton>
+                    </MuiTooltip>
                   </Box>
 
                   {/* GROSS PROFIT */}

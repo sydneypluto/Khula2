@@ -95,6 +95,8 @@ import {
   ISaveFdFarmAsset,
   IFdLiability,
   ISaveLiability,
+  IFdProductionCost,
+  ISaveProductionCost,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5073,10 +5075,12 @@ export async function apiGetFdApplication(
                   id
                   name
                 }
+                plantingDate
                 year
                 seed
                 fertiliser
                 chemical
+                numberOfHectares
               }
               operatingCosts{
                 id
@@ -5983,6 +5987,33 @@ export async function apiUpsertFdLiability(
     return new Promise((resolve, reject) => {
       graphqlRequestHandler('upsertFDLiability', mutation, variables, headers)
         .then((result: IFdLiability) => resolve(result))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdProductionCost(
+  productionCostData: ISaveProductionCost,
+): Promise<IFdProductionCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionCostData};
+    const query = `
+      mutation variables($productionCostData: CreateProductionCostDTO!) {
+        upsertFDProductionCost(productionCostData: $productionCostData) {
+          id
+          plantingDate
+          year
+          numberOfHectares
+          seed
+          fertiliser
+          chemical
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFDProductionCost', query, variables, headers)
+        .then((response: IFdProductionCost) => resolve(response))
         .catch((error) => reject(error));
     });
   });
