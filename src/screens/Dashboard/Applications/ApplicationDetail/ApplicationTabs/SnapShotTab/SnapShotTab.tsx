@@ -114,6 +114,7 @@ const tooltipNameMap: Record<string, string> = {
 type SnapShotTabProps = {
   application?: IFdApplicationType;
   onDownload: () => void;
+  onGeneratePlan: () => void;
 };
 
 function getBarChartData(
@@ -202,6 +203,7 @@ const orderMap: Record<string, number> = {
 const SnapShotTab: React.FC<SnapShotTabProps> = ({
   application,
   onDownload,
+  onGeneratePlan,
 }: SnapShotTabProps) => {
   const creditScore = 680;
   const [selectedProductionPlanId, setSelectedProductionPlanId] =
@@ -359,18 +361,42 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
 
           <Box className="top-bar-right">
             <Typography variant="body2">
-              Status: {application?.applicationState}
+              Status:&nbsp;{application?.applicationState}
             </Typography>
+
+            {/* credit-score pill stays as-is */}
             <Box
               className="credit-score-badge"
               style={{backgroundColor: getCreditScoreBg(creditScore)}}
             >
               <Typography variant="body2">
-                Credit Score: {application?.applyingUser?.creditScore || ''}
+                Credit Score:&nbsp;
+                {application?.applyingUser?.creditScore || ''}
               </Typography>
             </Box>
-            <Box>
-              <Button onClick={onDownload}>Download to Excel</Button>
+
+            {/* new horizontal action strip */}
+            <Box
+              className="action-buttons"
+              display="flex"
+              flexWrap="wrap"
+              style={{gap: 8}}
+            >
+              {/* Primary CTA */}
+              <Button variant="contained" color="primary" onClick={onDownload}>
+                Download to Excel
+              </Button>
+
+              {/* Secondary CTAs */}
+              <Button variant="outlined" onClick={onGeneratePlan}>
+                Generate Business Plan
+              </Button>
+              <Button variant="outlined" onClick={onDownload}>
+                Company Credit Report
+              </Button>
+              <Button variant="outlined" onClick={onDownload}>
+                AI Analysis Summary
+              </Button>
             </Box>
           </Box>
         </Box>
@@ -597,7 +623,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   }}
                 />
                 {/* Instead of giving the LineChart one data array, we feed each Line a slice for 2022-24 & 2024-25 */}
-                {chartMetrics.map(({key, lineType}, index) => {
+                {chartMetrics.map(({key, lineType}, _index) => {
                   const stroke = getStrokeColor(key);
 
                   // Indices: 0..2 => 2022->2024, 2..3 => 2024->2025

@@ -3,19 +3,14 @@ import {
   IFarmInputProduct,
   IFarmInputProgramLineInput,
 } from 'constants/interfaces';
-import {
-  Box,
-  Card,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@material-ui/core';
+import {Box, Card, IconButton, Tooltip, Typography} from '@material-ui/core';
 import TableContainer from '@material-ui/core/TableContainer';
 import Table from '@material-ui/core/Table';
 import TableHead from '@material-ui/core/TableHead';
 import TableRow from '@material-ui/core/TableRow';
 import TableCell from '@material-ui/core/TableCell';
 import TableBody from '@material-ui/core/TableBody';
+import TableFooter from '@material-ui/core/TableFooter';
 import EditIcon from '@material-ui/icons/Edit';
 import CloseIcon from '@material-ui/icons/Close';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
@@ -23,13 +18,24 @@ import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import FileCopyOutlinedIcon from '@material-ui/icons/FileCopyOutlined';
 
 // Font Awesome
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-// If you have the Pro version, you can use something like:
-// import { faSeedling } from '@fortawesome/pro-solid-svg-icons';
-// Or from free solid:
-import { faSeedling } from '@fortawesome/pro-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faSeedling} from '@fortawesome/pro-solid-svg-icons';
 
 import './ProgramLineTable.scss';
+
+/* -----------------------------------------------------------
+   Helpers
+----------------------------------------------------------- */
+
+const formatRand = (val: number) =>
+  `R ${val.toLocaleString('en-ZA', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+/* -----------------------------------------------------------
+   Main Table
+----------------------------------------------------------- */
 
 export function ProgramLineTable(props: {
   lines: IFarmInputProgramLineInput[];
@@ -40,8 +46,16 @@ export function ProgramLineTable(props: {
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
 }) {
-  // If there are no lines, show an empty state instead
-  
+  /* ----- grand total across all lines ----- */
+  const programTotal = props.lines.reduce((acc, line) => {
+    // Ensure both ids are compared as strings to satisfy TypeScript
+    const prod = props.allProducts.find(
+      (p) => String(p.id) === String(line.productId),
+    );
+    return prod?.price ? acc + prod.price * (line.quantity ?? 0) : acc;
+  }, 0);
+
+  /* -------- empty state -------- */
   if (!props.lines || props.lines.length === 0) {
     return (
       <Box className="empty-lines-container">
@@ -50,8 +64,8 @@ export function ProgramLineTable(props: {
           Build Your Program
         </Typography>
         <Typography variant="body2" className="empty-subheading">
-          Get started by adding products to create a tailored program
-          for your farmers.
+          Get started by adding products to create a tailored program for your
+          farmers.
         </Typography>
       </Box>
     );
@@ -65,14 +79,27 @@ export function ProgramLineTable(props: {
             <TableRow>
               <TableCell>Stage</TableCell>
               <TableCell>Product</TableCell>
-              <TableCell>Application Rate</TableCell>
+              <TableCell>Application&nbsp;Rate</TableCell>
+              <TableCell
+                align="right"
+                style={{whiteSpace: 'nowrap', width: 120}}
+              >
+                Price
+              </TableCell>
               <TableCell>Qty</TableCell>
-              <TableCell>Comments</TableCell>
+              <TableCell
+                align="right"
+                style={{whiteSpace: 'nowrap', width: 140}}
+              >
+                Total
+              </TableCell>
+              <TableCell style={{width: '32%'}}>Comments</TableCell>
               <TableCell>{/* actions */}</TableCell>
             </TableRow>
           </TableHead>
+
           <TableBody>
-            {props.lines.map((line: IFarmInputProgramLineInput, index) => (
+            {props.lines.map((line, index) => (
               <ProgramLineItemRow
                 key={index}
                 lineItem={line}
@@ -85,11 +112,50 @@ export function ProgramLineTable(props: {
               />
             ))}
           </TableBody>
+
+          {/* -------- grand-total footer row -------- */}
+          <TableFooter>
+            <TableRow>
+              {/* Skip Stage, Product, App-Rate, Price columns */}
+              <TableCell colSpan={4} />
+
+              {/* Label */}
+              <TableCell
+                align="right"
+                style={{
+                  fontWeight: 700,
+                  fontSize: '1.05rem',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Program&nbsp;Total
+              </TableCell>
+
+              {/* Value */}
+              <TableCell
+                align="right"
+                style={{
+                  fontWeight: 700,
+                  fontSize: '1.05rem',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {formatRand(programTotal)}
+              </TableCell>
+
+              {/* Comments + actions */}
+              <TableCell colSpan={2} />
+            </TableRow>
+          </TableFooter>
         </Table>
       </TableContainer>
     </Card>
   );
 }
+
+/* -----------------------------------------------------------
+   Row Component
+----------------------------------------------------------- */
 
 function ProgramLineItemRow(props: {
   lineItem: IFarmInputProgramLineInput;
@@ -100,60 +166,57 @@ function ProgramLineItemRow(props: {
   onMoveUp: VoidFunction;
   onMoveDown: VoidFunction;
 }) {
-  const { lineItem } = props;
+  const {lineItem} = props;
 
-  const findProduct = (id: any) => {
-    return props.allProducts?.find((product) => product.id === id);
-  };
+  const product = props.allProducts.find(
+    (p) => String(p.id) === String(lineItem.productId),
+  );
+  const unitPrice = product?.price;
+  const total =
+    unitPrice != null && lineItem.quantity != null
+      ? unitPrice * lineItem.quantity
+      : undefined;
 
   return (
     <TableRow className="program-line-table-row">
-      <TableCell className="stage">{lineItem.when}</TableCell>
-      <TableCell className="product">
-        {findProduct(lineItem.productId)?.name}
-      </TableCell>
-      <TableCell className="applicationRate">
+      <TableCell>{lineItem.when}</TableCell>
+      <TableCell>{product?.name || '—'}</TableCell>
+      <TableCell>
         {lineItem.applicationRate}
         {lineItem.applicationUnit} {lineItem.applicationType}
       </TableCell>
-      <TableCell className="qty">{lineItem.quantity}</TableCell>
-      <TableCell className="comment">{lineItem.comment}</TableCell>
-      <TableCell align="right" className="actions">
+      <TableCell align="right" style={{whiteSpace: 'nowrap'}}>
+        {unitPrice != null ? formatRand(unitPrice) : '—'}
+      </TableCell>
+      <TableCell>{lineItem.quantity}</TableCell>
+      <TableCell align="right" style={{whiteSpace: 'nowrap'}}>
+        {total != null ? formatRand(total) : '—'}
+      </TableCell>
+      <TableCell style={{width: '32%'}}>{lineItem.comment}</TableCell>
+      <TableCell align="right">
         <Box className="actions">
-          <Tooltip title="Edit" aria-label="Edit">
-            <IconButton aria-label="edit" size="small" onClick={props.onEdit}>
+          <Tooltip title="Edit">
+            <IconButton size="small" onClick={props.onEdit}>
               <EditIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Copy" aria-label="Copy">
-            <IconButton aria-label="copy" size="small" onClick={props.onCopy}>
+          <Tooltip title="Copy">
+            <IconButton size="small" onClick={props.onCopy}>
               <FileCopyOutlinedIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Move up" aria-label="Move up">
-            <IconButton
-              aria-label="move up"
-              size="small"
-              onClick={props.onMoveUp}
-            >
+          <Tooltip title="Move up">
+            <IconButton size="small" onClick={props.onMoveUp}>
               <ArrowUpwardIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Move down" aria-label="Move down">
-            <IconButton
-              aria-label="move down"
-              size="small"
-              onClick={props.onMoveDown}
-            >
+          <Tooltip title="Move down">
+            <IconButton size="small" onClick={props.onMoveDown}>
               <ArrowDownwardIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Remove" aria-label="Remove">
-            <IconButton
-              aria-label="remove"
-              size="small"
-              onClick={props.onRemove}
-            >
+          <Tooltip title="Remove">
+            <IconButton size="small" onClick={props.onRemove}>
               <CloseIcon fontSize="inherit" />
             </IconButton>
           </Tooltip>

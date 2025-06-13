@@ -1,26 +1,37 @@
+/* eslint-disable react/jsx-no-undef */
 import React, {useEffect, useState} from 'react';
 import {RouteComponentProps, Link} from 'react-router-dom';
 import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {connect} from 'react-redux';
 
+import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
+import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/CustomerProfileKycTab';
+import FarmProfileTab from './ApplicationTabs/FarmProfileTab/FarmProfileTab';
+import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
+import ProgramsTab from './ApplicationTabs/ProgramsTab/ProgramsTab';
+import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
+import PreviousApplicationsTab from './ApplicationTabs/PreviousApplicationsTab/PreviousApplicationsTab';
+
+import {BusinessPlanModal} from './ApplicationTabs/utils/BusinessPlanModal';
+import {exportFdApplicationToExcel} from './ApplicationTabs/utils/exportFdApplicationToExcel';
+import {exportBusinessPlanToDocx} from './ApplicationTabs/utils/exportBusinessPlanToDocx';
+
 import {
   IFdApplicationType,
   ISupplierUserProfile,
   ITraderApplication,
+  IAiBusinessPlan,
 } from 'constants/interfaces';
-import {apiGetFdApplication, apiGetUserTraderApplications} from 'constants/Api';
+import {
+  apiGetFdApplication,
+  apiGetUserTraderApplications,
+  apiGenerateBusinessPlan,
+} from 'constants/Api';
 
 import './ApplicationDetail.scss';
-import PreviousApplicationsTab from './ApplicationTabs/PreviousApplicationsTab/PreviousApplicationsTab';
-import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/CustomerProfileKycTab';
-import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
-import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
-import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
-import FarmProfileTab from './ApplicationTabs/FarmProfileTab/FarmProfileTab';
-import ProgramsTab from './ApplicationTabs/ProgramsTab/ProgramsTab'; // ⬅️ NEW IMPORT
-import {exportFdApplicationToExcel} from './ApplicationTabs/utils/exportFdApplicationToExcel';
 
+/* ──────────────────────── types ─────────────────────── */
 interface LocationState {
   origin?: string;
 }
@@ -32,19 +43,30 @@ interface ApplicationDetailProps
   user: ISupplierUserProfile;
 }
 
+/* ─────────────────────── component ───────────────────── */
 function ApplicationDetail(props: ApplicationDetailProps) {
   const {applicationId} = props.match.params;
+
+  /* ---------- App + KYC data ---------- */
   const [isLoading, setIsLoading] = useState(true);
   const [application, setApplication] = useState<IFdApplicationType>();
   const [traderApplication, setTraderApplication] =
     useState<ITraderApplication>();
 
+  /* ---------- Business-plan modal state ---------- */
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planData, setPlanData] = useState<IAiBusinessPlan>(); // <-- populated after API call
+
+  /* ---------- misc ui ---------- */
   const origin = props.location.state?.origin || 'applications';
   const [tabValue, setTabValue] = useState(0);
+  const farmName = application?.farm?.name || 'Farm Name';
 
+  /* ─────────── Fetch main application once ─────────── */
   useEffect(() => {
     setIsLoading(true);
-    apiGetFdApplication(parseInt(applicationId))
+    apiGetFdApplication(Number(applicationId))
       .then((app) => {
         setApplication(app || undefined);
         return app;
@@ -66,9 +88,10 @@ function ApplicationDetail(props: ApplicationDetailProps) {
       .finally(() => setIsLoading(false));
   }, [applicationId]);
 
+  /* ─────────── Excel download (existing) ─────────── */
   const handleDownload = async () => {
     try {
-      const fdApp = await apiGetFdApplication(parseInt(applicationId));
+      const fdApp = await apiGetFdApplication(Number(applicationId));
       if (!fdApp) return alert('No data returned');
 
       let kycApp = traderApplication;
@@ -85,96 +108,135 @@ function ApplicationDetail(props: ApplicationDetailProps) {
     }
   };
 
-  const farmName = application?.farm?.name || 'Farm Name';
+  /* ─────────── AI business-plan generation ─────────── */
+  const handleGeneratePlan = async () => {
+    if (!application?.id) return;
+    setPlanLoading(true);
+    setPlanModalOpen(true); // open modal (spinner visible)
+    try {
+      const data = await apiGenerateBusinessPlan(application.id);
+      setPlanData(data); // fill modal once done
+    } catch (e) {
+      alert('Failed to generate business-plan, please retry.');
+      console.error(e);
+    } finally {
+      setPlanLoading(false);
+    }
+  };
+
+  /* ─────────── Word (.docx) download ─────────── */
+  const handleDownloadPlan = () => {
+    if (!planData) return;
+    exportBusinessPlanToDocx(planData);
+  };
+
+  /* ─────────────────────── render ───────────────────── */
   const handleTabChange = (_: React.ChangeEvent<{}>, newValue: number) =>
     setTabValue(newValue);
 
   return (
-    <Box className="application-detail-container">
-      {/* ──────────── Breadcrumbs ──────────── */}
-      <Breadcrumbs
-        aria-label="breadcrumb"
-        className="breadcrumb-row"
-        separator=" / "
-      >
-        {origin === 'applications' ? (
-          <Link
-            to="/applications"
-            style={{textDecoration: 'none', color: '#267373'}}
-          >
-            Applications
-          </Link>
-        ) : (
-          <Link
-            to="/customers"
-            style={{textDecoration: 'none', color: '#267373'}}
-          >
-            Farmers
-          </Link>
-        )}
-        <Typography color="textPrimary" style={{fontWeight: 700}}>
-          {application?.id}
-        </Typography>
-      </Breadcrumbs>
-
-      {/* ──────────── Content ──────────── */}
-      {isLoading ? (
-        <Skeleton variant="rect" width="100%" height={200} />
-      ) : (
-        <Box className="funding-app-wrapper">
-          <Box className="heading-row">
-            <Typography variant="h5" className="page-heading">
-              2025 Funding Application
-            </Typography>
-            <Typography variant="subtitle1" className="farm-subheading">
-              {farmName}
-            </Typography>
-          </Box>
-
-          {/* ───── Tabs header ───── */}
-          <Box className="tabs-section">
-            <Tabs
-              value={tabValue}
-              onChange={handleTabChange}
-              variant="scrollable"
-              scrollButtons="auto"
-              className="funder-tabs"
+    <>
+      {/* ────────────── PAGE CONTAINER ────────────── */}
+      <Box className="application-detail-container">
+        {/* Breadcrumbs */}
+        <Breadcrumbs
+          aria-label="breadcrumb"
+          className="breadcrumb-row"
+          separator=" / "
+        >
+          {origin === 'applications' ? (
+            <Link
+              to="/applications"
+              style={{textDecoration: 'none', color: '#267373'}}
             >
-              <Tab label="Snapshot" />
-              <Tab label="Customer Profile (KYC)" />
-              <Tab label="Farm Profile" />
-              <Tab label="Financial Information" />
-              <Tab label="Programs" /> {/* ⬅️ NEW TAB */}
-              <Tab label="Documents" />
-              <Tab label="Previous Applications" />
-            </Tabs>
-          </Box>
+              Applications
+            </Link>
+          ) : (
+            <Link
+              to="/customers"
+              style={{textDecoration: 'none', color: '#267373'}}
+            >
+              Farmers
+            </Link>
+          )}
+          <Typography color="textPrimary" style={{fontWeight: 700}}>
+            {application?.id}
+          </Typography>
+        </Breadcrumbs>
 
-          {/* ───── Tabs content ───── */}
-          <Box className="tab-content">
-            {tabValue === 0 && (
-              <SnapShotTab
-                application={application}
-                onDownload={handleDownload}
-              />
-            )}
-            {tabValue === 1 && (
-              <CustomerProfileKycTab traderApplication={traderApplication} />
-            )}
-            {tabValue === 2 && <FarmProfileTab application={application} />}
-            {tabValue === 3 && (
-              <FinancialInformationTab application={application} />
-            )}
-            {tabValue === 4 && <ProgramsTab applicationId={application?.id} />}
-            {tabValue === 5 && <DocumentsTab application={application} />}
-            {tabValue === 6 && <PreviousApplicationsTab />}
+        {/* Main content */}
+        {isLoading ? (
+          <Skeleton variant="rect" width="100%" height={200} />
+        ) : (
+          <Box className="funding-app-wrapper">
+            {/* Header */}
+            <Box className="heading-row">
+              <Typography variant="h5" className="page-heading">
+                2025 Funding Application
+              </Typography>
+              <Typography variant="subtitle1" className="farm-subheading">
+                {farmName}
+              </Typography>
+            </Box>
+
+            {/* Tabs bar */}
+            <Box className="tabs-section">
+              <Tabs
+                value={tabValue}
+                onChange={handleTabChange}
+                variant="scrollable"
+                scrollButtons="auto"
+                className="funder-tabs"
+              >
+                <Tab label="Snapshot" />
+                <Tab label="Customer Profile (KYC)" />
+                <Tab label="Farm Profile" />
+                <Tab label="Financial Information" />
+                <Tab label="Programs" />
+                <Tab label="Documents" />
+                <Tab label="Previous Applications" />
+              </Tabs>
+            </Box>
+
+            {/* Tabs content */}
+            <Box className="tab-content">
+              {tabValue === 0 && (
+                <SnapShotTab
+                  application={application}
+                  onDownload={handleDownload}
+                  onGeneratePlan={handleGeneratePlan}
+                />
+              )}
+              {tabValue === 1 && (
+                <CustomerProfileKycTab traderApplication={traderApplication} />
+              )}
+              {tabValue === 2 && <FarmProfileTab application={application} />}
+              {tabValue === 3 && (
+                <FinancialInformationTab application={application} />
+              )}
+              {tabValue === 4 && (
+                <ProgramsTab applicationId={application?.id} />
+              )}
+              {tabValue === 5 && <DocumentsTab application={application} />}
+              {tabValue === 6 && <PreviousApplicationsTab />}
+            </Box>
           </Box>
-        </Box>
-      )}
-    </Box>
+        )}
+      </Box>
+
+      {/* ────────────── BUSINESS-PLAN MODAL ────────────── */}
+      <BusinessPlanModal
+        open={planModalOpen}
+        loading={planLoading}
+        data={planData}
+        onClose={() => setPlanModalOpen(false)}
+        onDownload={handleDownloadPlan} // ← new prop
+      />
+    </>
   );
 }
 
+/* ───────────────── Redux wiring ───────────────── */
 const mapStateToProps = (state: any) => ({
   user: state.user as ISupplierUserProfile,
 });

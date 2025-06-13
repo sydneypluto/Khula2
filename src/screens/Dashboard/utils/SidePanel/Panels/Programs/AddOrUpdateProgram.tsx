@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { Button } from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
+import React, {useEffect, useState} from 'react';
+import {Skeleton} from '@material-ui/lab';
 // import { Route } from 'react-router-dom'; // No longer needed if we're not routing directly here
-import { reduxSetCreateProgram, reduxToggleSidePanel } from 'appredux/actions';
+import {reduxSetCreateProgram, reduxToggleSidePanel} from 'appredux/actions';
 import NavigationService from 'services/NavigationService';
 // import CheckIcon from 'components/CheckIcon/CheckIcon'; // Remove if not used
-import { ProgramForm } from 'components/ProgramForm/ProgramForm';
-import { IFarmInputProgramInput, IProduce, ISupplierUserProfile } from 'constants/interfaces';
-import { PROGRAM_TYPES } from 'constants/index';
-import { apiGetProduce } from 'constants/Api';
+import {ProgramForm} from 'components/ProgramForm/ProgramForm';
+import {
+  IFarmInputProgramInput,
+  IProduce,
+  ISupplierUserProfile,
+} from 'constants/interfaces';
+import {PROGRAM_TYPES} from 'constants/index';
+import {apiGetProduce} from 'constants/Api';
 
 export default function AddOrUpdateProgram(props: {
   user: ISupplierUserProfile;
@@ -35,6 +38,7 @@ export default function AddOrUpdateProgram(props: {
 
   const onSubmitProgram = (submission: IFarmInputProgramInput) => {
     // 1. Save the program in Redux
+    console.log('submission', submission);
     reduxSetCreateProgram(submission);
     // 2. Close the side panel
     reduxToggleSidePanel(false, null);

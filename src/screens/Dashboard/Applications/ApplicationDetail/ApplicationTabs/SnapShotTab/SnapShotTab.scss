@@ -121,17 +121,48 @@
       }
     }
 
+    /* ------------- RIGHT-HAND SIDE ----------------------------------- */
     .top-bar-right {
       display: flex;
       flex-direction: column;
       gap: 8px;
 
+      /* badge unchanged */
       .credit-score-badge {
         padding: 4px 8px;
         border-radius: 8px;
         color: #013333;
       }
+
+      /* --- horizontal button row --- */
+      .action-strip {
+        display: flex;
+        flex-wrap: wrap;   /* wrap when space is tight */
+        gap: 8px;
+      }
+
+      .action-buttons {
+        /* horizontal pill-box of buttons */
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;    /* row/column spacing */
+      }
+
+      /* branded filled buttons */
+      .action-button {
+        background-color: #013333;      /* Khula green */
+        color: #ffffff;
+        font-weight: 600;
+        text-transform: none;
+        padding: 6px 16px;
+        border-radius: 8px;
+
+        &:hover {
+          background-color: #024d4d;   /* slightly lighter on hover */
+        }
+      }
     }
+
   }
 
   /* Bottom Row */

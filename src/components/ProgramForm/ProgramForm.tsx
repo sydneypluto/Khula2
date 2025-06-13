@@ -369,7 +369,7 @@ export function ProgramForm(props: {
                     <TextField
                       {...params}
                       className="input"
-                      label="Select Field"
+                      label="Select Field (optional)"
                       variant="outlined"
                       error={!!error}
                       helperText={error ? error.message : null}
@@ -379,9 +379,9 @@ export function ProgramForm(props: {
                   )}
                 />
               )}
-              rules={{
-                required: 'Field required',
-              }}
+              // rules={{
+              //   required: 'Field required',
+              // }}
             />
           </Grid>
 

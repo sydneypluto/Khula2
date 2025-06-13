@@ -84,6 +84,7 @@ export function ProgramCreate(props: {
   productState: ProductState;
   createProgramState: CreateProgramState;
 }) {
+  console.log('[ProgramCreate] props:', props);
   const location: any = useLocation();
   const farmerUserId = location?.state?.userId;
   const program = props.createProgramState.program;
@@ -330,11 +331,6 @@ export function ProgramCreate(props: {
           onSave={handleSave}
         />
 
-        {/* link button */}
-        <Button className="link-fd-btn" onClick={openLinkModal}>
-          Link to Funding Application
-        </Button>
-
         {/* line actions */}
         <Box className="line-actions-row">
           <Button
@@ -352,6 +348,13 @@ export function ProgramCreate(props: {
           <Button className="auto-create-btn" onClick={handleAI}>
             <FontAwesomeIcon icon={faSparkles} className="ai-icon" />
             AI Autocreate
+          </Button>
+
+          <Button
+            className="add-line-btn" /* re-use the green style */
+            onClick={openLinkModal}
+          >
+            Link to Funding Application
           </Button>
         </Box>
 
@@ -471,6 +474,8 @@ function ProgramCard(props: {
   onSave: VoidFunction;
 }) {
   const {farmer, program, cropName, programType, onEdit, onSave} = props;
+
+  console.log(props, 'ProgramCard props');
 
   /* names */
   const farmName =
