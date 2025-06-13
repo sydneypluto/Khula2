@@ -27,6 +27,8 @@ import {reduxToggleSidePanel} from 'appredux/actions';
 import {
   AssetsSidePanelData,
   FinancialHistorySidePanelData,
+  LiabilitiesSidePanelData,
+  ProductionCostSidePanelData,
 } from 'screens/Dashboard/utils/SidePanel/SidePanel';
 
 type MonthlyCosts = {
@@ -157,6 +159,7 @@ function buildCropCardData(application?: IFdApplicationType) {
       revenue,
       grossProfit,
       costs: {
+        id: costs?.id || '',
         seed: seedCost,
         fertilizer: fertilizerCost,
         chemical: chemicalCost,
@@ -307,6 +310,30 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
+  const handleEditLiabilities = () => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_LIABILITIES,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        liabilities: application?.liabilities || [],
+      } as LiabilitiesSidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
+  const handleEditProductionCost = (productionCostId: string) => {
+    const type = {
+      panelType: ESidePanelView.EDIT_FD_PRODUCTION_COST,
+      data: {
+        applicationId: application?.id ? parseInt(application.id) : -1,
+        productionCost: application?.productionCosts?.find(
+          (cost) => cost.id === productionCostId,
+        )!,
+      } as ProductionCostSidePanelData,
+    };
+    reduxToggleSidePanel(true, type, false);
+  };
+
   return (
     <Box className="financial-information-tab">
       {/* LEFT CARD => Financial History */}
@@ -414,6 +441,14 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
                     <Typography className="crop-title">
                       {crop?.name} ({hectares}Ha)
                     </Typography>
+                    <MuiTooltip title="Edit Product Costs">
+                      <IconButton
+                        size="small"
+                        onClick={() => handleEditProductionCost(costs.id)}
+                      >
+                        <EditIcon fontSize="inherit" />
+                      </IconButton>
+                    </MuiTooltip>
                   </Box>
 
                   {/* GROSS PROFIT */}
@@ -565,7 +600,7 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
             justifyContent="space-between"
           >
             <Typography className="assets-heading">ASSETS</Typography>
-            <MuiTooltip title="Edit Costs">
+            <MuiTooltip title="Edit Assets">
               <IconButton size="small" onClick={handleEditAssets}>
                 <EditIcon fontSize="inherit" />
               </IconButton>
@@ -599,8 +634,18 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
 
         {/* 4) Liabilities */}
         <Paper className="liabilities-card" elevation={0}>
-          {/* (1) Heading => 12px, #79716B, 500 */}
-          <Typography className="liabilities-heading">LIABILITIES</Typography>
+          <Box
+            display="flex"
+            flexDirection="row"
+            justifyContent="space-between"
+          >
+            <Typography className="liabilities-heading">LIABILITIES</Typography>
+            <MuiTooltip title="Edit Liabilities">
+              <IconButton size="small" onClick={handleEditLiabilities}>
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
           <Divider className="heading-divider" />
 
           <Box className="liabilities-grid">

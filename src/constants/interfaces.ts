@@ -1629,3 +1629,26 @@ type Described<T> = {
   description: {risks?: string; strengths?: string; notes?: string};
   content: T | T[];
 };
+
+export interface ISaveLiability {
+  id?: number;
+  creditLimitAmount: number;
+  currentBalanceLimit: number;
+  monthlyInstallmentAmount: number;
+  inArrears: boolean;
+  liabilityAccountTypeId: number;
+  lender: string;
+  applicationId: number;
+}
+
+export interface ISaveProductionCost {
+  id?: number;
+  plantingDate: string;
+  year: number;
+  numberOfHectares: number;
+  seed: number;
+  fertiliser: number;
+  chemical: number;
+  cropId: number;
+  applicationId: number;
+}

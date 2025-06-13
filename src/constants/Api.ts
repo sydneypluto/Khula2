@@ -93,6 +93,10 @@ import {
   IFdOperatingCost,
   IFdFarmAssetList,
   ISaveFdFarmAsset,
+  IFdLiability,
+  ISaveLiability,
+  IFdProductionCost,
+  ISaveProductionCost,
   IAiBusinessPlan,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
@@ -5072,10 +5076,12 @@ export async function apiGetFdApplication(
                   id
                   name
                 }
+                plantingDate
                 year
                 seed
                 fertiliser
                 chemical
+                numberOfHectares
               }
               operatingCosts{
                 id
@@ -5937,6 +5943,79 @@ export async function apiUpdateFundingApplicationLink(
       )
         .then((resp: IGenericResponse) => resolve(resp))
         .catch((err) => reject(err));
+    });
+  });
+}
+
+export async function apiGetFdLiabilities(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {};
+    return new Promise((resolve, reject) => {
+      const query = `
+        query{
+          getAllFDLiabilityTypes {
+              id
+              name
+          }
+        }
+      `;
+      graphqlRequestHandler('getAllFDLiabilityTypes', query, variables, headers)
+        .then((response: IGenericType[]) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdLiability(
+  liabilityData: ISaveLiability,
+): Promise<IFdLiability> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {liabilityData};
+    const mutation = `
+      mutation upsertFDLiability($liabilityData: CreateLiabilityDTO!) {
+        upsertFDLiability(liabilityData: $liabilityData) {
+          id
+          creditLimitAmount
+          currentBalanceLimit
+          monthlyInstallmentAmount
+          inArrears
+          lender
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFDLiability', mutation, variables, headers)
+        .then((result: IFdLiability) => resolve(result))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiUpsertFdProductionCost(
+  productionCostData: ISaveProductionCost,
+): Promise<IFdProductionCost> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {productionCostData};
+    const query = `
+      mutation variables($productionCostData: CreateProductionCostDTO!) {
+        upsertFDProductionCost(productionCostData: $productionCostData) {
+          id
+          plantingDate
+          year
+          numberOfHectares
+          seed
+          fertiliser
+          chemical
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('upsertFDProductionCost', query, variables, headers)
+        .then((response: IFdProductionCost) => resolve(response))
+        .catch((error) => reject(error));
     });
   });
 }
