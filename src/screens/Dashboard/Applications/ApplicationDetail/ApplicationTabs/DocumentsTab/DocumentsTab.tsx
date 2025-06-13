@@ -67,6 +67,24 @@ const supportingSections: DocSection[] = [
     ],
   },
   {
+    title: 'Property and agreements',
+    status: 'In Progress',
+    icon: faStore,
+    docs: [
+      {type: EDocType.TITLE_DEED, name: 'Title Deed', status: 'Added'},
+      {
+        type: EDocType.WATER_RIGHT,
+        name: 'Water Rights',
+        status: 'Not Added',
+      },
+      {
+        type: EDocType.LEASE_AGREEMENT,
+        name: 'Lease Agreement',
+        status: 'Not Added',
+      },
+    ],
+  },
+  {
     title: 'Personal Identification',
     status: 'Not Started',
     icon: faFile,
@@ -107,14 +125,29 @@ const supportingSections: DocSection[] = [
     icon: faFile,
     docs: [
       {
-        type: EDocType.BANK_STATEMENT,
-        name: 'Past 3 months bank statements',
-        status: 'Added',
+        type: EDocType.AFS1,
+        name: 'AFS 1 Annual Financial Statements',
+        status: 'Not Added',
+      },
+      {
+        type: EDocType.AFS2,
+        name: 'AFS 2 Annual Financial Statements',
+        status: 'Not Added',
       },
       {
         type: EDocType.AFS3,
-        name: 'Annual Financial Statements',
+        name: 'AFS 3 Annual Financial Statements',
         status: 'Not Added',
+      },
+      {
+        type: EDocType.PROOF_OF_BANKING,
+        name: 'Proof of Banking Details',
+        status: 'Not Added',
+      },
+      {
+        type: EDocType.BANK_STATEMENT,
+        name: 'Past 12 months bank statements',
+        status: 'Added',
       },
     ],
   },

@@ -6,6 +6,7 @@ import {
   GRAPH_API,
   ANALYTICS_API,
   IlogisticsTypeId,
+  EApplicationStateType,
 } from 'constants/index';
 import {
   lshGETAUTH,
@@ -353,6 +354,7 @@ export async function apiGenerateKhulaProgram(
     };
     const lines = inputData?.lines || [];
     const vars = {
+      id: inputData?.id ? Number(inputData.id) : undefined,
       active: true,
       farmerId: inputData?.farmerId,
       produceId: inputData?.produceId,
@@ -360,6 +362,7 @@ export async function apiGenerateKhulaProgram(
       status: 'Submitted',
       hectares: inputData?.hectares,
       lines: lines.map((line) => ({
+        id: line.id ? Number(line.id) : undefined,
         productId: line.productId,
         when: line.when,
         quantity: line.quantity,
@@ -369,6 +372,7 @@ export async function apiGenerateKhulaProgram(
         applicationType: line.applicationType,
         applicationTypePerHectare: line.applicationTypePerHectare,
         comment: line.comment,
+        price: line.price,
       })),
     };
     const query = `
@@ -393,6 +397,7 @@ export async function apiGenerateKhulaProgram(
                     name
                     price
                   }
+                  price
                   when
                   quantity
                   PHI
@@ -404,9 +409,6 @@ export async function apiGenerateKhulaProgram(
                 }
               }
         }
-
-
-
 `;
 
     const variables = {
@@ -4846,6 +4848,7 @@ export async function apiGetInputProgram(
                 id
                 programId
                 productId
+                price
                 product{
                   id
                   name
@@ -4904,6 +4907,9 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
               id
               createdAt
               applicationState
+              completedSections
+              incompleteSections
+              completedSectionsPercentage
               applyingUser{
                 id
                 name
@@ -4966,6 +4972,9 @@ export async function apiGetFdApplication(
               id
               createdAt
               applicationState
+              completedSections
+              incompleteSections
+              completedSectionsPercentage
               applyingUser{
                 id
                 name
@@ -6029,5 +6038,52 @@ export async function apiGenerateBusinessPlan(
   /* 3️⃣  make request */
   return graphqlRequestHandler('generateAiBusinessPlan', query, variables, {
     Authorization: token,
+  });
+}
+
+export async function apiUpdateFdApplicationState(
+  applicationId: string | number,
+  newState: EApplicationStateType,
+): Promise<IFdApplicationType> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    // GraphQL variables
+    const variables = {
+      applicationId: String(applicationId),
+      state: newState,
+    };
+
+    // GraphQL mutation
+    const query = `
+      mutation updateFDApplicationState(
+        $applicationId: ID!
+        $state: EApplicationStateType!
+      ) {
+        updateFDApplicationState(
+          applicationId: $applicationId
+          state: $state
+        ) {
+          id
+          applicationState    
+          completedSections
+          incompleteSections
+          completedSectionsPercentage
+          progress
+          subProgress
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'updateFDApplicationState',
+        query,
+        variables,
+        headers,
+      )
+        .then((updated: IFdApplicationType) => resolve(updated))
+        .catch(reject);
+    });
   });
 }

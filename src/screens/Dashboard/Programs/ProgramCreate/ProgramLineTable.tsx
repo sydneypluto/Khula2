@@ -16,8 +16,6 @@ import CloseIcon from '@material-ui/icons/Close';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import FileCopyOutlinedIcon from '@material-ui/icons/FileCopyOutlined';
-
-// Font Awesome
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faSeedling} from '@fortawesome/pro-solid-svg-icons';
 
@@ -26,6 +24,8 @@ import './ProgramLineTable.scss';
 /* -----------------------------------------------------------
    Helpers
 ----------------------------------------------------------- */
+const toNumber = (v: any): number | undefined =>
+  v === undefined || v === null ? undefined : Number(v);
 
 const formatRand = (val: number) =>
   `R ${val.toLocaleString('en-ZA', {
@@ -36,7 +36,6 @@ const formatRand = (val: number) =>
 /* -----------------------------------------------------------
    Main Table
 ----------------------------------------------------------- */
-
 export function ProgramLineTable(props: {
   lines: IFarmInputProgramLineInput[];
   allProducts: IFarmInputProduct[];
@@ -46,13 +45,25 @@ export function ProgramLineTable(props: {
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
 }) {
+  /* ---------- log every raw/parsed/catalogue price ---------- */
+  props.lines.forEach((line) => {
+    const _prod = props.allProducts.find(
+      (p) => String(p.id) === String(line.productId),
+    );
+    console.log('[PriceDebug]', {
+      id: line.productId,
+      override: line.price,
+      catalogue: _prod?.price,
+    });
+  });
+
   /* ----- grand total across all lines ----- */
   const programTotal = props.lines.reduce((acc, line) => {
-    // Ensure both ids are compared as strings to satisfy TypeScript
     const prod = props.allProducts.find(
       (p) => String(p.id) === String(line.productId),
     );
-    return prod?.price ? acc + prod.price * (line.quantity ?? 0) : acc;
+    const price = toNumber(line.price) ?? prod?.price;
+    return price ? acc + price * (line.quantity ?? 0) : acc;
   }, 0);
 
   /* -------- empty state -------- */
@@ -94,7 +105,7 @@ export function ProgramLineTable(props: {
                 Total
               </TableCell>
               <TableCell style={{width: '32%'}}>Comments</TableCell>
-              <TableCell>{/* actions */}</TableCell>
+              <TableCell />
             </TableRow>
           </TableHead>
 
@@ -116,10 +127,7 @@ export function ProgramLineTable(props: {
           {/* -------- grand-total footer row -------- */}
           <TableFooter>
             <TableRow>
-              {/* Skip Stage, Product, App-Rate, Price columns */}
               <TableCell colSpan={4} />
-
-              {/* Label */}
               <TableCell
                 align="right"
                 style={{
@@ -130,8 +138,6 @@ export function ProgramLineTable(props: {
               >
                 Program&nbsp;Total
               </TableCell>
-
-              {/* Value */}
               <TableCell
                 align="right"
                 style={{
@@ -142,8 +148,6 @@ export function ProgramLineTable(props: {
               >
                 {formatRand(programTotal)}
               </TableCell>
-
-              {/* Comments + actions */}
               <TableCell colSpan={2} />
             </TableRow>
           </TableFooter>
@@ -156,7 +160,6 @@ export function ProgramLineTable(props: {
 /* -----------------------------------------------------------
    Row Component
 ----------------------------------------------------------- */
-
 function ProgramLineItemRow(props: {
   lineItem: IFarmInputProgramLineInput;
   allProducts: IFarmInputProduct[];
@@ -171,7 +174,9 @@ function ProgramLineItemRow(props: {
   const product = props.allProducts.find(
     (p) => String(p.id) === String(lineItem.productId),
   );
-  const unitPrice = product?.price;
+
+  const unitPrice = toNumber(lineItem.price) ?? product?.price;
+
   const total =
     unitPrice != null && lineItem.quantity != null
       ? unitPrice * lineItem.quantity

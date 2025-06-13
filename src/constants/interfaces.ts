@@ -1062,6 +1062,7 @@ export interface IFarmInputProgramLineInput {
   applicationType?: string;
   applicationTypePerHectare?: number;
   comment?: string;
+  price?: number;
 }
 
 export interface ISoilData {
@@ -1131,6 +1132,8 @@ export interface IFdFarm {
 export interface IFdApplicationType {
   id: string;
   createdAt: string;
+  completedSectionsPercentage: number;
+  incompleteSections: string[];
   applicationState: EApplicationStateType;
   applyingUser?: IFdUser;
   company?: IFdCompany;
@@ -1497,7 +1500,7 @@ export interface ISaveFdProductionPlanDto {
 }
 
 export interface ISaveFdProductionHistory {
-  id?: string;
+  id?: number;
   cropId: number;
   numberOfHectaresFarmed: number;
   yieldPerHectare: number;
