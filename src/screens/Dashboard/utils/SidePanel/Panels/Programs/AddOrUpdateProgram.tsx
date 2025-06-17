@@ -38,7 +38,6 @@ export default function AddOrUpdateProgram(props: {
 
   const onSubmitProgram = (submission: IFarmInputProgramInput) => {
     // 1. Save the program in Redux
-    console.log('submission', submission);
     reduxSetCreateProgram(submission);
     // 2. Close the side panel
     reduxToggleSidePanel(false, null);

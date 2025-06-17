@@ -42,7 +42,7 @@ const AddOrUpdateFdProductionHistory = (props: {
     Promise.all(
       submission.map((item) => {
         return apiUpdateFdProductionHistory({
-          id: item.id ? item.id.toString() : undefined,
+          id: item.id ? Number(item.id) : undefined,
           cropId: parseInt(item.cropId!),
           numberOfHectaresFarmed: item.numberOfHectaresFarmed!,
           yieldPerHectare: item.yieldPerHectare!,
