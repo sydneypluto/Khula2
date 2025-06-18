@@ -108,10 +108,14 @@ $bg-opacity: 0.2;
        sticky footer can pin to the bottom of the form.
        ---------------------------------------------------------*/
     .side-panel-view {
-      flex: 1;                         /* take remaining height */
+      flex: 1;                 /* fill the panel */
       display: flex;
       flex-direction: column;
-      overflow: hidden;                /* was `scroll` – changed */
+      align-items: flex-start;     /* horizontal (cross-axis) */
+      justify-content: flex-start; /* vertical (main-axis)   */
+      overflow-y: auto;
+
+      padding: 0 24px 32px;   /* keep your padding */
       border-radius: 16px;
     }
   }
