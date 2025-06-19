@@ -303,7 +303,7 @@ const SidePanel = (props: SidePanelProps) => {
         else return `Edit ${liability.liabilityAccountType?.name}`;
       case ESidePanelView.EDIT_FD_PRODUCTION_COST:
         const {productionCost} = sidePanelData as ProductionCostSidePanelData;
-        return `Edit ${productionCost.crop?.name} Production Costs`;
+        return `Edit ${productionCost?.crop?.name} Production Costs`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
