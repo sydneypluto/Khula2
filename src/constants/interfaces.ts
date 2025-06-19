@@ -1062,6 +1062,7 @@ export interface IFarmInputProgramLineInput {
   applicationType?: string;
   applicationTypePerHectare?: number;
   comment?: string;
+  price?: number;
 }
 
 export interface ISoilData {
@@ -1131,6 +1132,8 @@ export interface IFdFarm {
 export interface IFdApplicationType {
   id: string;
   createdAt: string;
+  completedSectionsPercentage: number;
+  incompleteSections: string[];
   applicationState: EApplicationStateType;
   applyingUser?: IFdUser;
   company?: IFdCompany;
@@ -1497,7 +1500,7 @@ export interface ISaveFdProductionPlanDto {
 }
 
 export interface ISaveFdProductionHistory {
-  id?: string;
+  id?: number;
   cropId: number;
   numberOfHectaresFarmed: number;
   yieldPerHectare: number;
@@ -1650,5 +1653,40 @@ export interface ISaveProductionCost {
   fertiliser: number;
   chemical: number;
   cropId: number;
+  applicationId: number;
+}
+
+export interface IFarmTeam {
+  id: number;
+  name: string;
+  farmTeamRole: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface ICustomerSupplier {
+  id: number;
+  crop: IGenericType; // { id:number; name:string }
+  customer: IGenericType; // { id:number; name:string }
+}
+
+export interface IFarmRiskBasic {
+  id: number;
+  name: string;
+}
+
+export interface IFarmRiskByApp {
+  id: number;
+  mitigation: string;
+  problem: string;
+  risk: {id: number; name: string};
+}
+
+export interface ICreateFarmRiskDto {
+  id?: number; // present when editing
+  riskId: number;
+  mitigation: string;
+  problem: string;
   applicationId: number;
 }

@@ -1,20 +1,23 @@
+/* ────────────────────────────────────────────────────────────
+   SnapShotTab.scss   –  revamped to support completion badge
+                        + third “Missing Sections” column
+   ──────────────────────────────────────────────────────────── */
+
 .snapshot-tab {
-  /* Allow vertical scrolling if content overflows */
   overflow-y: auto;
   box-sizing: border-box;
   padding: 16px;
 
-  /* Top Bar Card */
+  /* ─────────────────── TOP BAR CARD ─────────────────── */
   .snapshot-top-bar {
     padding: 16px;
-    background-color: #ffffff;
+    background-color: #fff;
     margin-bottom: 16px;
+    border: 1px solid #e7e5e4;
     border-radius: 8px;
-    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 16px;
-    border: 1px solid #e7e5e4;
 
     .top-bar-content {
       display: flex;
@@ -25,30 +28,28 @@
       margin: 0;
     }
 
+    /* --------  PROFILE LOWER STRIP (3-column) -------- */
     .profile-lower {
-      position: relative;
       display: flex;
 
-      &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 1px;
-        background-color: #e7e5e4;
-      }
-
+      /* shared layout for the three pills */
       .customer-profile,
-      .farm-profile {
+      .farm-profile,
+      .missing-profile {
         flex: 1;
         display: flex;
         flex-direction: column;
         padding: 0 16px;
       }
+
+      /* vertical separators */
+      .customer-profile,
+      .farm-profile {
+        border-right: 1px solid #e7e5e4;
+      }
     }
 
-    /* Customer Profile */
+    /* ───── Customer Profile ───── */
     .customer-label {
       font-size: 12px;
       color: #57534e;
@@ -67,7 +68,7 @@
       }
     }
 
-    /* Farm Profile */
+    /* ───── Farm Profile ───── */
     .farm-label {
       font-size: 12px;
       color: #57534e;
@@ -86,7 +87,27 @@
       }
     }
 
-    /* Funding Ask & Breakdown */
+    /* ───── Missing Sections pill list ───── */
+    .missing-label {
+      font-size: 12px;
+      color: #57534e;
+      margin-bottom: 4px;
+    }
+    .missing-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      div {
+        background: #f3f3f3;
+        border-radius: 16px;
+        padding: 2px 10px;
+        font-size: 12px;
+        color: #013333;
+      }
+    }
+
+    /* ───── Funding Ask & Breakdown ───── */
     .top-bar-left {
       display: flex;
       flex-direction: column;
@@ -96,7 +117,6 @@
         font-size: 12px;
         font-weight: 500;
         color: #79716b;
-        margin-bottom: 0;
       }
       .funding-ask-amount {
         font-size: 37px;
@@ -121,51 +141,40 @@
       }
     }
 
-    /* ------------- RIGHT-HAND SIDE ----------------------------------- */
+    /* ───── RIGHT-HAND SIDE (status, badge, actions) ───── */
     .top-bar-right {
       display: flex;
       flex-direction: column;
       gap: 8px;
 
-      /* badge unchanged */
       .credit-score-badge {
         padding: 4px 8px;
         border-radius: 8px;
         color: #013333;
       }
 
-      /* --- horizontal button row --- */
-      .action-strip {
+      .action-buttons {
         display: flex;
-        flex-wrap: wrap;   /* wrap when space is tight */
+        flex-wrap: wrap;
         gap: 8px;
       }
 
-      .action-buttons {
-        /* horizontal pill-box of buttons */
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;    /* row/column spacing */
-      }
-
-      /* branded filled buttons */
       .action-button {
-        background-color: #013333;      /* Khula green */
-        color: #ffffff;
+        background-color: #013333;
+        color: #fff;
         font-weight: 600;
         text-transform: none;
         padding: 6px 16px;
         border-radius: 8px;
 
         &:hover {
-          background-color: #024d4d;   /* slightly lighter on hover */
+          background-color: #024d4d;
         }
       }
     }
-
   }
 
-  /* Bottom Row */
+  /* ─────────────────── BOTTOM ROW ─────────────────── */
   .bottom-row {
     display: flex;
     gap: 16px;
@@ -176,6 +185,7 @@
       border: 1px solid #e7e5e4;
       border-radius: 8px;
 
+      /* ----- Production History card ----- */
       &.production-history {
         .production-plan-label {
           font-size: 12px;
@@ -185,9 +195,9 @@
 
         .production-plan-crops {
           display: flex;
+          flex-wrap: wrap;
           gap: 16px;
           overflow-x: auto;
-          flex-wrap: wrap;
           margin-bottom: 16px;
           padding-bottom: 8px;
           border-bottom: 1px solid #e7e5e4;
@@ -209,7 +219,6 @@
           }
           .crop-name {
             font-size: 12px;
-            font-weight: 400;
             color: #79716b;
           }
 
@@ -232,12 +241,10 @@
             color: #57534e;
             margin-bottom: 8px;
           }
-          .chart-wrapper {
-            /* Recharts bar chart is rendered here */
-          }
         }
       }
 
+      /* ----- Financial Projections card ----- */
       &.financial-projections {
         .graph-title {
           font-size: 14px;
@@ -245,23 +252,20 @@
           color: #013333;
           margin-bottom: 4px;
         }
-
         .graph-subtitle {
           font-size: 12px;
           color: #57534e;
           margin-bottom: 8px;
         }
 
-        /* Add more top margin & style around the chart */
         .line-chart-wrapper {
           margin-top: 24px;
-          background-color: #FFFFFF;
-          border: 1px solid #E7E5E4;
+          background: #fff;
+          border: 1px solid #e7e5e4;
           border-radius: 10px;
           padding: 16px;
         }
 
-        /* Custom legend "buttons" */
         .custom-legend {
           display: flex;
           flex-wrap: wrap;

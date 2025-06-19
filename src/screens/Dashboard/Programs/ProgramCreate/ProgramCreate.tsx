@@ -1,5 +1,5 @@
 /* eslint-disable no-invalid-this */
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   IFarmer,
   IFarmInputProduct,
@@ -53,6 +53,11 @@ import {
   faArrowRight,
 } from '@fortawesome/pro-regular-svg-icons';
 import {faSparkles} from '@fortawesome/pro-solid-svg-icons';
+import {saveAs} from 'file-saver';
+import {
+  buildProgramTemplate,
+  parseProgramTemplate,
+} from './utils/programImportExport';
 
 import {ESidePanelView} from 'constants/index';
 import {ProgramLineTable} from 'screens/Dashboard/Programs/ProgramCreate/ProgramLineTable';
@@ -66,7 +71,7 @@ import {ID} from 'aws-sdk/clients/s3';
 import {useLocation} from 'react-router';
 
 /* -------------------------------------------------------------------------- */
-/*  helper                                                                    */
+/*  helpers                                                                   */
 /* -------------------------------------------------------------------------- */
 const parseApplicationRate = (txt: string) => {
   const parts = txt.split(' ');
@@ -84,7 +89,6 @@ export function ProgramCreate(props: {
   productState: ProductState;
   createProgramState: CreateProgramState;
 }) {
-  console.log('[ProgramCreate] props:', props);
   const location: any = useLocation();
   const farmerUserId = location?.state?.userId;
   const program = props.createProgramState.program;
@@ -101,8 +105,10 @@ export function ProgramCreate(props: {
     creating: false,
     ai: false,
   });
-  const [aiMsgIdx] = useState(0);
   const [snack, setSnack] = useState(false);
+
+  /* file-input ref (for uploads) */
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   /* ---------- link-modal state ---------- */
   const [linkOpen, setLinkOpen] = useState(false);
@@ -125,9 +131,7 @@ export function ProgramCreate(props: {
   useEffect(() => {
     setFlags((f) => ({...f, produce: true}));
     apiGetProduce()
-      .then((all) => {
-        setAllProduce(all);
-      })
+      .then(setAllProduce)
       .catch((err) => console.error('[Produce] error:', err))
       .finally(() => setFlags((f) => ({...f, produce: false})));
   }, []);
@@ -135,18 +139,10 @@ export function ProgramCreate(props: {
   /* ---------------- farmer init ---------------- */
   const fetchFarmerRemote = useCallback(
     (email?: string, id?: number | string) => {
-      console.log(
-        '[FarmerFetch] remote call via',
-        email ? 'email' : 'id',
-        email || id,
-      );
       setFlags((f) => ({...f, farmer: true}));
       const req = email ? apiGetFarmer(email) : apiGetFarmer(id as any);
       req
-        .then((f) => {
-          console.log('[FarmerFetch] success', f?.id);
-          setFarmer(f);
-        })
+        .then(setFarmer)
         .catch((err) => console.error('[FarmerFetch] error:', err))
         .finally(() => setFlags((f) => ({...f, farmer: false})));
     },
@@ -154,42 +150,65 @@ export function ProgramCreate(props: {
   );
 
   useEffect(() => {
-    console.log('[FarmerInit] checking draft…');
     if (program?.farmer) {
-      console.log('[FarmerInit] using embedded farmer', program);
-      setFarmer(program?.farmer);
+      setFarmer(program.farmer);
       return;
     }
-
     if (program?.farmerEmail || program?.farmerId) {
       fetchFarmerRemote(program.farmerEmail, program.farmerId);
     } else {
-      console.log('[FarmerInit] no farmer info present');
       setFarmer(undefined);
     }
   }, [program, fetchFarmerRemote]);
 
-  useEffect(() => {
-    if (farmer) console.log('[state] farmer updated →', farmer.id);
-  }, [farmer]);
-
   /* ---------------- save ---------------- */
   const handleSave = () => {
-    console.log('[handleSave] saving program:', program);
-    setFlags((f) => ({...f, creating: true}));
+    // program.id is already present when you opened /programs/:id
     apiGenerateKhulaProgram({...program, lines: programLines})
-      .then(() => {
-        console.log('[handleSave] success');
-        NavigationService.navigate('/programs');
-      })
-      .catch((err) => console.error('[handleSave] error:', err))
+      .then(() => NavigationService.navigate('/programs'))
+      .catch((err) => console.error('[Save] error:', err))
       .finally(() => setFlags((f) => ({...f, creating: false})));
   };
 
-  /* ---------------- AI ---------------- */
+  /* ---------------- Excel template download ---------------- */
+  const handleDownloadTemplate = async () => {
+    try {
+      let catalogue = products;
+      if (catalogue.length === 0) {
+        setFlags((f) => ({...f, products: true}));
+        catalogue = await apiGetAllInputProducts();
+        setProducts(catalogue);
+      }
+      const blob = await buildProgramTemplate(catalogue);
+      saveAs(blob, 'program-template.xlsx');
+    } catch (err) {
+      console.error('[Template] download error:', err);
+      alert('Unable to build template. Please try again.');
+    } finally {
+      setFlags((f) => ({...f, products: false}));
+    }
+  };
+
+  /* ---------------- Excel upload ---------------- */
+  const handleExcelImport = async (file: File) => {
+    try {
+      if (!products.length) {
+        alert('Product list still loading, please try again shortly.');
+        return;
+      }
+      const buf = await file.arrayBuffer();
+      const lines = await parseProgramTemplate(buf, products);
+      lines.forEach(reduxAddCreateProgramLine);
+      setSnack(true);
+    } catch (err: any) {
+      console.error('[Template] import error:', err);
+      alert(err.message || 'Import failed – please check your file.');
+    }
+  };
+
+  /* ---------------- AI Autocreate ---------------- */
   const handleAI = async () => {
     if (!program) return;
-    console.log('[AI] generating suggestions…');
     setFlags((f) => ({...f, ai: true}));
     try {
       const s: any = program.fieldPolygon?.soilData || {};
@@ -203,7 +222,6 @@ export function ProgramCreate(props: {
         exchangeableAcidity: s.exchangeableAcidity ?? 0,
         totalCations: s.cations ?? 0,
       };
-
       const crop =
         allProduce.find((p) => p.id === program.produceId)?.name || 'Crop';
       const soilReq: ISoilSampling = {
@@ -217,11 +235,9 @@ export function ProgramCreate(props: {
         target: 10,
         wateringType: 'Unknown',
       };
-
       const catalogue =
         products.length > 0 ? products : await apiGetAllInputProducts();
       const aiLines = await apiGenerateAiProgram(soilReq);
-      console.log('[AI] lines returned:', aiLines.length);
 
       aiLines.forEach((l: any) => {
         const prod = catalogue.find((p) => p.id === l.product.id);
@@ -249,17 +265,14 @@ export function ProgramCreate(props: {
     }
   };
 
-  /* ---------------- link-modal helpers ---------------- */
+  /* ---------------- link-modal helpers (unchanged) ---------------- */
   const openLinkModal = async () => {
     const farmerId = farmer?.userId ?? program?.farmerId;
-    console.log('[LinkModal] open request — id =', farmer);
     if (!farmerId) return alert('Farmer not found.');
-
     setLinkOpen(true);
     setAppsLoading(true);
     try {
       const apps = (await apiGetUserFdApplications(farmerUserId)) || [];
-      console.log('[LinkModal] applications fetched:', apps);
       setFdApps(apps);
       setSelectedAppId(null);
     } catch (err) {
@@ -272,19 +285,11 @@ export function ProgramCreate(props: {
   const handleLinkSave = async () => {
     if (!selectedAppId) return;
     if (!program?.id) return alert('Please save the program first.');
-    console.log(
-      '[LinkModal] linking program',
-      program.id,
-      '→ app',
-      selectedAppId,
-    );
     try {
       const res = await apiLinkProgramToFundingApplication(
         program.id,
         selectedAppId,
       );
-      console.log('program id and application id:', program.id, selectedAppId);
-      console.log('[LinkModal] link result:', res);
       alert(res.message);
     } catch (err) {
       console.error('[LinkModal] link error:', err);
@@ -292,7 +297,7 @@ export function ProgramCreate(props: {
     setLinkOpen(false);
   };
 
-  /* ---------------- helpers for display ---------------- */
+  /* ---------------- display helpers ---------------- */
   const cropName =
     allProduce.find((p) => p.id === program?.produceId)?.name || '';
   const programType = program?.type || 'Fertiliser';
@@ -300,9 +305,21 @@ export function ProgramCreate(props: {
   /* ---------------------------------------------------------------------- */
   /*  render                                                                */
   /* ---------------------------------------------------------------------- */
-  const aiMsgs: any[] = [];
   return (
     <Box className="create-program">
+      {/* hidden file input for Excel uploads */}
+      <input
+        type="file"
+        accept=".xlsx"
+        ref={fileRef}
+        style={{display: 'none'}}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleExcelImport(f);
+          e.target.value = '';
+        }}
+      />
+
       {/* back nav */}
       <Box
         className="back-row"
@@ -331,7 +348,7 @@ export function ProgramCreate(props: {
           onSave={handleSave}
         />
 
-        {/* line actions */}
+        {/* line-action buttons */}
         <Box className="line-actions-row">
           <Button
             className="add-line-btn"
@@ -345,16 +362,26 @@ export function ProgramCreate(props: {
           >
             + Add New Product
           </Button>
+
           <Button className="auto-create-btn" onClick={handleAI}>
             <FontAwesomeIcon icon={faSparkles} className="ai-icon" />
             AI Autocreate
           </Button>
 
-          <Button
-            className="add-line-btn" /* re-use the green style */
-            onClick={openLinkModal}
-          >
+          <Button className="add-line-btn" onClick={openLinkModal}>
             Link to Funding Application
+          </Button>
+
+          <Button
+            className="add-line-btn"
+            onClick={handleDownloadTemplate}
+            disabled={flags.products}
+          >
+            Download Excel Template
+          </Button>
+
+          <Button variant="outlined" onClick={() => fileRef.current?.click()}>
+            Upload Excel
           </Button>
         </Box>
 
@@ -372,7 +399,7 @@ export function ProgramCreate(props: {
               width={300}
             />
             <Typography className="ai-loader-message">
-              {aiMsgs[aiMsgIdx]}
+              Generating suggestions…
             </Typography>
           </Box>
         ) : (
@@ -396,13 +423,13 @@ export function ProgramCreate(props: {
           />
         )}
 
-        {/* snackbar */}
+        {/* snackbar for generic messages */}
         <Snackbar
           anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
           open={snack}
           onClose={() => setSnack(false)}
           autoHideDuration={3000}
-          message="Program created"
+          message="Lines imported from Excel"
         />
       </Box>
 
@@ -475,9 +502,6 @@ function ProgramCard(props: {
 }) {
   const {farmer, program, cropName, programType, onEdit, onSave} = props;
 
-  console.log(props, 'ProgramCard props');
-
-  /* names */
   const farmName =
     farmer?.farm?.farmName ??
     farmer?.farm?.name ??

@@ -99,6 +99,10 @@ export enum ESidePanelView {
   EDIT_FD_LIABILITIES = 'edit_fd_liabilities',
   EDIT_FD_LIABILITY = 'edit_fd_liability',
   EDIT_FD_PRODUCTION_COST = 'edit_fd_production_cost',
+  EDIT_FD_FARM_TEAM = 'edit_fd_farm_team',
+  EDIT_FD_CUSTOMERS = 'edit_fd_customers',
+  EDIT_FD_SUPPLIERS = 'edit_fd_suppliers',
+  EDIT_FD_RISKS = 'edit_fd_risks',
 }
 
 export enum ESupplierUserPermissions {
@@ -219,6 +223,8 @@ export const formatDate = (date: string, format?: string): string => {
 export const PROGRAM_TYPES = ['Seed', 'Fertilizer', 'Chemical'];
 export const PROGRAM_STAGES = [
   'Planting',
+  'Pre-emergence',
+  'Post-emergence',
   'Pre-planting',
   'Top Dressing',
   'Week 1',
@@ -242,11 +248,11 @@ export const PROGRAM_STAGES = [
   'Week 19',
   'Week 20',
 ];
-export const PROGRAM_APPLICATION_UNIT = ['ml', 'l'];
+export const PROGRAM_APPLICATION_UNIT = ['ml', 'l', 'seeds', 'bags'];
 export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',
-  'Per 100ml',
+  'Per 100 liters',
 ];
 
 export enum EFarmArrangement {
@@ -273,12 +279,13 @@ export enum EApplicationStateType {
   IN_PROGRESS = 'IN_PROGRESS',
   PENDING_REVIEW = 'PENDING_REVIEW',
   IN_REVIEW = 'IN_REVIEW',
-  SUMITTED_TO_CREDIT = 'SUMITTED_TO_CREDIT',
+  SUBMITTED_TO_CREDIT = 'SUBMITTED_TO_CREDIT',
   DECLINED = 'DECLINED',
   PENDING_SIGNATURES = 'PENDING_SIGNATURES',
   PENDING_PAYOUT = 'PENDING_PAYOUT',
   FINAL_STAGE = 'FINAL_STAGE',
   CONDITION_PRECEDENT = 'CONDITION_PRECEDENT',
+  TERM_SHEET_SIGNATURE = 'TERM_SHEET_SIGNATURE',
 }
 
 export enum EIrrigation {

@@ -50,6 +50,7 @@ export interface IFarmInputProgramLineInput {
   applicationType?: string;
   applicationTypePerHectare?: number;
   comment?: string;
+  price?: number;
   product?: IProductDetails;
 }
 

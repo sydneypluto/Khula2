@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-no-undef */
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   Box,
@@ -7,8 +8,9 @@ import {
   Paper,
   Typography,
   Tooltip as MuiTooltip,
+  Select,
+  MenuItem,
 } from '@material-ui/core';
-
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faFlask,
@@ -16,13 +18,7 @@ import {
   faPiggyBank,
   faSeedling,
 } from '@fortawesome/pro-regular-svg-icons';
-import './SnapShotTab.scss';
-import {IFdApplicationType} from 'constants/interfaces';
-import {
-  _NumberWithSpaces,
-  _TotalFundingAsk,
-  ESidePanelView,
-} from 'constants/index';
+import EditIcon from '@material-ui/icons/Edit';
 import {
   Bar,
   BarChart,
@@ -35,18 +31,25 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import './SnapShotTab.scss';
+import {IFdApplicationType} from 'constants/interfaces';
+import {EApplicationStateType} from 'constants/index';
+import {
+  _NumberWithSpaces,
+  _TotalFundingAsk,
+  ESidePanelView,
+} from 'constants/index';
 import {
   getProductionPlanRevenue,
   getTotalOperatingCosts,
   getTotalProductionCosts,
-  // eslint-disable-next-line max-len
-} from 'screens/Dashboard/Applications/ApplicationDetail/ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
-import EditIcon from '@material-ui/icons/Edit';
+} from '../FinancialInformationTab/FinancialInformationTab';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {
   FinancialHistorySidePanelData,
   ProductionPlanAndHistorySidePanelData,
 } from 'screens/Dashboard/utils/SidePanel/SidePanel';
+import {apiUpdateFdApplicationState} from 'constants/Api';
 
 interface FinancialRow {
   year: number;
@@ -61,7 +64,6 @@ function buildFinancialProjectionData(
   application?: IFdApplicationType,
 ): FinancialRow[] {
   if (!application?.financialPerformance) return [];
-
   const data: FinancialRow[] = application.financialPerformance
     .map((fp) => ({
       year: fp.year,
@@ -72,21 +74,17 @@ function buildFinancialProjectionData(
       netProfit: fp.profit,
     }))
     .sort((a, b) => a.year - b.year);
-
   const revenue2025 = getProductionPlanRevenue(
     application?.productionPlans || [],
   );
-
   const costOfSales2025 = getTotalProductionCosts(
     application?.productionCosts?.filter((cost) => cost.year === 2025) || [],
   );
-
   const operatingCosts2025 = getTotalOperatingCosts(
     application?.operatingCosts?.filter((cost) => cost.year === 2025) || [],
   );
   const grossProfit2025 = revenue2025 - costOfSales2025;
   const netProfit2025 = grossProfit2025 - operatingCosts2025;
-
   data.push({
     year: 2025,
     revenue: revenue2025,
@@ -95,7 +93,6 @@ function buildFinancialProjectionData(
     grossProfit: grossProfit2025,
     netProfit: netProfit2025,
   });
-
   return data;
 }
 
@@ -123,11 +120,11 @@ function getBarChartData(
 ) {
   if (!application || !productionPlanId) return [];
   const plan = application.productionPlans?.find(
-    (plan) => plan.id === productionPlanId,
+    (p) => p.id === productionPlanId,
   );
   const cropId = plan?.crop?.id;
   const history = application.productionHistory
-    ?.filter((history) => history.crop?.id === cropId)
+    ?.filter((h) => h.crop?.id === cropId)
     .sort((a, b) => a.year - b.year);
   return [
     ...(history || []).map((item) => ({
@@ -154,7 +151,6 @@ const chartMetrics: Array<{
   {key: 'netProfit', lineType: 'monotone'},
 ];
 
-// Color map for each metric line
 const colorMap: Record<string, string> = {
   revenue: '#4CAF50',
   costOfSales: '#E91E63',
@@ -182,6 +178,12 @@ function getCreditScoreBg(score: number) {
   return '#D53943';
 }
 
+function getCompletionColor(p: number) {
+  if (p < 50) return '#D53943';
+  if (p < 75) return '#FFA726';
+  return '#2AB573';
+}
+
 function millionFormatter(val: number) {
   if (val >= 1000000) return `R${(val / 1000000).toFixed(1)}m`;
   if (val >= 1000) return `R${(val / 1000).toFixed(1)}k`;
@@ -204,7 +206,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
   application,
   onDownload,
   onGeneratePlan,
-}: SnapShotTabProps) => {
+}) => {
   const creditScore = 680;
   const [selectedProductionPlanId, setSelectedProductionPlanId] =
     useState<string>();
@@ -217,38 +219,53 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     | 'netProfit'
   >('all');
 
+  const [appStatus, setAppStatus] = useState<EApplicationStateType | ''>('');
+
   useEffect(() => {
-    if (application?.productionPlans?.[0]) {
+    if (application?.productionPlans?.[0])
       setSelectedProductionPlanId(application.productionPlans[0].id);
-    }
+    if (application?.applicationState)
+      setAppStatus(application.applicationState);
   }, [application]);
 
-  function getStrokeColor(metricKey: string) {
-    if (activeMetric === 'all' || activeMetric === metricKey) {
-      return colorMap[metricKey];
+  const handleStatusChange = async (e: React.ChangeEvent<{value: unknown}>) => {
+    const newState = e.target.value as EApplicationStateType;
+    if (!application?.id || newState === appStatus) return;
+    const prev = appStatus;
+    setAppStatus(newState);
+    try {
+      await apiUpdateFdApplicationState(application.id, newState);
+    } catch (err) {
+      console.error('Status update failed', err);
+      setAppStatus(prev);
+      alert('Unable to update status, please try again.');
     }
+  };
+
+  function getStrokeColor(metricKey: string) {
+    if (activeMetric === 'all' || activeMetric === metricKey)
+      return colorMap[metricKey];
     return '#ccc';
   }
 
-  function handleProductionPlanClick(planId: string) {
-    setSelectedProductionPlanId(planId);
+  function handleProductionPlanClick(id: string) {
+    setSelectedProductionPlanId(id);
   }
 
-  const financialData: FinancialRow[] = useMemo(
+  const financialData = useMemo(
     () => buildFinancialProjectionData(application),
     [application],
   );
-
   function userName() {
     if (!application) return '';
     return (
-      application?.applyingUser?.name + ' ' + application?.applyingUser?.surname
+      application.applyingUser?.name + ' ' + application.applyingUser?.surname
     );
   }
 
   function getAsk(type: string) {
     const ask = application?.fundingAsk?.fundingRequestCosts?.find(
-      (item) => item.label.toLowerCase() === type.toLowerCase(),
+      (i) => i.label.toLowerCase() === type.toLowerCase(),
     );
     if (!ask) return 'R TBD';
     return 'R' + _NumberWithSpaces(ask.cost);
@@ -257,55 +274,53 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
   const mandatoryAskLabels = ['fertiliser', 'chemicals', 'seed'];
   const otherAsks =
     application?.fundingAsk?.fundingRequestCosts?.filter(
-      (item) => !mandatoryAskLabels.includes(item.label.toLowerCase()),
+      (i) => !mandatoryAskLabels.includes(i.label.toLowerCase()),
     ) || [];
-
   const barChartData = useMemo(
     () => getBarChartData(application, selectedProductionPlanId),
     [application, selectedProductionPlanId],
   );
 
-  // const handleEditUser = () => {
-  //   const type = {
-  //     panelType: ESidePanelView.EDIT_FD_USER,
-  //     data: application?.applyingUser,
-  //   };
-  //   reduxToggleSidePanel(true, type, false);
-  // };
+  const completion = application?.completedSectionsPercentage ?? 0;
+  const completionColor = getCompletionColor(completion);
+  const incompleteSections = application?.incompleteSections || [];
 
   const handleEditFarm = () => {
-    const type = {
-      panelType: ESidePanelView.EDIT_FD_FARM,
-      data: application?.farm,
-    };
-    reduxToggleSidePanel(true, type, false);
+    reduxToggleSidePanel(
+      true,
+      {
+        panelType: ESidePanelView.EDIT_FD_FARM,
+        data: application?.farm,
+      },
+      false,
+    );
   };
-
   const handleEditFinancialHistory = () => {
-    const type = {
-      panelType: ESidePanelView.EDIT_FD_FINANCIAL_HISTORY,
-      data: {
-        applicationId: application?.id ? parseInt(application.id) : -1,
-        companyId: application?.company?.id
-          ? parseInt(application.company?.id)
-          : -1,
-        history: application?.financialPerformance || [],
-      } as FinancialHistorySidePanelData,
+    const data: FinancialHistorySidePanelData = {
+      applicationId: application?.id ? parseInt(application.id) : -1,
+      companyId: application?.company?.id
+        ? parseInt(application.company?.id)
+        : -1,
+      history: application?.financialPerformance || [],
     };
-    reduxToggleSidePanel(true, type, false);
+    reduxToggleSidePanel(
+      true,
+      {panelType: ESidePanelView.EDIT_FD_FINANCIAL_HISTORY, data},
+      false,
+    );
   };
-
   const handleEditProductionPlans = () => {
-    const type = {
-      panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLANS,
-      data: {
-        applicationId: application?.id ? parseInt(application.id) : -1,
-        farmId: application?.farm?.id ? parseInt(application.farm.id) : -1,
-        plans: application?.productionPlans,
-        history: application?.productionHistory,
-      } as ProductionPlanAndHistorySidePanelData,
+    const data: ProductionPlanAndHistorySidePanelData = {
+      applicationId: application?.id ? parseInt(application.id) : -1,
+      farmId: application?.farm?.id ? parseInt(application.farm.id) : -1,
+      plans: application?.productionPlans ?? [],
+      history: application?.productionHistory ?? [],
     };
-    reduxToggleSidePanel(true, type, false);
+    reduxToggleSidePanel(
+      true,
+      {panelType: ESidePanelView.EDIT_FD_PRODUCTION_PLANS, data},
+      false,
+    );
   };
 
   return (
@@ -315,7 +330,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           <Box className="top-bar-left">
             <Typography className="funding-ask-label">Funding ask</Typography>
             <Typography className="funding-ask-amount">
-              {_TotalFundingAsk(application || undefined)}
+              {_TotalFundingAsk(application)}
             </Typography>
             <Box className="funding-breakdown">
               <Box className="breakdown-item">
@@ -360,11 +375,34 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           </Box>
 
           <Box className="top-bar-right">
-            <Typography variant="body2">
-              Status:&nbsp;{application?.applicationState}
-            </Typography>
-
-            {/* credit-score pill stays as-is */}
+            <Box display="flex" alignItems="center" style={{gap: 8}}>
+              <Select
+                value={appStatus}
+                onChange={handleStatusChange}
+                variant="outlined"
+                style={{minWidth: 170}}
+              >
+                {Object.values(EApplicationStateType).map((state) => (
+                  <MenuItem key={state} value={state}>
+                    {state.replace(/_/g, ' ')}
+                  </MenuItem>
+                ))}
+              </Select>
+              <Box
+                style={{
+                  background: completionColor,
+                  borderRadius: 12,
+                  padding: '2px 8px',
+                  color: '#fff',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  minWidth: 50,
+                  textAlign: 'center',
+                }}
+              >
+                {completion.toFixed(0)}%
+              </Box>
+            </Box>
             <Box
               className="credit-score-badge"
               style={{backgroundColor: getCreditScoreBg(creditScore)}}
@@ -374,29 +412,24 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 {application?.applyingUser?.creditScore || ''}
               </Typography>
             </Box>
-
-            {/* new horizontal action strip */}
             <Box
               className="action-buttons"
               display="flex"
               flexWrap="wrap"
               style={{gap: 8}}
             >
-              {/* Primary CTA */}
               <Button variant="contained" color="primary" onClick={onDownload}>
                 Download to Excel
               </Button>
-
-              {/* Secondary CTAs */}
               <Button variant="outlined" onClick={onGeneratePlan}>
                 Generate Business Plan
               </Button>
               <Button variant="outlined" onClick={onDownload}>
                 Company Credit Report
               </Button>
-              <Button variant="outlined" onClick={onDownload}>
-                AI Analysis Summary
-              </Button>
+              {/* <Button variant="outlined" onClick={onDownload}>*/}
+              {/*  AI Analysis Summary*/}
+              {/* </Button>*/}
             </Box>
           </Box>
         </Box>
@@ -413,11 +446,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Typography className="customer-label">
                 Customer Profile
               </Typography>
-              {/* <MuiTooltip title="Edit Customer Profile">*/}
-              {/*  <IconButton size="small" onClick={handleEditUser}>*/}
-              {/*    <EditIcon fontSize="inherit" />*/}
-              {/*  </IconButton>*/}
-              {/* </MuiTooltip>*/}
             </Box>
             <Box className="customer-row">
               <Typography className="customer-name">{userName()}</Typography>
@@ -458,12 +486,38 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               </Typography>
             </Box>
           </Box>
+
+          <Box className="missing-profile">
+            <Typography className="missing-label">Missing Sections</Typography>
+            <Box
+              className="missing-row"
+              display="flex"
+              flexWrap="wrap"
+              style={{gap: 8}}
+            >
+              {incompleteSections.length === 0 ? (
+                <Typography variant="body2">All done ✅</Typography>
+              ) : (
+                incompleteSections.map((s: string) => (
+                  <Box
+                    key={s}
+                    style={{
+                      background: '#F3F3F3',
+                      borderRadius: 16,
+                      padding: '2px 10px',
+                      fontSize: 12,
+                    }}
+                  >
+                    {s}
+                  </Box>
+                ))
+              )}
+            </Box>
+          </Box>
         </Box>
       </Paper>
 
-      {/* BOTTOM ROW */}
       <Box className="bottom-row">
-        {/* Production History & Plan (Bar Chart) */}
         <Paper className="snapshot-card production-history" elevation={0}>
           <Box
             display="flex"
@@ -491,13 +545,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 <Typography className="crop-hectare-yield">
                   {plan.numberOfHectares} ha ({plan.estimatedYield}t/ha)
                 </Typography>
-                <Typography className="crop-name">
-                  {plan?.crop?.name}
-                </Typography>
+                <Typography className="crop-name">{plan.crop?.name}</Typography>
               </Box>
             ))}
           </Box>
-
           <Box className="production-history-graph">
             <Typography className="graph-title">
               Yield &amp; Hectares Over Time
@@ -544,33 +595,39 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                     tickMargin={5}
                   />
                   <Tooltip />
-
                   <Bar
                     yAxisId="left"
                     dataKey="yield"
-                    label={{position: 'top', fill: '#013333', fontSize: 10}}
+                    label={{
+                      position: 'top',
+                      fill: '#013333',
+                      fontSize: 10,
+                    }}
                     radius={[10, 10, 0, 0]}
                   >
-                    {barChartData.map((entry, index) => {
-                      const fillColor =
-                        entry.year < 2025 ? '#bfbfbf' : '#2AB573';
-                      return <Cell key={`yield-${index}`} fill={fillColor} />;
-                    })}
+                    {barChartData.map((entry, idx) => (
+                      <Cell
+                        key={`yield-${idx}`}
+                        fill={entry.year < 2025 ? '#bfbfbf' : '#2AB573'}
+                      />
+                    ))}
                   </Bar>
-
                   <Bar
                     yAxisId="right"
                     dataKey="hectares"
-                    label={{position: 'top', fill: '#2AB573', fontSize: 10}}
+                    label={{
+                      position: 'top',
+                      fill: '#2AB573',
+                      fontSize: 10,
+                    }}
                     radius={[10, 10, 0, 0]}
                   >
-                    {barChartData.map((entry, index) => {
-                      const fillColor =
-                        entry.year < 2025 ? '#9e9e9e' : '#013333';
-                      return (
-                        <Cell key={`hectares-${index}`} fill={fillColor} />
-                      );
-                    })}
+                    {barChartData.map((entry, idx) => (
+                      <Cell
+                        key={`hectares-${idx}`}
+                        fill={entry.year < 2025 ? '#9e9e9e' : '#013333'}
+                      />
+                    ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -578,7 +635,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           </Box>
         </Paper>
 
-        {/* Financial Projections (Line Chart) */}
         <Paper className="snapshot-card financial-projections" elevation={0}>
           <Box
             display="flex"
@@ -597,10 +653,8 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           <Typography variant="body2" className="graph-subtitle">
             Past 3 years + Projected (2025)
           </Typography>
-
           <Box className="line-chart-wrapper">
             <ResponsiveContainer width="100%" height={300}>
-              {/* We do not pass data={financialData} here */}
               <LineChart margin={{top: 20, right: 40, left: 0, bottom: 20}}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
@@ -610,35 +664,27 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 />
                 <YAxis tickFormatter={(val) => millionFormatter(val)} />
                 <Tooltip
-                  itemSorter={(item: MyTooltipItem) => {
-                    const name = item?.name || '';
-                    return orderMap[name] || 99;
-                  }}
+                  itemSorter={(item: MyTooltipItem) =>
+                    orderMap[item.name || ''] || 99
+                  }
                   labelFormatter={(val) =>
                     val === 2025 ? '2025 (Projected)' : String(val)
                   }
-                  formatter={(val: number, name: string) => {
-                    const displayName = tooltipNameMap[name] || name;
-                    return [millionFormatter(val), displayName];
-                  }}
+                  formatter={(val: number, name: string) => [
+                    millionFormatter(val),
+                    tooltipNameMap[name] || name,
+                  ]}
                 />
-                {/* Instead of giving the LineChart one data array, we feed each Line a slice for 2022-24 & 2024-25 */}
-                {chartMetrics.map(({key, lineType}, _index) => {
+                {chartMetrics.map(({key, lineType}) => {
                   const stroke = getStrokeColor(key);
-
-                  // Indices: 0..2 => 2022->2024, 2..3 => 2024->2025
-                  const solidData = financialData.slice(0, 3).map((item) => ({
-                    year: item.year,
-                    [key]: item[key],
-                  }));
-                  const dottedData = financialData.slice(2, 4).map((item) => ({
-                    year: item.year,
-                    [key]: item[key],
-                  }));
-
+                  const solidData = financialData
+                    .slice(0, 3)
+                    .map((item) => ({year: item.year, [key]: item[key]}));
+                  const dottedData = financialData
+                    .slice(2, 4)
+                    .map((item) => ({year: item.year, [key]: item[key]}));
                   return (
                     <React.Fragment key={key}>
-                      {/* Solid portion (2022->2024) */}
                       <Line
                         data={solidData}
                         dataKey={key}
@@ -646,9 +692,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                         stroke={stroke}
                         dot={{r: 3}}
                         activeDot={{r: 5}}
-                        // strokeDasharray="0"
                       />
-                      {/* Dotted portion (2024->2025) */}
                       <Line
                         data={dottedData}
                         dataKey={key}
@@ -664,8 +708,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               </LineChart>
             </ResponsiveContainer>
           </Box>
-
-          {/* Custom legend “buttons” */}
           <Box className="custom-legend">
             {legendItems.map((item) => {
               const isActive = activeMetric === item.key;
@@ -677,12 +719,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   : isActive
                   ? item.color
                   : '#f2f2f2';
-
               const textColor =
                 isActive || (item.key === 'all' && activeMetric === 'all')
                   ? '#fff'
                   : '#000';
-
               return (
                 <Box
                   key={item.key}
