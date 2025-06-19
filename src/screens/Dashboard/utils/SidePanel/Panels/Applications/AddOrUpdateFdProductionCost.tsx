@@ -13,6 +13,7 @@ import {apiUpsertFdProductionCost} from 'constants/Api';
 const AddOrUpdateFdProductionCost = (props: {
   user: ISupplierUserProfile;
   productionCost?: IFdProductionCost;
+  cropId: number;
   applicationId: number;
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +30,7 @@ const AddOrUpdateFdProductionCost = (props: {
     apiUpsertFdProductionCost({
       id: parseInt(props.productionCost?.id || submission.id) || undefined,
       applicationId: props.applicationId,
-      cropId: parseInt(props.productionCost?.crop?.id!),
+      cropId: props.cropId || parseInt(props.productionCost?.crop?.id!),
       plantingDate: submission.plantingDate,
       year: submission.year,
       numberOfHectares: submission.numberOfHectares,

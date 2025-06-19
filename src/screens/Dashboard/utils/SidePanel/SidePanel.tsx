@@ -6,6 +6,7 @@ import {
   ICustomerSupplier,
   IDepot,
   IFarmInputProduct,
+  IFdCrop,
   IFdFarm,
   IFdFarmAssetType,
   IFdFinancialPerformance,
@@ -136,6 +137,7 @@ export type LiabilitySidePanelData = {
 export type ProductionCostSidePanelData = {
   applicationId: number;
   productionCost: IFdProductionCost;
+  crop: IFdCrop;
 };
 
 export type CustomerSupplierSidePanelData = {
@@ -302,8 +304,8 @@ const SidePanel = (props: SidePanelProps) => {
         if (!liability?.liabilityAccountType?.name) return 'Add Liability';
         else return `Edit ${liability.liabilityAccountType?.name}`;
       case ESidePanelView.EDIT_FD_PRODUCTION_COST:
-        const {productionCost} = sidePanelData as ProductionCostSidePanelData;
-        return `Edit ${productionCost?.crop?.name} Production Costs`;
+        const {crop} = sidePanelData as ProductionCostSidePanelData;
+        return `Edit ${crop?.name} Production Costs`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
@@ -575,13 +577,14 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_PRODUCTION_COST: {
-        const {applicationId, productionCost} =
+        const {applicationId, productionCost, crop} =
           sidePanelData as ProductionCostSidePanelData;
         return (
           <AddOrUpdateFdProductionCost
             user={props.user}
             applicationId={applicationId}
             productionCost={productionCost}
+            cropId={parseInt(crop.id)}
           />
         );
       }
