@@ -529,6 +529,8 @@ export interface IFarmInputProduct {
   description: string;
   relatedProducts: IFarmInputProduct[];
   bugs: IBug[];
+  mainSupplier?: IMainSupplier;
+  brand?: IMainSupplierBrand;
 }
 
 export interface IFarmInputProductDepotInfo {

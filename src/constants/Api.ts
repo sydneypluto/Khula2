@@ -1653,6 +1653,14 @@ export async function apiGetInputProducts(
                   isActive
                   grade
                   promotedPrice
+                  mainSupplier{
+                    id
+                    name
+                  }
+                  brand{
+                    id
+                    name
+                  }
               } 
           }`;
       const variables = {limit, offset};

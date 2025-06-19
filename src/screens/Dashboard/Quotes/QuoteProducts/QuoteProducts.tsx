@@ -85,10 +85,8 @@ function QuoteProductsTable(props: {
   const [editIndex, setEditIndex] = useState<number>();
   const [editTotal, setEditTotal] = useState<number>();
 
-  const [
-    removeConfirmationIsOpen,
-    setRemoveConfirmationIsOpen,
-  ] = useState<boolean>(false);
+  const [removeConfirmationIsOpen, setRemoveConfirmationIsOpen] =
+    useState<boolean>(false);
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
 
   // const lineItemInputIds = lineItems.map((item) => item.product.id);
@@ -362,7 +360,7 @@ function DisplayRow(props: {
     <TableRow className="order-product-row" key={lineItem.id}>
       <TableCell className="order-product-name">
         <Typography variant="body2" color="textSecondary">
-          {lineItem.product.name}
+          {lineItem.product.name} - {lineItem.product.brand?.name}
         </Typography>
       </TableCell>
       <TableCell className="order-product-price" align="right">
@@ -526,7 +524,9 @@ function EditRow(props: {
             id="inputs"
             disableClearable
             options={productOptions}
-            getOptionLabel={(product: IFarmInputProduct) => product.name}
+            getOptionLabel={(product: IFarmInputProduct) =>
+              `${product.name} - ${product.brand?.name}`
+            }
             getOptionSelected={(option) => option.id === newProduct?.id}
             size="small"
             value={newProduct}
