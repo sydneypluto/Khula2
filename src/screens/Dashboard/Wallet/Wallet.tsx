@@ -53,12 +53,8 @@ class Wallet extends React.Component<WalletProps> {
     withdrawTransaction: undefined,
     showWithdrawSuccessSnackbar: false,
     statement: undefined,
-
-    // Hardcode your date range for demonstration:
-    // e.g. 1 Mar 2025 (startOf('day')) through 1 Apr 2025 (endOf('day'))
-    startDate: moment('2025-03-01').startOf('day'),
-    endDate: moment('2025-04-01').endOf('day'),
-
+    startDate: moment().startOf('month'),
+    endDate: moment().endOf('month'),
     hasPinCode: undefined,
     showUpdatePinCodeDialog: false,
     showUpdatePinCodeSuccessSnackbar: false,
@@ -77,11 +73,9 @@ class Wallet extends React.Component<WalletProps> {
   componentDidMount() {
     if (this.userCompanyDoesNotHaveBankInfo()) return;
     const {startDate, endDate} = this.state;
-
     this.setState({isLoading: true}, () => {
       Promise.resolve()
         .then(async () => {
-          // If no wallet, create one
           const hasWallet = this.props.user.company?.gpayEntityId;
           if (!hasWallet) {
             const createdWallet = await apiCreateWallet();
@@ -96,7 +90,7 @@ class Wallet extends React.Component<WalletProps> {
           const hasPinCode = await apiUserHasWalletPinCode(
             this.props.user.userId,
           );
-          this.setState({hasPinCode});
+          this.setState({hasPinCode: hasPinCode});
         })
         .catch((err) => {
           alert(
@@ -153,36 +147,24 @@ class Wallet extends React.Component<WalletProps> {
     this.refreshWallet(this.state.startDate, endDate);
   }
 
-  // For now, if you want to keep these increments, it will shift from your
-  // hard-coded range. You can remove them or let them shift from your base date.
   handleDecrementMonth() {
     const newStartDate = this.state.startDate
-      .clone()
       .subtract(1, 'month')
-      .startOf('day');
-    const newEndDate = this.state.endDate
-      .clone()
-      .subtract(1, 'month')
-      .endOf('day');
+      .startOf('month');
+    const newEndDate = this.state.endDate.subtract(1, 'month').endOf('month');
     this.setState({startDate: newStartDate, endDate: newEndDate});
     this.refreshWallet(newStartDate, newEndDate);
   }
 
   handleIncrementMonth() {
-    const newStartDate = this.state.startDate
-      .clone()
-      .add(1, 'month')
-      .startOf('day');
-    const newEndDate = this.state.endDate.clone().add(1, 'month').endOf('day');
+    const newStartDate = this.state.startDate.add(1, 'month').startOf('month');
+    const newEndDate = this.state.endDate.add(1, 'month').endOf('month');
     this.setState({startDate: newStartDate, endDate: newEndDate});
     this.refreshWallet(newStartDate, newEndDate);
   }
 
-  // Now that we hard-coded the date, let's just always disable forward
-  // or do a quick check
   isCurrMonth() {
-    // We'll just disable forward, or check if endDate is after now.
-    return this.state.endDate.isSameOrAfter(moment(), 'day');
+    return moment().isBetween(this.state.startDate, this.state.endDate);
   }
 
   render() {
@@ -200,9 +182,8 @@ class Wallet extends React.Component<WalletProps> {
       showUpdatePinCodeSuccessSnackbar,
     } = this.state;
 
-    if (this.userCompanyDoesNotHaveBankInfo()) {
+    if (this.userCompanyDoesNotHaveBankInfo())
       return <WalletOnboarding hideTitle={this.props.hideTitle} />;
-    }
 
     return (
       <Box className="table-screen wallet-container">
@@ -214,9 +195,13 @@ class Wallet extends React.Component<WalletProps> {
 
         <Box className="balances-container">
           <div>
+            {/* <Typography variant="body2">Opening Balance:</Typography>*/}
             <Typography variant="body2">Available Balance:</Typography>
           </div>
           <div>
+            {/* <Typography variant="body2" align="right">*/}
+            {/*  {statement ? _NumberWithSpaces(statement.AccountBalance) : ''}*/}
+            {/* </Typography>*/}
             <Typography variant="body2" align="right">
               {statement
                 ? 'R ' + _NumberWithSpaces(statement.AvailableBalance)
@@ -362,8 +347,10 @@ function WalletOnboarding(props: {hideTitle?: boolean}) {
   );
 }
 
-const mapStateToProps = (state: any) => ({
-  user: state.user,
-});
+const mapStateToProps = (state: any) => {
+  return {
+    user: state.user,
+  };
+};
 
 export default connect(mapStateToProps)(Wallet);
