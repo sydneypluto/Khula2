@@ -326,6 +326,7 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     productionCostId: string,
     crop: IFdCrop,
   ) => {
+    console.log(application);
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_COST,
       data: {
