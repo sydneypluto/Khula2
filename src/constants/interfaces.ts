@@ -1657,3 +1657,38 @@ export interface ISaveProductionCost {
   cropId: number;
   applicationId: number;
 }
+
+export interface IFarmTeam {
+  id: number;
+  name: string;
+  farmTeamRole: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface ICustomerSupplier {
+  id: number;
+  crop: IGenericType; // { id:number; name:string }
+  customer: IGenericType; // { id:number; name:string }
+}
+
+export interface IFarmRiskBasic {
+  id: number;
+  name: string;
+}
+
+export interface IFarmRiskByApp {
+  id: number;
+  mitigation: string;
+  problem: string;
+  risk: {id: number; name: string};
+}
+
+export interface ICreateFarmRiskDto {
+  id?: number; // present when editing
+  riskId: number;
+  mitigation: string;
+  problem: string;
+  applicationId: number;
+}

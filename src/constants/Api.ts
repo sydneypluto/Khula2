@@ -99,6 +99,11 @@ import {
   IFdProductionCost,
   ISaveProductionCost,
   IAiBusinessPlan,
+  IFarmTeam,
+  ICustomerSupplier,
+  IFarmRiskBasic,
+  IFarmRiskByApp,
+  ICreateFarmRiskDto,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -6172,5 +6177,421 @@ export async function apiUpdateFdApplicationState(
         .then((updated: IFdApplicationType) => resolve(updated))
         .catch(reject);
     });
+  });
+}
+
+/* ────────────────────────────────
+   1️⃣  Get ALL available team roles
+   ──────────────────────────────── */
+export async function apiGetAllFarmTeamRoles(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query getAllFDFarmTeamRoles {
+        getAllFDFarmTeamRoles {
+          id
+          name
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getAllFDFarmTeamRoles',
+        query,
+        {}, // no variables
+        headers,
+      )
+        .then((roles: IGenericType[]) => resolve(roles))
+        .catch(reject);
+    });
+  });
+}
+
+/* ──────────────────────────────────────────────
+   2️⃣  Fetch existing team members for an application
+   ────────────────────────────────────────────── */
+export async function apiGetFarmTeamsByApplicationId(
+  applicationId: string | number,
+): Promise<IFarmTeam[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const variables = {id: Number(applicationId)};
+
+    const query = `
+      query getFDFarmTeamsByApplicationId($id: Float!) {
+        getFDFarmTeamsByApplicationId(id: $id) {
+          id
+          name
+          farmTeamRole {
+            id
+            name
+          }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFDFarmTeamsByApplicationId',
+        query,
+        variables,
+        headers,
+      )
+        .then((team: IFarmTeam[]) => resolve(team))
+        .catch(reject);
+    });
+  });
+}
+
+/* ────────────────────────────────────────────────
+   3️⃣  Create **or** update a single team-member record
+       (Pass an "id" in farmTeamData to update)
+   ──────────────────────────────────────────────── */
+type CreateFarmTeamDTO = {
+  id?: number; // include to update
+  name: string;
+  description?: string | null;
+  farmTeamRoleId: number;
+  applicationId: number;
+};
+
+export async function apiCreateFdFarmTeam(
+  farmTeamData: CreateFarmTeamDTO,
+): Promise<{id: number}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const variables = {farmTeamData};
+
+    const mutation = `
+      mutation createFDFarmTeam($farmTeamData: CreateFarmTeamDTO!) {
+        createFDFarmTeam(farmTeamData: $farmTeamData) {
+          id
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('createFDFarmTeam', mutation, variables, headers)
+        .then((resp: {id: number}) => resolve(resp))
+        .catch(reject);
+    });
+  });
+}
+
+/* ────────────────────────────────
+   1️⃣  Get ALL available customers
+   ──────────────────────────────── */
+export async function apiGetAllFdCustomers(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query getAllFDCustomers {
+        getAllFDCustomers {
+          id
+          name
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getAllFDCustomers',
+        query,
+        {}, // no variables
+        headers,
+      )
+        .then((list: IGenericType[]) => resolve(list))
+        .catch(reject);
+    });
+  });
+}
+
+/* ────────────────────────────────
+   2️⃣  Get ALL available crops / products
+   ──────────────────────────────── */
+export async function apiGetAllFdCrops(): Promise<IGenericType[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query getAllFDCrops {
+        getAllFDCrops {
+          id
+          name
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('getAllFDCrops', query, {}, headers)
+        .then((list: IGenericType[]) => resolve(list))
+        .catch(reject);
+    });
+  });
+}
+
+/* ──────────────────────────────────────────────
+   3️⃣  Fetch existing customer-crop pairs for an application
+   ────────────────────────────────────────────── */
+export async function apiGetCustomerSuppliersByApplicationId(
+  applicationId: string | number,
+): Promise<ICustomerSupplier[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const variables = {id: Number(applicationId)};
+
+    const query = `
+      query getFDCustomerSuppliersByApplicationId($id: Float!) {
+        getFDCustomerSuppliersByApplicationId(id: $id) {
+          id
+          crop {
+            id
+            name
+          }
+          customer {
+            id
+            name
+          }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'getFDCustomerSuppliersByApplicationId',
+        query,
+        variables,
+        headers,
+      )
+        .then((list: ICustomerSupplier[]) => resolve(list))
+        .catch(reject);
+    });
+  });
+}
+
+/* ────────────────────────────────────────────────
+   4️⃣  Create **or** update a single customer-crop record
+       (Pass an "id" in customerSupplierData to update)
+   ──────────────────────────────────────────────── */
+type CreateCustomerSupplierDto = {
+  id?: number; // include to update, omit to create
+  applicationId: number;
+  customerId: number;
+  cropId: number;
+};
+
+export async function apiCreateFdCustomerSupplier(
+  customerSupplierData: CreateCustomerSupplierDto,
+): Promise<{id: number}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const variables = {customerSupplierData};
+
+    const mutation = `
+      mutation createFDCustomerSupplier(
+        $customerSupplierData: CreateCustomerSupplierDTO!
+      ) {
+        createFDCustomerSupplier(customerSupplierData: $customerSupplierData) {
+          id
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'createFDCustomerSupplier',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((resp: {id: number}) => resolve(resp))
+        .catch(reject);
+    });
+  });
+}
+
+/* ───────────────────────────────────────────────
+   1️⃣  Load every supplier (and their products)
+   ─────────────────────────────────────────────── */
+
+export async function apiGetAllFdSuppliers(): Promise<
+  {id: number; name: string; products: {id: number; name: string}[]}[]
+> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query getFDAllSuppliers {
+        getFDAllSuppliers {
+          id
+          name
+          products {
+            id
+            name
+          }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler('getFDAllSuppliers', query, {}, headers)
+        .then(resolve)
+        .catch(reject),
+    );
+  });
+}
+
+/* ───────────────────────────────────────────────
+   2️⃣  Fetch existing supplier⇢product links for an application
+   ─────────────────────────────────────────────── */
+export async function apiGetFarmerSuppliersByApplicationId(
+  applicationId: string | number,
+): Promise<
+  {
+    id: number;
+    supplierList: {id: number; name: string};
+    supplierProductList: {id: number; name: string};
+  }[]
+> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {id: Number(applicationId)};
+
+    const query = `
+      query getFDFarmerSuppliersByApplicationId($id: Float!) {
+        getFDFarmerSuppliersByApplicationId(id: $id) {
+          id
+          supplierList { id name }
+          supplierProductList { id name }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler(
+        'getFDFarmerSuppliersByApplicationId',
+        query,
+        variables,
+        headers,
+      )
+        .then(resolve)
+        .catch(reject),
+    );
+  });
+}
+
+/* ───────────────────────────────────────────────
+   3️⃣  Create **or** update one supplier⇢product link
+   ─────────────────────────────────────────────── */
+type CreateFarmerSupplierDto = {
+  id?: number;
+  supplierId: number;
+  supplierProductId: number;
+  applicationId: number;
+};
+
+export async function apiCreateFdFarmerSupplier(
+  farmerSupplierData: CreateFarmerSupplierDto,
+): Promise<{id: number}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {farmerSupplierData};
+
+    const mutation = `
+      mutation createFDFarmerSupplier($farmerSupplierData: CreateFarmerSupplierDTO!) {
+        createFDFarmerSupplier(farmerSupplierData: $farmerSupplierData) { id }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler(
+        'createFDFarmerSupplier',
+        mutation,
+        variables,
+        headers,
+      )
+        .then(resolve)
+        .catch(reject),
+    );
+  });
+}
+
+/* ------------------------- getAll (static master list) -------------------- */
+export async function apiGetAllFarmRisks(): Promise<IFarmRiskBasic[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+
+    const query = `
+      query {
+        getAllFDFarmRisks { id name }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler('getAllFDFarmRisks', query, {}, headers)
+        .then((res) => resolve(res as IFarmRiskBasic[]))
+        .catch(reject),
+    );
+  });
+}
+
+/* -------------------- get risks already linked to an app ------------------ */
+export async function apiGetFarmRisksByApplicationId(
+  applicationId: number | string,
+): Promise<IFarmRiskByApp[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {id: Number(applicationId)};
+
+    const query = `
+      query getFDFarmRisksByApplicationId($id: Float!) {
+        getFDFarmRisksByApplicationId(id: $id) {
+          id
+          mitigation
+          problem
+          risk { id name }
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler(
+        'getFDFarmRisksByApplicationId',
+        query,
+        variables,
+        headers,
+      )
+        .then((res) => resolve(res as IFarmRiskByApp[]))
+        .catch(reject),
+    );
+  });
+}
+
+/* ------------------------- create / update single risk -------------------- */
+export async function apiCreateFdFarmRisk(
+  farmRiskData: ICreateFarmRiskDto,
+): Promise<{id: number}> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {farmRiskData};
+
+    const mutation = `
+      mutation createFDFarmRisk($farmRiskData: CreateFarmRiskDTO!) {
+        createFDFarmRisk(farmRiskData: $farmRiskData) { id }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler('createFDFarmRisk', mutation, variables, headers)
+        .then(resolve)
+        .catch(reject),
+    );
   });
 }

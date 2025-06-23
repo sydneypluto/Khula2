@@ -3,8 +3,10 @@ import {connect} from 'react-redux';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {ESidePanelView} from 'constants/index';
 import {
+  ICustomerSupplier,
   IDepot,
   IFarmInputProduct,
+  IFdCrop,
   IFdFarm,
   IFdFarmAssetType,
   IFdFinancialPerformance,
@@ -60,10 +62,15 @@ import AddOrUpdateFdLiability from 'screens/Dashboard/utils/SidePanel/Panels/App
 import EditFdLiabilities from 'screens/Dashboard/utils/SidePanel/Panels/Applications/EditFdLiabilities';
 // eslint-disable-next-line max-len
 import AddOrUpdateFdProductionCost from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdProductionCost';
+import AddOrUpdateFdTeam from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdTeam';
+import AddOrUpdateFdCustomers from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdCustomers';
+import AddOrUpdateFdSuppliers from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdSuppliers';
+import AddOrUpdateFdRisks from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdRisks';
 
 /**
  * Example shape for passing "inventory" data to the side panel
  */
+
 export type InventorySidePanelData = {
   product: IFarmInputProduct;
   depotIds: string[];
@@ -130,6 +137,21 @@ export type LiabilitySidePanelData = {
 export type ProductionCostSidePanelData = {
   applicationId: number;
   productionCost: IFdProductionCost;
+  crop: IFdCrop;
+};
+
+export type CustomerSupplierSidePanelData = {
+  applicationId: number; // FD application ID
+  customerSuppliers: ICustomerSupplier[]; // existing pairs
+};
+
+export type FarmerSupplierSidePanelData = {
+  applicationId: number;
+  farmerSuppliers: any[]; // GraphQL rows as above
+};
+
+export type RisksSidePanelData = {
+  applicationId: number;
 };
 
 type SidePanelProps = {
@@ -282,14 +304,26 @@ const SidePanel = (props: SidePanelProps) => {
         if (!liability?.liabilityAccountType?.name) return 'Add Liability';
         else return `Edit ${liability.liabilityAccountType?.name}`;
       case ESidePanelView.EDIT_FD_PRODUCTION_COST:
-        const {productionCost} = sidePanelData as ProductionCostSidePanelData;
-        return `Edit ${productionCost.crop?.name} Production Costs`;
+        const {crop} = sidePanelData as ProductionCostSidePanelData;
+        return `Edit ${crop?.name} Production Costs`;
 
       // NEW for wallet restrictions
       case ESidePanelView.ADD_WALLET_RESTRICTION:
         return 'Add Wallet Restriction';
       case ESidePanelView.EDIT_WALLET_RESTRICTION:
         return 'Edit Wallet Restriction';
+
+      case ESidePanelView.EDIT_FD_FARM_TEAM:
+        return 'Edit Team';
+
+      case ESidePanelView.EDIT_FD_CUSTOMERS:
+        return 'Primary Customers';
+
+      case ESidePanelView.EDIT_FD_SUPPLIERS:
+        return 'Primary Suppliers';
+
+      case ESidePanelView.EDIT_FD_RISKS:
+        return 'Top Risks';
 
       default:
         return null;
@@ -543,13 +577,14 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_PRODUCTION_COST: {
-        const {applicationId, productionCost} =
+        const {applicationId, productionCost, crop} =
           sidePanelData as ProductionCostSidePanelData;
         return (
           <AddOrUpdateFdProductionCost
             user={props.user}
             applicationId={applicationId}
             productionCost={productionCost}
+            cropId={parseInt(crop.id)}
           />
         );
       }
@@ -570,6 +605,45 @@ const SidePanel = (props: SidePanelProps) => {
             restriction={sidePanelData?.restriction} // or wherever you keep the old data
           />
         );
+
+      case ESidePanelView.EDIT_FD_FARM_TEAM:
+        return (
+          <AddOrUpdateFdTeam
+            user={props.user}
+            applicationId={sidePanelData.applicationId}
+            initialTeam={sidePanelData.team}
+          />
+        );
+
+      case ESidePanelView.EDIT_FD_CUSTOMERS: {
+        const {applicationId, customerSuppliers} =
+          sidePanelData as CustomerSupplierSidePanelData;
+
+        return (
+          <AddOrUpdateFdCustomers
+            user={props.user}
+            applicationId={applicationId}
+            initialLinks={customerSuppliers}
+          />
+        );
+      }
+
+      case ESidePanelView.EDIT_FD_SUPPLIERS: {
+        const {applicationId, farmerSuppliers} =
+          sidePanelData as FarmerSupplierSidePanelData;
+        return (
+          <AddOrUpdateFdSuppliers
+            user={props.user}
+            applicationId={applicationId}
+            initialLinks={farmerSuppliers}
+          />
+        );
+      }
+
+      case ESidePanelView.EDIT_FD_RISKS: {
+        const {applicationId} = sidePanelData as RisksSidePanelData;
+        return <AddOrUpdateFdRisks applicationId={applicationId} />;
+      }
 
       default:
         return null;
