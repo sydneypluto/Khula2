@@ -82,9 +82,8 @@ export function QuoteCreate(props: {
   >([]);
   const [lineItemsToRemove, setLineItemsToRemove] = useState<number[]>([]);
 
-  const [createFarmerDialogIsOpen, setCreateFarmerDialogIsOpen] = useState(
-    false,
-  );
+  const [createFarmerDialogIsOpen, setCreateFarmerDialogIsOpen] =
+    useState(false);
   const [farmerSearchTerm, setFarmerSearchTerm] = useState<string>('');
   const [isLoadingFarmers, setIsLoadingFarmers] = useState<boolean>(false);
   const [farmers, setFarmers] = useState<IFarmer[]>([]);
@@ -92,6 +91,10 @@ export function QuoteCreate(props: {
   const [region, setRegion] = useState<Region>();
   const [isVatExempt, setIsVatExempt] = useState(false);
   const [depot, setDepot] = useState<IDepot | undefined>(props.user.depot);
+  const [contactPersonName, setContactPersonName] = useState<string>();
+  const [contactPersonPhone, setContactPersonPhone] = useState<string>();
+  const [deliveryInstructions, setDeliveryInstructions] = useState<string>();
+  const [logisticsCost, setLogisticsCost] = useState<number>();
 
   const [showSnackbar, setShowSnackbar] = useState<boolean>(false);
   const [isCreatingQuote, setIsCreatingQuote] = useState<boolean>(false);
@@ -221,10 +224,6 @@ export function QuoteCreate(props: {
     if (!region) return;
     loadNearestDepot(region);
   }, [loadNearestDepot, region]);
-
-  useEffect(() => {
-    console.log('selected depot: ', depot);
-  }, [depot]);
 
   const handleQuoteCreate = () => {
     const lineItems: IInputQuoteProductInput[] = lineItemsToAdd
@@ -373,7 +372,7 @@ export function QuoteCreate(props: {
                   )}
                 />
               </div>
-              <div className="address-section">
+              <div className="vat-section">
                 <Typography variant="subtitle1" className="add-quote-subtitle">
                   VAT
                 </Typography>
@@ -391,6 +390,65 @@ export function QuoteCreate(props: {
                     </Typography>
                   }
                 />
+              </div>
+              <div className="delivery-section">
+                <Typography variant="subtitle1" className="add-quote-subtitle">
+                  Delivery Details
+                </Typography>
+                <Box className="delivery-fields">
+                  <TextField
+                    className="input"
+                    label="Contact Person Name"
+                    variant="outlined"
+                    fullWidth
+                    type="text"
+                    size="small"
+                    value={contactPersonName}
+                    onChange={(event) =>
+                      setContactPersonName(event.target.value)
+                    }
+                  />
+                  <TextField
+                    className="input"
+                    label="Contact Person Phone Number"
+                    variant="outlined"
+                    fullWidth
+                    type="text"
+                    size="small"
+                    value={contactPersonPhone}
+                    onChange={(event) =>
+                      setContactPersonPhone(event.target.value)
+                    }
+                  />
+                  <TextField
+                    className="input"
+                    label="Delivery Instructions"
+                    variant="outlined"
+                    fullWidth
+                    type="text"
+                    size="small"
+                    multiline
+                    value={deliveryInstructions}
+                    onChange={(event) =>
+                      setDeliveryInstructions(event.target.value)
+                    }
+                  />
+                  <TextField
+                    className="input"
+                    label="Logistics Cost (R)"
+                    variant="outlined"
+                    fullWidth
+                    type="number"
+                    size="small"
+                    multiline
+                    value={logisticsCost}
+                    onChange={(event) =>
+                      setLogisticsCost(
+                        parseFloat(event.target.value) || undefined,
+                      )
+                    }
+                  />
+                </Box>
               </div>
               <div style={{flex: 1}} />
               <Box
