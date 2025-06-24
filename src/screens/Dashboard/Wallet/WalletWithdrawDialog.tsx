@@ -31,14 +31,15 @@ import {
   EPurchaseOrderSupportingDocs,
 } from 'constants/index';
 
-export const WalletWithdrawDialog=(props: {
+export const WalletWithdrawDialog = (props: {
   user: ISupplierUserProfile;
   transaction?: IWalletTransaction;
   open: boolean;
   onConfirm: () => any;
   onCancel: () => any;
-})=> {
+}) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [hasDeliveryNote, setHasDeliveryNote] = useState(false);
   const [hasInvoice, setHasInvoice] = useState(false);
 
   const [isLoadingBankInfo, setIsLoadingBankInfo] = useState(true);
@@ -60,10 +61,16 @@ export const WalletWithdrawDialog=(props: {
 
   useEffect(() => {
     setHasInvoice(false);
+    setHasDeliveryNote(false);
     const purchaseOrder = props.transaction?.inputsPurchaseOrder;
     if (!purchaseOrder) return;
     apiGetPurchaseOrderSupportingDocuments(purchaseOrder.id).then(
       (documents) => {
+        const hasDeliveryNote = documents.some(
+          (document) =>
+            document.title === EPurchaseOrderSupportingDocs.DeliveryNote,
+        );
+        setHasDeliveryNote(hasDeliveryNote);
         const hasInvoice = documents.some(
           (document) => document.title === EPurchaseOrderSupportingDocs.Invoice,
         );
@@ -122,12 +129,20 @@ export const WalletWithdrawDialog=(props: {
     >
       <DialogTitle>Withdraw From Wallet</DialogTitle>
       <DialogContent>
+        {!isLoading && !hasDeliveryNote && (
+          <Box marginBottom={1}>
+            <Alert severity="warning">
+              Cannot withdraw without delivery note
+            </Alert>
+          </Box>
+        )}
         {!isLoading && !hasInvoice && (
           <Box marginBottom={1}>
             <Alert severity="warning">Cannot withdraw without invoice</Alert>
           </Box>
         )}
         {!isLoading &&
+          hasDeliveryNote &&
           hasInvoice &&
           !hasReceivedPayment &&
           expectedPaymentDate && (
@@ -138,7 +153,7 @@ export const WalletWithdrawDialog=(props: {
               </Alert>
             </Box>
           )}
-        {transaction && hasInvoice && hasReceivedPayment && (
+        {transaction && hasDeliveryNote && hasInvoice && hasReceivedPayment && (
           <Typography variant="body2">
             Transaction Date:{' '}
             {moment(transaction.TransactionDate).format('YYYY-MM-DD')}
@@ -149,23 +164,27 @@ export const WalletWithdrawDialog=(props: {
             <br />
           </Typography>
         )}
-        {isLoadingBankInfo && hasInvoice && hasReceivedPayment && (
-          <Skeleton variant="rect" height={80} />
-        )}
-        {!isLoadingBankInfo && hasInvoice && hasReceivedPayment && (
-          <Typography variant="body2">
-            <br />
-            Bank: {bankName}
-            <br />
-            Account Type: {bankAccountType}
-            <br />
-            Account Number: {bankAccountNumber}
-            <br />
-            Branch Code: {bankBranchCode}
-            <br />
-          </Typography>
-        )}
-        {hasInvoice && hasReceivedPayment && (
+        {isLoadingBankInfo &&
+          hasDeliveryNote &&
+          hasInvoice &&
+          hasReceivedPayment && <Skeleton variant="rect" height={80} />}
+        {!isLoadingBankInfo &&
+          hasDeliveryNote &&
+          hasInvoice &&
+          hasReceivedPayment && (
+            <Typography variant="body2">
+              <br />
+              Bank: {bankName}
+              <br />
+              Account Type: {bankAccountType}
+              <br />
+              Account Number: {bankAccountNumber}
+              <br />
+              Branch Code: {bankBranchCode}
+              <br />
+            </Typography>
+          )}
+        {hasDeliveryNote && hasInvoice && hasReceivedPayment && (
           <WalletWithdrawForm
             isLoading={isLoading || isLoadingBankInfo}
             submitButtonTitle={'Withdraw'}
@@ -177,19 +196,19 @@ export const WalletWithdrawDialog=(props: {
       </DialogContent>
     </Dialog>
   );
-}
+};
 
 export type WalletWithdrawFormSubmission = {
   pin: string;
 };
 
-export const WalletWithdrawForm=(props: {
+export const WalletWithdrawForm = (props: {
   isLoading: boolean;
   submitButtonTitle: string;
   onSubmit: (submission: WalletWithdrawFormSubmission) => any;
   cancelButtonTitle?: string;
   onCancel?: () => any;
-})=> {
+}) => {
   type Submission = WalletWithdrawFormSubmission;
 
   // https://levelup.gitconnected.com/using-react-hook-form-with-material-ui-components-ba42ace9507a
@@ -271,4 +290,4 @@ export const WalletWithdrawForm=(props: {
       </div>
     </div>
   );
-}
+};
