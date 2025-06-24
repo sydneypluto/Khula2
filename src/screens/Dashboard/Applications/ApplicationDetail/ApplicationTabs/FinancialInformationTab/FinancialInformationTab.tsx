@@ -17,6 +17,7 @@ import {
 import './FinancialInformationTab.scss';
 import {
   IFdApplicationType,
+  IFdCrop,
   IFdOperatingCost,
   IFdProductionCost,
   IFdProductionPlan,
@@ -321,7 +322,11 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
     reduxToggleSidePanel(true, type, false);
   };
 
-  const handleEditProductionCost = (productionCostId: string) => {
+  const handleEditProductionCost = (
+    productionCostId: string,
+    crop: IFdCrop,
+  ) => {
+    console.log(application);
     const type = {
       panelType: ESidePanelView.EDIT_FD_PRODUCTION_COST,
       data: {
@@ -329,6 +334,7 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
         productionCost: application?.productionCosts?.find(
           (cost) => cost.id === productionCostId,
         )!,
+        crop: crop,
       } as ProductionCostSidePanelData,
     };
     reduxToggleSidePanel(true, type, false);
@@ -444,7 +450,9 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
                     <MuiTooltip title="Edit Product Costs">
                       <IconButton
                         size="small"
-                        onClick={() => handleEditProductionCost(costs.id)}
+                        onClick={() =>
+                          handleEditProductionCost(costs.id, crop!)
+                        }
                       >
                         <EditIcon fontSize="inherit" />
                       </IconButton>

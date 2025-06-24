@@ -31,7 +31,7 @@ export function FdProductionCostForm(props: {
   const {handleSubmit, control} = useForm<Submission>({
     defaultValues: {
       id: props.productionCost?.id,
-      year: props.productionCost?.year,
+      year: props.productionCost?.year || new Date().getFullYear(),
       plantingDate: props.productionCost?.plantingDate
         ? props.productionCost.plantingDate.split('T')[0]
         : '',

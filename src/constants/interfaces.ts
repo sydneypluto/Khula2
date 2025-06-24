@@ -1690,3 +1690,35 @@ export interface ICreateFarmRiskDto {
   problem: string;
   applicationId: number;
 }
+
+export interface IRunItcTraderApplicationDto {
+  name: string;
+  surname: string;
+  idNumber: string;
+  externalServiceRequest: boolean;
+}
+
+export interface IitcDoc {
+  personName: string;
+  personSurname: string;
+  finalDocLink: string;
+  rawDataLink: string;
+  requester: {id: string; name: string};
+  requestedOn: string;
+}
+
+export interface ICompanyItcDoc {
+  id: string;
+  companyName: string;
+  companyRegNumber: string;
+  finalDocLink: string;
+  rawDataLink: string;
+  requester: {id: string; name: string};
+  requestedOn: string;
+}
+
+export interface IPerformCompanyCreditCheckDto {
+  regNumber1: string;
+  regNumber2: string;
+  regNumber3: string;
+}

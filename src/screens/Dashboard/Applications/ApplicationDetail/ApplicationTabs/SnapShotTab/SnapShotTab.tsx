@@ -3,6 +3,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {
   Box,
   Button,
+  CircularProgress,
   Divider,
   IconButton,
   Paper,
@@ -11,12 +12,14 @@ import {
   Select,
   MenuItem,
 } from '@material-ui/core';
+import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {
   faFlask,
   faLeaf,
   faPiggyBank,
   faSeedling,
+  faDownload,
 } from '@fortawesome/pro-regular-svg-icons';
 import EditIcon from '@material-ui/icons/Edit';
 import {
@@ -49,7 +52,86 @@ import {
   FinancialHistorySidePanelData,
   ProductionPlanAndHistorySidePanelData,
 } from 'screens/Dashboard/utils/SidePanel/SidePanel';
-import {apiUpdateFdApplicationState} from 'constants/Api';
+import {
+  apiUpdateFdApplicationState,
+  apiRunItcTraderApplication,
+} from 'constants/Api';
+
+/* ---------- status helpers ---------- */
+const STATUS_META: Record<
+  EApplicationStateType,
+  {label: string; colour: string}
+> = {
+  IN_PROGRESS: {label: 'In Progress', colour: '#1976D2'},
+  PENDING_REVIEW: {label: 'Pending Review', colour: '#1976D2'},
+  IN_REVIEW: {label: 'In Review', colour: '#1976D2'},
+  SUBMITTED_TO_CREDIT: {label: 'Submitted to Credit', colour: '#F57C00'},
+  PENDING_SIGNATURES: {label: 'Pending Signatures', colour: '#F57C00'},
+  CONDITION_PRECEDENT: {label: 'Conditions Precedent', colour: '#F57C00'},
+  TERM_SHEET_SIGNATURE: {label: 'Term-Sheet Signature', colour: '#F57C00'},
+  PENDING_PAYOUT: {label: 'Pending Payout', colour: '#388E3C'},
+  FINAL_STAGE: {label: 'Finalised', colour: '#388E3C'},
+  DECLINED: {label: 'Declined', colour: '#D32F2F'},
+};
+
+const SmallArrow = (props: any) => (
+  <ArrowDropDownIcon {...props} style={{fontSize: 18}} />
+);
+
+const StatusDropdown: React.FC<{
+  value: EApplicationStateType;
+  onChange: (newState: EApplicationStateType) => Promise<void>;
+}> = ({value, onChange}) => {
+  const [saving, setSaving] = useState(false);
+  const meta = STATUS_META[value];
+
+  const handleChange = async (e: React.ChangeEvent<{value: unknown}>) => {
+    const s = e.target.value as EApplicationStateType;
+    if (s === value) return;
+    setSaving(true);
+    await onChange(s);
+    setSaving(false);
+  };
+
+  return (
+    <Box position="relative" display="inline-block">
+      <Select
+        value={value}
+        onChange={handleChange}
+        variant="outlined"
+        IconComponent={SmallArrow}
+        disabled={saving}
+        MenuProps={{anchorOrigin: {vertical: 'bottom', horizontal: 'center'}}}
+        style={{
+          background: meta.colour,
+          color: '#fff',
+          borderRadius: 12,
+          fontSize: 11,
+          fontWeight: 600,
+          height: 26,
+          lineHeight: '22px',
+          padding: '0 24px 0 8px',
+          minWidth: 130,
+        }}
+      >
+        {Object.values(EApplicationStateType).map((st) => (
+          <MenuItem key={st} value={st} style={{fontSize: 12}}>
+            {STATUS_META[st].label}
+          </MenuItem>
+        ))}
+      </Select>
+      {saving && (
+        <CircularProgress
+          size={14}
+          thickness={5}
+          style={{position: 'absolute', top: 6, right: 6, color: '#fff'}}
+        />
+      )}
+    </Box>
+  );
+};
+
+/* ---------- financial helpers ---------- */
 
 interface FinancialRow {
   year: number;
@@ -78,10 +160,10 @@ function buildFinancialProjectionData(
     application?.productionPlans || [],
   );
   const costOfSales2025 = getTotalProductionCosts(
-    application?.productionCosts?.filter((cost) => cost.year === 2025) || [],
+    application?.productionCosts?.filter((c) => c.year === 2025) || [],
   );
   const operatingCosts2025 = getTotalOperatingCosts(
-    application?.operatingCosts?.filter((cost) => cost.year === 2025) || [],
+    application?.operatingCosts?.filter((c) => c.year === 2025) || [],
   );
   const grossProfit2025 = revenue2025 - costOfSales2025;
   const netProfit2025 = grossProfit2025 - operatingCosts2025;
@@ -100,18 +182,14 @@ interface MyTooltipItem {
   name?: string;
 }
 
+/* ---------- chart settings ---------- */
+
 const tooltipNameMap: Record<string, string> = {
   revenue: 'Revenue',
   costOfSales: 'Cost of service',
   operatingCosts: 'Operating costs',
   grossProfit: 'Gross profit',
   netProfit: 'Net profit',
-};
-
-type SnapShotTabProps = {
-  application?: IFdApplicationType;
-  onDownload: () => void;
-  onGeneratePlan: () => void;
 };
 
 function getBarChartData(
@@ -202,6 +280,14 @@ const orderMap: Record<string, number> = {
   netProfit: 5,
 };
 
+/* ---------- component ---------- */
+
+type SnapShotTabProps = {
+  application?: IFdApplicationType;
+  onDownload: () => void;
+  onGeneratePlan: () => void;
+};
+
 const SnapShotTab: React.FC<SnapShotTabProps> = ({
   application,
   onDownload,
@@ -219,18 +305,19 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     | 'netProfit'
   >('all');
 
-  const [appStatus, setAppStatus] = useState<EApplicationStateType | ''>('');
+  const [appStatus, setAppStatus] = useState<EApplicationStateType>(
+    application?.applicationState ?? EApplicationStateType.IN_PROGRESS,
+  );
+
+  const [downloadingCredit, setDownloadingCredit] = useState(false);
 
   useEffect(() => {
-    if (application?.productionPlans?.[0])
-      setSelectedProductionPlanId(application.productionPlans[0].id);
     if (application?.applicationState)
       setAppStatus(application.applicationState);
   }, [application]);
 
-  const handleStatusChange = async (e: React.ChangeEvent<{value: unknown}>) => {
-    const newState = e.target.value as EApplicationStateType;
-    if (!application?.id || newState === appStatus) return;
+  const updateStatus = async (newState: EApplicationStateType) => {
+    if (!application?.id) return;
     const prev = appStatus;
     setAppStatus(newState);
     try {
@@ -241,6 +328,36 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
       alert('Unable to update status, please try again.');
     }
   };
+
+  async function handleDownloadCreditReport() {
+    if (!application?.applyingUser) return;
+    setDownloadingCredit(true);
+    try {
+      const {name, surname, idNumber} = application.applyingUser;
+      const res = await apiRunItcTraderApplication({
+        name,
+        surname,
+        idNumber,
+        externalServiceRequest: true,
+      });
+      const pdfUrl = res?.finalDocLink;
+      if (pdfUrl) {
+        const a = document.createElement('a');
+        a.href = pdfUrl;
+        a.download = `Khula_ITC_${surname}_${name}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        alert('Could not obtain the credit-check PDF link. Please try again.');
+      }
+    } catch (err) {
+      console.error('ITC download failed', err);
+      alert('Unable to download the credit report at this time.');
+    } finally {
+      setDownloadingCredit(false);
+    }
+  }
 
   function getStrokeColor(metricKey: string) {
     if (activeMetric === 'all' || activeMetric === metricKey)
@@ -256,30 +373,6 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     () => buildFinancialProjectionData(application),
     [application],
   );
-  function userName() {
-    if (!application) return '';
-    return (
-      application.applyingUser?.name + ' ' + application.applyingUser?.surname
-    );
-  }
-
-  function getAsk(type: string) {
-    const ask = application?.fundingAsk?.fundingRequestCosts?.find(
-      (i) => i.label.toLowerCase() === type.toLowerCase(),
-    );
-    if (!ask) return 'R TBD';
-    return 'R' + _NumberWithSpaces(ask.cost);
-  }
-
-  const mandatoryAskLabels = ['fertiliser', 'chemicals', 'seed'];
-  const otherAsks =
-    application?.fundingAsk?.fundingRequestCosts?.filter(
-      (i) => !mandatoryAskLabels.includes(i.label.toLowerCase()),
-    ) || [];
-  const barChartData = useMemo(
-    () => getBarChartData(application, selectedProductionPlanId),
-    [application, selectedProductionPlanId],
-  );
 
   const completion = application?.completedSectionsPercentage ?? 0;
   const completionColor = getCompletionColor(completion);
@@ -288,10 +381,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
   const handleEditFarm = () => {
     reduxToggleSidePanel(
       true,
-      {
-        panelType: ESidePanelView.EDIT_FD_FARM,
-        data: application?.farm,
-      },
+      {panelType: ESidePanelView.EDIT_FD_FARM, data: application?.farm},
       false,
     );
   };
@@ -299,7 +389,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     const data: FinancialHistorySidePanelData = {
       applicationId: application?.id ? parseInt(application.id) : -1,
       companyId: application?.company?.id
-        ? parseInt(application.company?.id)
+        ? parseInt(application.company.id)
         : -1,
       history: application?.financialPerformance || [],
     };
@@ -323,10 +413,35 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     );
   };
 
+  function userName() {
+    if (!application) return '';
+    return `${application.applyingUser?.name} ${application.applyingUser?.surname}`;
+  }
+
+  function getAsk(label: string) {
+    const ask = application?.fundingAsk?.fundingRequestCosts?.find(
+      (i) => i.label.toLowerCase() === label.toLowerCase(),
+    );
+    if (!ask) return 'R TBD';
+    return `R${_NumberWithSpaces(ask.cost)}`;
+  }
+
+  const mandatoryAskLabels = ['fertiliser', 'chemicals', 'seed'];
+  const otherAsks =
+    application?.fundingAsk?.fundingRequestCosts?.filter(
+      (i) => !mandatoryAskLabels.includes(i.label.toLowerCase()),
+    ) || [];
+
+  const barChartData = useMemo(
+    () => getBarChartData(application, selectedProductionPlanId),
+    [application, selectedProductionPlanId],
+  );
+
   return (
     <Box className="snapshot-tab">
       <Paper className="snapshot-top-bar" elevation={0}>
         <Box className="top-bar-content">
+          {/* ---------- LEFT SIDE ---------- */}
           <Box className="top-bar-left">
             <Typography className="funding-ask-label">Funding ask</Typography>
             <Typography className="funding-ask-amount">
@@ -336,7 +451,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Box className="breakdown-item">
                 <FontAwesomeIcon
                   icon={faLeaf}
-                  style={{color: '#79716B', fontSize: '16px'}}
+                  style={{color: '#79716B', fontSize: 16}}
                 />
                 <Typography className="breakdown-value">
                   {getAsk('fertiliser')} Fertiliser
@@ -345,7 +460,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Box className="breakdown-item">
                 <FontAwesomeIcon
                   icon={faFlask}
-                  style={{color: '#79716B', fontSize: '16px'}}
+                  style={{color: '#79716B', fontSize: 16}}
                 />
                 <Typography className="breakdown-value">
                   {getAsk('chemicals')} Chemical
@@ -354,7 +469,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Box className="breakdown-item">
                 <FontAwesomeIcon
                   icon={faSeedling}
-                  style={{color: '#79716B', fontSize: '16px'}}
+                  style={{color: '#79716B', fontSize: 16}}
                 />
                 <Typography className="breakdown-value">
                   {getAsk('seed')} Seed
@@ -364,7 +479,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 <Box className="breakdown-item" key={item.id}>
                   <FontAwesomeIcon
                     icon={faPiggyBank}
-                    style={{color: '#79716B', fontSize: '16px'}}
+                    style={{color: '#79716B', fontSize: 16}}
                   />
                   <Typography className="breakdown-value">
                     {getAsk(item.label)} {item.label}
@@ -374,20 +489,13 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
             </Box>
           </Box>
 
+          {/* ---------- RIGHT SIDE ---------- */}
           <Box className="top-bar-right">
             <Box display="flex" alignItems="center" style={{gap: 8}}>
-              <Select
-                value={appStatus}
-                onChange={handleStatusChange}
-                variant="outlined"
-                style={{minWidth: 170}}
-              >
-                {Object.values(EApplicationStateType).map((state) => (
-                  <MenuItem key={state} value={state}>
-                    {state.replace(/_/g, ' ')}
-                  </MenuItem>
-                ))}
-              </Select>
+              <StatusDropdown
+                value={appStatus as EApplicationStateType}
+                onChange={updateStatus}
+              />
               <Box
                 style={{
                   background: completionColor,
@@ -403,15 +511,34 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 {completion.toFixed(0)}%
               </Box>
             </Box>
-            <Box
-              className="credit-score-badge"
-              style={{backgroundColor: getCreditScoreBg(creditScore)}}
-            >
-              <Typography variant="body2">
-                Credit Score:&nbsp;
-                {application?.applyingUser?.creditScore || ''}
-              </Typography>
+
+            <Box display="flex" alignItems="center" style={{gap: 8}}>
+              <Box
+                className="credit-score-badge"
+                style={{backgroundColor: getCreditScoreBg(creditScore)}}
+              >
+                <Typography variant="body2">
+                  Credit Score:&nbsp;
+                  {application?.applyingUser?.creditScore || ''}
+                </Typography>
+              </Box>
+              <MuiTooltip title="Download latest credit report">
+                <span>
+                  <IconButton
+                    size="small"
+                    onClick={handleDownloadCreditReport}
+                    disabled={downloadingCredit}
+                  >
+                    {downloadingCredit ? (
+                      <CircularProgress size={18} thickness={5} />
+                    ) : (
+                      <FontAwesomeIcon icon={faDownload} />
+                    )}
+                  </IconButton>
+                </span>
+              </MuiTooltip>
             </Box>
+
             <Box
               className="action-buttons"
               display="flex"
@@ -427,22 +554,16 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Button variant="outlined" onClick={onDownload}>
                 Company Credit Report
               </Button>
-              {/* <Button variant="outlined" onClick={onDownload}>*/}
-              {/*  AI Analysis Summary*/}
-              {/* </Button>*/}
             </Box>
           </Box>
         </Box>
 
         <Divider className="top-bar-divider" />
 
+        {/* ---------- PROFILE LOWER BAND ---------- */}
         <Box className="profile-lower">
           <Box className="customer-profile">
-            <Box
-              display="flex"
-              flexDirection="row"
-              justifyContent="space-between"
-            >
+            <Box display="flex" justifyContent="space-between">
               <Typography className="customer-label">
                 Customer Profile
               </Typography>
@@ -459,11 +580,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           </Box>
 
           <Box className="farm-profile">
-            <Box
-              display="flex"
-              flexDirection="row"
-              justifyContent="space-between"
-            >
+            <Box display="flex" justifyContent="space-between">
               <Typography className="farm-label">Farm Profile</Typography>
               <MuiTooltip title="Edit Farm Profile">
                 <IconButton size="small" onClick={handleEditFarm}>
@@ -489,12 +606,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
 
           <Box className="missing-profile">
             <Typography className="missing-label">Missing Sections</Typography>
-            <Box
-              className="missing-row"
-              display="flex"
-              flexWrap="wrap"
-              style={{gap: 8}}
-            >
+            <Box display="flex" flexWrap="wrap" style={{gap: 8}}>
               {incompleteSections.length === 0 ? (
                 <Typography variant="body2">All done ✅</Typography>
               ) : (
@@ -517,13 +629,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
         </Box>
       </Paper>
 
+      {/* ---------- BOTTOM ROW (charts) ---------- */}
       <Box className="bottom-row">
         <Paper className="snapshot-card production-history" elevation={0}>
-          <Box
-            display="flex"
-            flexDirection="row"
-            justifyContent="space-between"
-          >
+          <Box display="flex" justifyContent="space-between">
             <Typography className="production-plan-label">
               2025 PRODUCTION PLAN
             </Typography>
@@ -533,6 +642,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               </IconButton>
             </MuiTooltip>
           </Box>
+
           <Box className="production-plan-crops">
             {application?.productionPlans?.map((plan) => (
               <Box
@@ -549,6 +659,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               </Box>
             ))}
           </Box>
+
           <Box className="production-history-graph">
             <Typography className="graph-title">
               Yield &amp; Hectares Over Time
@@ -591,18 +702,12 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                     allowDecimals={false}
                     axisLine={false}
                     tickLine={false}
-                    mirror={false}
-                    tickMargin={5}
                   />
                   <Tooltip />
                   <Bar
                     yAxisId="left"
                     dataKey="yield"
-                    label={{
-                      position: 'top',
-                      fill: '#013333',
-                      fontSize: 10,
-                    }}
+                    label={{position: 'top', fill: '#013333', fontSize: 10}}
                     radius={[10, 10, 0, 0]}
                   >
                     {barChartData.map((entry, idx) => (
@@ -615,11 +720,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   <Bar
                     yAxisId="right"
                     dataKey="hectares"
-                    label={{
-                      position: 'top',
-                      fill: '#2AB573',
-                      fontSize: 10,
-                    }}
+                    label={{position: 'top', fill: '#2AB573', fontSize: 10}}
                     radius={[10, 10, 0, 0]}
                   >
                     {barChartData.map((entry, idx) => (
@@ -636,11 +737,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
         </Paper>
 
         <Paper className="snapshot-card financial-projections" elevation={0}>
-          <Box
-            display="flex"
-            flexDirection="row"
-            justifyContent="space-between"
-          >
+          <Box display="flex" justifyContent="space-between">
             <Typography className="graph-title" gutterBottom>
               Financial Projections
             </Typography>
@@ -677,16 +774,16 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                 />
                 {chartMetrics.map(({key, lineType}) => {
                   const stroke = getStrokeColor(key);
-                  const solidData = financialData
+                  const solid = financialData
                     .slice(0, 3)
-                    .map((item) => ({year: item.year, [key]: item[key]}));
-                  const dottedData = financialData
+                    .map((d) => ({year: d.year, [key]: d[key]}));
+                  const proj = financialData
                     .slice(2, 4)
-                    .map((item) => ({year: item.year, [key]: item[key]}));
+                    .map((d) => ({year: d.year, [key]: d[key]}));
                   return (
                     <React.Fragment key={key}>
                       <Line
-                        data={solidData}
+                        data={solid}
                         dataKey={key}
                         type={lineType}
                         stroke={stroke}
@@ -694,7 +791,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                         activeDot={{r: 5}}
                       />
                       <Line
-                        data={dottedData}
+                        data={proj}
                         dataKey={key}
                         type={lineType}
                         stroke={stroke}
@@ -711,18 +808,8 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           <Box className="custom-legend">
             {legendItems.map((item) => {
               const isActive = activeMetric === item.key;
-              const bgColor =
-                item.key === 'all'
-                  ? isActive
-                    ? item.color
-                    : '#f2f2f2'
-                  : isActive
-                  ? item.color
-                  : '#f2f2f2';
-              const textColor =
-                isActive || (item.key === 'all' && activeMetric === 'all')
-                  ? '#fff'
-                  : '#000';
+              const bg = isActive ? item.color : '#f2f2f2';
+              const col = isActive ? '#fff' : '#000';
               return (
                 <Box
                   key={item.key}
@@ -730,7 +817,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   onClick={() =>
                     setActiveMetric(item.key as typeof activeMetric)
                   }
-                  style={{backgroundColor: bgColor, color: textColor}}
+                  style={{backgroundColor: bg, color: col}}
                 >
                   {item.label}
                 </Box>
