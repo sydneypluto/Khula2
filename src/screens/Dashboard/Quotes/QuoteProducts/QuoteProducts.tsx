@@ -364,7 +364,11 @@ function DisplayRow(props: {
     <TableRow className="order-product-row" key={lineItem.id}>
       <TableCell className="order-product-name">
         <Typography variant="body2" color="textSecondary">
-          {lineItem.product.name} - {lineItem.product.brand?.name}
+          {lineItem.product.name}{' '}
+          {lineItem.product.activeIngredient
+            ? '(' + lineItem.product.activeIngredient + ')'
+            : ''}{' '}
+          - {lineItem.product.brand?.name}
         </Typography>
       </TableCell>
       <TableCell className="order-product-price" align="right">
@@ -544,7 +548,11 @@ function EditRow(props: {
             disableClearable
             options={productOptions}
             getOptionLabel={(product: IFarmInputProduct) =>
-              `${product.name} - ${product.brand?.name}`
+              `${product.name} ${
+                product.activeIngredient
+                  ? '(' + product.activeIngredient + ')'
+                  : ''
+              } - ${product.brand?.name || ''}`
             }
             getOptionSelected={(option) => option.id === newProduct?.id}
             size="small"
