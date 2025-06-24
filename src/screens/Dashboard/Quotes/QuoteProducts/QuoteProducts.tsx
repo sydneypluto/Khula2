@@ -173,11 +173,13 @@ function QuoteProductsTable(props: {
     newProduct: IFarmInputProduct,
     newQty: number,
     newPrice: number,
+    newCostPrice?: number,
   ) => {
     const updatedLineItems = cloneLineItems();
     const updatedLineItem = updatedLineItems[editIndex];
     updatedLineItem.product = newProduct;
     updatedLineItem.price = newPrice;
+    updatedLineItem.costPrice = newCostPrice;
     updatedLineItem.quantity = newQty;
 
     if (isAdding) props.onAdd(updatedLineItem);
@@ -238,6 +240,7 @@ function QuoteProductsTable(props: {
                 <TableCell>Product</TableCell>
                 <TableCell align="right">Retail&nbsp;(R)</TableCell>
                 <TableCell align="right">Unit&nbsp;(R)</TableCell>
+                <TableCell align="right">Cost&nbsp;(R)</TableCell>
                 <TableCell align="right">Discount&nbsp;(R)</TableCell>
                 <TableCell align="right">Discount&nbsp;(%)</TableCell>
                 <TableCell align="right">Qty</TableCell>
@@ -266,14 +269,15 @@ function QuoteProductsTable(props: {
                       onCancelEdit={
                         isAdding ? cancelAddLineItem : cancelEditLineItem
                       }
-                      onSaveEdit={(product, qty, price) =>
-                        submitLine(index, product, qty, price)
+                      onSaveEdit={(product, qty, price, costPrice) =>
+                        submitLine(index, product, qty, price, costPrice)
                       }
                       onTotalChange={setEditTotal}
                     />
                   ),
               )}
               <TableRow>
+                <TableCell />
                 <TableCell />
                 <TableCell />
                 <TableCell />
@@ -375,6 +379,11 @@ function DisplayRow(props: {
       </TableCell>
       <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
+          {lineItem.costPrice ? _NumberWithSpaces(lineItem.costPrice) : ''}
+        </Typography>
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(discountCalculation.discountAmount.toFixed(2))}
         </Typography>
       </TableCell>
@@ -422,7 +431,12 @@ function EditRow(props: {
   canChangeProduct: boolean;
   productOptions: IFarmInputProduct[];
   onCancelEdit: () => any;
-  onSaveEdit: (product: IFarmInputProduct, qty: number, price: number) => any;
+  onSaveEdit: (
+    product: IFarmInputProduct,
+    qty: number,
+    price: number,
+    costPrice?: number,
+  ) => any;
   onTotalChange: (total: number) => any;
 }) {
   const {lineItem, canChangeProduct, productOptions, onTotalChange} = props;
@@ -431,6 +445,9 @@ function EditRow(props: {
   );
   const [newQty, setNewQty] = useState<string>(lineItem.quantity.toString());
   const [newPrice, setNewPrice] = useState<string>(lineItem.price.toString());
+  const [newCostPrice, setNewCostPrice] = useState<string>(
+    lineItem.costPrice?.toString() || '',
+  );
   const [discountAmount, setDiscountAmount] = useState<string>('0');
   const [discountPercentage, setDiscountPercentage] = useState<string>('0');
 
@@ -456,7 +473,9 @@ function EditRow(props: {
   const handleSaveEdit = () => {
     const qty = parseFloat(newQty);
     const price = parseFloat(parseFloat(newPrice).toFixed(2));
-    props.onSaveEdit(newProduct, qty, price);
+    const costPrice =
+      parseFloat(parseFloat(newCostPrice).toFixed(2)) || undefined;
+    props.onSaveEdit(newProduct, qty, price, costPrice);
   };
 
   useEffect(() => {
@@ -561,6 +580,16 @@ function EditRow(props: {
           InputProps={{inputProps: {min: 1}}}
           variant="outlined"
           onChange={(event) => handlePriceChange(event.target.value)}
+        />
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <TextField
+          size="small"
+          value={newCostPrice}
+          type="text"
+          InputProps={{inputProps: {min: 1}}}
+          variant="outlined"
+          onChange={(event) => setNewCostPrice(event.target.value)}
         />
       </TableCell>
       <TableCell className="order-product-price" align="right">

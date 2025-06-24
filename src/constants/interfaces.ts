@@ -421,6 +421,7 @@ export interface IFarmInputQuoteLineItem {
   id: number;
   retailPrice: number;
   price: number;
+  costPrice?: number;
   originalQuantity: number;
   quantity: number;
   product: IFarmInputProduct;
