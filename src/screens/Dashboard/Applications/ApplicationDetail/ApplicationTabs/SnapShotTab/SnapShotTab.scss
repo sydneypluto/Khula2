@@ -1,6 +1,6 @@
 /* ────────────────────────────────────────────────────────────
-   SnapShotTab.scss   –  revamped to support completion badge
-                        + third “Missing Sections” column
+   SnapShotTab.scss   –  show ONE line after Customer Profile
+                        and ONE line before Missing Sections
    ──────────────────────────────────────────────────────────── */
 
 .snapshot-tab {
@@ -42,135 +42,58 @@
         padding: 0 16px;
       }
 
-      /* vertical separators */
-      .customer-profile,
-      .farm-profile {
-        border-right: 1px solid #e7e5e4;
-      }
+      /* vertical separators (exactly two) */
+      .customer-profile { border-right: 1px solid #e7e5e4 !important; }
+      .farm-profile    { border-right: none !important; }   /* remove middle double line */
+      .missing-profile { border-left: 1px solid #e7e5e4 !important; }
     }
 
     /* ───── Customer Profile ───── */
-    .customer-label {
-      font-size: 12px;
-      color: #57534e;
-      margin-bottom: 4px;
-    }
-    .customer-row {
-      display: flex;
-      align-items: center;
-      gap: 40px;
-
+    .customer-label { font-size: 12px; color: #57534e; margin-bottom: 4px; }
+    .customer-row   { display: flex; align-items: center; gap: 40px;
       .customer-name,
       .customer-email,
-      .customer-phone {
-        font-size: 16px;
-        color: #013333;
-      }
+      .customer-phone { font-size: 16px; color: #013333; }
     }
 
     /* ───── Farm Profile ───── */
-    .farm-label {
-      font-size: 12px;
-      color: #57534e;
-      margin-bottom: 4px;
-    }
-    .farm-row {
-      display: flex;
-      align-items: center;
-      gap: 40px;
-
+    .farm-label { font-size: 12px; color: #57534e; margin-bottom: 4px; }
+    .farm-row   { display: flex; align-items: center; gap: 40px;
       .farm-hectares,
       .farm-irrigated,
-      .farm-arrangement {
-        font-size: 16px;
-        color: #013333;
-      }
+      .farm-arrangement { font-size: 16px; color: #013333; }
     }
 
     /* ───── Missing Sections pill list ───── */
-    .missing-label {
-      font-size: 12px;
-      color: #57534e;
-      margin-bottom: 4px;
-    }
-    .missing-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-
-      div {
-        background: #f3f3f3;
-        border-radius: 16px;
-        padding: 2px 10px;
-        font-size: 12px;
-        color: #013333;
-      }
+    .missing-label { font-size: 12px; color: #57534e; margin-bottom: 4px; }
+    .missing-row   { display: flex; flex-wrap: wrap; gap: 8px;
+      div { background: #f3f3f3; border-radius: 16px; padding: 2px 10px;
+        font-size: 12px; color: #013333; }
     }
 
     /* ───── Funding Ask & Breakdown ───── */
-    .top-bar-left {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .top-bar-left { display: flex; flex-direction: column; gap: 8px;
 
-      .funding-ask-label {
-        font-size: 12px;
-        font-weight: 500;
-        color: #79716b;
-      }
-      .funding-ask-amount {
-        font-size: 37px;
-        font-weight: 900;
-        color: #013333;
-        margin-bottom: 8px;
-      }
-      .funding-breakdown {
-        display: flex;
-        gap: 16px;
-
-        .breakdown-item {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-
-          .breakdown-value {
-            font-size: 14px;
-            color: #57534e;
-          }
+      .funding-ask-label  { font-size: 12px; font-weight: 500; color: #79716b; }
+      .funding-ask-amount { font-size: 37px; font-weight: 900; color: #013333;
+        margin-bottom: 8px; }
+      .funding-breakdown  { display: flex; gap: 16px;
+        .breakdown-item { display: flex; align-items: center; gap: 4px;
+          .breakdown-value { font-size: 14px; color: #57534e; }
         }
       }
     }
 
     /* ───── RIGHT-HAND SIDE (status, badge, actions) ───── */
-    .top-bar-right {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .top-bar-right { display: flex; flex-direction: column; gap: 8px;
 
-      .credit-score-badge {
-        padding: 4px 8px;
-        border-radius: 8px;
-        color: #013333;
-      }
+      .credit-score-badge { padding: 4px 8px; border-radius: 8px; color: #013333; }
 
-      .action-buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
+      .action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 
-      .action-button {
-        background-color: #013333;
-        color: #fff;
-        font-weight: 600;
-        text-transform: none;
-        padding: 6px 16px;
-        border-radius: 8px;
-
-        &:hover {
-          background-color: #024d4d;
-        }
-      }
+      .action-button { background-color: #013333; color: #fff; font-weight: 600;
+        text-transform: none; padding: 6px 16px; border-radius: 8px;
+        &:hover { background-color: #024d4d; } }
     }
   }
 
@@ -187,98 +110,45 @@
 
       /* ----- Production History card ----- */
       &.production-history {
-        .production-plan-label {
-          font-size: 12px;
-          color: #79716b;
-          margin-bottom: 8px;
-        }
+        .production-plan-label { font-size: 12px; color: #79716b; margin-bottom: 8px; }
 
         .production-plan-crops {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 16px;
-          overflow-x: auto;
-          margin-bottom: 16px;
-          padding-bottom: 8px;
+          display: flex; flex-wrap: wrap; gap: 16px; overflow-x: auto;
+          margin-bottom: 16px; padding-bottom: 8px;
           border-bottom: 1px solid #e7e5e4;
         }
 
         .crop-item {
-          cursor: pointer;
-          min-width: 120px;
-          display: flex;
-          flex-direction: column;
-          padding: 8px;
-          border: 1px solid transparent;
-          border-radius: 5px;
+          cursor: pointer; min-width: 120px; display: flex; flex-direction: column;
+          padding: 8px; border: 1px solid transparent; border-radius: 5px;
 
-          .crop-hectare-yield {
-            font-size: 22px;
-            font-weight: 900;
-            color: #013333;
-          }
-          .crop-name {
-            font-size: 12px;
-            color: #79716b;
-          }
+          .crop-hectare-yield { font-size: 22px; font-weight: 900; color: #013333; }
+          .crop-name          { font-size: 12px; color: #79716b; }
 
           &.selected {
-            border-color: #d3d3d3;
-            background-color: #f5f5f5;
+            border-color: #d3d3d3; background-color: #f5f5f5;
           }
         }
 
-        .production-history-graph {
-          margin-top: 16px;
-
-          .graph-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: #013333;
-          }
-          .graph-subtitle {
-            font-size: 12px;
-            color: #57534e;
-            margin-bottom: 8px;
-          }
+        .production-history-graph { margin-top: 16px;
+          .graph-title    { font-size: 14px; font-weight: 600; color: #013333; }
+          .graph-subtitle { font-size: 12px; color: #57534e; margin-bottom: 8px; }
         }
       }
 
       /* ----- Financial Projections card ----- */
       &.financial-projections {
-        .graph-title {
-          font-size: 14px;
-          font-weight: 600;
-          color: #013333;
-          margin-bottom: 4px;
-        }
-        .graph-subtitle {
-          font-size: 12px;
-          color: #57534e;
-          margin-bottom: 8px;
-        }
+        .graph-title    { font-size: 14px; font-weight: 600; color: #013333; margin-bottom: 4px; }
+        .graph-subtitle { font-size: 12px; color: #57534e; margin-bottom: 8px; }
 
         .line-chart-wrapper {
-          margin-top: 24px;
-          background: #fff;
-          border: 1px solid #e7e5e4;
-          border-radius: 10px;
-          padding: 16px;
+          margin-top: 24px; background: #fff; border: 1px solid #e7e5e4;
+          border-radius: 10px; padding: 16px;
         }
 
-        .custom-legend {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin-top: 16px;
-
-          .legend-button {
-            cursor: pointer;
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 12px;
-            white-space: nowrap;
-          }
+        .custom-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+          .legend-button { cursor: pointer; border-radius: 20px; padding: 4px 12px;
+            font-size: 12px; white-space: nowrap; }
         }
       }
     }

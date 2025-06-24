@@ -104,6 +104,10 @@ import {
   IFarmRiskBasic,
   IFarmRiskByApp,
   ICreateFarmRiskDto,
+  IRunItcTraderApplicationDto,
+  IitcDoc,
+  ICompanyItcDoc,
+  IPerformCompanyCreditCheckDto,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -6583,6 +6587,90 @@ export async function apiCreateFdFarmRisk(
     return new Promise((resolve, reject) =>
       graphqlRequestHandler('createFDFarmRisk', mutation, variables, headers)
         .then(resolve)
+        .catch(reject),
+    );
+  });
+}
+
+export async function apiRunItcTraderApplication(
+  data: IRunItcTraderApplicationDto,
+): Promise<IitcDoc> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = data;
+
+    const mutation = `
+      mutation runItcTraderApplication(
+        $name: String!
+        $surname: String!
+        $idNumber: String!
+        $externalServiceRequest: Boolean!
+      ) {
+        runItcTraderApplication(
+          name: $name
+          surname: $surname
+          idNumber: $idNumber
+          externalServiceRequest: $externalServiceRequest
+        ) {
+          personName
+          personSurname
+          finalDocLink
+          rawDataLink
+          requester { name }
+          requestedOn
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) =>
+      graphqlRequestHandler(
+        'runItcTraderApplication',
+        mutation,
+        variables,
+        headers,
+      )
+        .then(resolve)
+        .catch(reject),
+    );
+  });
+}
+
+export async function apiPerformCompanyCreditCheck(
+  payload: IPerformCompanyCreditCheckDto,
+): Promise<ICompanyItcDoc> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {...payload};
+
+    const mutation = `
+      query performCompanyCreditCheck(
+        $regNumber1: String!
+        $regNumber2: String!
+        $regNumber3: String!
+      ) {
+        performCompanyCreditCheck(
+          regNumber1: $regNumber1
+          regNumber2: $regNumber2
+          regNumber3: $regNumber3
+        ) {
+          id
+          companyName
+          companyRegNumber
+          finalDocLink
+          rawDataLink
+          requester { name }
+        }
+      }
+    `;
+
+    return new Promise<ICompanyItcDoc>((resolve, reject) =>
+      graphqlRequestHandler(
+        'performCompanyCreditCheck',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((res) => resolve(res as ICompanyItcDoc))
         .catch(reject),
     );
   });
