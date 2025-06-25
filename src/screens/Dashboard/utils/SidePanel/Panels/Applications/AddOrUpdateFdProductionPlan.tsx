@@ -25,23 +25,22 @@ const AddOrUpdateFdProductionPlan = (props: {
 
   const isAdding = !props.plan?.id;
 
+  /* ─────────── Load crops once ─────────── */
   useEffect(() => {
     apiGetFdCrops()
-      .then((crops) => setCrops(crops))
-      .catch((err) => {
-        console.error('failed to load crops', err);
-      });
+      .then(setCrops)
+      .catch((err) => console.error('failed to load crops', err));
   }, []);
 
-  const handleCancel = () => {
-    reduxToggleSidePanel(false, null);
-  };
+  const handleCancel = () => reduxToggleSidePanel(false, null);
 
+  /* ─────────── Submit handler ─────────── */
   const handleSubmit = (submission: Partial<Submission>) => {
     setIsLoading(true);
+
     apiUpdateFdProductionPlans([
       {
-        id: props.plan?.id ? parseInt(props.plan?.id) : undefined,
+        id: props.plan?.id ? parseInt(props.plan.id) : undefined,
         applicationId: props.applicationId,
         cropId: parseInt(submission.cropId!),
         numberOfHectares: submission.numberOfHectares!,
@@ -52,24 +51,22 @@ const AddOrUpdateFdProductionPlan = (props: {
         irrigation: submission.irrigation,
         areaOfDryLand: submission.areaOfDryLand,
         areaUnderIrrigation: submission.areaUnderIrrigation,
+        notes: submission.notes ?? '',
       },
     ])
-      .then(() => {
-        setHasSuccessfullyUpdated(true);
-      })
+      .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
         alert(
           'Failed to update production plan at the moment. Please try again later',
         );
         console.error('Failed to update production plan', err);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
-  const canWrite = true;
+  const canWrite = true; // adjust per-role if needed
 
+  /* ─────────── Success screen ─────────── */
   if (hasSuccessfullyUpdated) {
     return (
       <Route
@@ -88,13 +85,10 @@ const AddOrUpdateFdProductionPlan = (props: {
             <div className="btn-container">
               <Button
                 className="primary-btn"
-                type="submit"
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => window.location.reload()}
               >
                 Refresh
               </Button>
@@ -105,6 +99,7 @@ const AddOrUpdateFdProductionPlan = (props: {
     );
   }
 
+  /* ─────────── Form ─────────── */
   return (
     <FdProductionPlanForm
       productionPlan={props.plan}
@@ -112,7 +107,7 @@ const AddOrUpdateFdProductionPlan = (props: {
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />

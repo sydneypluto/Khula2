@@ -18,6 +18,7 @@ export type Submission = {
   estimatedYield: number;
   estimatedPrice: number;
   plantingDate: string;
+  notes?: string;
   plantPopulation: number;
   irrigation: EIrrigation;
   areaOfDryLand?: number;
@@ -41,6 +42,7 @@ export function FdProductionPlanForm(props: {
       plantingDate: props.productionPlan?.plantingDate
         ? props.productionPlan.plantingDate.split('T')[0]
         : undefined,
+      notes: props.productionPlan?.notes || '',
     },
   });
 
@@ -58,10 +60,13 @@ export function FdProductionPlanForm(props: {
                 Production Plan Details
               </Typography>
             </Grid>
+
+            {/* Crop selector */}
             <Grid item xs={12}>
               <Controller
                 name="cropId"
                 control={control}
+                rules={{required: 'Crop is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     select
@@ -72,7 +77,7 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={onChange}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   >
                     {props.crops.map((crop) => (
@@ -82,15 +87,15 @@ export function FdProductionPlanForm(props: {
                     ))}
                   </TextField>
                 )}
-                rules={{
-                  required: 'Crop is required',
-                }}
               />
             </Grid>
+
+            {/* Number of hectares */}
             <Grid item xs={4}>
               <Controller
                 name="numberOfHectares"
                 control={control}
+                rules={{required: 'Number of hectares is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
@@ -101,19 +106,19 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{
-                  required: 'Number of hectares is required',
-                }}
               />
             </Grid>
+
+            {/* Estimated yield */}
             <Grid item xs={4}>
               <Controller
                 name="estimatedYield"
                 control={control}
+                rules={{required: 'Estimated yield is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
@@ -124,19 +129,19 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{
-                  required: 'Estimated yield is required',
-                }}
               />
             </Grid>
+
+            {/* Estimated price */}
             <Grid item xs={4}>
               <Controller
                 name="estimatedPrice"
                 control={control}
+                rules={{required: 'Estimated price is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
@@ -147,19 +152,19 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{
-                  required: 'Estimated price is required',
-                }}
               />
             </Grid>
+
+            {/* Planting date */}
             <Grid item xs={12}>
               <Controller
                 name="plantingDate"
                 control={control}
+                rules={{required: 'Planting date is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
@@ -170,22 +175,20 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={onChange}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
-                    InputLabelProps={{
-                      shrink: true,
-                    }}
+                    InputLabelProps={{shrink: true}}
                   />
                 )}
-                rules={{
-                  required: 'Planting date is required',
-                }}
               />
             </Grid>
+
+            {/* Plant population */}
             <Grid item xs={12}>
               <Controller
                 name="plantPopulation"
                 control={control}
+                rules={{required: 'Plant population is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     className="input"
@@ -196,15 +199,14 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseInt(e.target.value, 10))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{
-                  required: 'Plant population is required',
-                }}
               />
             </Grid>
+
+            {/* Irrigation selector */}
             <Grid item xs={12}>
               <Typography variant="subtitle2" gutterBottom>
                 Irrigation Details
@@ -214,6 +216,7 @@ export function FdProductionPlanForm(props: {
               <Controller
                 name="irrigation"
                 control={control}
+                rules={{required: 'Irrigation is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
                     select
@@ -224,7 +227,7 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={onChange}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   >
                     {Object.values(EIrrigation).map((irrigation) => (
@@ -234,11 +237,10 @@ export function FdProductionPlanForm(props: {
                     ))}
                   </TextField>
                 )}
-                rules={{
-                  required: 'Irrigation is required',
-                }}
               />
             </Grid>
+
+            {/* Area of dry land */}
             <Grid item xs={6}>
               <Controller
                 name="areaOfDryLand"
@@ -253,12 +255,14 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
               />
             </Grid>
+
+            {/* Area under irrigation */}
             <Grid item xs={6}>
               <Controller
                 name="areaUnderIrrigation"
@@ -273,13 +277,39 @@ export function FdProductionPlanForm(props: {
                     value={value || ''}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
+                    disabled={props.readonly || props.isLoading}
+                  />
+                )}
+              />
+            </Grid>
+
+            {/* Notes (multiline) */}
+            <Grid item xs={12}>
+              <Controller
+                name="notes"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    className="input"
+                    label="Notes"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    rows={4}
+                    rowsMax={8}
+                    value={value || ''}
+                    onChange={onChange}
+                    placeholder="Enter any additional notes…"
+                    error={!!error}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
               />
             </Grid>
           </Grid>
+
           {!props.readonly && (
             <Grid container spacing={2} style={{marginTop: '1rem'}}>
               <Grid item xs={12} sm={6}>

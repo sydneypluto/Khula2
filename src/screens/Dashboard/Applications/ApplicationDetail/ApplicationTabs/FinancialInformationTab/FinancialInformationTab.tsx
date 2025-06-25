@@ -419,6 +419,53 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
 
       {/* RIGHT SECTION => 1) Projected Revenue & Production Costs, etc. */}
       <Box className="right-section">
+        <Paper className="funding-ask-card" elevation={0}>
+          <Box display="flex" justifyContent="space-between">
+            <Typography className="funding-ask-heading">FUNDING ASK</Typography>
+
+            <MuiTooltip title="Edit Funding Ask">
+              <IconButton
+                size="small"
+                onClick={() =>
+                  reduxToggleSidePanel(true, {
+                    panelType: ESidePanelView.EDIT_FD_FUNDING_ASK,
+                    data: {
+                      applicationId: application?.id
+                        ? parseInt(application.id)
+                        : -1,
+                      application, // pass the whole application object
+                    },
+                  })
+                }
+              >
+                <EditIcon fontSize="inherit" />
+              </IconButton>
+            </MuiTooltip>
+          </Box>
+          <Divider className="heading-divider" />
+
+          {(application?.fundingAsk?.fundingRequestCosts || []).map((c) => (
+            <Box key={c.id} className="funding-ask-row">
+              <Typography className="funding-ask-label">{c.label}</Typography>
+              <Typography className="funding-ask-value">
+                R{c.cost.toLocaleString()}
+              </Typography>
+            </Box>
+          ))}
+
+          <Divider style={{margin: '8px 0'}} />
+
+          <Typography className="funding-ask-total">
+            TOTAL: R
+            {(
+              application?.fundingAsk?.fundingRequestCosts?.reduce(
+                (s, x) => s + x.cost,
+                0,
+              ) || 0
+            ).toLocaleString()}
+          </Typography>
+        </Paper>
+
         {/* 1) Projected Revenue & Production Costs */}
         <Paper className="projected-revenue-card" elevation={0}>
           <Typography className="proj-rev-heading">
@@ -547,7 +594,6 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
             })}
           </Box>
         </Paper>
-
         {/* 2) Projected Operating Costs */}
         <Paper className="operating-costs-card" elevation={0}>
           <Box
@@ -639,7 +685,6 @@ const FinancialInformationTab: React.FC<FinancialInformationTabProps> = ({
             })}
           </Box>
         </Paper>
-
         {/* 4) Liabilities */}
         <Paper className="liabilities-card" elevation={0}>
           <Box

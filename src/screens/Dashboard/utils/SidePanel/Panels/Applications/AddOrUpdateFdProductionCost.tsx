@@ -21,9 +21,7 @@ const AddOrUpdateFdProductionCost = (props: {
 
   const isAdding = !props.productionCost?.id;
 
-  const handleCancel = () => {
-    reduxToggleSidePanel(false, null);
-  };
+  const handleCancel = () => reduxToggleSidePanel(false, null);
 
   const handleSubmit = (submission: Submission) => {
     setIsLoading(true);
@@ -37,19 +35,16 @@ const AddOrUpdateFdProductionCost = (props: {
       seed: submission.seed,
       fertiliser: submission.fertiliser,
       chemical: submission.chemical,
+      notes: submission.notes ?? '',
     })
-      .then(() => {
-        setHasSuccessfullyUpdated(true);
-      })
+      .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
         alert(
           'Failed to update production cost at the moment. Please try again later',
         );
         console.error('Failed to update production cost', err);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
   const canWrite = true;
@@ -72,13 +67,10 @@ const AddOrUpdateFdProductionCost = (props: {
             <div className="btn-container">
               <Button
                 className="primary-btn"
-                type="submit"
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => window.location.reload()}
               >
                 Refresh
               </Button>
@@ -95,7 +87,7 @@ const AddOrUpdateFdProductionCost = (props: {
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />

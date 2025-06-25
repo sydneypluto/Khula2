@@ -44,6 +44,7 @@ const AddOrUpdateFdOperatingCost = (props: {
 
   const handleSubmit = (submission: Submission) => {
     setIsLoading(true);
+
     const monthlyCosts = JSON.stringify({
       frequency: submission.frequency,
       total: submission.total,
@@ -57,25 +58,23 @@ const AddOrUpdateFdOperatingCost = (props: {
         ? submission.quarters
         : undefined,
     });
+
     apiUpsertFdOperatingCost({
       id: submission.id,
       applicationId: props.applicationId,
       expenseId: submission.expenseId,
       year: submission.year,
-      monthlyCosts: monthlyCosts,
+      monthlyCosts,
+      notes: submission.notes ?? '',
     })
-      .then(() => {
-        setHasSuccessfullyUpdated(true);
-      })
+      .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
         alert(
           'Failed to update operating cost at the moment. Please try again later',
         );
         console.error('Failed to update operating cost', err);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
   const canWrite = true;
@@ -130,7 +129,7 @@ const AddOrUpdateFdOperatingCost = (props: {
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />

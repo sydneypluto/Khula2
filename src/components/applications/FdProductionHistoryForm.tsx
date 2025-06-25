@@ -10,6 +10,7 @@ export type Submission = {
   yieldPerHectare: number;
   year: number;
   farmId?: number;
+  notes?: string;
 };
 
 export function FdProductionHistoryForm(props: {
@@ -56,7 +57,6 @@ export function FdProductionHistoryForm(props: {
                   control={control}
                   render={({field: {value}}) => (
                     <Typography variant="subtitle2" gutterBottom>
-                      {/* year*/}
                       {value}
                     </Typography>
                   )}
@@ -100,6 +100,28 @@ export function FdProductionHistoryForm(props: {
                     />
                   )}
                   rules={{required: 'Yield per hectare is required'}}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Controller
+                  name={`submissions.${index}.notes`}
+                  control={control}
+                  render={({field: {onChange, value}, fieldState: {error}}) => (
+                    <TextField
+                      label="Notes"
+                      variant="outlined"
+                      fullWidth
+                      multiline
+                      rows={3}
+                      rowsMax={6}
+                      value={value || ''}
+                      onChange={onChange}
+                      placeholder="Enter any additional notes…"
+                      error={!!error}
+                      helperText={error ? error.message : null}
+                      disabled={props.readonly}
+                    />
+                  )}
                 />
               </Grid>
             </Grid>
