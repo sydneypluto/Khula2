@@ -401,6 +401,10 @@ export interface IFarmInputQuote {
   state: QuotationStatus;
   formattedState: FormattedQuotationStatus;
   isExpired: boolean;
+  contactPersonName?: string;
+  contactPersonPhoneNumber?: string;
+  deliveryInstructions?: string;
+  logisticsCost?: number;
 }
 
 export type QuotationStatus =
@@ -688,6 +692,7 @@ export interface IInputQuoteProductInput {
   id?: string | number;
   stockCode: string;
   price: number;
+  costPrice?: number;
   quantity: number;
 }
 

@@ -238,6 +238,7 @@ export function QuoteCreate(props: {
         stockCode: line.product.stockCode,
         price: line.price,
         quantity: line.quantity,
+        costPrice: line.costPrice,
       }));
 
     if (!region || !depot) return;
@@ -254,6 +255,12 @@ export function QuoteCreate(props: {
       lineItems,
       deliveryAddress,
       isVatExempt,
+      {
+        contactPersonName: contactPersonName,
+        contactPersonPhoneNumber: contactPersonPhone,
+        deliveryInstructions: deliveryInstructions,
+      },
+      logisticsCost,
     )
       .then((response) => apiGetDepotQuote(response.quoteId))
       .then((quote) => reduxAddQuote(quote))

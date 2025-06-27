@@ -1158,10 +1158,15 @@ export async function apiGetDepotQuote(
                   isForDelivery
                   state
                   isExpired
+                  logisticsCost
+                  contactPersonName
+                  contactPersonPhoneNumber
+                  deliveryInstructions
                   lineItems{
                       id
                       retailPrice
                       price
+                      costPrice
                       originalQuantity
                       quantity
                       product{
@@ -2320,6 +2325,12 @@ export async function apiCreateQuote(
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
   isVatExempt?: boolean,
+  specialInstructions?: {
+    contactPersonName?: string;
+    contactPersonPhoneNumber?: string;
+    deliveryInstructions?: string;
+  },
+  logisticsCost?: number,
 ): Promise<ICreateQuoteResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -2330,14 +2341,18 @@ export async function apiCreateQuote(
       inputs: products,
       deliveryAddress,
       vatExempted: isVatExempt,
+      specialInstructions,
+      logisticsCost,
     };
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
             $farmerId: ID, 
-            $inputs:[FarmInputQuoteLineItemInput]!, 
+            $inputs: [FarmInputQuoteLineItemInput]!, 
             $deliveryAddress: DeliveryAddressInput,
             $vatExempted: Boolean,
+            $specialInstructions: BuyInputsSpecialInstructions,
+            $logisticsCost: Float,
           ){
               createFarmInputQuote(
                 farmerId: $farmerId, 
@@ -2345,6 +2360,8 @@ export async function apiCreateQuote(
                 deliveryAddress: $deliveryAddress,
                 vatExempted: $vatExempted,
                 supplierIsCreating: true,
+                specialInstructions: $specialInstructions
+                logisticsCost: $logisticsCost
               ){
                   success
                   message
