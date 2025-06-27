@@ -27,11 +27,8 @@ const MONTHS = [
   'November',
   'December',
 ];
-
-const QUARTERS: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4'];
-
 type Quarter = 'Q1' | 'Q2' | 'Q3' | 'Q4';
-
+const QUARTERS: Quarter[] = ['Q1', 'Q2', 'Q3', 'Q4'];
 type Frequency = 'once-off' | 'monthly' | 'quarterly';
 
 export type Submission = {
@@ -42,6 +39,7 @@ export type Submission = {
   frequency: Frequency;
   months: string[];
   quarters: Quarter[];
+  notes?: string;
 };
 
 const selectedButtonBg = '#acecce';
@@ -60,7 +58,7 @@ export function FdOperatingCostForm(props: {
   const isFirstRender = useRef(true);
 
   const monthlyCosts = props.operatingCost
-    ? JSON.parse(props.operatingCost?.monthlyCosts)
+    ? JSON.parse(props.operatingCost.monthlyCosts)
     : {};
 
   const {
@@ -81,11 +79,13 @@ export function FdOperatingCostForm(props: {
       months:
         monthlyCosts.months || monthlyCosts.month ? [monthlyCosts.month] : [],
       quarters: monthlyCosts.quarters,
+      notes: props.operatingCost?.notes || '',
     },
   });
 
   const frequency = useWatch({control, name: 'frequency'});
 
+  /* ─── reset month/quarter selections if frequency changes ─── */
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -96,13 +96,9 @@ export function FdOperatingCostForm(props: {
     clearErrors(['months', 'quarters']);
   }, [frequency, setValue, clearErrors]);
 
-  const onSubmit = (submission: Submission) => {
-    props.onSubmit({
-      ...submission,
-    });
-  };
+  const onSubmit = (submission: Submission) => props.onSubmit(submission);
 
-  // Helper for months/quarters validation
+  /* ─── helpers for conditional validation ─── */
   const getMonthsRequired = () =>
     frequency === 'once-off' || frequency === 'monthly';
   const getQuartersRequired = () => frequency === 'quarterly';
@@ -117,22 +113,21 @@ export function FdOperatingCostForm(props: {
                 General Information
               </Typography>
             </Grid>
+
+            {/* Expense selector */}
             <Grid item xs={12}>
               <Controller
                 name="expenseId"
                 control={control}
+                rules={{required: 'Expense is required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <Autocomplete
                     options={props.allExpenses}
-                    getOptionLabel={(option: IGenericType) =>
-                      option?.name || ''
+                    getOptionLabel={(o: IGenericType) => o?.name || ''}
+                    value={
+                      props.allExpenses.find((e) => e.id === value) || null
                     }
-                    value={props.allExpenses.find(
-                      (expense) => expense.id == value,
-                    )}
-                    onChange={(_, newValue) =>
-                      onChange(newValue?.id || undefined)
-                    }
+                    onChange={(_, newVal) => onChange(newVal?.id)}
                     disabled={props.readonly || props.isLoading}
                     renderInput={(params) => (
                       <TextField
@@ -141,42 +136,43 @@ export function FdOperatingCostForm(props: {
                         variant="outlined"
                         fullWidth
                         error={!!error}
-                        helperText={error ? error.message : null}
+                        helperText={error?.message}
                       />
                     )}
                   />
                 )}
-                rules={{required: 'Expense is required'}}
               />
             </Grid>
+
+            {/* Total */}
             <Grid item xs={12}>
               <Controller
                 name="total"
                 control={control}
+                rules={{required: 'Expenses Total required'}}
                 render={({field: {onChange, value}, fieldState: {error}}) => (
                   <TextField
-                    className="input"
                     label="Expenses Total (Rands)"
-                    variant="outlined"
-                    fullWidth
                     type="number"
-                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
+                    variant="outlined"
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value) || '')
-                    }
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
+                    fullWidth
+                    InputProps={{inputProps: {min: 0.01, step: 0.01}}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Expenses Total required'}}
               />
             </Grid>
+
+            {/* Frequency */}
             <Grid item xs={12}>
               <Controller
                 name="frequency"
                 control={control}
+                rules={{required: 'Frequency is required'}}
                 render={({field: {onChange, value}}) => (
                   <FormControl component="fieldset" error={!!errors.frequency}>
                     <Typography variant="subtitle2" gutterBottom>
@@ -187,58 +183,27 @@ export function FdOperatingCostForm(props: {
                       size="small"
                       value={value}
                       exclusive
-                      onChange={(_, newValue) => {
-                        if (newValue) {
-                          onChange(newValue);
-                        }
-                      }}
-                      aria-label="frequency"
-                      // disabled={props.readonly || props.isLoading}
+                      onChange={(_, newVal) => newVal && onChange(newVal)}
                     >
-                      <ToggleButton
-                        value="once-off"
-                        aria-label="once-off"
-                        style={{
-                          backgroundColor:
-                            value === 'once-off' ? selectedButtonBg : 'inherit',
-                          color:
-                            value === 'once-off'
-                              ? selectedButtonColor
-                              : 'inherit',
-                        }}
-                      >
-                        Once-off
-                      </ToggleButton>
-                      <ToggleButton
-                        value="monthly"
-                        aria-label="monthly"
-                        style={{
-                          backgroundColor:
-                            value === 'monthly' ? selectedButtonBg : 'inherit',
-                          color:
-                            value === 'monthly'
-                              ? selectedButtonColor
-                              : 'inherit',
-                        }}
-                      >
-                        Monthly
-                      </ToggleButton>
-                      <ToggleButton
-                        value="quarterly"
-                        aria-label="quarterly"
-                        style={{
-                          backgroundColor:
-                            value === 'quarterly'
-                              ? selectedButtonBg
-                              : 'inherit',
-                          color:
-                            value === 'quarterly'
-                              ? selectedButtonColor
-                              : 'inherit',
-                        }}
-                      >
-                        Quarterly
-                      </ToggleButton>
+                      {(
+                        ['once-off', 'monthly', 'quarterly'] as Frequency[]
+                      ).map((f) => (
+                        <ToggleButton
+                          key={f}
+                          value={f}
+                          aria-label={f}
+                          style={{
+                            backgroundColor:
+                              value === f ? selectedButtonBg : 'inherit',
+                            color:
+                              value === f ? selectedButtonColor : 'inherit',
+                          }}
+                        >
+                          {f === 'once-off'
+                            ? 'Once-off'
+                            : f.charAt(0).toUpperCase() + f.slice(1)}
+                        </ToggleButton>
+                      ))}
                     </ToggleButtonGroup>
                     {errors.frequency && (
                       <FormHelperText>
@@ -247,23 +212,27 @@ export function FdOperatingCostForm(props: {
                     )}
                   </FormControl>
                 )}
-                rules={{required: 'Frequency is required'}}
               />
             </Grid>
-            {/* Conditional fields for months/quarters */}
+
+            {/* Conditional selectors for months/quarters */}
             {frequency === 'once-off' && (
               <Grid item xs={12}>
                 <Controller
                   name="months"
                   control={control}
+                  rules={{
+                    validate: (v) =>
+                      getMonthsRequired() && (!v || v.length !== 1)
+                        ? 'Please select one month'
+                        : true,
+                  }}
                   render={({field: {onChange, value}, fieldState: {error}}) => (
                     <Autocomplete
                       options={MONTHS}
-                      getOptionLabel={(option) => option}
+                      getOptionLabel={(o) => o}
                       value={value[0] || null}
-                      onChange={(_, newValue) =>
-                        onChange(newValue ? [newValue] : [])
-                      }
+                      onChange={(_, newVal) => onChange(newVal ? [newVal] : [])}
                       disabled={props.readonly || props.isLoading}
                       renderInput={(params) => (
                         <TextField
@@ -273,35 +242,34 @@ export function FdOperatingCostForm(props: {
                           fullWidth
                           error={!!error}
                           helperText={
-                            error
-                              ? error.message
-                              : 'Select the month for this once-off expense'
+                            error ? error.message : 'Select the month'
                           }
                         />
                       )}
                     />
                   )}
-                  rules={{
-                    validate: (val) =>
-                      getMonthsRequired() && (!val || val.length !== 1)
-                        ? 'Please select one month'
-                        : true,
-                  }}
                 />
               </Grid>
             )}
+
             {frequency === 'monthly' && (
               <Grid item xs={12}>
                 <Controller
                   name="months"
                   control={control}
+                  rules={{
+                    validate: (v) =>
+                      getMonthsRequired() && (!v || v.length === 0)
+                        ? 'Please select at least one month'
+                        : true,
+                  }}
                   render={({field: {onChange, value}, fieldState: {error}}) => (
                     <Autocomplete
                       multiple
                       options={MONTHS}
-                      getOptionLabel={(option) => option}
-                      value={value || []}
-                      onChange={(_, newValue) => onChange(newValue)}
+                      getOptionLabel={(o) => o}
+                      value={value}
+                      onChange={(_, newVal) => onChange(newVal)}
                       disabled={props.readonly || props.isLoading}
                       renderInput={(params) => (
                         <TextField
@@ -319,27 +287,28 @@ export function FdOperatingCostForm(props: {
                       )}
                     />
                   )}
-                  rules={{
-                    validate: (val) =>
-                      getMonthsRequired() && (!val || val.length === 0)
-                        ? 'Please select at least one month'
-                        : true,
-                  }}
                 />
               </Grid>
             )}
+
             {frequency === 'quarterly' && (
               <Grid item xs={12}>
                 <Controller
                   name="quarters"
                   control={control}
+                  rules={{
+                    validate: (v) =>
+                      getQuartersRequired() && (!v || v.length === 0)
+                        ? 'Please select at least one quarter'
+                        : true,
+                  }}
                   render={({field: {onChange, value}, fieldState: {error}}) => (
                     <Autocomplete
                       multiple
                       options={QUARTERS}
-                      getOptionLabel={(option) => option}
+                      getOptionLabel={(o) => o}
                       value={value || []}
-                      onChange={(_, newValue) => onChange(newValue)}
+                      onChange={(_, newVal) => onChange(newVal)}
                       disabled={props.readonly || props.isLoading}
                       renderInput={(params) => (
                         <TextField
@@ -357,16 +326,36 @@ export function FdOperatingCostForm(props: {
                       )}
                     />
                   )}
-                  rules={{
-                    validate: (val) =>
-                      getQuartersRequired() && (!val || val.length === 0)
-                        ? 'Please select at least one quarter'
-                        : true,
-                  }}
                 />
               </Grid>
             )}
+
+            {/* Notes */}
+            <Grid item xs={12}>
+              <Controller
+                name="notes"
+                control={control}
+                render={({field: {onChange, value}, fieldState: {error}}) => (
+                  <TextField
+                    label="Notes"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    rows={3}
+                    rowsMax={6}
+                    value={value || ''}
+                    onChange={onChange}
+                    placeholder="Enter any additional notes…"
+                    error={!!error}
+                    helperText={error?.message}
+                    disabled={props.readonly || props.isLoading}
+                  />
+                )}
+              />
+            </Grid>
           </Grid>
+
+          {/* Action buttons */}
           {!props.readonly && (
             <Grid container spacing={2} style={{marginTop: '1rem'}}>
               <Grid item xs={12} sm={6}>
@@ -394,7 +383,7 @@ export function FdOperatingCostForm(props: {
                   disabled={props.isLoading}
                 >
                   {props.isLoading ? (
-                    <CircularProgress color="primary" size={24} thickness={6} />
+                    <CircularProgress size={24} thickness={6} />
                   ) : (
                     props.submitButtonTitle
                   )}

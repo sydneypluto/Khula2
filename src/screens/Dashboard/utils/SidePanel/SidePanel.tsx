@@ -6,6 +6,7 @@ import {
   ICustomerSupplier,
   IDepot,
   IFarmInputProduct,
+  IFdApplicationType,
   IFdCrop,
   IFdFarm,
   IFdFarmAssetType,
@@ -66,6 +67,7 @@ import AddOrUpdateFdTeam from 'screens/Dashboard/utils/SidePanel/Panels/Applicat
 import AddOrUpdateFdCustomers from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdCustomers';
 import AddOrUpdateFdSuppliers from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdSuppliers';
 import AddOrUpdateFdRisks from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdRisks';
+import AddOrUpdateFdFundingAsk from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFundingAsk';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -160,6 +162,11 @@ type SidePanelProps = {
   productState: ProductState;
   depotState: DepotState;
   children?: any;
+};
+
+export type FundingAskSidePanelData = {
+  applicationId: number;
+  application: IFdApplicationType;
 };
 
 const SidePanel = (props: SidePanelProps) => {
@@ -324,6 +331,9 @@ const SidePanel = (props: SidePanelProps) => {
 
       case ESidePanelView.EDIT_FD_RISKS:
         return 'Top Risks';
+
+      case ESidePanelView.EDIT_FD_FUNDING_ASK:
+        return 'Edit Funding Ask';
 
       default:
         return null;
@@ -643,6 +653,20 @@ const SidePanel = (props: SidePanelProps) => {
       case ESidePanelView.EDIT_FD_RISKS: {
         const {applicationId} = sidePanelData as RisksSidePanelData;
         return <AddOrUpdateFdRisks applicationId={applicationId} />;
+      }
+
+      case ESidePanelView.EDIT_FD_FUNDING_ASK: {
+        const {application, applicationId} = sidePanelData as {
+          application: IFdApplicationType;
+          applicationId: number;
+        };
+
+        return (
+          <AddOrUpdateFdFundingAsk
+            application={application}
+            applicationId={applicationId}
+          />
+        );
       }
 
       default:

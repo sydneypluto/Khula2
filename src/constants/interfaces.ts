@@ -1119,7 +1119,7 @@ export interface IFdFarm {
   address: string;
   description: string;
   numberOfLeasedHectares: number;
-  leaseEndDate: string;
+  leaseEndDate: number;
   ownedHectares: number;
   farmArrangement: EFarmArrangement;
   fullTimeFarming: boolean;
@@ -1127,6 +1127,14 @@ export interface IFdFarm {
   drylandHectares: number;
   applyingUser?: IFdUser;
   company?: IFdCompany;
+  isLeased?: boolean;
+  waterRights?: boolean;
+  shortTermGoals?: string;
+  longTermGoals?: string;
+  landComposition?: string;
+  workforceNumber?: number;
+  workerTrust?: string;
+  employmentBeforeAndAfter?: string;
 }
 
 export interface IFdApplicationType {
@@ -1184,14 +1192,16 @@ export interface IFdFarmAssetList {
 
 export interface IFdFundingAsk {
   id: string;
-  fundingRequestCosts?: IFdFundingRequestCost[];
+  applicationId?: number;
+  fundingRequestCosts: IFdFundingRequestCost[];
+  notes?: string;
   application?: IFdApplicationType;
 }
 
 export interface IFdFundingRequestCost {
   id: string;
   label: string;
-  cost: number;
+  cost: number; // Rands
 }
 
 export interface IFdProductionPlan {
@@ -1200,6 +1210,7 @@ export interface IFdProductionPlan {
   numberOfHectares: number;
   estimatedYield: number;
   plantingDate: string;
+  notes: string;
   irrigation: EIrrigation;
   plantPopulation: number;
   estimatedPrice: number;
@@ -1319,6 +1330,7 @@ export interface IFdProductionCost {
   seed: number;
   fertiliser: number;
   chemical: number;
+  notes?: string;
   crop?: IFdCrop;
   application?: IFdApplicationType;
 }
@@ -1329,6 +1341,7 @@ export interface IFdOperatingCost {
   year: number;
   expense?: IGenericType;
   liability?: IGenericType;
+  notes?: string;
   application?: IFdApplicationType;
 }
 
@@ -1360,6 +1373,7 @@ export interface IFdProductionHistory {
   year: number;
   farm?: IFdFarm;
   application?: IFdApplicationType;
+  notes?: string;
 }
 
 export interface IGenericTypeItem {
@@ -1473,6 +1487,7 @@ export interface IUpdateFdFarm {
   numberOfLeasedHectares?: number;
   ownedHectares?: number;
   isLeased?: boolean;
+  fullTimeFarming?: boolean;
   farmArrangement?: EFarmArrangement;
   irrigatedHectares?: number;
   drylandHectares?: number;
@@ -1483,6 +1498,12 @@ export interface IUpdateFdFarm {
   applyingUserId?: number;
   farmId?: number;
   waterRights?: boolean;
+  shortTermGoals?: string;
+  longTermGoals?: string;
+  landComposition?: string;
+  workforceNumber?: number;
+  workerTrust?: string;
+  employmentBeforeAndAfter?: string;
 }
 
 export interface ISaveFdProductionPlanDto {
@@ -1491,6 +1512,7 @@ export interface ISaveFdProductionPlanDto {
   numberOfHectares: number;
   estimatedYield: number;
   plantingDate?: Date;
+  notes?: String;
   irrigation?: EIrrigation;
   plantPopulation?: number;
   estimatedPrice?: number;
@@ -1507,6 +1529,7 @@ export interface ISaveFdProductionHistory {
   year: number;
   farmId: number;
   applicationId: number;
+  notes?: string;
 }
 
 export interface ISaveFdFinancialPerformance {
@@ -1530,6 +1553,7 @@ export interface ISaveFdOperatingCost {
   year: number;
   expenseId: number;
   applicationId: number;
+  notes?: string;
 }
 
 export interface ISaveFdFarmAsset {
@@ -1652,6 +1676,7 @@ export interface ISaveProductionCost {
   seed: number;
   fertiliser: number;
   chemical: number;
+  notes?: string;
   cropId: number;
   applicationId: number;
 }

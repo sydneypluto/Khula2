@@ -1,4 +1,4 @@
-/* FarmProfileTab.tsx – FULL FILE */
+/* FarmProfileTab.tsx */
 
 import React, {useEffect, useMemo, useState} from 'react';
 import {
@@ -11,12 +11,12 @@ import {
 } from '@material-ui/core';
 import {
   CartesianGrid,
+  Line as ReLine,
   LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  Line as ReLine,
 } from 'recharts';
 import {faLeaf as faLeafThin} from '@fortawesome/pro-thin-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -32,8 +32,13 @@ import {apiGetFarmerSuppliersByApplicationId} from 'constants/Api';
 
 const fmtHectares = (v?: number | null) =>
   v == null ? 'None' : `${v} hectares`;
+
 const getProjectedYear = (plan: {plantingDate?: string | null}) =>
   plan?.plantingDate ? new Date(plan.plantingDate).getFullYear() : 2025;
+
+/* convert Unix-seconds → YYYY-MM-DD for display */
+const fmtLeaseEnd = (ts?: number | null) =>
+  ts ? formatDate(new Date(ts * 1000).toISOString(), 'YYYY-MM-DD') : 'N/A';
 
 function buildProductionData(app?: IFdApplicationType) {
   if (!app) return [];
@@ -102,7 +107,7 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
   const [view, setView] = useState<'area' | 'yield'>('area');
   const [activeLine, setActiveLine] = useState<'all' | string>('all');
 
-  /* latest supplier-product rows (fresh after edits) */
+  /* latest supplier-product rows */
   const [pairRows, setPairRows] = useState<any[]>([]);
   useEffect(() => {
     if (!application?.id) return;
@@ -260,12 +265,7 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
           ['Farm Description', farm?.description ?? 'None'],
           ['Farm Location', farm?.address ?? 'None'],
           ['Area Leased', fmtHectares(farm?.numberOfLeasedHectares)],
-          [
-            'Lease End',
-            farm?.leaseEndDate
-              ? formatDate(farm.leaseEndDate, 'YYYY-MM-DD')
-              : 'N/A',
-          ],
+          ['Lease End', fmtLeaseEnd(farm?.leaseEndDate)],
           ['Area Owned', fmtHectares(farm?.ownedHectares)],
           ['Under Irrigation', fmtHectares(farm?.irrigatedHectares)],
           ['Dryland', fmtHectares(farm?.drylandHectares)],

@@ -108,6 +108,8 @@ import {
   IitcDoc,
   ICompanyItcDoc,
   IPerformCompanyCreditCheckDto,
+  IFdFundingAsk,
+  IFdFundingRequestCost,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5011,7 +5013,16 @@ export async function apiGetFdApplication(
                 irrigatedHectares
                 drylandHectares
                 address
+                waterRights
+                fullTimeFarming
                 leaseEndDate
+                shortTermGoals
+                longTermGoals
+                averageRainfall
+                landComposition
+                workforceNumber
+                workerTrust
+                employmentBeforeAndAfter
               }
               progress
               createdAt
@@ -5025,6 +5036,7 @@ export async function apiGetFdApplication(
                   label
                   cost
                 }
+                notes
               }
               productionPlans{
                 id
@@ -5038,6 +5050,7 @@ export async function apiGetFdApplication(
                 plantingDate
                 irrigation
                 plantPopulation
+                notes
                 areaOfDryLand
                 areaUnderIrrigation
               }
@@ -5100,11 +5113,13 @@ export async function apiGetFdApplication(
                 fertiliser
                 chemical
                 numberOfHectares
+                notes
               }
               operatingCosts{
                 id
                 year
                 monthlyCosts
+                notes
                 expense{
                   id
                   name
@@ -5160,6 +5175,7 @@ export async function apiGetFdApplication(
                 year
                 numberOfHectaresFarmed
                 yieldPerHectare
+                notes
                 farm{
                   id
                 }
@@ -5561,6 +5577,12 @@ export async function apiUpdateFarm(farmData: IUpdateFdFarm): Promise<IFdFarm> {
             borehole
             dam
             river
+            shortTermGoals
+            longTermGoals
+            landComposition
+            workforceNumber
+            workerTrust
+            employmentBeforeAndAfter
           }
         }`;
       graphqlRequestHandler('updateFDFarm', query, variables, headers)
@@ -5590,6 +5612,7 @@ export async function apiUpdateFdProductionPlans(
             numberOfHectares
             estimatedYield
             plantingDate
+            notes
             irrigation
             plantPopulation
             estimatedPrice
@@ -5625,6 +5648,7 @@ export async function apiUpdateFdProductionHistory(
             numberOfHectaresFarmed
             yieldPerHectare
             year
+            notes
           }
         }
       `;
@@ -5747,6 +5771,7 @@ export async function apiUpsertFdOperatingCost(
         mutation upsertFDOperatingCost($operatingCostData: CreateOperatingCostDTO!) {
           upsertFDOperatingCost(operatingCostData: $operatingCostData) {
             id
+            notes
           }
         }
       `;
@@ -6027,6 +6052,7 @@ export async function apiUpsertFdProductionCost(
           seed
           fertiliser
           chemical
+          notes
         }
       }
     `;
@@ -6674,4 +6700,149 @@ export async function apiPerformCompanyCreditCheck(
         .catch(reject),
     );
   });
+}
+
+/* -----------------------------------------------------------
+ * 1.  Get funding-ask by application-id
+ * --------------------------------------------------------- */
+export async function apiGetFdFundingAsksByApplicationId(
+  applicationId: number,
+): Promise<IFdFundingAsk | undefined> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {id: applicationId};
+
+    const query = `
+      query getFDFundingAsksByApplicationId($id: Float!) {
+        getFDFundingAsksByApplicationId(id: $id) {
+          id
+          fundingRequestCosts { id label cost }
+        }
+      }
+    `;
+
+    return new Promise<IFdFundingAsk | undefined>((resolve, reject) =>
+      graphqlRequestHandler(
+        'getFDFundingAsksByApplicationId',
+        query,
+        variables,
+        headers,
+      )
+        .then((res) => resolve(res as IFdFundingAsk))
+        .catch(reject),
+    );
+  });
+}
+
+/* -----------------------------------------------------------
+ * 2.  Create / update a funding-ask
+ *     (Back-end mutation name = createFDFundingAsk)
+ * --------------------------------------------------------- */
+export async function apiCreateFdFundingAsk(payload: {
+  applicationId: number;
+  notes?: string;
+  fundingRequestCosts: IFdFundingRequestCost[];
+}): Promise<IFdFundingAsk> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {data: payload};
+
+    const mutation = `
+      mutation createFDFundingAsk($data: CreateFundingAskDTO!) {
+        createFDFundingAsk(data: $data) {
+          id
+          fundingRequestCosts { id label cost }
+          notes
+        }
+      }
+    `;
+
+    return new Promise<IFdFundingAsk>((resolve, reject) =>
+      graphqlRequestHandler('createFDFundingAsk', mutation, variables, headers)
+        .then((res) => resolve(res as IFdFundingAsk))
+        .catch(reject),
+    );
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Delete a farmer-supplier link
+   ────────────────────────────────────────────────────────────── */
+export async function apiDeleteFarmerSupplier(payload: {
+  applicationId: number;
+  supplierId: number;
+  supplierProductId: number;
+}): Promise<boolean> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {...payload};
+
+    const mutation = `
+      mutation deleteFarmerSupplier(
+        $applicationId: Float!
+        $supplierId: Float!
+        $supplierProductId: Float!
+      ) {
+        deleteFarmerSupplier(
+          applicationId: $applicationId
+          supplierId: $supplierId
+          supplierProductId: $supplierProductId
+        )
+      }
+    `;
+
+    return new Promise<boolean>((resolve, reject) =>
+      graphqlRequestHandler(
+        'deleteFarmerSupplier',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((res) => resolve(res as boolean))
+        .catch(reject),
+    );
+  });
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Delete a customer-supplier link
+   ────────────────────────────────────────────────────────────── */
+export async function apiDeleteCustomerSupplier(payload: {
+  applicationId: number;
+  customerId: number;
+  cropId: number;
+}): Promise<boolean> {
+  const headers = {Authorization: await lshGETAUTH()};
+
+  /* --- make 100 % sure everything is numeric --- */
+  const variables = {
+    applicationId: Number(payload.applicationId),
+    customerId: Number(payload.customerId),
+    cropId: Number(payload.cropId),
+  };
+
+  const mutation = `
+    mutation deleteCustomerSupplier(
+      $applicationId: Float!
+      $customerId: Float!
+      $cropId: Float!
+    ) {
+      deleteCustomerSupplier(
+        applicationId: $applicationId
+        customerId: $customerId
+        cropId: $cropId
+      )
+    }
+  `;
+
+  return new Promise<boolean>((resolve, reject) =>
+    graphqlRequestHandler(
+      'deleteCustomerSupplier',
+      mutation,
+      variables,
+      headers,
+    )
+      .then((res) => resolve(Boolean(res)))
+      .catch(reject),
+  );
 }
