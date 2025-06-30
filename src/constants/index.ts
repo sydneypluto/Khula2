@@ -248,8 +248,16 @@ export const PROGRAM_STAGES = [
   'Week 18',
   'Week 19',
   'Week 20',
+  'Burn-down',
 ];
-export const PROGRAM_APPLICATION_UNIT = ['ml', 'l', 'seeds', 'bags', 'kgs'];
+export const PROGRAM_APPLICATION_UNIT = [
+  'ml',
+  'l',
+  'seeds',
+  'bags',
+  'kgs',
+  'grams',
+];
 export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',
