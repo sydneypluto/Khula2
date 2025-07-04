@@ -2780,6 +2780,11 @@ export async function apiCheckoutQuote(
   logisticsTypeId: IlogisticsTypeId,
   isVatExempt: boolean,
   logisticsCost: number,
+  specialInstructions?: {
+    contactPersonName?: string;
+    contactPersonPhoneNumber?: string;
+    deliveryInstructions?: string;
+  },
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2810,6 +2815,7 @@ export async function apiCheckoutQuote(
       quoteId: quote.id,
       farmerId: quote.farmer.id,
       vatExempted: isVatExempt,
+      specialInstructions,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -2820,6 +2826,7 @@ export async function apiCheckoutQuote(
             $quoteId:ID,
             $farmerId:ID,
             $vatExempted:Boolean,
+            $specialInstructions:BuyInputsSpecialInstructions,
           ){
               buyInputProducts(
                 baskets:$baskets,
@@ -2828,6 +2835,7 @@ export async function apiCheckoutQuote(
                 quoteId:$quoteId,
                 farmerId:$farmerId,
                 vatExempted:$vatExempted,
+                specialInstructions:$specialInstructions,
               ){ 
                   success
                   message
