@@ -401,6 +401,10 @@ export interface IFarmInputQuote {
   state: QuotationStatus;
   formattedState: FormattedQuotationStatus;
   isExpired: boolean;
+  contactPersonName?: string;
+  contactPersonPhoneNumber?: string;
+  deliveryInstructions?: string;
+  logisticsCost?: number;
 }
 
 export type QuotationStatus =
@@ -421,6 +425,7 @@ export interface IFarmInputQuoteLineItem {
   id: number;
   retailPrice: number;
   price: number;
+  costPrice?: number;
   originalQuantity: number;
   quantity: number;
   product: IFarmInputProduct;
@@ -529,6 +534,8 @@ export interface IFarmInputProduct {
   description: string;
   relatedProducts: IFarmInputProduct[];
   bugs: IBug[];
+  mainSupplier?: IMainSupplier;
+  brand?: IMainSupplierBrand;
 }
 
 export interface IFarmInputProductDepotInfo {
@@ -685,6 +692,7 @@ export interface IInputQuoteProductInput {
   id?: string | number;
   stockCode: string;
   price: number;
+  costPrice?: number;
   quantity: number;
 }
 

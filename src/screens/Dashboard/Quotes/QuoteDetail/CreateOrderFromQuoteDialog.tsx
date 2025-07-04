@@ -24,7 +24,7 @@ import {formattedDepotAddress} from 'screens/Dashboard/Depots/DepotTableSetup';
 import {Skeleton} from '@material-ui/lab';
 import {_NumberWithSpaces, IlogisticsTypeId} from 'constants/index';
 
-export const CreateOrderFromQuoteDialog=(props: {
+export const CreateOrderFromQuoteDialog = (props: {
   isOpen: boolean;
   quote?: IFarmInputQuote;
   onClose: () => any;
@@ -32,14 +32,28 @@ export const CreateOrderFromQuoteDialog=(props: {
     isVatExempt: boolean,
     logisticsTypeId: IlogisticsTypeId,
     logisticsCost: number,
+    contactPersonName?: string,
+    contactPersonPhoneNumber?: string,
+    deliveryInstructions?: string,
   ) => any;
-})=> {
+}) => {
   const [isVatExempt, setIsVatExempt] = useState(false);
   const [logisticsTypeId, setLogisticsTypeId] = useState<IlogisticsTypeId>(1);
   const [logisticsCost, setLogisticsCost] = useState(0);
   const [promotedLogisticsCost, setPromotedLogisticsCost] = useState<number>();
   const [isCalculatingLogistics, setIsCalculatingLogistics] = useState(false);
   const [logisticsErrorMessage, setLogisticsErrorMessage] = useState<string>();
+  const [contactPersonName, setContactPersonName] = useState<string>();
+  const [contactPersonPhone, setContactPersonPhone] = useState<string>();
+  const [deliveryInstructions, setDeliveryInstructions] = useState<string>();
+
+  useEffect(() => {
+    setContactPersonName(props.quote?.contactPersonName);
+    setContactPersonPhone(props.quote?.contactPersonPhoneNumber);
+    setDeliveryInstructions(props.quote?.deliveryInstructions);
+    if (props.quote?.logisticsCost)
+      setLogisticsTypeId(IlogisticsTypeId.SUPPLIER_CUSTOM);
+  }, [props.quote]);
 
   const quote = props.quote;
   const depot = quote?.depot;
@@ -50,6 +64,22 @@ export const CreateOrderFromQuoteDialog=(props: {
     setLogisticsCost(0);
     setPromotedLogisticsCost(undefined);
   }, []);
+
+  const setCustomDeliveryLogisticsCost = useCallback(() => {
+    setLogisticsCost(props.quote?.logisticsCost || 0);
+    setPromotedLogisticsCost(undefined);
+  }, [props.quote]);
+
+  useEffect(() => {
+    console.log({
+      logisticsCost,
+      promotedLogisticsCost,
+      logisticsTypeId,
+      isCalculatingLogistics,
+      logisticsErrorMessage,
+      quote,
+    });
+  }, [logisticsCost, quote]);
 
   const calculateCourierGuyLogisticsCost = useCallback(() => {
     setIsCalculatingLogistics(true);
@@ -106,7 +136,7 @@ export const CreateOrderFromQuoteDialog=(props: {
         calculateCourierGuyLogisticsCost();
         return;
       case IlogisticsTypeId.SUPPLIER_CUSTOM:
-        setFreeDeliveryLogisticsCost();
+        setCustomDeliveryLogisticsCost();
         return;
       default:
         throw new Error(
@@ -157,6 +187,47 @@ export const CreateOrderFromQuoteDialog=(props: {
             label={<Typography variant={'body2'}>VAT exempt</Typography>}
           />
           <Box marginBottom={1} />
+          <div className="delivery-section">
+            <Box marginBottom={2} />
+            <Box className="delivery-fields">
+              <TextField
+                className="input"
+                label="Contact Person Name"
+                variant="outlined"
+                fullWidth
+                type="text"
+                size="small"
+                value={contactPersonName}
+                onChange={(event) => setContactPersonName(event.target.value)}
+              />
+              <Box marginBottom={2} />
+              <TextField
+                className="input"
+                label="Contact Person Phone Number"
+                variant="outlined"
+                fullWidth
+                type="text"
+                size="small"
+                value={contactPersonPhone}
+                onChange={(event) => setContactPersonPhone(event.target.value)}
+              />
+              <Box marginBottom={2} />
+              <TextField
+                className="input"
+                label="Delivery Instructions"
+                variant="outlined"
+                fullWidth
+                type="text"
+                size="small"
+                multiline
+                value={deliveryInstructions}
+                onChange={(event) =>
+                  setDeliveryInstructions(event.target.value)
+                }
+              />
+            </Box>
+          </div>
+          <Box marginBottom={4} />
           <Autocomplete
             disableClearable
             options={logisticsOptions}
@@ -214,6 +285,9 @@ export const CreateOrderFromQuoteDialog=(props: {
               isNaN(promotedLogisticsCost!)
                 ? logisticsCost
                 : promotedLogisticsCost!,
+              contactPersonName,
+              contactPersonPhone,
+              deliveryInstructions,
             )
           }
         >
@@ -222,16 +296,16 @@ export const CreateOrderFromQuoteDialog=(props: {
       </DialogActions>
     </Dialog>
   );
-}
+};
 
-const LogisticsCostCard=(props: {
+const LogisticsCostCard = (props: {
   isLoading: boolean;
   depotAddress?: string;
   farmAddress?: string;
   estimatedCourierCost: number;
   promotedCourierCost?: number;
   errorMessage?: string;
-})=> {
+}) => {
   if (props.isLoading) return <Skeleton height={200} variant={'rect'} />;
   const shouldShowPromotedCost =
     !isNaN(props.promotedCourierCost!) &&
@@ -282,4 +356,4 @@ const LogisticsCostCard=(props: {
       </Box>
     </Paper>
   );
-}
+};

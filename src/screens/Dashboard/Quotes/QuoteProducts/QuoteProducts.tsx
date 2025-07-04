@@ -85,10 +85,8 @@ function QuoteProductsTable(props: {
   const [editIndex, setEditIndex] = useState<number>();
   const [editTotal, setEditTotal] = useState<number>();
 
-  const [
-    removeConfirmationIsOpen,
-    setRemoveConfirmationIsOpen,
-  ] = useState<boolean>(false);
+  const [removeConfirmationIsOpen, setRemoveConfirmationIsOpen] =
+    useState<boolean>(false);
   const [confirmRemoveIndex, setConfirmRemoveIndex] = useState(-1);
 
   // const lineItemInputIds = lineItems.map((item) => item.product.id);
@@ -175,11 +173,13 @@ function QuoteProductsTable(props: {
     newProduct: IFarmInputProduct,
     newQty: number,
     newPrice: number,
+    newCostPrice?: number,
   ) => {
     const updatedLineItems = cloneLineItems();
     const updatedLineItem = updatedLineItems[editIndex];
     updatedLineItem.product = newProduct;
     updatedLineItem.price = newPrice;
+    updatedLineItem.costPrice = newCostPrice;
     updatedLineItem.quantity = newQty;
 
     if (isAdding) props.onAdd(updatedLineItem);
@@ -240,6 +240,7 @@ function QuoteProductsTable(props: {
                 <TableCell>Product</TableCell>
                 <TableCell align="right">Retail&nbsp;(R)</TableCell>
                 <TableCell align="right">Unit&nbsp;(R)</TableCell>
+                <TableCell align="right">Cost&nbsp;(R)</TableCell>
                 <TableCell align="right">Discount&nbsp;(R)</TableCell>
                 <TableCell align="right">Discount&nbsp;(%)</TableCell>
                 <TableCell align="right">Qty</TableCell>
@@ -268,14 +269,15 @@ function QuoteProductsTable(props: {
                       onCancelEdit={
                         isAdding ? cancelAddLineItem : cancelEditLineItem
                       }
-                      onSaveEdit={(product, qty, price) =>
-                        submitLine(index, product, qty, price)
+                      onSaveEdit={(product, qty, price, costPrice) =>
+                        submitLine(index, product, qty, price, costPrice)
                       }
                       onTotalChange={setEditTotal}
                     />
                   ),
               )}
               <TableRow>
+                <TableCell />
                 <TableCell />
                 <TableCell />
                 <TableCell />
@@ -362,7 +364,11 @@ function DisplayRow(props: {
     <TableRow className="order-product-row" key={lineItem.id}>
       <TableCell className="order-product-name">
         <Typography variant="body2" color="textSecondary">
-          {lineItem.product.name}
+          {lineItem.product.name}{' '}
+          {lineItem.product.activeIngredient
+            ? '(' + lineItem.product.activeIngredient + ')'
+            : ''}{' '}
+          - {lineItem.product.brand?.name}
         </Typography>
       </TableCell>
       <TableCell className="order-product-price" align="right">
@@ -373,6 +379,11 @@ function DisplayRow(props: {
       <TableCell className="order-product-price" align="right">
         <Typography variant="body2" color="textSecondary">
           {_NumberWithSpaces(lineItem.price)}
+        </Typography>
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <Typography variant="body2" color="textSecondary">
+          {lineItem.costPrice ? _NumberWithSpaces(lineItem.costPrice) : ''}
         </Typography>
       </TableCell>
       <TableCell className="order-product-price" align="right">
@@ -424,7 +435,12 @@ function EditRow(props: {
   canChangeProduct: boolean;
   productOptions: IFarmInputProduct[];
   onCancelEdit: () => any;
-  onSaveEdit: (product: IFarmInputProduct, qty: number, price: number) => any;
+  onSaveEdit: (
+    product: IFarmInputProduct,
+    qty: number,
+    price: number,
+    costPrice?: number,
+  ) => any;
   onTotalChange: (total: number) => any;
 }) {
   const {lineItem, canChangeProduct, productOptions, onTotalChange} = props;
@@ -433,6 +449,9 @@ function EditRow(props: {
   );
   const [newQty, setNewQty] = useState<string>(lineItem.quantity.toString());
   const [newPrice, setNewPrice] = useState<string>(lineItem.price.toString());
+  const [newCostPrice, setNewCostPrice] = useState<string>(
+    lineItem.costPrice?.toString() || '',
+  );
   const [discountAmount, setDiscountAmount] = useState<string>('0');
   const [discountPercentage, setDiscountPercentage] = useState<string>('0');
 
@@ -458,7 +477,9 @@ function EditRow(props: {
   const handleSaveEdit = () => {
     const qty = parseFloat(newQty);
     const price = parseFloat(parseFloat(newPrice).toFixed(2));
-    props.onSaveEdit(newProduct, qty, price);
+    const costPrice =
+      parseFloat(parseFloat(newCostPrice).toFixed(2)) || undefined;
+    props.onSaveEdit(newProduct, qty, price, costPrice);
   };
 
   useEffect(() => {
@@ -526,7 +547,13 @@ function EditRow(props: {
             id="inputs"
             disableClearable
             options={productOptions}
-            getOptionLabel={(product: IFarmInputProduct) => product.name}
+            getOptionLabel={(product: IFarmInputProduct) =>
+              `${product.name} ${
+                product.activeIngredient
+                  ? '(' + product.activeIngredient + ')'
+                  : ''
+              } - ${product.brand?.name || ''}`
+            }
             getOptionSelected={(option) => option.id === newProduct?.id}
             size="small"
             value={newProduct}
@@ -561,6 +588,16 @@ function EditRow(props: {
           InputProps={{inputProps: {min: 1}}}
           variant="outlined"
           onChange={(event) => handlePriceChange(event.target.value)}
+        />
+      </TableCell>
+      <TableCell className="order-product-price" align="right">
+        <TextField
+          size="small"
+          value={newCostPrice}
+          type="text"
+          InputProps={{inputProps: {min: 1}}}
+          variant="outlined"
+          onChange={(event) => setNewCostPrice(event.target.value)}
         />
       </TableCell>
       <TableCell className="order-product-price" align="right">
