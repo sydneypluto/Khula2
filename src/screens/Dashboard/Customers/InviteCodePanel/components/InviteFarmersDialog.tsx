@@ -110,9 +110,10 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
     } else setEmailInput(value);
   };
 
-  /* ✦ FIX #2 — honour “×” remove */
-  const handleChipChange = (_: any, value: string[]) => {
-    const uniq = normaliseEmails(value);
+  const handleChipChange = (_: any, value: (string | string[])[]) => {
+    /* value may contain nested arrays => flatten first */
+    const flat = ([] as string[]).concat(...value);
+    const uniq = normaliseEmails(flat);
     setEmailChips(uniq);
     setInvalidEmails(uniq.filter((e) => !emailRegex.test(e)));
   };
@@ -242,7 +243,7 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
       existingIds: existing.map((e) => e.id!),
       newFarmers: okDrafts,
     });
-    // reset wizard
+    /* reset wizard */
     setStep('EMAILS');
     setEmailChips([]);
     setDrafts([]);
@@ -272,7 +273,12 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
         {/* ─── STEP 1 ─── */}
         {step === 'EMAILS' && (
           <>
-            <Box display="flex" justifyContent="flex-end" mb={1} gap={1}>
+            <Box
+              display="flex"
+              justifyContent="flex-end"
+              mb={1}
+              style={{gap: 8}}
+            >
               <input
                 id="upload-emails"
                 hidden
@@ -298,16 +304,21 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
               onChange={handleChipChange}
               inputValue={emailInput}
               onInputChange={handleEmailInput}
+              /* 🔽——— FIX: ensure each tag is a string ———🔽 */
               renderTags={(value, getTagProps) =>
-                value.map((v, i) => (
-                  <Chip
-                    {...getTagProps({index: i})}
-                    key={v}
-                    label={v}
-                    color={emailRegex.test(v) ? 'default' : 'secondary'}
-                  />
-                ))
+                value.map((v, i) => {
+                  const email = Array.isArray(v) ? v.join(',') : v; // ← coerce
+                  return (
+                    <Chip
+                      {...getTagProps({index: i})}
+                      key={email}
+                      label={email}
+                      color={emailRegex.test(email) ? 'default' : 'secondary'}
+                    />
+                  );
+                })
               }
+              /* ───────────────────────────────────────────── */
               renderInput={(params) => (
                 <TextField
                   {...params}
@@ -325,7 +336,7 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
             )}
 
             {loadingLookup && (
-              <Box mt={1} display="flex" alignItems="center" gap={1}>
+              <Box mt={1} display="flex" alignItems="center" style={{gap: 8}}>
                 <CircularProgress size={16} /> <span>Checking…</span>
               </Box>
             )}
@@ -338,7 +349,7 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
             {existing.length > 0 && (
               <Box mb={2}>
                 <strong>Existing farmers ({existing.length})</strong>
-                <Box mt={1} display="flex" flexWrap="wrap" gap={1}>
+                <Box mt={1} display="flex" flexWrap="wrap" style={{gap: 8}}>
                   {existing.map((e) => (
                     <Chip
                       key={e.email}
@@ -350,7 +361,12 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
               </Box>
             )}
 
-            <Box display="flex" justifyContent="flex-end" mb={1} gap={1}>
+            <Box
+              display="flex"
+              justifyContent="flex-end"
+              mb={1}
+              style={{gap: 8}}
+            >
               <input
                 id="upload-details"
                 hidden

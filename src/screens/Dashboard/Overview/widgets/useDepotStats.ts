@@ -24,7 +24,8 @@ const keyFor = (from: Date | string, to: Date | string) =>
     .slice(0, 10)}`;
 
 /* hook ------------------------------------------------------------- */
-export default function lshUseSupplierAnalytics(
+/* eslint-disable-next-line @typescript-eslint/naming-convention */
+export default function useDepotStats(
   fromRaw: Date | string,
   toRaw: Date | string,
 ): {loading: boolean; stats?: IExtendedDepotStats} {

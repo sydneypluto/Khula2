@@ -19,7 +19,7 @@ type WidgetKey = keyof typeof widgetComponentMap;
 /* ----------------------------------------------------------- */
 export default function CustomizeOverviewPanel(): React.ReactElement {
   /* Redux ---------------------------------------------------- */
-  const {layout} = useSelector((s: RootState) => s.rdwDashboardWidgets);
+  const {layout} = useSelector((s: RootState) => s.reduxDashboardWidgets);
   const dispatch = useDispatch();
 
   /* which widgets are already on the dashboard? -------------- */

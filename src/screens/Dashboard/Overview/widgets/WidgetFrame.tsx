@@ -1,5 +1,5 @@
 /*  WidgetFrame.tsx
-    — one reusable “chrome” wrapper for every dashboard widget          */
+    — reusable “chrome” wrapper for every dashboard widget          */
 import React, {forwardRef, useState} from 'react';
 import {IconButton, Menu, MenuItem, Divider} from '@material-ui/core';
 import MoreVertIcon from '@material-ui/icons/MoreVert';
@@ -7,23 +7,14 @@ import MoreVertIcon from '@material-ui/icons/MoreVert';
 import {useDispatch} from 'react-redux';
 import {rdwRemoveWidget} from 'appredux/actions';
 
-/*  NOTE ──────────────────────────────────────────────────────────
-    • The widget map (screens/Dashboard/Overview/widgets/index.ts)
-      now contains *more* IDs than the dashboard-layout reducer.
-    • We therefore import the two unions separately and cast when
-      dispatching the “remove” action so TypeScript is happy.       */
-import {
-  WdgId as WdgIdAll, // superset (UI layer)
-} from 'screens/Dashboard/Overview/widgets';
-import {
-  WdgId as WdgIdStore, // subset used by the reducer
-} from 'appredux/reducers/reducer-dashboard-widgets';
+/* Single source of widget IDs */
+import {WdgId} from 'screens/Dashboard/Overview/widgets';
 
 import './WidgetFrame.scss';
 
 /* ---------- props ---------- */
 interface IProps {
-  id: WdgIdAll;
+  id: WdgId;
   children: React.ReactNode;
   onResize(w: 4 | 5 | 9): void;
 }
@@ -39,9 +30,7 @@ const WidgetFrame = forwardRef<HTMLDivElement, IProps>(
 
     /* remove widget from the dashboard */
     const handleRemove = () => {
-      /*  Cast the wider UI-level ID down to the subset the reducer
-          knows about — at runtime they’re the same string value.   */
-      dispatch(rdwRemoveWidget(id as unknown as WdgIdStore));
+      dispatch(rdwRemoveWidget(id));
       close();
     };
 

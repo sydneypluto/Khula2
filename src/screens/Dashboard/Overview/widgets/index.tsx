@@ -1,11 +1,11 @@
-/* ------------ existing imports (keep yours, add any missing ones) ------------ */
+/* ------------ widget imports ------------ */
+import type {ReactElement} from 'react';
 import OrdersStatsWidget from './OrderStatsWidget/OrdersStatsWidget';
 import OrdersCountWidget from './OrderCountWidget/OrdersCountWidget';
 import FundingOverviewWidget from './FundingOverviewWidget/FundingOverviewWidget';
-import FarmersOverviewWidget from './FarmersOverviewWidget/FarmersOverviewWidget';
+// import FarmersOverviewWidget        from './FarmersOverviewWidget/FarmersOverviewWidget';
 import ProcurementOverviewWidget from './ProcurementOverviewWidget/ProcurementOverviewWidget';
 
-/* NEW widgets you’ve added */
 import FarmRisksWidget from './FarmRisksWidget/FarmRisksWidget';
 import FundingRequestsWidget from './FundingRequestsWidget/FundingRequestsWidget';
 import InputFunnelNumberWidget from './InputFunnelNumberWidget/InputFunnelNumberWidget';
@@ -16,12 +16,12 @@ import TopInputProductsWidget from './TopInputProductsWidget/TopInputProductsWid
 
 /* -----------------------------------------------------------------------------
    CENTRAL registry ► every widget component must appear here.
-   --------------------------------------------------------------------------- */
+----------------------------------------------------------------------------- */
 export const widgetComponentMap = {
   ordersStats: OrdersStatsWidget,
   ordersCount: OrdersCountWidget,
   fundingOverview: FundingOverviewWidget,
-  farmersOverview: FarmersOverviewWidget,
+  // farmersOverview:    FarmersOverviewWidget,
   procurementOverview: ProcurementOverviewWidget,
 
   /* new */
@@ -32,7 +32,7 @@ export const widgetComponentMap = {
   productViews: ProductViewsWidget,
   storeViews: StoreViewsWidget,
   topInputProducts: TopInputProductsWidget,
-} as const;
+} as const satisfies Record<string, () => ReactElement>;
 
 /*  WdgId is now ALWAYS in-sync with the keys of widgetComponentMap */
 export type WdgId = keyof typeof widgetComponentMap;

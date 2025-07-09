@@ -13,8 +13,8 @@ import notifications from './reducer-notifications';
 import createProgram from './reducer-create-program';
 import programs from './reducer-programs';
 import applications from './reducer-applications';
-import rdwDashboardWidgets from './reducer-dashboard-widgets';
 import rdwDateFilter from './reducer-date-filter';
+import reduxDashboardWidgets from './reducer-dashboard-widgets';
 
 const rootReducer = combineReducers({
   user,
@@ -31,7 +31,7 @@ const rootReducer = combineReducers({
   createProgram,
   programs,
   applications,
-  rdwDashboardWidgets,
+  reduxDashboardWidgets,
   rdwDateFilter,
 });
 

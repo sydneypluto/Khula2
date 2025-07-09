@@ -1,3 +1,5 @@
+/* screens/Dashboard/Overview/RightAsidePanel.tsx
+   -------------------------------------------------------------- */
 import React, {useState} from 'react';
 import {
   Accordion,
@@ -23,10 +25,33 @@ import './RightAsidePanel.scss';
 /* ----------------------------------------------------------- */
 /* demo data (swap for real API payloads later)                */
 const notifications = [{id: 1, text: 'Licence renewal pending'}];
-const activityFeed = [
-  // {id: 1, title: 'New farm application',    sub: 'Bogha Farming', ts: 'Today 12:34'},
-  // {id: 2, title: 'New funding application', sub: 'Sunny Side Farm', ts: 'Yesterday'},
-  // {id: 3, title: 'Funding application appro…', sub: 'Sunny Side Farm', ts: 'Last week'},
+
+interface ActivityItem {
+  id: number;
+  title: string;
+  sub: string;
+  ts: string;
+}
+
+const activityFeed: ActivityItem[] = [
+  // {
+  //   id: 1,
+  //   title: 'New farm application',
+  //   sub: 'Bogha Farming',
+  //   ts: 'Today 12:34',
+  // },
+  // {
+  //   id: 2,
+  //   title: 'New funding application',
+  //   sub: 'Sunny Side Farm',
+  //   ts: 'Yesterday',
+  // },
+  // {
+  //   id: 3,
+  //   title: 'Funding application appro…',
+  //   sub: 'Sunny Side Farm',
+  //   ts: 'Last week',
+  // },
 ];
 
 /* ----------------------------------------------------------- */
@@ -89,7 +114,7 @@ export default function RightAsidePanel(): React.ReactElement {
           {makeSummary('Activity feed', 'feed')}
           <AccordionDetails classes={{root: 'acc-details'}}>
             <List disablePadding className="feed-list">
-              {activityFeed?.map((a) => (
+              {activityFeed.map((a) => (
                 <ListItem key={a.id}>
                   <ListItemText
                     primary={a.title}

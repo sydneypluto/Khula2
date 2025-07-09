@@ -12,7 +12,8 @@ const windowKey = (f: Date, t: Date) =>
   `${f.toISOString().slice(0, 10)}..${t.toISOString().slice(0, 10)}`;
 
 /* hook ─────────────────────────────────────────────────────── */
-export default function lshUseSupplierAnalytics(
+/* eslint-disable-next-line @typescript-eslint/naming-convention */
+export default function useSupplierAnalytics(
   brandIdRaw: number,
   fromRaw: Date | string,
   toRaw: Date | string,

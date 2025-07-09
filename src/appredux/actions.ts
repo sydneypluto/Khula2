@@ -64,7 +64,9 @@ import {
   IFarmInputProgramLineInput,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
-import {IGridItem, WdgId} from './reducers/reducer-dashboard-widgets';
+import {IGridItem} from './reducers/reducer-dashboard-widgets';
+import type {WdgId} from 'screens/Dashboard/Overview/widgets';
+
 import {PresetRange} from './reducers/reducer-date-filter';
 
 export function reduxClearAll() {

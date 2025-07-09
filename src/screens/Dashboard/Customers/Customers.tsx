@@ -129,12 +129,17 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
   handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     this.setState({search: e.target.value, page: 0});
 
-  toggleSort = (field: string) =>
-    this.setState((prev) =>
-      prev.sortField === field
-        ? {sortAsc: !prev.sortAsc}
-        : {sortField: field, sortAsc: true},
-    );
+  /**
+   * Toggle the sort order or switch to a new column.
+   *
+   * @param {string} field - Column key to sort by.
+   * @return {void}
+   */
+  toggleSort = (field: string): void =>
+    this.setState((prev) => ({
+      sortField: field,
+      sortAsc: prev.sortField === field ? !prev.sortAsc : true,
+    }));
 
   handleChangePage = (_: unknown, newPage: number) =>
     this.setState({page: newPage});
@@ -199,7 +204,10 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
     const canAdd = permissions.hasPermission(
       ESupplierUserPermissions.CUSTOMER_ADD,
     );
-    const isClient = permissions.role === 'CLIENT';
+
+    /* ───── derive role safely ───── */
+    const role = (permissions as unknown as {role?: string}).role;
+    const isClient = role === 'CLIENT';
 
     const data = this.getFilteredAndSortedCustomers();
     const paged = data.slice(

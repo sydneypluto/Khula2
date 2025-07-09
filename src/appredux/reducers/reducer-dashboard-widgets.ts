@@ -1,4 +1,7 @@
-/*  src/appredux/reducers/reducer-dashboard-widgets.ts  */
+/*  reducer-dashboard-widgets.ts
+    --------------------------------------------------------------
+    Keeps layout + size for every dashboard widget.
+----------------------------------------------------------------- */
 import {Action} from 'redux';
 import RGL from 'react-grid-layout';
 import {
@@ -7,35 +10,21 @@ import {
   RDW_SET_LAYOUT,
   RDW_UPDATE_SIZE,
 } from 'appredux/actionTypes';
-import {snapItem} from 'screens/Dashboard/Overview/widgets/snapToZones';
+
+/* TS-source-of-truth for widget IDs */
+import type {WdgId} from 'screens/Dashboard/Overview/widgets';
+import {reduxSnapItem} from 'screens/Dashboard/Overview/widgets/snapToZones';
 
 /* RGL helper */
 const {compact} = (RGL as any).utils;
 
 /* ──────────────────────────────────────────────────────────── */
-/* 1️⃣  Widget IDs — all folders in widgets/                   */
-export type WdgId =
-  | 'ordersStats'
-  | 'ordersCount'
-  | 'inputFunnelRands'
-  | 'inputFunnelNumber'
-  | 'topInputProducts'
-  | 'storeViews'
-  | 'productViews'
-  /* ▼ NEW */
-  | 'fundingOverview'
-  | 'fundingRequests'
-  | 'farmersOverview'
-  | 'farmRisks'
-  | 'procurementOverview';
-
-/* ──────────────────────────────────────────────────────────── */
-/* 2️⃣  Canonical desktop sizes (w = columns, h = rows × 32 px) */
+/* 1️⃣  Canonical desktop sizes (w = columns, h = rows × 32 px) */
 const widgetDefaults: Record<WdgId, {w: number; h: number}> = {
-  /* existing seven */
+  /* classic seven */
   ordersStats: {w: 5, h: 4},
-  inputFunnelRands: {w: 4, h: 4},
   ordersCount: {w: 5, h: 4},
+  inputFunnelRands: {w: 4, h: 4},
   inputFunnelNumber: {w: 4, h: 4},
   topInputProducts: {w: 5, h: 6},
   storeViews: {w: 4, h: 5},
@@ -44,20 +33,14 @@ const widgetDefaults: Record<WdgId, {w: number; h: number}> = {
   /* new widgets */
   fundingOverview: {w: 5, h: 8},
   fundingRequests: {w: 4, h: 4},
-  farmersOverview: {w: 5, h: 4},
   farmRisks: {w: 4, h: 4},
   procurementOverview: {w: 5, h: 4},
 };
 
 /* ──────────────────────────────────────────────────────────── */
-/* 3️⃣  Shapes                                                */
-export interface IGridItem {
+/* 2️⃣  Shapes                                                */
+export interface IGridItem extends RGL.Layout {
   i: WdgId;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  moved?: boolean;
 }
 export interface IRdwDashboardWidgets {
   layout: IGridItem[];
@@ -65,7 +48,7 @@ export interface IRdwDashboardWidgets {
 }
 
 /* ──────────────────────────────────────────────────────────── */
-/* 4️⃣  Initial seven-item layout (unchanged)                  */
+/* 3️⃣  Initial seven-item layout (unchanged)                 */
 const initialLayout: IGridItem[] = [
   {i: 'ordersStats', x: 0, y: 0, ...widgetDefaults.ordersStats},
   {i: 'inputFunnelRands', x: 5, y: 0, ...widgetDefaults.inputFunnelRands},
@@ -94,9 +77,9 @@ const initial: IRdwDashboardWidgets = {
 };
 
 /* ──────────────────────────────────────────────────────────── */
-/* 5️⃣  Reducer (logic unchanged)                              */
-interface IReduxAction extends Action<string> {
-  payload?: unknown;
+/* 4️⃣  Reducer                                               */
+interface IReduxAction<T = unknown> extends Action<string> {
+  payload?: T;
 }
 
 export default function reduxDashboardWidgets(
@@ -146,7 +129,7 @@ export default function reduxDashboardWidgets(
         JSON.stringify(action.payload),
       ) as IGridItem[];
       const packed = compact(incoming, 'vertical', 9) as IGridItem[];
-      const snapped = packed.map(snapItem) as IGridItem[];
+      const snapped = packed.map(reduxSnapItem) as IGridItem[];
 
       const lastPos = {...state.lastPos};
       snapped.forEach((l) => (lastPos[l.i] = {x: l.x, y: l.y}));
@@ -160,7 +143,7 @@ export default function reduxDashboardWidgets(
 
       const resized = state.layout.map((l) => (l.i === id ? {...l, w} : l));
       const packed = compact(resized, 'vertical', 9) as IGridItem[];
-      const snapped = packed.map(snapItem) as IGridItem[];
+      const snapped = packed.map(reduxSnapItem) as IGridItem[];
 
       const lastPos = {...state.lastPos};
       snapped.forEach((l) => (lastPos[l.i] = {x: l.x, y: l.y}));
