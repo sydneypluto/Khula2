@@ -5714,6 +5714,7 @@ export async function apiUpdateFdFinancialPerformance(
             revenue
             expenses
             profit
+            notes
           }
         }
       `;

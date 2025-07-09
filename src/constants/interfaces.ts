@@ -672,18 +672,43 @@ export interface IDepotStatistics {
   rejectedQuotesCount: number;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Add-ons are **optional** so existing code keeps compiling          */
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/*  Shared DTOs / contract                                            */
+/* ------------------------------------------------------------------ */
+export interface ITimeSeriesPoint {
+  /** ISO date string (“YYYY-MM-DD”) */
+  date: string;
+  /** canonical key (new BE)        */
+  count: number;
+  /** legacy key (old BE)           */
+  numberOfViews?: number;
+}
+
 export interface ISupplierAnalytics {
-  userViewData: {
-    date: string;
-    numberOfViews: number;
-  }[];
-  productViews: {
-    date: string;
-    storeViews: number;
-  }[];
+  /* ───────── views ───────── */
+  /** daily *store* views – new canonical field */
+  storeViews?: ITimeSeriesPoint[];
+
+  /** ← legacy alias (optional) */
+  userViewData?: {date: string; numberOfViews: number}[];
+
+  /** daily *product* views – new canonical field */
+  productViews?: ITimeSeriesPoint[];
+
+  /** ← legacy alias occasionally returned */
+  productViewsData?: {date: string; numberOfViews: number}[];
+
+  /* ───────── top products ───────── */
   mostPopular: {
     productId: number;
-    numberOfViews: number;
+    /** canonical key (new BE) */
+    units?: number;
+    /** legacy fallback        */
+    numberOfViews?: number;
+    /** hydrated client-side */
     product?: IFarmInputProduct;
   }[];
 }
@@ -1135,6 +1160,9 @@ export interface IFdFarm {
   drylandHectares: number;
   applyingUser?: IFdUser;
   company?: IFdCompany;
+  borehole?: boolean;
+  dam?: boolean;
+  river?: boolean;
   isLeased?: boolean;
   waterRights?: boolean;
   shortTermGoals?: string;
@@ -1328,6 +1356,7 @@ export interface IFdFinancialPerformance {
   expenses: number;
   profit: number;
   company?: IFdCompany;
+  notes?: string;
 }
 
 export interface IFdProductionCost {
@@ -1547,6 +1576,7 @@ export interface ISaveFdFinancialPerformance {
   profit: number;
   companyId: number;
   applicationId: number;
+  notes?: string;
 }
 
 export interface ISaveFdDoc {

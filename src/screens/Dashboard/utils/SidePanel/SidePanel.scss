@@ -79,7 +79,7 @@ $bg-opacity: 0.2;
     width: $panel-width;
     height: 98vh;                       /* full height inside container */
     position: absolute;
-    right: 8px;
+    right: 0;
     top: 8px;
     bottom: 0;
     border-radius: 16px;
@@ -87,6 +87,11 @@ $bg-opacity: 0.2;
     background-color: #FCFCFD;
 
     &.wide { width: $panel-width-wide; }
+
+    &.open {
+      right: 8px;                      /* slide in */
+      height: 98vh;                  /* <- match inner content */
+    }
 
     .sidepanel-header {
       margin-top: 3.5rem;

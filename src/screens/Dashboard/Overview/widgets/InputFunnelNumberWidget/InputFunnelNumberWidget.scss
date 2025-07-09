@@ -1,0 +1,37 @@
+/*  src/screens/Dashboard/Overview/widgets/InputFunnelNumberWidget/InputFunnelNumberWidget.scss  */
+@use '../../../../../assets/styles/colors' as *;
+
+/* shared container */
+.funnel-widget {
+  display: flex;
+  flex-direction: column;
+
+  /* section heading */
+  .widget-heading {
+    font: 600 12px/1.25 'Inter', sans-serif;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: $khula-charcoal;
+    margin-bottom: 12px;
+  }
+
+  /* each row */
+  .funnel-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* numeric value  */
+  .widget-value {
+    font: 800 22px/1.1 'Inter', sans-serif;
+    color: $khula-primary;
+  }
+
+  /* row label */
+  .row-label {
+    font: 500 12px/1.15 'Inter', sans-serif;
+    color: $khula-charcoal;
+  }
+}

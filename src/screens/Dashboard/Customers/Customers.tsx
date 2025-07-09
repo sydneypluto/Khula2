@@ -1,3 +1,5 @@
+/* screens/Dashboard/Customers/Customers.tsx
+   ------------------------------------------------------------------ */
 /* eslint-disable no-invalid-this */
 import React from 'react';
 import {
@@ -33,179 +35,157 @@ import SearchIcon from '@material-ui/icons/Search';
 import ArrowUpwardIcon from '@material-ui/icons/ArrowUpward';
 import ArrowDownwardIcon from '@material-ui/icons/ArrowDownward';
 import {Skeleton} from '@material-ui/lab';
-import {ESidePanelView} from 'constants/index'; // Ensure this import is present
+import {ESidePanelView} from 'constants/index';
+
+import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
+import InviteFarmersDialog from './InviteCodePanel/components/InviteFarmersDialog';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
 };
 
-type CustomersState = {
+interface CustomersState {
+  /** API & dialog state */
   isLoading: boolean;
-  customers: ISupportCustomer[];
   isRefreshing: boolean;
   showRefreshedSnackbar: boolean;
+  customers: ISupportCustomer[];
+  showInviteDialog: boolean;
   showChangeAccountManagerDialog: boolean;
   customerToEdit?: ISupportCustomer;
 
-  // Table state
+  /** table ui state */
   search: string;
   sortField: string;
   sortAsc: boolean;
   page: number;
   rowsPerPage: number;
-};
+}
 
 class Customers extends React.Component<CustomersProps, CustomersState> {
   state: CustomersState = {
+    /* data */
     isLoading: true,
-    customers: [],
     isRefreshing: false,
     showRefreshedSnackbar: false,
+    customers: [],
+    /* dialogs */
+    showInviteDialog: false,
     showChangeAccountManagerDialog: false,
     customerToEdit: undefined,
-
-    // Table state
+    /* table */
     search: '',
-    sortField: 'farmerName', // choose default sort field
+    sortField: 'farmerName',
     sortAsc: true,
     page: 0,
     rowsPerPage: 10,
   };
 
+  /* ───────────────── life-cycle ───────────────── */
   componentDidMount() {
     this.fetchCustomers();
   }
 
-  fetchCustomers() {
+  /* ───────────────── data fetch helpers ───────────────── */
+  fetchCustomers = () => {
     this.setState({isLoading: true}, () => {
       apiGetSupportCustomers()
-        .then((customers) => {
-          this.setState({customers, isLoading: false});
-        })
+        .then((customers) => this.setState({customers, isLoading: false}))
         .catch((err) => {
           alert('Error loading customers');
           console.error(err);
           this.setState({customers: [], isLoading: false});
         });
     });
-  }
+  };
 
-  refreshCustomers() {
+  refreshCustomers = () => {
     this.setState({isRefreshing: true}, () => {
       apiGetSupportCustomers()
-        .then((customers) => {
+        .then((customers) =>
           this.setState({
             customers,
             isRefreshing: false,
             showRefreshedSnackbar: true,
-          });
-        })
+          }),
+        )
         .catch((err) => {
           alert('Error refreshing customers');
           console.error(err);
           this.setState({customers: [], isRefreshing: false});
         });
     });
-  }
+  };
 
-  openAddCustomer() {
+  /* ───────────────── navigation helpers ───────────────── */
+  openAddCustomer = () =>
     reduxToggleSidePanel(true, {panelType: ESidePanelView.ADD_CUSTOMER}, false);
-  }
 
-  // Updated to navigate to /customers/dashboard/:id
-  openCustomerDetail(customer: ISupportCustomer) {
-    NavigationService.navigate(
-      `/customers/dashboard/${customer.farmer.userId}`,
-    );
-  }
+  openCustomerDetail = (cust: ISupportCustomer) => {
+    NavigationService.navigate(`/customers/dashboard/${cust.farmer.userId}`);
+  };
 
-  onChangeAccountManager(customer: ISupportCustomer) {
-    this.setState({
-      customerToEdit: customer,
-      showChangeAccountManagerDialog: true,
-    });
-  }
-
-  handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  /* ───────────────── table helpers ───────────────── */
+  handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     this.setState({search: e.target.value, page: 0});
-  };
 
-  // Toggling table sort
-  toggleSort = (field: string) => {
-    const {sortField, sortAsc} = this.state;
-    if (sortField === field) {
-      // If clicking the same column, flip asc/desc
-      this.setState({sortAsc: !sortAsc});
-    } else {
-      // Otherwise, switch to new field and default to ascending
-      this.setState({sortField: field, sortAsc: true});
-    }
-  };
+  toggleSort = (field: string) =>
+    this.setState((prev) =>
+      prev.sortField === field
+        ? {sortAsc: !prev.sortAsc}
+        : {sortField: field, sortAsc: true},
+    );
 
-  // Pagination
-  handleChangePage = (_event: unknown, newPage: number) => {
+  handleChangePage = (_: unknown, newPage: number) =>
     this.setState({page: newPage});
-  };
 
-  handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) => {
-    this.setState({
-      rowsPerPage: parseInt(e.target.value, 10),
-      page: 0,
-    });
-  };
+  handleChangeRowsPerPage = (e: React.ChangeEvent<HTMLInputElement>) =>
+    this.setState({rowsPerPage: +e.target.value, page: 0});
 
-  // Filter & sort logic
-  getFilteredAndSortedCustomers(): ISupportCustomer[] {
+  /* ───────────────── filter/sort ───────────────── */
+  getFilteredAndSortedCustomers = (): ISupportCustomer[] => {
     const {customers, search, sortField, sortAsc} = this.state;
-    const lowerSearch = search.toLowerCase();
+    const lower = search.toLowerCase();
 
-    // 1) Filter
-    const filtered = customers.filter((cust) => {
-      const fullName = `${cust.farmer.name} ${cust.farmer.surname}`.toLowerCase();
-      const farmName = cust.farmer.farm?.name?.toLowerCase() || '';
-      const province = cust.farmer.farm?.province?.toLowerCase() || '';
-      const address = cust.farmer.address?.toLowerCase() || '';
-
+    const filtered = customers.filter((c) => {
+      const fullName = `${c.farmer.name} ${c.farmer.surname}`.toLowerCase();
       return (
-        fullName.includes(lowerSearch) ||
-        farmName.includes(lowerSearch) ||
-        province.includes(lowerSearch) ||
-        address.includes(lowerSearch)
+        fullName.includes(lower) ||
+        c.farmer.farm?.name?.toLowerCase().includes(lower) ||
+        c.farmer.farm?.province?.toLowerCase().includes(lower) ||
+        (c.farmer.address || '').toLowerCase().includes(lower)
       );
     });
 
-    // 2) Sort by chosen field
-    filtered.sort((a, b) => {
-      let aVal: string | number = '';
-      let bVal: string | number = '';
-
-      if (sortField === 'farmerName') {
-        aVal = `${a.farmer.name} ${a.farmer.surname}`.toLowerCase();
-        bVal = `${b.farmer.name} ${b.farmer.surname}`.toLowerCase();
-      } else if (sortField === 'farmName') {
-        aVal = a.farmer.farm?.name?.toLowerCase() || '';
-        bVal = b.farmer.farm?.name?.toLowerCase() || '';
-      } else if (sortField === 'farmHectares') {
-        aVal = a.farmer.farm?.sizeHectares || 0;
-        bVal = b.farmer.farm?.sizeHectares || 0;
-      } else if (sortField === 'province') {
-        aVal = a.farmer.farm?.province?.toLowerCase() || '';
-        bVal = b.farmer.farm?.province?.toLowerCase() || '';
+    const val = (c: ISupportCustomer): string | number => {
+      switch (sortField) {
+        case 'farmName':
+          return c.farmer.farm?.name?.toLowerCase() || '';
+        case 'farmHectares':
+          return c.farmer.farm?.sizeHectares || 0;
+        case 'province':
+          return c.farmer.farm?.province?.toLowerCase() || '';
+        default:
+          return `${c.farmer.name} ${c.farmer.surname}`.toLowerCase();
       }
+    };
 
-      if (aVal < bVal) return sortAsc ? -1 : 1;
-      if (aVal > bVal) return sortAsc ? 1 : -1;
+    filtered.sort((a, b) => {
+      const [aV, bV] = [val(a), val(b)];
+      if (aV < bV) return sortAsc ? -1 : 1;
+      if (aV > bV) return sortAsc ? 1 : -1;
       return 0;
     });
 
     return filtered;
-  }
+  };
 
+  /* ───────────────── render ───────────────── */
   render() {
     const {
       isLoading,
-      // isRefreshing,
       showRefreshedSnackbar,
+      showInviteDialog,
       showChangeAccountManagerDialog,
       customerToEdit,
       search,
@@ -219,27 +199,29 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
     const canAdd = permissions.hasPermission(
       ESupplierUserPermissions.CUSTOMER_ADD,
     );
+    const isClient = permissions.role === 'CLIENT';
 
-    // Filter/sort all customers
     const data = this.getFilteredAndSortedCustomers();
-    // Slice for pagination
-    const pagedData = data.slice(
+    const paged = data.slice(
       page * rowsPerPage,
       page * rowsPerPage + rowsPerPage,
     );
 
     return (
       <div className="customers-container table-container">
+        <InviteCodePanel />
+
         <Typography variant="h4" className="page-title">
           Farmers
         </Typography>
         <Typography variant="body1" className="page-subtitle">
           List of your farmers
         </Typography>
+
         <Route
           render={() => (
             <div className="customers-section">
-              {/* Search row */}
+              {/* search row */}
               <div className="search-row">
                 <Paper component="form" className="search-paper" elevation={0}>
                   <SearchIcon className="search-icon" />
@@ -261,38 +243,30 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                     <Button
                       variant="contained"
                       startIcon={<AddIcon />}
-                      onClick={() => this.openAddCustomer()}
                       size="medium"
                       className="add-customer-button"
+                      onClick={() => this.setState({showInviteDialog: true})}
                     >
-                      Add farmer
+                      {isClient ? 'Invite farmer' : 'Add farmer'}
                     </Button>
                   )}
                 </div>
               </div>
 
-              {/* If loading => show skeleton placeholders */}
+              {/* table / skeleton */}
               {isLoading ? (
                 <Box mt={2} mb={2}>
-                  {/* Title skeleton */}
                   <Skeleton variant="text" width={150} height={28} />
                   <Box height={16} />
-                  {/* Table head skeleton */}
-                  <Skeleton
-                    variant="rect"
-                    width="100%"
-                    height={35}
-                    style={{borderRadius: 4}}
-                  />
+                  <Skeleton variant="rect" width="100%" height={35} />
                   <Box height={8} />
-                  {/* Table rows skeleton - 5 rows */}
-                  {[...Array(5)].map((_, idx) => (
+                  {[...Array(5)].map((_, i) => (
                     <Skeleton
-                      key={idx}
+                      key={i}
                       variant="rect"
                       width="100%"
                       height={30}
-                      style={{borderRadius: 4, marginBottom: 6}}
+                      style={{marginBottom: 6}}
                     />
                   ))}
                 </Box>
@@ -302,93 +276,46 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                     <Table size="small">
                       <TableHead>
                         <TableRow>
-                          {/* Farmer column */}
-                          <TableCell
-                            onClick={() => this.toggleSort('farmerName')}
-                            className="clickable"
-                          >
-                            Farmer
-                            {sortField === 'farmerName' &&
-                              (sortAsc ? (
-                                <ArrowUpwardIcon fontSize="inherit" />
-                              ) : (
-                                <ArrowDownwardIcon fontSize="inherit" />
-                              ))}
-                          </TableCell>
-
-                          {/* Farm Name */}
-                          <TableCell
-                            onClick={() => this.toggleSort('farmName')}
-                            className="clickable"
-                          >
-                            Farm Name
-                            {sortField === 'farmName' &&
-                              (sortAsc ? (
-                                <ArrowUpwardIcon fontSize="inherit" />
-                              ) : (
-                                <ArrowDownwardIcon fontSize="inherit" />
-                              ))}
-                          </TableCell>
-
-                          {/* Hectares */}
-                          <TableCell
-                            onClick={() => this.toggleSort('farmHectares')}
-                            className="clickable"
-                          >
-                            Hectares
-                            {sortField === 'farmHectares' &&
-                              (sortAsc ? (
-                                <ArrowUpwardIcon fontSize="inherit" />
-                              ) : (
-                                <ArrowDownwardIcon fontSize="inherit" />
-                              ))}
-                          </TableCell>
-
-                          {/* Province */}
-                          <TableCell
-                            onClick={() => this.toggleSort('province')}
-                            className="clickable"
-                          >
-                            Province
-                            {sortField === 'province' &&
-                              (sortAsc ? (
-                                <ArrowUpwardIcon fontSize="inherit" />
-                              ) : (
-                                <ArrowDownwardIcon fontSize="inherit" />
-                              ))}
-                          </TableCell>
-
-                          {/* Address */}
+                          {[
+                            {field: 'farmerName', label: 'Farmer'},
+                            {field: 'farmName', label: 'Farm Name'},
+                            {field: 'farmHectares', label: 'Hectares'},
+                            {field: 'province', label: 'Province'},
+                          ].map((col) => (
+                            <TableCell
+                              key={col.field}
+                              onClick={() => this.toggleSort(col.field)}
+                              className="clickable"
+                            >
+                              {col.label}
+                              {sortField === col.field &&
+                                (sortAsc ? (
+                                  <ArrowUpwardIcon fontSize="inherit" />
+                                ) : (
+                                  <ArrowDownwardIcon fontSize="inherit" />
+                                ))}
+                            </TableCell>
+                          ))}
                           <TableCell>Address</TableCell>
                         </TableRow>
                       </TableHead>
 
                       <TableBody>
-                        {pagedData.map((cust) => {
-                          const fullName = `${cust.farmer.name} ${cust.farmer.surname}`;
-                          const farmName = cust.farmer.farm?.name || '';
-                          const farmHectares =
-                            cust.farmer.farm?.sizeHectares || '';
-                          const province = cust.farmer.farm?.province || '';
-                          const address = cust.farmer.address || '';
+                        {paged.map((c) => (
+                          <TableRow
+                            key={c.farmer.id}
+                            onClick={() => this.openCustomerDetail(c)}
+                            style={{cursor: 'pointer'}}
+                          >
+                            <TableCell>{`${c.farmer.name} ${c.farmer.surname}`}</TableCell>
+                            <TableCell>{c.farmer.farm?.name}</TableCell>
+                            <TableCell>{c.farmer.farm?.sizeHectares}</TableCell>
+                            <TableCell>{c.farmer.farm?.province}</TableCell>
+                            <TableCell>{c.farmer.address}</TableCell>
+                          </TableRow>
+                        ))}
 
-                          return (
-                            <TableRow
-                              key={cust.farmer.id}
-                              onClick={() => this.openCustomerDetail(cust)}
-                              style={{cursor: 'pointer'}}
-                            >
-                              <TableCell>{fullName}</TableCell>
-                              <TableCell>{farmName}</TableCell>
-                              <TableCell>{farmHectares}</TableCell>
-                              <TableCell>{province}</TableCell>
-                              <TableCell>{address}</TableCell>
-                            </TableRow>
-                          );
-                        })}
-
-                        {/* If no data */}
-                        {pagedData.length === 0 && !isLoading && (
+                        {paged.length === 0 && (
                           <TableRow>
                             <TableCell colSpan={5}>No farmers found</TableCell>
                           </TableRow>
@@ -397,7 +324,6 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                     </Table>
                   </TableContainer>
 
-                  {/* Pagination */}
                   <TablePagination
                     component="div"
                     count={data.length}
@@ -409,7 +335,7 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                 </Box>
               )}
 
-              {/* Snackbars & dialogs */}
+              {/* snackbars & dialogs */}
               <Snackbar
                 anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
                 open={showRefreshedSnackbar}
@@ -423,11 +349,19 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                 customer={customerToEdit}
                 open={showChangeAccountManagerDialog}
                 onClose={() =>
-                  this.setState({
-                    showChangeAccountManagerDialog: false,
-                  })
+                  this.setState({showChangeAccountManagerDialog: false})
                 }
-                onSuccess={() => this.refreshCustomers()}
+                onSuccess={this.refreshCustomers}
+              />
+
+              <InviteFarmersDialog
+                open={showInviteDialog}
+                onClose={() => this.setState({showInviteDialog: false})}
+                onSubmit={(payload) => {
+                  console.log('invite payload (stub):', payload);
+                  this.setState({showInviteDialog: false});
+                  // after backend call -> refreshCustomers();
+                }}
               />
             </div>
           )}
@@ -437,10 +371,6 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
   }
 }
 
-const mapStateToProps = (state: any) => {
-  return {
-    user: state.user,
-  };
-};
-
+/* ───────────────── redux wire-up ───────────────── */
+const mapStateToProps = (state: any) => ({user: state.user});
 export default connect(mapStateToProps)(Customers);

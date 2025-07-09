@@ -104,6 +104,7 @@ export enum ESidePanelView {
   EDIT_FD_SUPPLIERS = 'edit_fd_suppliers',
   EDIT_FD_RISKS = 'edit_fd_risks',
   EDIT_FD_FUNDING_ASK = 'EDIT_FD_FUNDING_ASK',
+  CUSTOMISE_OVERVIEW = 'CUSTOMISE_OVERVIEW',
 }
 
 export enum ESupplierUserPermissions {

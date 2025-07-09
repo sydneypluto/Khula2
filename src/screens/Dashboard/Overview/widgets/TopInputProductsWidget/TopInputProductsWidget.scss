@@ -1,0 +1,36 @@
+@use '../../../../../assets/styles/colors' as *;
+
+.top-inputs-widget {
+  height: 100%;
+
+  .widget-heading {
+    font: 600 10px/1.2 sans-serif;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: $khula-charcoal;
+    padding-bottom: 12px;
+  }
+
+  .input-row {
+    margin-bottom: 12px;
+
+    /* All text inside the header (product name + units) = 12 px */
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .MuiLinearProgress-root {
+      height: 6px;
+      border-radius: 3px;
+      background: $secondary-accent-grey;
+
+      .MuiLinearProgress-barColorPrimary {
+        background: $khula-primary;
+      }
+    }
+  }
+}

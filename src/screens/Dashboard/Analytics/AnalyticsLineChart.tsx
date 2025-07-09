@@ -9,8 +9,8 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import {Box, Paper, Typography} from '@material-ui/core';
-import {ISupplierAnalytics} from 'constants/interfaces';
-import moment from 'moment';
+// import {ISupplierAnalytics} from 'constants/interfaces';
+// import moment from 'moment';
 
 export type LineChartData = {
   name: string;
@@ -62,22 +62,22 @@ function CustomTooltip(props: {active: boolean; payload: any; label: string}) {
   );
 }
 
-export const toStoreViewsData = (
-  analytics: ISupplierAnalytics,
-): LineChartData =>
-  analytics.userViewData.map((day) => ({
-    name: moment(day.date).format('DD MMM'),
-    nameFormatted: moment(day.date).format('DD MMMM YYYY'),
-    value: day.numberOfViews,
-    valueFormatted: day.numberOfViews,
-  }));
+// export const toStoreViewsData = (
+//   analytics: ISupplierAnalytics,
+// ): LineChartData =>
+//   analytics.userViewData.map((day) => ({
+//     name: moment(day.date).format('DD MMM'),
+//     nameFormatted: moment(day.date).format('DD MMMM YYYY'),
+//     value: day.numberOfViews,
+//     valueFormatted: day.numberOfViews,
+//   }));
 
-export const toProductViewsData = (
-  analytics: ISupplierAnalytics,
-): LineChartData =>
-  analytics.productViews.map((day) => ({
-    name: moment(day.date).format('DD MMM'),
-    nameFormatted: moment(day.date).format('DD MMMM YYYY'),
-    value: day.storeViews,
-    valueFormatted: day.storeViews,
-  }));
+// export const toProductViewsData = (
+//   analytics: ISupplierAnalytics,
+// ): LineChartData =>
+//   analytics.productViews.map((day) => ({
+//     name: moment(day.date).format('DD MMM'),
+//     nameFormatted: moment(day.date).format('DD MMMM YYYY'),
+//     value: day.storeViews,
+//     valueFormatted: day.storeViews,
+//   }));

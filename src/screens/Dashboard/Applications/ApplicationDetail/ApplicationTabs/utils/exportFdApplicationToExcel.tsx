@@ -18,7 +18,6 @@ import {
 /* ───────── reusable style helpers ───────── */
 const randFmt = '"R" #,##0';
 
-/* ExcelJS expects literal-union types → give them explicitly */
 const headerFill: ExcelJS.FillPattern = {
   type: 'pattern',
   pattern: 'solid',
@@ -74,10 +73,9 @@ const addBorders = (ws: ExcelJS.Worksheet): void =>
 
 const autoWidth = (ws: ExcelJS.Worksheet): void =>
   ws.columns.forEach((col) => {
-    if (!col) return; // guard undefined
+    if (!col) return;
     let max = 6;
     col.eachCell?.({includeEmpty: false}, (c) => {
-      // optional chaining
       max = Math.max(max, String(c.value ?? '').length);
     });
     col.width = max + 2;
@@ -91,7 +89,6 @@ const fullAddress = (c?: ISupplierCompanyProfile) =>
         .join(', ')
     : '';
 
-/* related-party extractor */
 type Related = {
   fullName?: string;
   idNumber?: string;
@@ -106,7 +103,7 @@ const relatedParties = (tr?: ITraderApplication): Related[] => {
   fields.forEach((f) => {
     const id = f.id ?? '';
     const parts = id.split('_');
-    parts.pop(); // remove trailing field id
+    parts.pop();
     const prefix = parts.join('_');
     if (!prefix) return;
 
@@ -154,19 +151,29 @@ export async function exportFdApplicationToExcel(
   ].forEach((r) => addK(...r));
   addK();
 
-  /* Farm profile */
+  /* Farm profile  (NOW fully-detailed) */
   title(kyc, 'FARM PROFILE');
   styleHeader(addK('Field', 'Value'));
   [
     ['Name', app.farm?.name],
     ['Description', app.farm?.description],
+    ['Address', app.farm?.address],
     ['Owned ha', app.farm?.ownedHectares],
     ['Leased ha', app.farm?.numberOfLeasedHectares],
+    ['Lease End', app.farm?.leaseEndDate],
     ['Irrigated ha', app.farm?.irrigatedHectares],
     ['Dryland ha', app.farm?.drylandHectares],
-    // ['Water Rights', app.farm?.waterRights ?? ''],
-    ['Address', app.farm?.address],
-    ['Lease End', app.farm?.leaseEndDate],
+    ['Farm arrangement', app.farm?.farmArrangement],
+    ['Full-time farming', app.farm?.fullTimeFarming ? 'Yes' : 'No'],
+    ['Borehole', app.farm?.borehole ? 'Yes' : 'No'],
+    ['Dam', app.farm?.dam ? 'Yes' : 'No'],
+    ['River', app.farm?.river ? 'Yes' : 'No'],
+    ['Short-term goals', app.farm?.shortTermGoals],
+    ['Long-term goals', app.farm?.longTermGoals],
+    ['Land composition', app.farm?.landComposition],
+    ['Workforce (#)', app.farm?.workforceNumber],
+    ['Worker trust', app.farm?.workerTrust],
+    ['Employment before & after', app.farm?.employmentBeforeAndAfter],
   ].forEach((r) => addK(...r));
   addK();
 
@@ -184,6 +191,11 @@ export async function exportFdApplicationToExcel(
   ]);
   styleTotal(faTot);
   faTot.getCell(2).numFmt = randFmt;
+
+  if (app.fundingAsk?.notes) {
+    addK();
+    addK('Notes', app.fundingAsk.notes);
+  }
   addK();
 
   /* Company & bank */
@@ -230,12 +242,10 @@ export async function exportFdApplicationToExcel(
     return r;
   };
 
-  /* util → A = 1 … U = 21  (C–T = 18 season-months, U = grand-total) */
   const colLetter = (n: number) =>
     String.fromCharCode('A'.charCodeAt(0) + n - 1);
 
-  /* ───────── season helpers – 18 months (Aug-25 → Jan-27) ───────── */
-  const seasonStart = new Date(2025, 7, 1); // 1 Aug 2025
+  const seasonStart = new Date(2025, 7, 1);
   const NUM_MONTHS = 18;
   const seasonMonths = Array.from({length: NUM_MONTHS}, (_, i) => {
     const d = new Date(
@@ -258,9 +268,8 @@ export async function exportFdApplicationToExcel(
       (dt.getMonth() - seasonStart.getMonth());
     return diff >= 0 && diff < NUM_MONTHS ? diff : -1;
   };
-  const colFromIdx = (idx: number) => 3 + idx; // C = idx 0 … T = idx 17
+  const colFromIdx = (idx: number) => 3 + idx;
 
-  /* fills / styles */
   const greenFill: ExcelJS.FillPattern = {
     type: 'pattern',
     pattern: 'solid',
@@ -274,7 +283,7 @@ export async function exportFdApplicationToExcel(
   const greenCF: Partial<ExcelJS.Style> = {fill: greenFill};
   const redCF: Partial<ExcelJS.Style> = {fill: redFill};
 
-  /* ─── 2-A  PRODUCTION PLANS ------------------------------------------------ */
+  /* 2-A Production plans (with notes) */
   title(fo, 'PRODUCTION PLANS');
   styleHeader(
     addF(
@@ -298,16 +307,20 @@ export async function exportFdApplicationToExcel(
         : 'Irrigated',
     );
     putRand(r.getCell(4), p.estimatedPrice);
+
+    if (p.notes) {
+      addF('', 'Notes', p.notes);
+    }
   });
   addF();
 
-  /* ─── 2-B  CASH-FLOW HEADER ------------------------------------------------- */
+  /* 2-B Cash-flow header */
   title(fo, 'OPERATING COSTS (Cash-flow)');
   styleHeader(addF('Year', 'Item', ...seasonMonths, 'Total'));
 
   const revenueStart = fo.lastRow!.number + 1;
 
-  /* ─── 2-C-1  CROP-SALE REVENUES ------------------------------------------- */
+  /* 2-C-1 Revenue from crop sales */
   (app.productionPlans ?? []).forEach((plan) => {
     if (!plan.crop?.name) return;
     const revenue =
@@ -337,7 +350,7 @@ export async function exportFdApplicationToExcel(
     putRand(r.getCell(3 + NUM_MONTHS), revenue);
   });
 
-  /* ─── 2-C-2  FUNDING ASK DRAW-DOWN ---------------------------------------- */
+  /* 2-C-2 Funding ask draw-down */
   const fundingTotal = (app.fundingAsk?.fundingRequestCosts ?? []).reduce(
     (s, c) => s + (c?.cost || 0),
     0,
@@ -349,11 +362,11 @@ export async function exportFdApplicationToExcel(
       ...Array(NUM_MONTHS).fill(''),
       '',
     );
-    putRand(r.getCell(colFromIdx(0)), fundingTotal); // assume immediate receipt Aug-25
+    putRand(r.getCell(colFromIdx(0)), fundingTotal);
     putRand(r.getCell(3 + NUM_MONTHS), fundingTotal);
   }
 
-  /* ─── TOTAL REVENUE -------------------------------------------------------- */
+  /* TOTAL revenue */
   const revenueEnd = fo.lastRow!.number;
   const revTotRow = addF(
     '',
@@ -382,7 +395,7 @@ export async function exportFdApplicationToExcel(
   revTotRow.getCell(3 + NUM_MONTHS).numFmt = randFmt;
   addF();
 
-  /* ─── TOTAL COSTS placeholder --------------------------------------------- */
+  /* TOTAL costs placeholder */
   const costTotRow = addF('', 'TOTAL COSTS', ...Array(NUM_MONTHS).fill(''), '');
   styleTotal(costTotRow);
   costTotRow.eachCell((c, n) => {
@@ -391,14 +404,13 @@ export async function exportFdApplicationToExcel(
   const costStart = fo.lastRow!.number + 1;
   let costEnd = costStart - 1;
 
-  /* map crop-id → planting-idx (for cost injection) */
   const idxByCrop = new Map<string, number>();
   (app.productionPlans ?? []).forEach((p) => {
     const idx = seasonIdx(p.plantingDate);
     if (p.crop?.id && idx !== -1) idxByCrop.set(p.crop.id, idx);
   });
 
-  /* ─── 2-D  Seed/Fert/Chem COSTS ------------------------------------------- */
+  /* 2-D Seed/Fert/Chem costs (+notes) */
   (app.productionCosts ?? []).forEach((pc) => {
     const idx = idxByCrop.get(pc.crop?.id ?? '');
     if (idx === undefined) return;
@@ -419,9 +431,15 @@ export async function exportFdApplicationToExcel(
       putRand(r.getCell(3 + NUM_MONTHS), val);
       costEnd = r.number;
     });
+
+    if (pc.notes) {
+      const noteRow = addF(pc.year, `${pc.crop?.name} Notes`, pc.notes);
+      noteRow.getCell(3 + NUM_MONTHS).value = '';
+      costEnd = noteRow.number;
+    }
   });
 
-  /* ─── 2-E  OPERATING COSTS (once-off • monthly • quarterly) --------------- */
+  /* 2-E Operating costs (+notes) */
   (app.operatingCosts ?? []).forEach((oc) => {
     const r = addF(
       oc.year,
@@ -434,7 +452,6 @@ export async function exportFdApplicationToExcel(
     try {
       const cfg = JSON.parse(oc.monthlyCosts as any);
 
-      /* once-off */
       if (cfg.frequency === 'once-off') {
         const idx = seasonMonths.findIndex((m) =>
           m
@@ -447,7 +464,6 @@ export async function exportFdApplicationToExcel(
           tot = v;
         }
       } else if (cfg.frequency === 'monthly') {
-        /* monthly (same amount each listed month) */
         (cfg.months ?? []).forEach((mName: string) => {
           const idx = seasonMonths.findIndex((m) =>
             m.toLowerCase().startsWith(mName.slice(0, 3).toLowerCase()),
@@ -459,7 +475,6 @@ export async function exportFdApplicationToExcel(
           }
         });
       } else if (cfg.frequency === 'quarterly') {
-        /* quarterly (split equally across three months of each quarter) */
         const quarterMap: Record<string, string[]> = {
           Q1: ['Jan', 'Feb', 'Mar'],
           Q2: ['Apr', 'May', 'Jun'],
@@ -482,14 +497,25 @@ export async function exportFdApplicationToExcel(
         });
       }
     } catch {
-      /* malformed JSON – ignore */
+      /* ignore */
     }
     putRand(r.getCell(3 + NUM_MONTHS), tot);
     costEnd = r.number;
+
+    if (oc.notes) {
+      const nRow = addF(
+        oc.year,
+        `${oc.expense?.name} Notes`,
+        oc.notes,
+        ...Array(NUM_MONTHS - 1).fill(''),
+        '',
+      );
+      costEnd = nRow.number;
+    }
   });
   addF();
 
-  /* fill TOTAL COSTS -------------------------------------------------------- */
+  /* fill TOTAL costs */
   for (let i = 0; i < NUM_MONTHS; i++) {
     const col = colLetter(colFromIdx(i));
     costTotRow.getCell(colFromIdx(i)).value = {
@@ -506,7 +532,7 @@ export async function exportFdApplicationToExcel(
   };
   costTotRow.getCell(3 + NUM_MONTHS).numFmt = randFmt;
 
-  /* ─── 2-F  NET (Revenue-Costs) ------------------------------------------- */
+  /* NET & running balance */
   const netRow = addF('', 'NET (Rev-Cost)', ...Array(NUM_MONTHS).fill(''), '');
   styleTotal(netRow);
   for (let i = 0; i < NUM_MONTHS; i++) {
@@ -526,7 +552,6 @@ export async function exportFdApplicationToExcel(
   };
   netRow.getCell(3 + NUM_MONTHS).numFmt = randFmt;
 
-  /* ─── 2-G  RUNNING BALANCE ------------------------------------------------- */
   const runRow = addF('', 'RUNNING BALANCE', ...Array(NUM_MONTHS).fill(''), '');
   styleTotal(runRow);
   runRow.getCell(3).value = {
@@ -552,7 +577,6 @@ export async function exportFdApplicationToExcel(
   };
   runRow.getCell(3 + NUM_MONTHS).numFmt = randFmt;
 
-  /* ─── Conditional-format NET & BAL --------------------------------------- */
   [netRow.number, runRow.number].forEach((rowNum) => {
     fo.addConditionalFormatting({
       ref: `C${rowNum}:${colLetter(2 + NUM_MONTHS)}${rowNum}`,
@@ -575,7 +599,7 @@ export async function exportFdApplicationToExcel(
     });
   });
 
-  /* ─── 2-H  PRODUCTION HISTORY (ha / t) ------------------------------------ */
+  /* 2-H Production history */
   title(fo, 'PRODUCTION HISTORY (ha / t)');
   const historyYears = [
     ...new Set((app.productionHistory ?? []).map((h) => h.year)),
@@ -602,7 +626,15 @@ export async function exportFdApplicationToExcel(
     });
   addF();
 
-  /* ─── 2-I  HISTORIC FINANCIALS ------------------------------------------- */
+  /* NEW 2-H-NOTES */
+  title(fo, 'PRODUCTION HISTORY NOTES');
+  styleHeader(addF('Year', 'Crop', 'Notes'));
+  (app.productionHistory ?? [])
+    .filter((h) => h.notes)
+    .forEach((h) => addF(h.year, h.crop?.name, h.notes));
+  addF();
+
+  /* 2-I Historic financials */
   title(fo, 'HISTORIC FINANCIALS');
   const finYears = [
     ...new Set((app.financialPerformance ?? []).map((f) => f.year)),
@@ -611,6 +643,7 @@ export async function exportFdApplicationToExcel(
   [
     {label: 'Revenue', key: 'revenue' as const},
     {label: 'Expenses', key: 'expenses' as const},
+    {label: 'Operating Costs', key: 'operatingCosts' as const},
     {label: 'Profit', key: 'profit' as const},
   ].forEach(({label, key}) => {
     const r = addF(
@@ -625,11 +658,17 @@ export async function exportFdApplicationToExcel(
     );
   });
 
-  /* ─── tidy-up ------------------------------------------------------------- */
+  title(fo, 'FINANCIAL NOTES');
+  styleHeader(addF('Year', 'Notes'));
+  finYears.forEach((y) => {
+    const fp = (app.financialPerformance ?? []).find((f) => f.year === y);
+    addF(y, fp?.notes ?? '');
+  });
+
   addBorders(fo);
   autoWidth(fo);
 
-  /* ───────── 3. Liabilities & Assets ───────── */
+  /* 3 Liabilities & Assets */
   const la = wb.addWorksheet('Liabilities & Assets');
   const laAdd = (...v: any[]) => {
     const r = la.addRow(v);
@@ -672,7 +711,7 @@ export async function exportFdApplicationToExcel(
   addBorders(la);
   autoWidth(la);
 
-  /* ───────── 4. People & Partners ───────── */
+  /* 4 People & Partners */
   const pp = wb.addWorksheet('People & Partners');
   const addPP = (...v: any[]) => {
     const r = pp.addRow(v);
@@ -710,7 +749,7 @@ export async function exportFdApplicationToExcel(
   addBorders(pp);
   autoWidth(pp);
 
-  /* ───────── 5. Documents ───────── */
+  /* 5 Documents */
   const docs = wb.addWorksheet('Documents');
   styleHeader(docs.addRow(['Type', 'URL']));
   (app.applicationDocuments ?? []).forEach((d) =>
