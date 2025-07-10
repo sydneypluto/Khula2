@@ -17,37 +17,56 @@ const AddOrUpdateFdFarm = (props: {
     useState(false);
 
   const isAdding = !props.farm;
+  const canWrite = true;
 
-  const handleSubmit = (farm: Partial<IFdFarm>) => {
+  /* ---------- submit ---------- */
+  const handleSubmit = (
+    f: Partial<IFdFarm> & {userFullTime?: boolean}, // ← updated
+  ) => {
     if (!canWrite) return;
     setIsLoading(true);
-    apiUpdateFarm({
-      farmId: parseInt(farm.id!),
-      name: farm.name,
-      description: farm.description,
-      numberOfLeasedHectares: farm.numberOfLeasedHectares,
-      ownedHectares: farm.ownedHectares,
-      irrigatedHectares: farm.irrigatedHectares,
-      drylandHectares: farm.drylandHectares,
-    })
-      .then((farmUpdate) => {
-        setHasSuccessfullyCreatedFarm(true);
-      })
+
+    /* convert leaseEndDate (string) ➜ Unix-seconds Float */
+    let leaseEndDateFloat: number | undefined;
+    if (typeof f.leaseEndDate === 'string' && f.leaseEndDate !== '') {
+      leaseEndDateFloat = Math.floor(Date.parse(f.leaseEndDate) / 1000);
+    } else if (typeof f.leaseEndDate === 'number') {
+      leaseEndDateFloat = f.leaseEndDate;
+    }
+
+    /* build DTO – cast to any so TS tolerates extra props */
+    const farmInput: any = {
+      farmId: parseInt(f.id!, 10),
+      name: f.name,
+      description: f.description,
+      numberOfLeasedHectares: f.numberOfLeasedHectares,
+      ownedHectares: f.ownedHectares,
+      irrigatedHectares: f.irrigatedHectares,
+      drylandHectares: f.drylandHectares,
+      isLeased: f.isLeased,
+      leaseEndDate: leaseEndDateFloat,
+      waterRights: f.waterRights,
+      userFullTime: f.userFullTime,
+      shortTermGoals: f.shortTermGoals,
+      longTermGoals: f.longTermGoals,
+      landComposition: f.landComposition,
+      workforceNumber: f.workforceNumber,
+      workerTrust: f.workerTrust,
+      employmentBeforeAndAfter: f.employmentBeforeAndAfter,
+    };
+
+    apiUpdateFarm(farmInput)
+      .then(() => setHasSuccessfullyCreatedFarm(true))
       .catch((err) => {
         alert('Failed to save farm at the moment. Please try again later');
         console.error('Failed to save farm', err);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
-  const handleCancel = () => {
-    reduxToggleSidePanel(false, null);
-  };
+  const handleCancel = () => reduxToggleSidePanel(false, null);
 
-  const canWrite = true;
-
+  /* ---------- success splash ---------- */
   if (hasSuccessfullyCreatedFarm) {
     return (
       <Route
@@ -67,7 +86,6 @@ const AddOrUpdateFdFarm = (props: {
               {isAdding && (
                 <Button
                   className="primary-btn alt-button"
-                  type="submit"
                   variant="outlined"
                   disabled={isLoading}
                   onClick={() => {
@@ -80,13 +98,10 @@ const AddOrUpdateFdFarm = (props: {
               )}
               <Button
                 className="primary-btn"
-                type="submit"
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => window.location.reload()}
               >
                 Refresh
               </Button>
@@ -97,13 +112,14 @@ const AddOrUpdateFdFarm = (props: {
     );
   }
 
+  /* ---------- form ---------- */
   return (
     <FdFarmForm
       farm={farm}
       isLoading={isLoading}
       submitButtonTitle={isAdding ? 'Add' : 'Update'}
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />

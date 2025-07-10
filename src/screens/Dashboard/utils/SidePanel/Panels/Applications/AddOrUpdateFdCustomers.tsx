@@ -6,6 +6,7 @@ import {
   apiGetAllFdCustomers,
   apiGetAllFdCrops,
   apiCreateFdCustomerSupplier,
+  apiDeleteCustomerSupplier,
 } from 'constants/Api';
 import {ISupplierUserProfile, IGenericType} from 'constants/interfaces';
 import {
@@ -13,25 +14,25 @@ import {
   Submission,
 } from 'components/applications/FdCustomerSupplierForm';
 
-/* ———————————————————— types ———————————————————— */
 type Props = {
   user: ISupplierUserProfile;
   applicationId: number;
-  /** ONE row per { customer, crop } coming from GraphQL  */
-  initialLinks: any[]; // [{ id, customer:{id}, crop:{id} }]
+  initialLinks: any[];
 };
 
-/* ———————————————————— component ———————————————————— */
-const AddOrUpdateFdCustomers = (props: Props) => {
-  /* —— data lists —— */
+const AddOrUpdateFdCustomers: React.FC<Props> = ({
+  applicationId,
+  initialLinks,
+}) => {
+  /* dropdown data */
   const [customers, setCustomers] = useState<{id: number; name: string}[]>([]);
   const [crops, setCrops] = useState<{id: number; name: string}[]>([]);
 
-  /* —— ui state —— */
+  /* ui state */
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  /* —— fetch dropdown data once —— */
+  /* ① fetch dropdown lists once */
   useEffect(() => {
     Promise.all([apiGetAllFdCustomers(), apiGetAllFdCrops()]).then(
       ([cust = [], cr = []]) => {
@@ -51,56 +52,79 @@ const AddOrUpdateFdCustomers = (props: Props) => {
     );
   }, []);
 
-  /* —— map of existing (customer,crop) → rowId —— */
+  /* ② map of existing pair-keys → DB row id */
   const existingPairId = useMemo(() => {
     const m = new Map<string, number>();
-    props.initialLinks.forEach((row: any) => {
-      m.set(`${row.customer.id}-${row.crop.id}`, Number(row.id));
-    });
+    initialLinks.forEach((row: any) =>
+      m.set(`${row.customer.id}-${row.crop.id}`, Number(row.id)),
+    );
     return m;
-  }, [props.initialLinks]);
+  }, [initialLinks]);
 
-  /* —— dedupe initial rows so each customer shows once —— */
+  const currentKeys = useMemo(
+    () => new Set(existingPairId.keys()),
+    [existingPairId],
+  );
+
+  /* ③ dedupe so each customer appears once in the UI */
   const defaultLinks = useMemo(() => {
     const map = new Map<number, {customerId: number; cropIds: number[]}>();
-
-    props.initialLinks.forEach((row: any) => {
+    initialLinks.forEach((row: any) => {
       const custId = Number(row.customer.id);
-      if (!map.has(custId)) {
-        map.set(custId, {customerId: custId, cropIds: []});
-      }
+      if (!map.has(custId)) map.set(custId, {customerId: custId, cropIds: []});
       map.get(custId)!.cropIds.push(Number(row.crop.id));
     });
-
     return Array.from(map.values());
-  }, [props.initialLinks]);
+  }, [initialLinks]);
 
-  /* —— helpers —— */
+  /* helper */
   const close = () => reduxToggleSidePanel(false, null);
 
-  /* —— submit —— */
+  /* ④ submit */
   const submit = async (data: Submission) => {
     setLoading(true);
 
-    const ops = data.links.flatMap((link) =>
-      link.cropIds.map((cropId) => {
-        const key = `${link.customerId}-${cropId}`;
-        const rowId = existingPairId.get(key); // id only if pair already existed
-        return apiCreateFdCustomerSupplier({
-          ...(rowId ? {id: rowId} : {}),
-          customerId: Number(link.customerId),
-          cropId: Number(cropId),
-          applicationId: props.applicationId,
-        });
-      }),
+    const desiredKeys = new Set<string>();
+    data.links.forEach((l) =>
+      l.cropIds.forEach((cid) => desiredKeys.add(`${l.customerId}-${cid}`)),
     );
 
-    await Promise.allSettled(ops); // ignore backend "false errors"
+    /* ---- creates ---- */
+    const createOps: Promise<any>[] = [];
+    desiredKeys.forEach((k) => {
+      if (!currentKeys.has(k)) {
+        const [customerId, cropId] = k.split('-').map(Number);
+        createOps.push(
+          apiCreateFdCustomerSupplier({
+            applicationId: Number(applicationId),
+            customerId: Number(customerId),
+            cropId: Number(cropId),
+          }),
+        );
+      }
+    });
+
+    /* ---- deletes ---- */
+    const deleteOps: Promise<any>[] = [];
+    currentKeys.forEach((k) => {
+      if (!desiredKeys.has(k)) {
+        const [customerId, cropId] = k.split('-').map(Number);
+        deleteOps.push(
+          apiDeleteCustomerSupplier({
+            applicationId: Number(applicationId),
+            customerId: Number(customerId),
+            cropId: Number(cropId),
+          }),
+        );
+      }
+    });
+
+    await Promise.allSettled([...createOps, ...deleteOps]);
     setSuccess(true);
     setLoading(false);
   };
 
-  /* —— success splash —— */
+  /* success splash */
   if (success) {
     return (
       <Route
@@ -126,7 +150,7 @@ const AddOrUpdateFdCustomers = (props: Props) => {
     );
   }
 
-  /* —— form —— */
+  /* render form */
   return (
     <FdCustomerSupplierForm
       customers={customers}

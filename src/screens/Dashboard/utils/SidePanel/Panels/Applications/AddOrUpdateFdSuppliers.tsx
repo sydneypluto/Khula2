@@ -1,3 +1,5 @@
+/* src/screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdSuppliers.tsx */
+
 import React, {useEffect, useMemo, useState} from 'react';
 import {Route} from 'react-router-dom';
 import {reduxToggleSidePanel} from 'appredux/actions';
@@ -6,6 +8,7 @@ import {
   apiGetAllFdSuppliers,
   apiGetFarmerSuppliersByApplicationId,
   apiCreateFdFarmerSupplier,
+  apiDeleteFarmerSupplier,
 } from 'constants/Api';
 import {ISupplierUserProfile} from 'constants/interfaces';
 import {
@@ -14,35 +17,35 @@ import {
   Submission,
 } from 'components/applications/FdFarmerSupplierForm';
 
-/* ───────── props ───────── */
 type Props = {
   user: ISupplierUserProfile;
   applicationId: number;
   initialLinks: any[];
 };
 
-/* ───────── component ───────── */
 const AddOrUpdateFdSuppliers: React.FC<Props> = ({
-  applicationId,
+  applicationId: appIdFromProps,
   initialLinks,
 }) => {
-  /* dropdown list */
+  const applicationId = Number(appIdFromProps); // 🚩 ENSURE **number**
+
+  /* dropdown items */
   const [suppliers, setSuppliers] = useState<
     {id: string; name: string; products: {id: number; name: string}[]}[]
   >([]);
 
-  /* latest pair rows (row-per-pair) */
+  /* DB rows for this application */
   const [rows, setRows] = useState<any[]>(initialLinks || []);
 
-  /* ui */
+  /* UI */
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  /* 1️⃣ suppliers for dropdown */
+  /* ───── fetch suppliers (once) ───── */
   useEffect(() => {
     apiGetAllFdSuppliers()
       .then((list) => {
-        const normalised =
+        const mapped =
           (list || []).map((s: any) => ({
             id: String(s.id),
             name: s.name,
@@ -51,77 +54,92 @@ const AddOrUpdateFdSuppliers: React.FC<Props> = ({
               name: p.name,
             })),
           })) ?? [];
-        setSuppliers(normalised);
+        setSuppliers(mapped);
       })
-      .catch((err) => console.error('💥 supplier fetch err', err));
+      .catch((err) => console.error('Supplier fetch error', err));
   }, []);
 
-  /* 2️⃣ latest supplier-product pairs */
+  /* ───── fetch supplier-product pairs for this application ───── */
   useEffect(() => {
     apiGetFarmerSuppliersByApplicationId(applicationId)
       .then((data) => {
         if (Array.isArray(data) && data.length) {
           setRows(data);
-        } else {
-          console.log('🔄 no rows returned – keeping initialLinks');
         }
       })
-      .catch((err) => console.error('💥 pair fetch err', err));
+      .catch((err) => console.error('Pair fetch error', err));
   }, [applicationId]);
 
-  /* 3️⃣ build helpers from rows */
-  const pairIdMap = useMemo(() => {
-    const m = new Map<string, number>();
-    rows.forEach((r: any) =>
-      m.set(`${r.supplierList.id}-${r.supplierProductList.id}`, Number(r.id)),
-    );
-    return m;
-  }, [rows]);
+  /* current key-set  (supplierId-productId) */
+  const currentKeys = useMemo(
+    () =>
+      new Set(
+        rows.map(
+          (r: any) => `${r.supplierList.id}-${r.supplierProductList.id}`,
+        ),
+      ),
+    [rows],
+  );
 
+  /* default values for the form (edit mode) */
   const defaultLinks: LinkInput[] = useMemo(() => {
     const map = new Map<string, Set<number>>();
     rows.forEach((r: any) => {
-      const supId = String(r.supplierList.id);
-      if (!map.has(supId)) map.set(supId, new Set<number>());
-      map.get(supId)!.add(Number(r.supplierProductList.id));
+      const sid = String(r.supplierList.id);
+      if (!map.has(sid)) map.set(sid, new Set<number>());
+      map.get(sid)!.add(Number(r.supplierProductList.id));
     });
-    const links = Array.from(map.entries()).map(([supplierId, set]) => ({
+    return Array.from(map.entries()).map(([supplierId, set]) => ({
       supplierId,
       productIds: Array.from(set),
     }));
-    return links;
   }, [rows]);
 
-  /* 4️⃣ submit – create only *new* keys */
+  /* ───── submit handler ───── */
   const submit = async (data: Submission) => {
     setLoading(true);
 
+    const desiredKeys = new Set<string>();
+    data.links.forEach((l) =>
+      l.productIds.forEach((pid) => desiredKeys.add(`${l.supplierId}-${pid}`)),
+    );
+
+    /* create new */
     const createOps: Promise<any>[] = [];
-
-    data.links.forEach((link) => {
-      link.productIds.forEach((pid) => {
-        const key = `${link.supplierId}-${pid}`;
-
-        if (pairIdMap.has(key)) {
-          return; // already exists
-        }
-
+    desiredKeys.forEach((k) => {
+      if (!currentKeys.has(k)) {
+        const [supplierId, productId] = k.split('-').map(Number);
         createOps.push(
           apiCreateFdFarmerSupplier({
-            supplierId: Number(link.supplierId),
-            supplierProductId: pid,
             applicationId,
+            supplierId,
+            supplierProductId: productId,
           }),
         );
-      });
+      }
     });
 
-    await Promise.allSettled(createOps);
+    /* delete removed */
+    const deleteOps: Promise<any>[] = [];
+    currentKeys.forEach((k) => {
+      if (!desiredKeys.has(k)) {
+        const [supplierId, productId] = k.split('-').map(Number);
+        deleteOps.push(
+          apiDeleteFarmerSupplier({
+            applicationId,
+            supplierId,
+            supplierProductId: productId,
+          }),
+        );
+      }
+    });
+
+    await Promise.allSettled([...createOps, ...deleteOps]);
+
     setSuccess(true);
     setLoading(false);
   };
 
-  /* helpers */
   const close = () => reduxToggleSidePanel(false, null);
 
   /* success splash */
@@ -150,9 +168,10 @@ const AddOrUpdateFdSuppliers: React.FC<Props> = ({
     );
   }
 
+  /* form */
   return (
     <FdFarmerSupplierForm
-      key={rows.length} // force rerender when rows arrive
+      key={rows.length}
       suppliers={suppliers}
       defaultLinks={defaultLinks}
       isLoading={loading}

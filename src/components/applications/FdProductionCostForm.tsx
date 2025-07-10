@@ -17,6 +17,7 @@ export type Submission = {
   seed: number;
   fertiliser: number;
   chemical: number;
+  notes?: string;
 };
 
 export function FdProductionCostForm(props: {
@@ -39,12 +40,11 @@ export function FdProductionCostForm(props: {
       seed: props.productionCost?.seed,
       fertiliser: props.productionCost?.fertiliser,
       chemical: props.productionCost?.chemical,
+      notes: props.productionCost?.notes || '',
     },
   });
 
-  const onSubmit = (data: Submission) => {
-    props.onSubmit(data);
-  };
+  const onSubmit = (data: Submission) => props.onSubmit(data);
 
   return (
     <div className="generic-form-container production-cost-form">
@@ -56,10 +56,13 @@ export function FdProductionCostForm(props: {
                 Production Cost Details
               </Typography>
             </Grid>
+
+            {/* Planting date */}
             <Grid item xs={12}>
               <Controller
                 name="plantingDate"
                 control={control}
+                rules={{required: 'Planting date is required'}}
                 render={({field, fieldState: {error}}) => (
                   <TextField
                     {...field}
@@ -69,106 +72,130 @@ export function FdProductionCostForm(props: {
                     fullWidth
                     InputLabelProps={{shrink: true}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Planting date is required'}}
               />
             </Grid>
+
+            {/* Number of hectares */}
             <Grid item xs={12}>
               <Controller
                 name="numberOfHectares"
                 control={control}
+                rules={{required: 'Number of hectares is required'}}
                 render={({field: {value, onChange}, fieldState: {error}}) => (
                   <TextField
                     label="Number of Hectares"
                     type="number"
                     variant="outlined"
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
                     fullWidth
                     InputProps={{inputProps: {min: 0, step: 0.01}}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Number of hectares is required'}}
               />
             </Grid>
+
+            {/* Seed cost */}
             <Grid item xs={12}>
               <Controller
                 name="seed"
                 control={control}
+                rules={{required: 'Seed cost is required'}}
                 render={({field: {value, onChange}, fieldState: {error}}) => (
                   <TextField
                     label="Seed Cost (Rands)"
                     type="number"
                     variant="outlined"
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
                     fullWidth
                     InputProps={{inputProps: {min: 0, step: 0.01}}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Seed cost is required'}}
               />
             </Grid>
+
+            {/* Fertiliser cost */}
             <Grid item xs={12}>
               <Controller
                 name="fertiliser"
                 control={control}
+                rules={{required: 'Fertiliser cost is required'}}
                 render={({field: {value, onChange}, fieldState: {error}}) => (
                   <TextField
                     label="Fertiliser Cost (Rands)"
                     type="number"
                     variant="outlined"
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
                     fullWidth
                     InputProps={{inputProps: {min: 0, step: 0.01}}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Fertiliser cost is required'}}
               />
             </Grid>
+
+            {/* Chemical cost */}
             <Grid item xs={12}>
               <Controller
                 name="chemical"
                 control={control}
+                rules={{required: 'Chemical cost is required'}}
                 render={({field: {value, onChange}, fieldState: {error}}) => (
                   <TextField
                     label="Chemical Cost (Rands)"
                     type="number"
                     variant="outlined"
                     value={value}
-                    onChange={(value) =>
-                      onChange(parseFloat(value.target.value))
-                    }
+                    onChange={(e) => onChange(parseFloat(e.target.value))}
                     fullWidth
                     InputProps={{inputProps: {min: 0, step: 0.01}}}
                     error={!!error}
-                    helperText={error ? error.message : null}
+                    helperText={error?.message}
                     disabled={props.readonly || props.isLoading}
                   />
                 )}
-                rules={{required: 'Chemical cost is required'}}
+              />
+            </Grid>
+
+            {/* Notes field */}
+            <Grid item xs={12}>
+              <Controller
+                name="notes"
+                control={control}
+                render={({field: {value, onChange}, fieldState: {error}}) => (
+                  <TextField
+                    label="Notes"
+                    variant="outlined"
+                    fullWidth
+                    multiline
+                    rows={3}
+                    rowsMax={6}
+                    value={value || ''}
+                    onChange={onChange}
+                    placeholder="Enter any additional notes…"
+                    error={!!error}
+                    helperText={error?.message}
+                    disabled={props.readonly || props.isLoading}
+                  />
+                )}
               />
             </Grid>
           </Grid>
+
           {!props.readonly && (
             <Grid container spacing={2} style={{marginTop: '1rem'}}>
               <Grid item xs={12} sm={6}>
@@ -196,7 +223,7 @@ export function FdProductionCostForm(props: {
                   disabled={props.isLoading}
                 >
                   {props.isLoading ? (
-                    <CircularProgress color="primary" size={24} thickness={6} />
+                    <CircularProgress size={24} thickness={6} />
                   ) : (
                     props.submitButtonTitle
                   )}

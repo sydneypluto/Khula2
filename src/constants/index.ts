@@ -103,6 +103,7 @@ export enum ESidePanelView {
   EDIT_FD_CUSTOMERS = 'edit_fd_customers',
   EDIT_FD_SUPPLIERS = 'edit_fd_suppliers',
   EDIT_FD_RISKS = 'edit_fd_risks',
+  EDIT_FD_FUNDING_ASK = 'EDIT_FD_FUNDING_ASK',
 }
 
 export enum ESupplierUserPermissions {
@@ -247,8 +248,16 @@ export const PROGRAM_STAGES = [
   'Week 18',
   'Week 19',
   'Week 20',
+  'Burn-down',
 ];
-export const PROGRAM_APPLICATION_UNIT = ['ml', 'l', 'seeds', 'bags'];
+export const PROGRAM_APPLICATION_UNIT = [
+  'ml',
+  'l',
+  'seeds',
+  'bags',
+  'kgs',
+  'grams',
+];
 export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',

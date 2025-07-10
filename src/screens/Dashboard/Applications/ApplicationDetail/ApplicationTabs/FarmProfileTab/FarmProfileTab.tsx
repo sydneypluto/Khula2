@@ -1,4 +1,4 @@
-/* FarmProfileTab.tsx – FULL FILE */
+/* FarmProfileTab.tsx */
 
 import React, {useEffect, useMemo, useState} from 'react';
 import {
@@ -11,12 +11,12 @@ import {
 } from '@material-ui/core';
 import {
   CartesianGrid,
+  Line as ReLine,
   LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  Line as ReLine,
 } from 'recharts';
 import {faLeaf as faLeafThin} from '@fortawesome/pro-thin-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -28,23 +28,36 @@ import {IFdApplicationType} from 'constants/interfaces';
 import {ESidePanelView, formatDate} from 'constants/index';
 import {apiGetFarmerSuppliersByApplicationId} from 'constants/Api';
 
-/* ───────── helpers ───────── */
+/* ---------- helpers ---------- */
+
+const fmtHectares = (v?: number | null) =>
+  v == null ? 'None' : `${v} hectares`;
+
+const getProjectedYear = (plan: {plantingDate?: string | null}) =>
+  plan?.plantingDate ? new Date(plan.plantingDate).getFullYear() : 2025;
+
+/* convert Unix-seconds → YYYY-MM-DD for display */
+const fmtLeaseEnd = (ts?: number | null) =>
+  ts ? formatDate(new Date(ts * 1000).toISOString(), 'YYYY-MM-DD') : 'N/A';
+
 function buildProductionData(app?: IFdApplicationType) {
   if (!app) return [];
   const byYear: Record<number, any> = {};
 
-  app.productionPlans?.forEach((p) => {
-    const crop = p.crop?.name;
-    if (!byYear[2025]) byYear[2025] = {year: 2025};
-    byYear[2025][`${crop}Hectares`] = p.numberOfHectares;
-    byYear[2025][`${crop}Yield`] = p.estimatedYield;
+  app.productionHistory?.forEach((h) => {
+    const yr = h.year;
+    const crop = h.crop?.name ?? 'Unknown';
+    if (!byYear[yr]) byYear[yr] = {year: yr};
+    byYear[yr][`${crop}Hectares`] = h.numberOfHectaresFarmed;
+    byYear[yr][`${crop}Yield`] = h.yieldPerHectare;
   });
 
-  app.productionHistory?.forEach((h) => {
-    const crop = h.crop?.name;
-    if (!byYear[h.year]) byYear[h.year] = {year: h.year};
-    byYear[h.year][`${crop}Hectares`] = h.numberOfHectaresFarmed;
-    byYear[h.year][`${crop}Yield`] = h.yieldPerHectare;
+  app.productionPlans?.forEach((p) => {
+    const yr = getProjectedYear(p);
+    const crop = p.crop?.name ?? 'Unknown';
+    if (!byYear[yr]) byYear[yr] = {year: yr};
+    byYear[yr][`${crop}Hectares`] = p.numberOfHectares;
+    byYear[yr][`${crop}Yield`] = p.estimatedYield;
   });
 
   return Object.values(byYear).sort((a, b) => a.year - b.year);
@@ -54,25 +67,47 @@ function getLineKeys(
   app: IFdApplicationType | undefined,
   view: 'area' | 'yield',
 ) {
-  return (
-    app?.productionPlans?.map((p) =>
-      view === 'area' ? `${p.crop?.name}Hectares` : `${p.crop?.name}Yield`,
-    ) || []
-  );
+  const set = new Set<string>();
+  const suffix = view === 'area' ? 'Hectares' : 'Yield';
+  app?.productionHistory?.forEach((h) => set.add(`${h.crop?.name}${suffix}`));
+  app?.productionPlans?.forEach((p) => set.add(`${p.crop?.name}${suffix}`));
+  return Array.from(set);
 }
 
 const colors = ['#0055ff', '#ff8800', '#9C27B0'];
 const yearFormatter = (v: number) =>
   v === 2025 ? '2025 (Projected)' : String(v);
 
-/* ───────── component ───────── */
+/* ---------- custom tooltip ---------- */
+const CustomTooltip = ({active, payload, label}: any) => {
+  if (!active || !payload?.length) return null;
+  const seen = new Set<string>();
+  const items = payload.filter((p: any) => {
+    if (p.value == null) return false;
+    if (seen.has(p.name)) return false;
+    seen.add(p.name);
+    return true;
+  });
+  return (
+    <Paper style={{padding: 8}}>
+      <Typography variant="subtitle2">{label}</Typography>
+      {items.map((it: any) => (
+        <Typography key={it.name} style={{color: it.color, fontSize: 12}}>
+          {it.name} : {it.value}
+        </Typography>
+      ))}
+    </Paper>
+  );
+};
+
+/* ---------- component ---------- */
 type Props = {application?: IFdApplicationType};
 
 const FarmProfileTab: React.FC<Props> = ({application}) => {
   const [view, setView] = useState<'area' | 'yield'>('area');
   const [activeLine, setActiveLine] = useState<'all' | string>('all');
 
-  /* latest supplier-product rows (fresh after edits) */
+  /* latest supplier-product rows */
   const [pairRows, setPairRows] = useState<any[]>([]);
   useEffect(() => {
     if (!application?.id) return;
@@ -91,44 +126,38 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
   );
   const farm = application?.farm;
 
-  /* ---------------- SUPPLIERS (dedup, robust to both API shapes) ---------------- */
+  /* ---------------- SUPPLIERS ---------------- */
   const supplierList = useMemo(() => {
     const raw: any[] = pairRows.length
       ? pairRows
       : application?.suppliers || [];
     if (!raw.length) return [];
-
     const pushOnce = (
       arr: {id: string; name: string}[],
       item: {id: string; name: string},
     ) => {
       if (!arr.find((x) => x.id === item.id)) arr.push(item);
     };
-
     const map = new Map<
       string,
       {id: string; name: string; products: {id: string; name: string}[]}
     >();
-
     raw.forEach((row) => {
       const sup = row.supplierList ?? row;
       if (!map.has(sup.id))
         map.set(sup.id, {id: sup.id, name: sup.name, products: []});
-
       if (row.supplierProductList) {
         pushOnce(map.get(sup.id)!.products, {
           id: String(row.supplierProductList.id),
           name: row.supplierProductList.name,
         });
       }
-
       if (Array.isArray(sup.products)) {
         sup.products.forEach((p: any) =>
           pushOnce(map.get(sup.id)!.products, {id: String(p.id), name: p.name}),
         );
       }
     });
-
     return Array.from(map.values());
   }, [pairRows, application?.suppliers]);
 
@@ -157,13 +186,13 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
       ?.filter((c) => c.customer.id === id)
       .map((c) => c.crop) || [];
 
-  /* ---------------- RISKS (dedup for display) ---------------- */
+  /* ---------------- RISKS ---------------- */
   const uniqFarmRisk = useMemo(() => {
     const seen = new Set<number>();
     return (application?.farmRisk || []).filter((r) => {
       const rid = r.risk?.id;
-      if (rid == null) return true; // keep rows without a risk object
-      if (seen.has(rid)) return false; // skip duplicates
+      if (rid == null) return true;
+      if (seen.has(rid)) return false;
       seen.add(rid);
       return true;
     });
@@ -200,7 +229,7 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
       data: {applicationId: application?.id},
     });
 
-  /* ---------------- chart legend helpers ---------------- */
+  /* ---------------- legend ---------------- */
   const stroke = (key: string, idx: number) =>
     activeLine === 'all' || activeLine === key
       ? colors[idx % colors.length]
@@ -233,18 +262,13 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
         </Box>
 
         {[
-          ['Farm Description', farm?.description],
-          ['Farm Location', farm?.address],
-          ['Area Leased', `${farm?.numberOfLeasedHectares} hectares`],
-          [
-            'Lease End',
-            farm?.leaseEndDate
-              ? formatDate(farm.leaseEndDate, 'YYYY-MM-DD')
-              : 'N/A',
-          ],
-          ['Area Owned', `${farm?.ownedHectares} hectares`],
-          ['Under Irrigation', `${farm?.irrigatedHectares} hectares`],
-          ['Dryland', `${farm?.drylandHectares} hectares`],
+          ['Farm Description', farm?.description ?? 'None'],
+          ['Farm Location', farm?.address ?? 'None'],
+          ['Area Leased', fmtHectares(farm?.numberOfLeasedHectares)],
+          ['Lease End', fmtLeaseEnd(farm?.leaseEndDate)],
+          ['Area Owned', fmtHectares(farm?.ownedHectares)],
+          ['Under Irrigation', fmtHectares(farm?.irrigatedHectares)],
+          ['Dryland', fmtHectares(farm?.drylandHectares)],
         ].map(([label, val]) => (
           <Box className="detail-row" key={label as string}>
             <Typography className="detail-label">{label}</Typography>
@@ -280,6 +304,7 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
                   dataKey="year"
                   tickFormatter={yearFormatter}
                   stroke="#267373"
+                  allowDuplicatedCategory={false}
                 />
                 <YAxis
                   stroke="#267373"
@@ -293,32 +318,47 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
                     fontWeight: 500,
                   }}
                 />
-                <Tooltip labelFormatter={yearFormatter} />
+                <Tooltip content={<CustomTooltip />} />
                 {lineKeys.map((k, i) => {
                   const col = stroke(k, i);
-                  const solid = chartData
-                    .slice(0, 3)
-                    .map((d) => ({year: d.year, [k]: d[k]}));
-                  const proj = chartData
-                    .slice(2, 4)
-                    .map((d) => ({year: d.year, [k]: d[k]}));
+                  const historic = chartData.filter(
+                    (d) => d.year !== 2025 && d[k] != null,
+                  );
+                  const lastHistYear = Math.max(...historic.map((d) => d.year));
+                  const lastHistPoint = historic.find(
+                    (d) => d.year === lastHistYear,
+                  );
+                  const projected = chartData.filter(
+                    (d) => d.year === 2025 && d[k] != null,
+                  );
+                  const projSeries =
+                    lastHistPoint && projected.length
+                      ? [lastHistPoint, ...projected]
+                      : projected;
+
                   return (
                     <React.Fragment key={k}>
-                      <ReLine
-                        data={solid}
-                        type="linear"
-                        dataKey={k}
-                        stroke={col}
-                        dot={{r: 3}}
-                      />
-                      <ReLine
-                        data={proj}
-                        type="linear"
-                        dataKey={k}
-                        stroke={col}
-                        dot={{r: 3}}
-                        strokeDasharray="4 4"
-                      />
+                      {historic.length > 0 && (
+                        <ReLine
+                          data={historic}
+                          type="linear"
+                          dataKey={k}
+                          stroke={col}
+                          dot={{r: 3}}
+                        />
+                      )}
+                      {projSeries.length > 1 && (
+                        <ReLine
+                          data={projSeries}
+                          type="linear"
+                          dataKey={k}
+                          stroke={col}
+                          dot={{r: 3}}
+                          strokeDasharray="4 4"
+                          name={`${k} (proj)`}
+                          legendType="none"
+                        />
+                      )}
                     </React.Fragment>
                   );
                 })}
@@ -329,14 +369,15 @@ const FarmProfileTab: React.FC<Props> = ({application}) => {
           <Box className="ph-legend">
             {legend.map((it) => {
               const active = activeLine === it.key;
-              const bg = active ? it.color : '#f2f2f2';
-              const col = active ? '#fff' : '#000';
               return (
                 <Box
                   key={it.key}
                   className="legend-button"
                   onClick={() => setActiveLine(it.key as typeof activeLine)}
-                  style={{backgroundColor: bg, color: col}}
+                  style={{
+                    backgroundColor: active ? it.color : '#f2f2f2',
+                    color: active ? '#fff' : '#000',
+                  }}
                 >
                   {it.label}
                 </Box>

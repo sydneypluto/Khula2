@@ -6,8 +6,10 @@ import {
 } from 'constants/interfaces';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {apiGetFdCrops, apiUpdateFdProductionHistory} from 'constants/Api';
-import {Submission} from 'components/applications/FdProductionHistoryForm';
-import {FdProductionHistoryForm} from 'components/applications/FdProductionHistoryForm';
+import {
+  FdProductionHistoryForm,
+  Submission,
+} from 'components/applications/FdProductionHistoryForm';
 import {Route} from 'react-router-dom';
 import CheckIcon from 'components/CheckIcon/CheckIcon';
 import {Button} from '@material-ui/core';
@@ -27,21 +29,17 @@ const AddOrUpdateFdProductionHistory = (props: {
     setIsLoading(true);
     apiGetFdCrops()
       .then((crops) => setCrops(crops))
-      .catch((err) => {
-        console.error('failed to load crops', err);
-      })
+      .catch((err) => console.error('failed to load crops', err))
       .finally(() => setIsLoading(false));
   }, []);
 
-  const handleCancel = () => {
-    reduxToggleSidePanel(false, null);
-  };
+  const handleCancel = () => reduxToggleSidePanel(false, null);
 
   const handleSubmit = (submission: Partial<Submission>[]) => {
     setIsLoading(true);
     Promise.all(
-      submission.map((item) => {
-        return apiUpdateFdProductionHistory({
+      submission.map((item) =>
+        apiUpdateFdProductionHistory({
           id: item.id ? Number(item.id) : undefined,
           cropId: parseInt(item.cropId!),
           numberOfHectaresFarmed: item.numberOfHectaresFarmed!,
@@ -49,8 +47,9 @@ const AddOrUpdateFdProductionHistory = (props: {
           year: item.year!,
           farmId: item.farmId || props.farmId,
           applicationId: props.applicationId,
-        });
-      }),
+          notes: item.notes ?? '',
+        }),
+      ),
     )
       .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
@@ -71,7 +70,7 @@ const AddOrUpdateFdProductionHistory = (props: {
       const existing = props.allHistory.find(
         (item) => item.year === prevYear && item.crop?.id === props.cropId,
       );
-      if (existing)
+      if (existing) {
         formData.push({
           id: existing.id,
           cropId: existing.crop?.id,
@@ -79,8 +78,11 @@ const AddOrUpdateFdProductionHistory = (props: {
           yieldPerHectare: existing.yieldPerHectare,
           year: existing.year,
           farmId: existing.farm?.id ? parseInt(existing.farm.id) : undefined,
+          notes: existing.notes,
         });
-      else formData.push({year: prevYear, cropId: props.cropId});
+      } else {
+        formData.push({year: prevYear, cropId: props.cropId});
+      }
     }
     return formData;
   }, [props.cropId, props.allHistory]);
@@ -95,7 +97,7 @@ const AddOrUpdateFdProductionHistory = (props: {
                 <CheckIcon />
               </div>
               <div className="success-msg">
-                {'Production History updated successfully'}
+                Production History updated successfully
               </div>
             </div>
             <div className="btn-container">
@@ -105,9 +107,7 @@ const AddOrUpdateFdProductionHistory = (props: {
                 variant="outlined"
                 color="primary"
                 disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => window.location.reload()}
               >
                 Refresh
               </Button>
@@ -123,9 +123,9 @@ const AddOrUpdateFdProductionHistory = (props: {
       defaultValues={formData}
       allCrops={crops}
       isLoading={isLoading}
-      submitButtonTitle={'Update'}
+      submitButtonTitle="Update"
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />
