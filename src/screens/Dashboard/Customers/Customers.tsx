@@ -36,7 +36,7 @@ import {Skeleton} from '@material-ui/lab';
 import {ESidePanelView} from 'constants/index';
 
 import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
-import InviteFarmersDialog from './InviteCodePanel/components/InviteFarmersDialog';
+import InviteFarmersDialog from './InviteFarmers/InviteFarmersDialog';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;

@@ -25,7 +25,7 @@ import {AddCircleOutline, DeleteOutline} from '@material-ui/icons';
 import Autocomplete from '@material-ui/lab/Autocomplete';
 import ExcelJS from 'exceljs';
 import {saveAs} from 'file-saver';
-import {emailRegex, splitEmails} from '../utils/email';
+import {emailRegex, splitEmails} from '../InviteCodePanel/utils/email';
 
 /* ---------- types ---------- */
 interface FarmerDraft {
