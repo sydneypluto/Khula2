@@ -90,6 +90,11 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
   const [drafts, setDrafts] = useState<FarmerDraft[]>([]);
   const [loadingLookup, setLoadingLookup] = useState(false);
 
+  // --- NEW: Store uploaded farmer details from template for prepopulation ---
+  const [uploadedFarmerDetails, setUploadedFarmerDetails] = useState<
+    FarmerDraft[]
+  >([]);
+
   /* ---------- chip helpers ---------- */
   const normaliseEmails = (arr: string[]) =>
     Array.from(new Set(arr.map((e) => e.trim().toLowerCase()).filter(Boolean)));
@@ -145,8 +150,13 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
       drafts.forEach((d) => ws.addRow({email: d.email}));
       if (drafts.length === 0) ws.addRow({email: ''});
     } else {
-      ws.addRow({email: 'farmer1@example.com'});
+      ws.addRow({
+        email: 'farmer1@example.com',
+        fn: 'John',
+        ln: 'Doe',
+      });
       ws.addRow({email: 'farmer2@example.com'});
+      ws.addRow({email: 'test@example.com'});
     }
 
     const buf = await wb.xlsx.writeBuffer();
@@ -201,11 +211,30 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
         setDrafts((d) => [...d, ...newDrafts]);
       } else {
         const emails: string[] = [];
+        const details: FarmerDraft[] = [];
         ws.eachRow((row, idx) => {
           if (idx === 1) return;
-          emails.push(row.getCell(1).text.trim());
+          const email = row.getCell(1).text.trim();
+          emails.push(email);
+          // Try to extract details if present
+          const fn = row.getCell(2)?.text?.trim?.() || '';
+          const ln = row.getCell(3)?.text?.trim?.() || '';
+          const ph = row.getCell(4)?.text?.trim?.() || '';
+          const addr = row.getCell(5)?.text?.trim?.() || '';
+          const co = row.getCell(6)?.text?.trim?.() || '';
+          if (email) {
+            details.push({
+              email,
+              firstName: fn,
+              lastName: ln,
+              phone: ph,
+              address: addr,
+              company: co,
+            });
+          }
         });
         pushEmails(emails);
+        setUploadedFarmerDetails(details); // Store for prepopulation
       }
     } catch (err) {
       console.error(err);
@@ -217,8 +246,23 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
   const handleContinue = async () => {
     setLoadingLookup(true);
     const {existing: ex, unknown} = await mockBatchLookup(emailChips);
+
+    // --- NEW: Prepopulate drafts with uploaded details if available ---
+    let unknownDrafts: FarmerDraft[];
+    if (uploadedFarmerDetails.length > 0) {
+      // For each unknown email, try to find a matching uploaded detail
+      unknownDrafts = unknown.map((email) => {
+        const found = uploadedFarmerDetails.find(
+          (d) => d.email.toLowerCase() === email.toLowerCase(),
+        );
+        return found ? {...found} : blankDraft(email);
+      });
+    } else {
+      unknownDrafts = unknown.map(blankDraft);
+    }
+
     setExisting(ex);
-    setDrafts(unknown.map(blankDraft));
+    setDrafts(unknownDrafts);
     setLoadingLookup(false);
     setStep('DETAILS');
   };
