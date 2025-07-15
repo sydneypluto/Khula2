@@ -1,71 +1,103 @@
-.panel-container{
-    background-color: #E9EFE9;
+@use "../../../../assets/styles/colors.scss" as *;
+
+/* === green banner ======================================================= */
+.panel-container {
+    background: #EFF9E1;
     border-radius: 8px;
-    padding: 2rem;
-    position: relative;
+    padding: 1.5rem 2rem;
     margin-bottom: 2rem;
-    .title{
-        margin-bottom: 10px;
-    }
-    .sub-title{
-        margin-bottom: 25px;
-    }
-    .customer-link{
-        text-decoration: none;
+}
+
+/* top flex row */
+.panel-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* ---------- left column (text) ---------- */
+.title-group {
+    max-width: 60%;
+}
+
+.panel-title {
+    font: 600 20px/1.25 'Inter', sans-serif;
+    margin: 0 0 4px;
+    color: $khula-charcoal;
+}
+
+.panel-subtitle {
+    font: 400 14px/1.4 'Inter', sans-serif;
+    margin: 0;
+    color: $secondary-grey;
+}
+
+/* ---------- right column ---------- */
+.share-group {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* round QR icon */
+.qr-btn {
+    background: red;        /* spec background */
+    border: 1px solid #E7E5E4;  /* spec border */
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+
+    svg {
+        font-size: 1.1rem;
         color: $khula-green;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        font-size: 12px;
-        font-weight: 400;
-        position: absolute;
-        bottom: 25px;
-        right: 15px;
+    }
+
+    &:hover {
+        background: #e8e8e7;
     }
 }
-.invite-code-share-box{
-    .share-line{
+
+/* ---------- ShareInviteCode reuse ---------- */
+.invite-code-share-box {
+    .share-line {
         margin-bottom: 0.25rem;
-        .text-code{
+        display: flex;
+        align-items: center;
+
+        .text-code {
             height: 30px;
-            background-color: white;
+            background: #fff;
             border-radius: 5px;
             color: $khula-green;
             display: flex;
-            flex-direction: row;
             align-items: center;
             padding: 0 10px;
-            font-size: 14px;
-            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            font: 14px 'Inter', sans-serif;
+            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1),
+            0 1px 2px 0 rgba(0, 0, 0, 0.06);
             margin-right: 10px;
         }
-        .action-btn{
+
+        .action-btn {
             height: 30px;
-            background-color: white;
+            background: #fff;
             border-radius: 5px;
             display: flex;
-            flex-direction: row;
             align-items: center;
+
             padding: 0 10px;
-            font-size: 12px;
-            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            font: 12px 'Inter', sans-serif;
+            box-shadow: 0 1px 5px 2px rgba(0, 0, 0, 0.1),
+            0 1px 2px 0 rgba(0, 0, 0, 0.06);
             cursor: pointer;
         }
     }
 }
-.qr-card-container{
-    background-color: white;
-    border-radius: 5px;
+
+/* bottom link row */
+.view-customers {
+    margin-top: 1rem;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: #043333;
-    .invite-code{
-        margin: 10px 0;
-        font-size: 50px;
-        text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        font-weight: 600;
-    }
+    justify-content: flex-end;
 }

@@ -1,42 +1,59 @@
 import React from 'react';
-import ReactTooltip from 'react-tooltip';
+import {Tooltip} from '@material-ui/core';
 import {QRCode} from 'react-qrcode-logo';
 import Logo from 'assets/images/logo.png';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 
-type QrCodeToolTipProps = {
-  dataFor: string;
-  url: string;
-  inviteCode: string;
-};
+import './QRCodeToolTip.scss';
 
-const QrCodeToolTip = (props: QrCodeToolTipProps) => {
-  const size = 250;
+/* ---------- props ---------- */
+interface QrCodeToolTipProps {
+  /** The element that triggers the tooltip (e.g., round IconButton) */
+  children: React.ReactElement;
+  /** Full invite URL to encode */
+  url: string;
+  /** Raw invite code to display underneath */
+  inviteCode: string;
+}
+
+const QrCodeToolTip: React.FC<QrCodeToolTipProps> = ({
+  children,
+  url,
+  inviteCode,
+}) => {
   const supplierName = AuthenticatedUserService.getUserFullName();
   const companyName = AuthenticatedUserService.getCompany()?.name;
+  const qrSize = 250;
+
   return (
-    <ReactTooltip id={props.dataFor}>
-      <div
-        className="qr-card-container py-1"
-        id="qrCard"
-        style={{width: 400, height: 400}}
-      >
-        <span className="f-18 font-weight-500 mt-2 my-1">{supplierName}</span>
-        <span className="f-14 font-weight-400 mb-2">({companyName})</span>
-        <QRCode
-          value={props.url}
-          size={size}
-          eyeRadius={5}
-          qrStyle="dots"
-          fgColor="#043333"
-          logoImage={Logo}
-          logoWidth={size * 0.2}
-          logoHeight={size * 0.2}
-        />
-        <span>code:</span>
-        <span className="invite-code">{props.inviteCode}</span>
-      </div>
-    </ReactTooltip>
+    <Tooltip
+      interactive
+      placement="bottom"
+      /* custom bubble style */
+      classes={{tooltip: 'qr-tooltip-body'}}
+      title={
+        <div id="qrCard" className="qr-card">
+          <span className="qr-supplier">{supplierName}</span>
+          {companyName && <span className="qr-company">({companyName})</span>}
+
+          <QRCode
+            value={url}
+            size={qrSize}
+            qrStyle="dots"
+            eyeRadius={5}
+            fgColor="#043333"
+            logoImage={Logo}
+            logoWidth={qrSize * 0.2}
+            logoHeight={qrSize * 0.2}
+          />
+
+          <span className="qr-code-label">code:</span>
+          <span className="qr-invite">{inviteCode.toUpperCase()}</span>
+        </div>
+      }
+    >
+      {children}
+    </Tooltip>
   );
 };
 
