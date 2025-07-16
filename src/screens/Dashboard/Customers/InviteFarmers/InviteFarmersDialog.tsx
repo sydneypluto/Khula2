@@ -26,42 +26,49 @@ import Autocomplete from '@material-ui/lab/Autocomplete';
 import ExcelJS from 'exceljs';
 import {saveAs} from 'file-saver';
 import {emailRegex, splitEmails} from '../InviteCodePanel/utils/email';
+import {apiFarmerExists} from 'constants/Api';
 
 /* ---------- types ---------- */
 interface FarmerDraft {
+  id?: number;
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
-  address: string;
-  company: string;
-  id?: string;
+  address?: string;
+  company?: string;
 }
+
 interface Props {
   open: boolean;
   onClose(): void;
-  onSubmit(payload: {existingIds: string[]; newFarmers: FarmerDraft[]}): void;
+  onSubmit(payload: {existingIds: number[]; newFarmers: FarmerDraft[]}): void;
 }
 
-/* ---------- mock batch lookup ---------- */
-const mockBatchLookup = async (emails: string[]) => {
-  await new Promise((res) => setTimeout(res, 500));
-  const existing: FarmerDraft[] = [];
-  const unknown: string[] = [];
-  emails.forEach((em, i) => {
-    if (em.endsWith('@known.com') || em.startsWith('test')) {
-      existing.push({
-        id: String(1000 + i),
-        email: em,
-        firstName: 'Existing',
-        lastName: 'Farmer',
-        phone: '',
-        address: '',
-        company: 'Known Co',
+const farmerLookup = async (emails: string[]) => {
+  const existingFarmers: FarmerDraft[] = [];
+  const unknownEmails: string[] = [];
+  for (const email of emails) {
+    await apiFarmerExists(email)
+      .then((farmer) => {
+        if (farmer)
+          existingFarmers.push({
+            id: farmer.id,
+            email: farmer.email,
+            firstName: farmer.name,
+            lastName: farmer.surname,
+            phone: farmer.phone,
+            address: farmer.address,
+            company: farmer.farm?.name,
+          });
+        else unknownEmails.push(email);
+      })
+      .catch((e: Error) => {
+        alert(`Error checking farmer: ${email}. Please try again later.`);
+        console.error('Error checking farmer:', email, e);
       });
-    } else unknown.push(em);
-  });
-  return {existing, unknown};
+  }
+  return {existing: existingFarmers, unknown: unknownEmails};
 };
 
 /* ---------- helpers ---------- */
@@ -157,6 +164,7 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
       });
       ws.addRow({email: 'farmer2@example.com'});
       ws.addRow({email: 'test@example.com'});
+      ws.addRow({email: 'dyorajackson@gmail.com'});
     }
 
     const buf = await wb.xlsx.writeBuffer();
@@ -245,7 +253,7 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
   /* ---------- step change ---------- */
   const handleContinue = async () => {
     setLoadingLookup(true);
-    const {existing: ex, unknown} = await mockBatchLookup(emailChips);
+    const {existing: ex, unknown} = await farmerLookup(emailChips);
 
     // --- NEW: Prepopulate drafts with uploaded details if available ---
     let unknownDrafts: FarmerDraft[];

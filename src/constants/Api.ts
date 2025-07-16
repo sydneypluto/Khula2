@@ -3616,6 +3616,35 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
   });
 }
 
+export async function apiFarmerExists(email: string): Promise<IFarmer> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {email};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($email: String){
+              farmerByEmail(email: $email) {
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  userId
+                  farm{
+                    id
+                    name
+                  }
+              }
+            }`;
+      graphqlRequestHandler('farmerByEmail', query, variables, headers)
+        .then((response: IFarmer) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiUpdateFarmerAddress(
   farmerId: number | string,
   addressInput: IFarmerAddressInput,
