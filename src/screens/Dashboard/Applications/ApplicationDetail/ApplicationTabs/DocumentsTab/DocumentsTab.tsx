@@ -63,7 +63,7 @@ const supportingSections: DocSection[] = [
         name: 'B-BBEE Certificate (optional)',
         status: 'Not Added',
       },
-      {type: EDocType.SARS_TAX_PIN, name: 'SARS Tax Pin', status: 'Not Added'},
+      {type: EDocType.OTHER, name: 'Other Documents', status: 'Not Added'},
     ],
   },
   {
@@ -99,6 +99,11 @@ const supportingSections: DocSection[] = [
         name: 'Directors ID documents',
         status: 'Not Added',
       },
+      {
+        type: EDocType.MARRIAGE_CERTIFICATE,
+        name: 'Marriage Certificate (if applicable)',
+        status: 'Not Added',
+      },
     ],
   },
   {
@@ -106,16 +111,12 @@ const supportingSections: DocSection[] = [
     status: 'In Progress',
     icon: faFile,
     docs: [
-      // todo what type are these docs?
+      {type: EDocType.SARS_TAX_PIN, name: 'SARS Tax Pin', status: 'Not Added'},
+
       {
-        type: EDocType.TEMP_TAX_CLEARANCE_CERTIFICATE,
-        name: 'Tax Clearance Certificate',
+        type: EDocType.VAT_CERTIFICATE,
+        name: 'VAT Certificate',
         status: 'Added',
-      },
-      {
-        type: EDocType.TEMP_LETTER_OF_GOOD_STANDING,
-        name: 'Letter of Good Standing',
-        status: 'Not Added',
       },
     ],
   },

@@ -35,7 +35,8 @@ import {
   YAxis,
 } from 'recharts';
 import './SnapShotTab.scss';
-import {IFdApplicationType} from 'constants/interfaces';
+
+import {IFdApplicationType, ITraderApplication} from 'constants/interfaces';
 import {EApplicationStateType} from 'constants/index';
 import {
   _NumberWithSpaces,
@@ -55,9 +56,11 @@ import {
 import {
   apiUpdateFdApplicationState,
   apiRunItcTraderApplication,
+  apiPerformCompanyCreditCheck,
 } from 'constants/Api';
 
-/* ---------- status helpers ---------- */
+/* ───────────────────────── status helpers ───────────────────────── */
+
 const STATUS_META: Record<
   EApplicationStateType,
   {label: string; colour: string}
@@ -80,7 +83,7 @@ const SmallArrow = (props: any) => (
 
 const StatusDropdown: React.FC<{
   value: EApplicationStateType;
-  onChange: (newState: EApplicationStateType) => Promise<void>;
+  onChange: (s: EApplicationStateType) => Promise<void>;
 }> = ({value, onChange}) => {
   const [saving, setSaving] = useState(false);
   const meta = STATUS_META[value];
@@ -131,7 +134,7 @@ const StatusDropdown: React.FC<{
   );
 };
 
-/* ---------- financial helpers ---------- */
+/* ───────────────────────── financial helpers ───────────────────────── */
 
 interface FinancialRow {
   year: number;
@@ -156,6 +159,7 @@ function buildFinancialProjectionData(
       netProfit: fp.profit,
     }))
     .sort((a, b) => a.year - b.year);
+
   const revenue2025 = getProductionPlanRevenue(
     application?.productionPlans || [],
   );
@@ -167,6 +171,7 @@ function buildFinancialProjectionData(
   );
   const grossProfit2025 = revenue2025 - costOfSales2025;
   const netProfit2025 = grossProfit2025 - operatingCosts2025;
+
   data.push({
     year: 2025,
     revenue: revenue2025,
@@ -178,45 +183,7 @@ function buildFinancialProjectionData(
   return data;
 }
 
-interface MyTooltipItem {
-  name?: string;
-}
-
-/* ---------- chart settings ---------- */
-
-const tooltipNameMap: Record<string, string> = {
-  revenue: 'Revenue',
-  costOfSales: 'Cost of service',
-  operatingCosts: 'Operating costs',
-  grossProfit: 'Gross profit',
-  netProfit: 'Net profit',
-};
-
-function getBarChartData(
-  application?: IFdApplicationType,
-  productionPlanId?: string,
-) {
-  if (!application || !productionPlanId) return [];
-  const plan = application.productionPlans?.find(
-    (p) => p.id === productionPlanId,
-  );
-  const cropId = plan?.crop?.id;
-  const history = application.productionHistory
-    ?.filter((h) => h.crop?.id === cropId)
-    .sort((a, b) => a.year - b.year);
-  return [
-    ...(history || []).map((item) => ({
-      year: item.year,
-      hectares: item.numberOfHectaresFarmed,
-      yield: item.yieldPerHectare,
-    })),
-    {
-      year: 2025,
-      hectares: plan?.numberOfHectares || 0,
-      yield: plan?.estimatedYield || 0,
-    },
-  ];
-}
+/* ───────────────────────── chart helpers / colours ───────────────────────── */
 
 const chartMetrics: Array<{
   key: keyof FinancialRow;
@@ -250,28 +217,6 @@ const legendItems = [
   {key: 'netProfit', label: 'Net profit', color: colorMap.netProfit},
 ];
 
-function getCreditScoreBg(score: number) {
-  if (score > 600) return '#E9FAF2';
-  if (score >= 450) return '#FFF3E5';
-  return '#D53943';
-}
-
-function getCompletionColor(p: number) {
-  if (p < 50) return '#D53943';
-  if (p < 75) return '#FFA726';
-  return '#2AB573';
-}
-
-function millionFormatter(val: number) {
-  if (val >= 1000000) return `R${(val / 1000000).toFixed(1)}m`;
-  if (val >= 1000) return `R${(val / 1000).toFixed(1)}k`;
-  return `R${val}`;
-}
-
-function yearTickFormatter(val: number) {
-  return val === 2025 ? '2025 (Projected)' : String(val);
-}
-
 const orderMap: Record<string, number> = {
   revenue: 1,
   costOfSales: 2,
@@ -280,19 +225,83 @@ const orderMap: Record<string, number> = {
   netProfit: 5,
 };
 
-/* ---------- component ---------- */
+/* tooltip helpers */
+interface MyTooltipItem {
+  name?: string;
+}
+const tooltipNameMap: Record<string, string> = {
+  revenue: 'Revenue',
+  costOfSales: 'Cost of service',
+  operatingCosts: 'Operating costs',
+  grossProfit: 'Gross profit',
+  netProfit: 'Net profit',
+};
+
+/* misc visual helpers */
+const getCreditScoreBg = (s: number) =>
+  s > 600 ? '#E9FAF2' : s >= 450 ? '#FFF3E5' : '#D53943';
+const getCompletionColor = (p: number) =>
+  p < 50 ? '#D53943' : p < 75 ? '#FFA726' : '#2AB573';
+const millionFormatter = (v: number) =>
+  v >= 1_000_000
+    ? `R${(v / 1_000_000).toFixed(1)}m`
+    : v >= 1_000
+    ? `R${(v / 1_000).toFixed(1)}k`
+    : `R${v}`;
+const yearTickFormatter = (v: number) =>
+  v === 2025 ? '2025 (Projected)' : String(v);
+
+/* production-history helper */
+function getBarChartData(app?: IFdApplicationType, planId?: string) {
+  if (!app || !planId) return [];
+  const plan = app.productionPlans?.find((p) => p.id === planId);
+  const cropId = plan?.crop?.id;
+  const hist = app.productionHistory
+    ?.filter((h) => h.crop?.id === cropId)
+    .sort((a, b) => a.year - b.year);
+  return [
+    ...(hist || []).map((h) => ({
+      year: h.year,
+      hectares: h.numberOfHectaresFarmed,
+      yield: h.yieldPerHectare,
+    })),
+    {
+      year: 2025,
+      hectares: plan?.numberOfHectares || 0,
+      yield: plan?.estimatedYield || 0,
+    },
+  ];
+}
+
+/* split 12-digit reg number to 4-6-2 */
+function splitRegNumber(reg: string) {
+  const cleaned = reg.replace(/\D/g, '');
+  if (cleaned.length < 8 || cleaned.length > 14) return null;
+  const regNumber1 = cleaned.slice(0, 4);
+  const regNumber3 = cleaned.slice(-2);
+  const middleRaw = cleaned.slice(4, -2);
+  const regNumber2 = middleRaw.padStart(6, '0').slice(-6);
+  return {regNumber1, regNumber2, regNumber3};
+}
+
+/* ===================================================================== */
+/*                               COMPONENT                               */
+/* ===================================================================== */
 
 type SnapShotTabProps = {
   application?: IFdApplicationType;
+  traderApplication?: ITraderApplication; // ← NEW
   onDownload: () => void;
   onGeneratePlan: () => void;
 };
 
 const SnapShotTab: React.FC<SnapShotTabProps> = ({
   application,
+  traderApplication, // ← NEW
   onDownload,
   onGeneratePlan,
 }) => {
+  /* ---------- state ---------- */
   const creditScore = 680;
   const [selectedProductionPlanId, setSelectedProductionPlanId] =
     useState<string>();
@@ -304,93 +313,154 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     | 'grossProfit'
     | 'netProfit'
   >('all');
-
   const [appStatus, setAppStatus] = useState<EApplicationStateType>(
     application?.applicationState ?? EApplicationStateType.IN_PROGRESS,
   );
-
   const [downloadingCredit, setDownloadingCredit] = useState(false);
+  const [downloadingCompanyCredit, setDownloadingCompanyCredit] =
+    useState(false);
 
+  /* ---------- sync status ---------- */
   useEffect(() => {
     if (application?.applicationState)
       setAppStatus(application.applicationState);
   }, [application]);
 
-  const updateStatus = async (newState: EApplicationStateType) => {
+  /* ---------- helpers ---------- */
+  const updateStatus = async (s: EApplicationStateType) => {
     if (!application?.id) return;
     const prev = appStatus;
-    setAppStatus(newState);
+    setAppStatus(s);
     try {
-      await apiUpdateFdApplicationState(application.id, newState);
+      await apiUpdateFdApplicationState(application.id, s);
     } catch (err) {
-      console.error('Status update failed', err);
+      console.error(err);
       setAppStatus(prev);
       alert('Unable to update status, please try again.');
     }
   };
 
-  async function handleDownloadCreditReport() {
+  const handleDownloadCreditReport = async () => {
     if (!application?.applyingUser) return;
     setDownloadingCredit(true);
     try {
       const {name, surname, idNumber} = application.applyingUser;
-      const res = await apiRunItcTraderApplication({
+      const {finalDocLink} = await apiRunItcTraderApplication({
         name,
         surname,
         idNumber,
         externalServiceRequest: true,
       });
-      const pdfUrl = res?.finalDocLink;
-      if (pdfUrl) {
+      if (finalDocLink) {
         const a = document.createElement('a');
-        a.href = pdfUrl;
+        a.href = finalDocLink;
         a.download = `Khula_ITC_${surname}_${name}.pdf`;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
+        a.remove();
       } else {
         alert('Could not obtain the credit-check PDF link. Please try again.');
       }
     } catch (err) {
-      console.error('ITC download failed', err);
+      console.error(err);
       alert('Unable to download the credit report at this time.');
     } finally {
       setDownloadingCredit(false);
     }
+  };
+
+  function getCompanyRegNumber(
+    fdApp?: IFdApplicationType,
+    trApp?: ITraderApplication,
+  ): string {
+    /* 1️⃣ direct on the funding-desk app’s company */
+    const direct =
+      (fdApp?.company as any)?.companyRegNumber ||
+      (fdApp?.company as any)?.registrationNumber;
+    if (direct) return direct;
+
+    /* 2️⃣ inside the trader-application’s KYC form */
+    const regField = trApp?.forms
+      ?.flatMap((f) => f.sections)
+      .flatMap((s) => s.fields)
+      .find(
+        (f) =>
+          f.id ===
+          'private_company_form_company_verification_company_registration_number',
+      );
+
+    return (regField as any)?.value ?? '';
   }
 
-  function getStrokeColor(metricKey: string) {
-    if (activeMetric === 'all' || activeMetric === metricKey)
-      return colorMap[metricKey];
-    return '#ccc';
-  }
+  const handleDownloadCompanyCreditReport = async () => {
+    /* 1️⃣  what we pulled out of the app */
+    const reg = getCompanyRegNumber(application, traderApplication);
+    console.log('[Company Credit] raw reg →', reg);
 
-  function handleProductionPlanClick(id: string) {
-    setSelectedProductionPlanId(id);
-  }
+    /* 2️⃣  how splitRegNumber interprets it */
+    const parts = splitRegNumber(reg);
+    console.log('[Company Credit] split parts →', parts);
 
+    if (!parts) {
+      alert('Invalid company registration number.');
+      return;
+    }
+
+    setDownloadingCompanyCredit(true);
+    try {
+      const res = await apiPerformCompanyCreditCheck({
+        ...parts,
+        refresh: false,
+      });
+      console.log('[Company Credit] API response →', res); // 3️⃣ API result
+
+      if (res?.finalDocLink) {
+        const a = document.createElement('a');
+        a.href = res.finalDocLink;
+        a.download = `Khula_Company_ITC_${reg}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } else {
+        alert('Credit-report link unavailable. Please try later.');
+      }
+    } catch (err) {
+      console.error('[Company Credit] request failed', err);
+      alert('Unable to download company credit report.');
+    } finally {
+      setDownloadingCompanyCredit(false);
+    }
+  };
+
+  const getStrokeColor = (k: string) =>
+    activeMetric === 'all' || activeMetric === k ? colorMap[k] : '#ccc';
+
+  /* ---------- derived ---------- */
   const financialData = useMemo(
     () => buildFinancialProjectionData(application),
     [application],
+  );
+  const barChartData = useMemo(
+    () => getBarChartData(application, selectedProductionPlanId),
+    [application, selectedProductionPlanId],
   );
 
   const completion = application?.completedSectionsPercentage ?? 0;
   const completionColor = getCompletionColor(completion);
   const incompleteSections = application?.incompleteSections || [];
 
-  const handleEditFarm = () => {
+  /* ---------- side-panel helpers ---------- */
+  const handleEditFarm = () =>
     reduxToggleSidePanel(
       true,
       {panelType: ESidePanelView.EDIT_FD_FARM, data: application?.farm},
       false,
     );
-  };
+
   const handleEditFinancialHistory = () => {
     const data: FinancialHistorySidePanelData = {
-      applicationId: application?.id ? parseInt(application.id) : -1,
-      companyId: application?.company?.id
-        ? parseInt(application.company.id)
-        : -1,
+      applicationId: application?.id ? +application.id : -1,
+      companyId: application?.company?.id ? +application.company.id : -1,
       history: application?.financialPerformance || [],
     };
     reduxToggleSidePanel(
@@ -399,10 +469,11 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
       false,
     );
   };
+
   const handleEditProductionPlans = () => {
     const data: ProductionPlanAndHistorySidePanelData = {
-      applicationId: application?.id ? parseInt(application.id) : -1,
-      farmId: application?.farm?.id ? parseInt(application.farm.id) : -1,
+      applicationId: application?.id ? +application.id : -1,
+      farmId: application?.farm?.id ? +application.farm.id : -1,
       plans: application?.productionPlans ?? [],
       history: application?.productionHistory ?? [],
     };
@@ -413,18 +484,22 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
     );
   };
 
-  function userName() {
-    if (!application) return '';
-    return `${application.applyingUser?.name} ${application.applyingUser?.surname}`;
-  }
+  const handleProductionPlanClick = (id: string) =>
+    setSelectedProductionPlanId(id);
 
-  function getAsk(label: string) {
+  /* ---------- misc small helpers ---------- */
+  const userName = () =>
+    application
+      ? `${application.applyingUser?.name} ${application.applyingUser?.surname}`
+      : '';
+
+  const getAsk = (lbl: string) => {
     const ask = application?.fundingAsk?.fundingRequestCosts?.find(
-      (i) => i.label.toLowerCase() === label.toLowerCase(),
+      (i) => i.label.toLowerCase() === lbl.toLowerCase(),
     );
     if (!ask) return 'R TBD';
     return `R${_NumberWithSpaces(ask.cost)}`;
-  }
+  };
 
   const mandatoryAskLabels = ['fertiliser', 'chemicals', 'seed'];
   const otherAsks =
@@ -432,16 +507,16 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
       (i) => !mandatoryAskLabels.includes(i.label.toLowerCase()),
     ) || [];
 
-  const barChartData = useMemo(
-    () => getBarChartData(application, selectedProductionPlanId),
-    [application, selectedProductionPlanId],
-  );
+  /* =================================================================== */
+  /* ============================ RENDER =============================== */
+  /* =================================================================== */
 
   return (
     <Box className="snapshot-tab">
+      {/* ---------------- TOP BAR ---------------- */}
       <Paper className="snapshot-top-bar" elevation={0}>
         <Box className="top-bar-content">
-          {/* ---------- LEFT SIDE ---------- */}
+          {/* ---- LEFT ---- */}
           <Box className="top-bar-left">
             <Typography className="funding-ask-label">Funding ask</Typography>
             <Typography className="funding-ask-amount">
@@ -489,13 +564,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
             </Box>
           </Box>
 
-          {/* ---------- RIGHT SIDE ---------- */}
+          {/* ---- RIGHT ---- */}
           <Box className="top-bar-right">
             <Box display="flex" alignItems="center" style={{gap: 8}}>
-              <StatusDropdown
-                value={appStatus as EApplicationStateType}
-                onChange={updateStatus}
-              />
+              <StatusDropdown value={appStatus} onChange={updateStatus} />
               <Box
                 style={{
                   background: completionColor,
@@ -551,8 +623,16 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               <Button variant="outlined" onClick={onGeneratePlan}>
                 Generate Business Plan
               </Button>
-              <Button variant="outlined" onClick={onDownload}>
-                Company Credit Report
+              <Button
+                variant="outlined"
+                onClick={handleDownloadCompanyCreditReport}
+                disabled={downloadingCompanyCredit}
+              >
+                {downloadingCompanyCredit ? (
+                  <CircularProgress size={18} thickness={5} />
+                ) : (
+                  'Company Credit Report'
+                )}
               </Button>
             </Box>
           </Box>
@@ -560,7 +640,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
 
         <Divider className="top-bar-divider" />
 
-        {/* ---------- PROFILE LOWER BAND ---------- */}
+        {/* ---------------- PROFILE BAND ---------------- */}
         <Box className="profile-lower">
           <Box className="customer-profile">
             <Box display="flex" justifyContent="space-between">
@@ -610,7 +690,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               {incompleteSections.length === 0 ? (
                 <Typography variant="body2">All done ✅</Typography>
               ) : (
-                incompleteSections.map((s: string) => (
+                incompleteSections.map((s) => (
                   <Box
                     key={s}
                     style={{
@@ -629,8 +709,9 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
         </Box>
       </Paper>
 
-      {/* ---------- BOTTOM ROW (charts) ---------- */}
+      {/* ---------------- BOTTOM ROW ---------------- */}
       <Box className="bottom-row">
+        {/* ----- Production history ----- */}
         <Paper className="snapshot-card production-history" elevation={0}>
           <Box display="flex" justifyContent="space-between">
             <Typography className="production-plan-label">
@@ -710,10 +791,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                     label={{position: 'top', fill: '#013333', fontSize: 10}}
                     radius={[10, 10, 0, 0]}
                   >
-                    {barChartData.map((entry, idx) => (
+                    {barChartData.map((e, i) => (
                       <Cell
-                        key={`yield-${idx}`}
-                        fill={entry.year < 2025 ? '#bfbfbf' : '#2AB573'}
+                        key={i}
+                        fill={e.year < 2025 ? '#bfbfbf' : '#2AB573'}
                       />
                     ))}
                   </Bar>
@@ -723,10 +804,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                     label={{position: 'top', fill: '#2AB573', fontSize: 10}}
                     radius={[10, 10, 0, 0]}
                   >
-                    {barChartData.map((entry, idx) => (
+                    {barChartData.map((e, i) => (
                       <Cell
-                        key={`hectares-${idx}`}
-                        fill={entry.year < 2025 ? '#9e9e9e' : '#013333'}
+                        key={i}
+                        fill={e.year < 2025 ? '#9e9e9e' : '#013333'}
                       />
                     ))}
                   </Bar>
@@ -736,6 +817,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           </Box>
         </Paper>
 
+        {/* ----- Financial projections ----- */}
         <Paper className="snapshot-card financial-projections" elevation={0}>
           <Box display="flex" justifyContent="space-between">
             <Typography className="graph-title" gutterBottom>
@@ -750,6 +832,7 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
           <Typography variant="body2" className="graph-subtitle">
             Past 3 years + Projected (2025)
           </Typography>
+
           <Box className="line-chart-wrapper">
             <ResponsiveContainer width="100%" height={300}>
               <LineChart margin={{top: 20, right: 40, left: 0, bottom: 20}}>
@@ -759,17 +842,17 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   allowDuplicatedCategory={false}
                   tickFormatter={yearTickFormatter}
                 />
-                <YAxis tickFormatter={(val) => millionFormatter(val)} />
+                <YAxis tickFormatter={millionFormatter} />
                 <Tooltip
-                  itemSorter={(item: MyTooltipItem) =>
-                    orderMap[item.name || ''] || 99
+                  itemSorter={(i: MyTooltipItem) =>
+                    orderMap[i.name || ''] || 99
                   }
-                  labelFormatter={(val) =>
-                    val === 2025 ? '2025 (Projected)' : String(val)
+                  labelFormatter={(v) =>
+                    v === 2025 ? '2025 (Projected)' : String(v)
                   }
-                  formatter={(val: number, name: string) => [
-                    millionFormatter(val),
-                    tooltipNameMap[name] || name,
+                  formatter={(v: number, n: string) => [
+                    millionFormatter(v),
+                    tooltipNameMap[n] || n,
                   ]}
                 />
                 {chartMetrics.map(({key, lineType}) => {
@@ -805,11 +888,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
               </LineChart>
             </ResponsiveContainer>
           </Box>
+
           <Box className="custom-legend">
             {legendItems.map((item) => {
               const isActive = activeMetric === item.key;
-              const bg = isActive ? item.color : '#f2f2f2';
-              const col = isActive ? '#fff' : '#000';
               return (
                 <Box
                   key={item.key}
@@ -817,7 +899,10 @@ const SnapShotTab: React.FC<SnapShotTabProps> = ({
                   onClick={() =>
                     setActiveMetric(item.key as typeof activeMetric)
                   }
-                  style={{backgroundColor: bg, color: col}}
+                  style={{
+                    backgroundColor: isActive ? item.color : '#f2f2f2',
+                    color: isActive ? '#fff' : '#000',
+                  }}
                 >
                   {item.label}
                 </Box>

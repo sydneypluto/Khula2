@@ -77,6 +77,22 @@ const relatedPartiesFromForms = (
   );
 };
 
+/* ───────────────── NEW: company registration-number helper ───────────────── */
+const getCompanyRegistrationNumber = (
+  traderApplication?: ITraderApplication,
+): string => {
+  if (!traderApplication?.forms) return '';
+  const regField = traderApplication.forms
+    .flatMap((f) => f.sections)
+    .flatMap((s) => s.fields)
+    .find(
+      (f) =>
+        f.id ===
+        'private_company_form_company_verification_company_registration_number',
+    );
+  return regField?.value ?? '';
+};
+
 const companyAddress = (c?: ISupplierCompanyProfile) =>
   c
     ? [c.addressLine1, c.addressLine2, c.city, c.province, c.areaCode]
@@ -89,10 +105,7 @@ type Props = {traderApplication?: ITraderApplication};
 
 const CustomerProfileKycTab: React.FC<Props> = ({traderApplication}) => {
   const company = traderApplication?.company;
-
-  /* >>> console log full company object to inspect BBBEE & other fields <<< */
-  console.log('Full company object from APIsss:', company);
-
+  const companyRegNumber = getCompanyRegistrationNumber(traderApplication);
   const parties = relatedPartiesFromForms(traderApplication);
 
   /* one-at-a-time spinner for PDF download */
@@ -144,6 +157,7 @@ const CustomerProfileKycTab: React.FC<Props> = ({traderApplication}) => {
 
         {[
           ['Registration name', company?.name],
+          ['Company registration number', companyRegNumber], // ← NEW ROW
           ['Trading name', company?.tradingName],
           ['Vat number', company?.vatNumber],
           ['Tax number', company?.taxNumber],

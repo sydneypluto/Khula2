@@ -42,7 +42,7 @@ export function FdFarmForm(props: {
     isLeased?: boolean;
     leaseEndDate?: string; // string while in the form
     waterRights?: boolean;
-    userFullTime?: boolean;
+    fullTimeFarming?: boolean;
     shortTermGoals?: string;
     longTermGoals?: string;
     landComposition?: string;
@@ -55,7 +55,7 @@ export function FdFarmForm(props: {
     defaultValues: {
       ...props.farm,
       leaseEndDate: toDateInputValue(props.farm?.leaseEndDate),
-      userFullTime: props.farm?.fullTimeFarming ?? false,
+      fullTimeFarming: props.farm?.fullTimeFarming ?? false,
     },
   });
 
@@ -71,7 +71,7 @@ export function FdFarmForm(props: {
     const payload: Partial<IFdFarm> = {
       ...(data as Omit<Partial<Submission>, 'leaseEndDate'>),
       leaseEndDate: leaseEnd,
-      userFullTime: data.userFullTime,
+      fullTimeFarming: data.fullTimeFarming,
     } as any; // cast so we can include extra fields
 
     props.onSubmit(payload);
@@ -218,7 +218,7 @@ export function FdFarmForm(props: {
             {(
               [
                 {name: 'waterRights', label: 'Water Rights'},
-                {name: 'userFullTime', label: 'Full-time Farmer'},
+                {name: 'fullTimeFarming', label: 'Full-time Farmer'},
               ] as const
             ).map(({name, label}) => (
               <Grid item xs={12} key={name}>

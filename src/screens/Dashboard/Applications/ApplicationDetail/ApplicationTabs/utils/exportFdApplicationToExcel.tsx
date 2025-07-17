@@ -89,33 +89,59 @@ const fullAddress = (c?: ISupplierCompanyProfile) =>
         .join(', ')
     : '';
 
+const getCompanyRegistrationNumber = (tr?: ITraderApplication): string => {
+  if (!tr?.forms) return '';
+  const regField = tr.forms
+    .flatMap((f) => f.sections)
+    .flatMap((s) => s.fields)
+    .find(
+      (f) =>
+        f.id ===
+        'private_company_form_company_verification_company_registration_number',
+    );
+  return (regField as any)?.value ?? '';
+};
+
+/* ───────── related parties helper (now grabs ID & address correctly) ───────── */
 type Related = {
   fullName?: string;
   idNumber?: string;
   phone?: string;
   address?: string;
 };
+
 const relatedParties = (tr?: ITraderApplication): Related[] => {
   if (!tr?.forms) return [];
-  const fields = tr.forms.flatMap((f) => f.sections).flatMap((s) => s.fields);
-  const map = new Map<string, Partial<Related>>();
+
+  const fields = tr.forms
+    .flatMap((f) => f.sections)
+    .flatMap((s) => s.fields)
+    .filter((f) => f.id?.startsWith('private_company_form_related_parties_'));
+
+  const grouped = new Map<string, Partial<Related>>();
 
   fields.forEach((f) => {
     const id = f.id ?? '';
-    const parts = id.split('_');
-    parts.pop();
-    const prefix = parts.join('_');
-    if (!prefix) return;
+    const keyMatch = id.match(/related_parties_(\d+)_/);
+    const key = keyMatch ? keyMatch[1] : 'root';
+    const rec = grouped.get(key) ?? {};
 
-    const rec = map.get(prefix) ?? {};
     if (id.endsWith('_title')) rec.fullName = (f as any).title;
-    if (id.endsWith('_id_number')) rec.idNumber = (f as any).value;
-    if (id.endsWith('_phone')) rec.phone = (f as any).value;
-    if (id.endsWith('_address_line_1')) rec.address = (f as any).value;
-    map.set(prefix, rec);
+    else if (id.endsWith('_id_number')) rec.idNumber = (f as any).value;
+    else if (id.endsWith('_phone')) rec.phone = (f as any).value;
+    else if (id.endsWith('_address_line_1')) rec.address = (f as any).value;
+
+    grouped.set(key, rec);
   });
 
-  return [...map.values()].filter((p) => p.fullName || p.idNumber) as Related[];
+  const merged: Record<string, Related> = {};
+  [...grouped.values()].forEach((p) => {
+    const handle = p.idNumber || p.fullName;
+    if (!handle) return;
+    merged[handle] = {...merged[handle], ...p};
+  });
+
+  return Object.values(merged);
 };
 
 /* ======================================================================== */
@@ -151,7 +177,7 @@ export async function exportFdApplicationToExcel(
   ].forEach((r) => addK(...r));
   addK();
 
-  /* Farm profile  (NOW fully-detailed) */
+  /* Farm profile */
   title(kyc, 'FARM PROFILE');
   styleHeader(addK('Field', 'Value'));
   [
@@ -200,12 +226,16 @@ export async function exportFdApplicationToExcel(
 
   /* Company & bank */
   const co = traderApp?.company;
+  const companyRegNo =
+    getCompanyRegistrationNumber(traderApp) ||
+    (co as any)?.registrationNumber ||
+    '';
   title(kyc, 'COMPANY DETAILS');
   styleHeader(addK('Field', 'Value'));
   [
     ['Registration name', co?.name],
     ['Trading name', co?.tradingName],
-    ['Company registration no.', (co as any)?.registrationNumber || co?.id],
+    ['Company registration no.', companyRegNo],
     ['VAT number', co?.vatNumber],
     ['Tax number', co?.taxNumber],
     ['Registered address', fullAddress(co)],
@@ -226,7 +256,7 @@ export async function exportFdApplicationToExcel(
   title(kyc, 'RELATED PARTIES');
   styleHeader(addK('Full name', 'ID number', 'Phone', 'Address'));
   relatedParties(traderApp).forEach((p) =>
-    addK(p.fullName, p.idNumber, p.phone, p.address),
+    addK(p.fullName ?? '', p.idNumber ?? '', p.phone ?? '', p.address ?? ''),
   );
 
   addBorders(kyc);

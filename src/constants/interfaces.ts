@@ -1784,4 +1784,5 @@ export interface IPerformCompanyCreditCheckDto {
   regNumber1: string;
   regNumber2: string;
   regNumber3: string;
+  refresh: boolean;
 }
