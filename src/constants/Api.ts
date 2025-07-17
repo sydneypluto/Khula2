@@ -4989,6 +4989,8 @@ export async function apiGetFdApplication(
               applicationState
               completedSections
               incompleteSections
+              completedDocTypesPercentage
+              incompleteDocTypes
               completedSectionsPercentage
               applyingUser{
                 id
@@ -5099,7 +5101,9 @@ export async function apiGetFdApplication(
                 year
                 revenue
                 expenses
+                operatingCosts
                 profit
+                notes
               }
               productionCosts{
                 id
@@ -5292,6 +5296,11 @@ export async function apiGetUserTraderApplications(
                 }
                 bankBranchCode
                 bankAccountNumber
+              }
+              farmer{
+              farm{
+              beeScore
+              }
               }
               forms{
                 id
@@ -6673,11 +6682,13 @@ export async function apiPerformCompanyCreditCheck(
         $regNumber1: String!
         $regNumber2: String!
         $regNumber3: String!
+        $refresh: Boolean!
       ) {
         performCompanyCreditCheck(
           regNumber1: $regNumber1
           regNumber2: $regNumber2
           regNumber3: $regNumber3
+          refresh: $refresh
         ) {
           id
           companyName
