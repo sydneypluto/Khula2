@@ -203,6 +203,7 @@ function ApplicationDetail(props: ApplicationDetailProps) {
               {tabValue === 0 && (
                 <SnapShotTab
                   application={application}
+                  traderApplication={traderApplication}
                   onDownload={handleDownload}
                   onGeneratePlan={handleGeneratePlan}
                 />
@@ -230,7 +231,7 @@ function ApplicationDetail(props: ApplicationDetailProps) {
         loading={planLoading}
         data={planData}
         onClose={() => setPlanModalOpen(false)}
-        onDownload={handleDownloadPlan} // ← new prop
+        onDownload={handleDownloadPlan}
       />
     </>
   );

@@ -1135,6 +1135,9 @@ export interface IFdFarm {
   drylandHectares: number;
   applyingUser?: IFdUser;
   company?: IFdCompany;
+  borehole?: boolean;
+  dam?: boolean;
+  river?: boolean;
   isLeased?: boolean;
   waterRights?: boolean;
   shortTermGoals?: string;
@@ -1328,6 +1331,7 @@ export interface IFdFinancialPerformance {
   expenses: number;
   profit: number;
   company?: IFdCompany;
+  notes?: string;
 }
 
 export interface IFdProductionCost {
@@ -1754,4 +1758,5 @@ export interface IPerformCompanyCreditCheckDto {
   regNumber1: string;
   regNumber2: string;
   regNumber3: string;
+  refresh: boolean;
 }
