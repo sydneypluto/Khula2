@@ -249,6 +249,10 @@ export const PROGRAM_STAGES = [
   'Week 19',
   'Week 20',
   'Burn-down',
+  'V4-V6',
+  'V8-V12',
+  'R1-R2',
+  'Seed Dressing',
 ];
 export const PROGRAM_APPLICATION_UNIT = [
   'ml',
