@@ -5,7 +5,11 @@ import {
   ISupplierUserProfile,
   ISupportCustomer,
 } from 'constants/interfaces';
-import {apiGetSupportCustomers} from 'constants/Api';
+import {
+  apiFarmerCreate,
+  apiFarmerInvite,
+  apiGetSupportCustomers,
+} from 'constants/Api';
 import {
   Box,
   Button,
@@ -36,7 +40,10 @@ import {Skeleton} from '@material-ui/lab';
 import {ESidePanelView} from 'constants/index';
 
 import InviteCodePanel from './InviteCodePanel/InviteCodePanel';
-import InviteFarmersDialog from './InviteFarmers/InviteFarmersDialog';
+import InviteFarmersDialog, {
+  FarmerDraft,
+} from './InviteFarmers/InviteFarmersDialog';
+import {v4 as uuid} from 'uuid';
 
 type CustomersProps = IRouteScreenProps & {
   user: ISupplierUserProfile;
@@ -49,8 +56,10 @@ interface CustomersState {
   showRefreshedSnackbar: boolean;
   customers: ISupportCustomer[];
   showInviteDialog: boolean;
+  isInviting: boolean;
   showChangeAccountManagerDialog: boolean;
   customerToEdit?: ISupportCustomer;
+  showNotAcceptedSnackbar: boolean;
 
   /** table ui state */
   search: string;
@@ -69,8 +78,10 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
     customers: [],
     /* dialogs */
     showInviteDialog: false,
+    isInviting: false,
     showChangeAccountManagerDialog: false,
     customerToEdit: undefined,
+    showNotAcceptedSnackbar: false,
     /* table */
     search: '',
     sortField: 'farmerName',
@@ -120,6 +131,10 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
     reduxToggleSidePanel(true, {panelType: ESidePanelView.ADD_CUSTOMER}, false);
 
   openCustomerDetail = (cust: ISupportCustomer) => {
+    if (!cust.farmerAccepted) {
+      this.setState({showNotAcceptedSnackbar: true});
+      return;
+    }
     NavigationService.navigate(`/customers/dashboard/${cust.farmer.userId}`);
   };
 
@@ -181,6 +196,54 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
     });
 
     return filtered;
+  };
+
+  handleInviteFarmers = async (
+    existingFarmerEmails: string[],
+    newFarmersToCreate: FarmerDraft[],
+  ) => {
+    this.setState({isInviting: true});
+    const farmersToInvite = [...existingFarmerEmails];
+    const createNewFarmers = newFarmersToCreate.map((submission) =>
+      apiFarmerCreate({
+        username: submission.email,
+        password: uuid(),
+        name: submission.firstName,
+        surname: submission.lastName,
+        email: submission.email,
+        phone: submission.phone,
+        registrationId: '',
+        farmName: submission.company,
+      })
+        .then(() => farmersToInvite.push(submission.email))
+        .catch((error) => {
+          alert(
+            `Failed to add farmer: ${submission.email}. Please try again later.`,
+          );
+          console.log(`Failed to create farmer: ${submission.email}`, error);
+        }),
+    );
+    await Promise.all(createNewFarmers);
+
+    apiFarmerInvite(farmersToInvite)
+      .then((response) => {
+        if (!response.success) throw new Error(response.message);
+        this.setState({
+          isInviting: false,
+          showInviteDialog: false,
+        });
+        this.refreshCustomers();
+      })
+      .catch((error) => {
+        alert(`Failed to invite farmers. Please try again later.`);
+        console.error('Error inviting farmers:', error);
+      })
+      .finally(() => {
+        this.setState({
+          isInviting: false,
+          showInviteDialog: false,
+        });
+      });
   };
 
   /* ───────────────── render ───────────────── */
@@ -287,6 +350,8 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                             {field: 'farmName', label: 'Farm Name'},
                             {field: 'farmHectares', label: 'Hectares'},
                             {field: 'province', label: 'Province'},
+                            {field: 'farmAddress', label: 'Address'},
+                            {field: 'farmerAccepted', label: 'Accepted'},
                           ].map((col) => (
                             <TableCell
                               key={col.field}
@@ -302,7 +367,6 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                                 ))}
                             </TableCell>
                           ))}
-                          <TableCell>Address</TableCell>
                         </TableRow>
                       </TableHead>
 
@@ -318,6 +382,9 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
                             <TableCell>{c.farmer.farm?.sizeHectares}</TableCell>
                             <TableCell>{c.farmer.farm?.province}</TableCell>
                             <TableCell>{c.farmer.address}</TableCell>
+                            <TableCell>
+                              {c.farmerAccepted ? 'Yes' : 'No'}
+                            </TableCell>
                           </TableRow>
                         ))}
 
@@ -362,11 +429,20 @@ class Customers extends React.Component<CustomersProps, CustomersState> {
               <InviteFarmersDialog
                 open={showInviteDialog}
                 onClose={() => this.setState({showInviteDialog: false})}
-                onSubmit={(payload) => {
-                  console.log('invite payload (stub):', payload);
-                  this.setState({showInviteDialog: false});
-                  // after backend call -> refreshCustomers();
-                }}
+                onSubmit={(existingFarmerEmails, newFarmerToCreate) =>
+                  this.handleInviteFarmers(
+                    existingFarmerEmails,
+                    newFarmerToCreate,
+                  )
+                }
+                isSubmitting={this.state.isInviting}
+              />
+              <Snackbar
+                anchorOrigin={{vertical: 'bottom', horizontal: 'center'}}
+                open={this.state.showNotAcceptedSnackbar}
+                onClose={() => this.setState({showNotAcceptedSnackbar: false})}
+                autoHideDuration={3000}
+                message="Customer hasn't accepted yet."
               />
             </div>
           )}

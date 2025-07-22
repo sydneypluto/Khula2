@@ -2446,6 +2446,7 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
       const query = `
           query {
             supplierGetLinkedCustomers{
+              farmerAccepted
               lastMessage{
                 id
                 from{
@@ -3517,6 +3518,32 @@ export async function apiFarmerCreate(
                 }
             }`;
       graphqlRequestHandler('signUp', query, variables, headers)
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFarmerInvite(
+  emails: string[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {emails};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($emails: [String!]!){
+              supplierFarmerInvitation(emails: $emails) {
+                message
+                success
+              }
+          }`;
+      graphqlRequestHandler(
+        'supplierFarmerInvitation',
+        query,
+        variables,
+        headers,
+      )
         .then((response: IGenericResponse) => resolve(response))
         .catch((error) => reject(error));
     });

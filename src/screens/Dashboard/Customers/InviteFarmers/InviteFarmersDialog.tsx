@@ -1,4 +1,10 @@
-import React, {useState, ChangeEvent, KeyboardEvent, Fragment} from 'react';
+import React, {
+  useState,
+  ChangeEvent,
+  KeyboardEvent,
+  Fragment,
+  useEffect,
+} from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -29,7 +35,7 @@ import {emailRegex, splitEmails} from '../InviteCodePanel/utils/email';
 import {apiFarmerExists} from 'constants/Api';
 
 /* ---------- types ---------- */
-interface FarmerDraft {
+export interface FarmerDraft {
   id?: number;
   firstName: string;
   lastName: string;
@@ -41,8 +47,9 @@ interface FarmerDraft {
 
 interface Props {
   open: boolean;
-  onClose(): void;
-  onSubmit(payload: {existingIds: number[]; newFarmers: FarmerDraft[]}): void;
+  onClose: () => void;
+  onSubmit: (existingFarmerEmails: string[], newFarmers: FarmerDraft[]) => void;
+  isSubmitting: boolean;
 }
 
 const farmerLookup = async (emails: string[]) => {
@@ -82,7 +89,12 @@ const blankDraft = (email = ''): FarmerDraft => ({
 });
 
 /* ==================================================================== */
-const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
+const InviteFarmersDialog: React.FC<Props> = ({
+  open,
+  onClose,
+  onSubmit,
+  isSubmitting,
+}) => {
   type StepKey = 'EMAILS' | 'DETAILS';
   const [step, setStep] = useState<StepKey>('EMAILS');
 
@@ -290,17 +302,18 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
   /* ---------- submit ---------- */
   const handleInvite = () => {
     const okDrafts = drafts.filter((d) => emailRegex.test(d.email));
-    onSubmit({
-      existingIds: existing.map((e) => e.id!),
-      newFarmers: okDrafts,
-    });
-    /* reset wizard */
+    onSubmit(
+      existing.map((e) => e.email),
+      okDrafts,
+    );
+  };
+
+  useEffect(() => {
     setStep('EMAILS');
     setEmailChips([]);
     setDrafts([]);
     setExisting([]);
-    onClose();
-  };
+  }, [open]);
 
   /* ---------- derived counts ---------- */
   const validEmailCount = emailChips.filter((e) => emailRegex.test(e)).length;
@@ -535,10 +548,17 @@ const InviteFarmersDialog: React.FC<Props> = ({open, onClose, onSubmit}) => {
                 <Button
                   variant="contained"
                   color="primary"
-                  disabled={existing.length === 0 && validDraftCount === 0}
+                  disabled={
+                    (existing.length === 0 && validDraftCount === 0) ||
+                    isSubmitting
+                  }
                   onClick={handleInvite}
                 >
-                  Invite
+                  {isSubmitting ? (
+                    <CircularProgress color="primary" size={24} thickness={6} />
+                  ) : (
+                    'Invite'
+                  )}
                 </Button>
               </span>
             </Tooltip>
