@@ -266,6 +266,7 @@ export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',
   'Per 100 liters',
+  'Per 1T seed',
 ];
 
 export enum EFarmArrangement {
