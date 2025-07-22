@@ -248,8 +248,16 @@ export const PROGRAM_STAGES = [
   'Week 18',
   'Week 19',
   'Week 20',
+  'Burn-down',
 ];
-export const PROGRAM_APPLICATION_UNIT = ['ml', 'l', 'seeds', 'bags', 'kgs'];
+export const PROGRAM_APPLICATION_UNIT = [
+  'ml',
+  'l',
+  'seeds',
+  'bags',
+  'kgs',
+  'grams',
+];
 export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',
@@ -317,7 +325,8 @@ export enum EDocType {
   SUPPLIER_MOU = 'SUPPLIER_MOU',
   CONSENT_FORM = 'CONSENT_FORM',
   APPLICANTS_ID = 'APPLICANTS_ID',
-  // todo where do these docs come from
-  TEMP_TAX_CLEARANCE_CERTIFICATE = 'TEMP_TAX_CLEARANCE_CERTIFICATE',
-  TEMP_LETTER_OF_GOOD_STANDING = 'TEMP_LETTER_OF_GOOD_STANDING',
+  OTHER = 'OTHER',
+  VAT_CERTIFICATE = 'VAT_CERTIFICATE',
+  MARRIAGE_CERTIFICATE = 'MARRIAGE_CERTIFICATE',
+  AFFIDAVIT = 'AFFIDAVIT',
 }

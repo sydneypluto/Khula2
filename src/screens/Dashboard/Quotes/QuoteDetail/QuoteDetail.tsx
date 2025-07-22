@@ -268,6 +268,9 @@ export const QuoteDetail = (props: {
     isVatExempt: boolean,
     logisticsTypeId: IlogisticsTypeId,
     logisticsCost: number,
+    contactPersonName?: string,
+    contactPersonPhoneNumber?: string,
+    deliveryInstructions?: string,
   ) => {
     setShowCreateOrderConfirmation(false);
     setIsCreatingOrder(true);
@@ -278,6 +281,11 @@ export const QuoteDetail = (props: {
       logisticsTypeId,
       isVatExempt,
       logisticsCost,
+      {
+        contactPersonName,
+        contactPersonPhoneNumber,
+        deliveryInstructions,
+      },
     )
       .then((resp) => apiGetDepotOrder(resp.invoiceId))
       .then((invoice) => reduxAddInvoice(invoice))
@@ -565,10 +573,22 @@ export const QuoteDetail = (props: {
           isOpen={showCreateOrderConfirmation}
           quote={quote}
           onClose={() => setShowCreateOrderConfirmation(false)}
-          onConfirm={(isVatExempt, logisticsTypeId, logisticsCost) =>
-            handleCreateOrder(isVatExempt, logisticsTypeId, logisticsCost).then(
-              () => NavigationService.navigate('/orders'),
-            )
+          onConfirm={(
+            isVatExempt,
+            logisticsTypeId,
+            logisticsCost,
+            contactPersonName,
+            contactPersonPhoneNumber,
+            deliveryInstructions,
+          ) =>
+            handleCreateOrder(
+              isVatExempt,
+              logisticsTypeId,
+              logisticsCost,
+              contactPersonName,
+              contactPersonPhoneNumber,
+              deliveryInstructions,
+            ).then(() => NavigationService.navigate('/orders'))
           }
         />
         <DeleteQuoteConfirmationDialog

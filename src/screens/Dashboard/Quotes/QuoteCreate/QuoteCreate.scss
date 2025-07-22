@@ -47,6 +47,20 @@
       margin-bottom: 1.5rem;
     }
 
+    .vat-section{
+      margin-bottom: 1.5rem;
+    }
+
+    .delivery-section{
+      margin-bottom: 1.5rem;
+    }
+
+    .delivery-fields{
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
     .add-quote-subtitle {
       margin-bottom: 0.5rem;
       font-weight: 500;

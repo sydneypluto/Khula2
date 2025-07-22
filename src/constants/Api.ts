@@ -1164,10 +1164,15 @@ export async function apiGetDepotQuote(
                   isForDelivery
                   state
                   isExpired
+                  logisticsCost
+                  contactPersonName
+                  contactPersonPhoneNumber
+                  deliveryInstructions
                   lineItems{
                       id
                       retailPrice
                       price
+                      costPrice
                       originalQuantity
                       quantity
                       product{
@@ -1664,6 +1669,14 @@ export async function apiGetInputProducts(
                   isActive
                   grade
                   promotedPrice
+                  mainSupplier{
+                    id
+                    name
+                  }
+                  brand{
+                    id
+                    name
+                  }
               } 
           }`;
       const variables = {limit, offset};
@@ -2318,6 +2331,12 @@ export async function apiCreateQuote(
   products: IInputQuoteProductInput[],
   deliveryAddress?: IInputQuoteAddress,
   isVatExempt?: boolean,
+  specialInstructions?: {
+    contactPersonName?: string;
+    contactPersonPhoneNumber?: string;
+    deliveryInstructions?: string;
+  },
+  logisticsCost?: number,
 ): Promise<ICreateQuoteResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {
@@ -2328,14 +2347,18 @@ export async function apiCreateQuote(
       inputs: products,
       deliveryAddress,
       vatExempted: isVatExempt,
+      specialInstructions,
+      logisticsCost,
     };
     return new Promise((resolve, reject) => {
       const query = `
           mutation variables(
             $farmerId: ID, 
-            $inputs:[FarmInputQuoteLineItemInput]!, 
+            $inputs: [FarmInputQuoteLineItemInput]!, 
             $deliveryAddress: DeliveryAddressInput,
             $vatExempted: Boolean,
+            $specialInstructions: BuyInputsSpecialInstructions,
+            $logisticsCost: Float,
           ){
               createFarmInputQuote(
                 farmerId: $farmerId, 
@@ -2343,6 +2366,8 @@ export async function apiCreateQuote(
                 deliveryAddress: $deliveryAddress,
                 vatExempted: $vatExempted,
                 supplierIsCreating: true,
+                specialInstructions: $specialInstructions
+                logisticsCost: $logisticsCost
               ){
                   success
                   message
@@ -2761,6 +2786,11 @@ export async function apiCheckoutQuote(
   logisticsTypeId: IlogisticsTypeId,
   isVatExempt: boolean,
   logisticsCost: number,
+  specialInstructions?: {
+    contactPersonName?: string;
+    contactPersonPhoneNumber?: string;
+    deliveryInstructions?: string;
+  },
 ): Promise<ICreateInvoiceResponse> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -2791,6 +2821,7 @@ export async function apiCheckoutQuote(
       quoteId: quote.id,
       farmerId: quote.farmer.id,
       vatExempted: isVatExempt,
+      specialInstructions,
     };
     return new Promise((resolve, reject) => {
       const query = `
@@ -2801,6 +2832,7 @@ export async function apiCheckoutQuote(
             $quoteId:ID,
             $farmerId:ID,
             $vatExempted:Boolean,
+            $specialInstructions:BuyInputsSpecialInstructions,
           ){
               buyInputProducts(
                 baskets:$baskets,
@@ -2809,6 +2841,7 @@ export async function apiCheckoutQuote(
                 quoteId:$quoteId,
                 farmerId:$farmerId,
                 vatExempted:$vatExempted,
+                specialInstructions:$specialInstructions,
               ){ 
                   success
                   message
@@ -4989,6 +5022,8 @@ export async function apiGetFdApplication(
               applicationState
               completedSections
               incompleteSections
+              completedDocTypesPercentage
+              incompleteDocTypes
               completedSectionsPercentage
               applyingUser{
                 id
@@ -5099,7 +5134,9 @@ export async function apiGetFdApplication(
                 year
                 revenue
                 expenses
+                operatingCosts
                 profit
+                notes
               }
               productionCosts{
                 id
@@ -5292,6 +5329,11 @@ export async function apiGetUserTraderApplications(
                 }
                 bankBranchCode
                 bankAccountNumber
+              }
+              farmer{
+              farm{
+              beeScore
+              }
               }
               forms{
                 id
@@ -6673,11 +6715,13 @@ export async function apiPerformCompanyCreditCheck(
         $regNumber1: String!
         $regNumber2: String!
         $regNumber3: String!
+        $refresh: Boolean!
       ) {
         performCompanyCreditCheck(
           regNumber1: $regNumber1
           regNumber2: $regNumber2
           regNumber3: $regNumber3
+          refresh: $refresh
         ) {
           id
           companyName

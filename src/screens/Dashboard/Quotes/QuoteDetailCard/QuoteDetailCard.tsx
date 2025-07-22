@@ -20,6 +20,13 @@ export function QuoteDetailCard(props: {
   const quoteDate = (quote: IFarmInputQuote) => {
     return formatDate(new Date(parseInt(quote.updateDate)));
   };
+  const productTotal = () => {
+    if (!props.quote) return '';
+    return props.quote.lineItems.reduce(
+      (total, line) => total + line.price * line.quantity,
+      0,
+    );
+  };
   return (
     <Card className="farmer-detail-card" variant="outlined">
       <Box className="row">
@@ -77,6 +84,28 @@ export function QuoteDetailCard(props: {
         <Box className="value-container">
           <Typography variant="body2" color="textSecondary">
             {quote?.lineItems.length}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
+          <Typography variant="subtitle2">Products</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            R {_NumberWithSpaces(productTotal())}
+          </Typography>
+        </Box>
+      </Box>
+      <Divider />
+      <Box className="row">
+        <Box className="title-container">
+          <Typography variant="subtitle2">Logistics</Typography>
+        </Box>
+        <Box className="value-container">
+          <Typography variant="body2" color="textSecondary">
+            R {_NumberWithSpaces(quote?.logisticsCost || 0)}
           </Typography>
         </Box>
       </Box>
