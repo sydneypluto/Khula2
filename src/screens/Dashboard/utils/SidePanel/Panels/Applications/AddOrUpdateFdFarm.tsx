@@ -21,7 +21,7 @@ const AddOrUpdateFdFarm = (props: {
 
   /* ---------- submit ---------- */
   const handleSubmit = (
-    f: Partial<IFdFarm> & {userFullTime?: boolean}, // ← updated
+    f: Partial<IFdFarm> & {fullTimeFarming?: boolean}, // ← updated
   ) => {
     if (!canWrite) return;
     setIsLoading(true);
@@ -46,7 +46,7 @@ const AddOrUpdateFdFarm = (props: {
       isLeased: f.isLeased,
       leaseEndDate: leaseEndDateFloat,
       waterRights: f.waterRights,
-      userFullTime: f.userFullTime,
+      fullTimeFarming: f.fullTimeFarming,
       shortTermGoals: f.shortTermGoals,
       longTermGoals: f.longTermGoals,
       landComposition: f.landComposition,

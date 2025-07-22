@@ -249,6 +249,10 @@ export const PROGRAM_STAGES = [
   'Week 19',
   'Week 20',
   'Burn-down',
+  'V4-V6',
+  'V8-V12',
+  'R1-R2',
+  'Seed Dressing',
 ];
 export const PROGRAM_APPLICATION_UNIT = [
   'ml',
@@ -262,6 +266,7 @@ export const PROGRAM_APPLICATION_TYPE = [
   'Per Hectare',
   'Per Tree',
   'Per 100 liters',
+  'Per 1T seed',
 ];
 
 export enum EFarmArrangement {
@@ -325,7 +330,8 @@ export enum EDocType {
   SUPPLIER_MOU = 'SUPPLIER_MOU',
   CONSENT_FORM = 'CONSENT_FORM',
   APPLICANTS_ID = 'APPLICANTS_ID',
-  // todo where do these docs come from
-  TEMP_TAX_CLEARANCE_CERTIFICATE = 'TEMP_TAX_CLEARANCE_CERTIFICATE',
-  TEMP_LETTER_OF_GOOD_STANDING = 'TEMP_LETTER_OF_GOOD_STANDING',
+  OTHER = 'OTHER',
+  VAT_CERTIFICATE = 'VAT_CERTIFICATE',
+  MARRIAGE_CERTIFICATE = 'MARRIAGE_CERTIFICATE',
+  AFFIDAVIT = 'AFFIDAVIT',
 }
