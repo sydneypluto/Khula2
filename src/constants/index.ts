@@ -253,6 +253,7 @@ export const PROGRAM_STAGES = [
   'V8-V12',
   'R1-R2',
   'Seed Dressing',
+  'End of Pot Set',
 ];
 export const PROGRAM_APPLICATION_UNIT = [
   'ml',
