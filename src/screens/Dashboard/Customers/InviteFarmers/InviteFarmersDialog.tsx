@@ -176,7 +176,6 @@ const InviteFarmersDialog: React.FC<Props> = ({
       });
       ws.addRow({email: 'farmer2@example.com'});
       ws.addRow({email: 'test@example.com'});
-      ws.addRow({email: 'dyorajackson@gmail.com'});
     }
 
     const buf = await wb.xlsx.writeBuffer();
