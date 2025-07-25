@@ -27,6 +27,7 @@ import {CreditNoteUpdate} from 'screens/Dashboard/Orders/CreditNote/CreditNoteUp
 import {ProgramCreate} from 'screens/Dashboard/Programs/ProgramCreate/ProgramCreate';
 import {CreateProgramState} from 'appredux/reducers/reducer-create-program';
 import {CustomerLanding} from 'screens/Dashboard/Customers/CustomerDetail/CustomerLanding';
+import {FarmerAcceptInvitation} from 'screens/Auth/FarmerAcceptInvitation';
 
 type AppProps = {
   user: any;
@@ -98,12 +99,17 @@ class App extends React.Component<AppProps> {
           <Route path="/token-expired" exact component={TokenExpiredScreen} />
           <Route path="/login" exact component={LogIn} />
           <Route
+            path="/farmer-accept-invitation"
+            exact
+            component={FarmerAcceptInvitation}
+          />
+          <Route
             path="/purchase-orders/:id"
             exact
             render={(props) => (
               <PurchaseOrderDetail
                 user={this.props.user}
-                purchaseOrderId={(props.match.params.id as unknown) as number}
+                purchaseOrderId={props.match.params.id as unknown as number}
                 productState={this.props.productState}
                 purchaseOrderStatusesState={
                   this.props.purchaseOrderStatusesState
@@ -118,7 +124,7 @@ class App extends React.Component<AppProps> {
             render={(props) => (
               <OrderDetail
                 user={this.props.user}
-                invoiceId={(props.match.params.id as unknown) as number}
+                invoiceId={props.match.params.id as unknown as number}
                 productState={this.props.productState}
                 width={this.props.width}
               />
@@ -130,7 +136,7 @@ class App extends React.Component<AppProps> {
             render={(props) => (
               <QuoteDetail
                 user={this.props.user}
-                quoteId={(props.match.params.id as unknown) as number}
+                quoteId={props.match.params.id as unknown as number}
                 productState={this.props.productState}
                 width={this.props.width}
               />
