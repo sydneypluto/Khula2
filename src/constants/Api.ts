@@ -315,7 +315,7 @@ export async function apiGenerateAiProgram(
   });
 }
 
-export async function apiGetAllInputProducts(): Promise<IFarmInputProduct[]> {
+export async function apiGetProgramProducts(): Promise<IFarmInputProduct[]> {
   return lshGETAUTH().then((data) => {
     const headers = {
       Authorization: data,
@@ -323,7 +323,7 @@ export async function apiGetAllInputProducts(): Promise<IFarmInputProduct[]> {
     return new Promise((resolve, reject) => {
       const query = `
           query{
-              farmInputProductsActive{
+              farmInputProducts{
                   id
                   name
                   price
@@ -344,18 +344,9 @@ export async function apiGetAllInputProducts(): Promise<IFarmInputProduct[]> {
               } 
           }`;
       const variables = {};
-      graphqlRequestHandler(
-        'farmInputProductsActive',
-        query,
-        variables,
-        headers,
-      )
-        .then((products: IFarmInputProduct[]) => {
-          resolve(products);
-        })
-        .catch((error) => {
-          reject(error);
-        });
+      graphqlRequestHandler('farmInputProducts', query, variables, headers)
+        .then((products: IFarmInputProduct[]) => resolve(products))
+        .catch((error) => reject(error));
     });
   });
 }
