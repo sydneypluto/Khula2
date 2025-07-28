@@ -32,16 +32,15 @@ import {
   apiGenerateKhulaProgram,
   apiGetFarmer,
   apiGetProduce,
-  apiGetAllInputProducts,
   apiLinkProgramToFundingApplication,
   apiGetUserFdApplications,
+  apiGetProgramProducts,
 } from 'constants/Api';
 import {
   reduxAddCreateProgramLine,
   reduxMoveCreateProgramLineDown,
   reduxMoveCreateProgramLineUp,
   reduxRemoveCreateProgramLine,
-  reduxSetProducts,
   reduxToggleSidePanel,
 } from 'appredux/actions';
 import {NavigationService} from 'services/index';
@@ -119,10 +118,9 @@ export function ProgramCreate(props: {
   /* ---------------- catalogues ---------------- */
   useEffect(() => {
     setFlags((f) => ({...f, products: true}));
-    apiGetAllInputProducts()
+    apiGetProgramProducts()
       .then((p) => {
         setProducts(p);
-        reduxSetProducts(p);
       })
       .catch((err) => console.error('[Products] error:', err))
       .finally(() => setFlags((f) => ({...f, products: false})));
@@ -176,7 +174,7 @@ export function ProgramCreate(props: {
       let catalogue = products;
       if (catalogue.length === 0) {
         setFlags((f) => ({...f, products: true}));
-        catalogue = await apiGetAllInputProducts();
+        catalogue = await apiGetProgramProducts();
         setProducts(catalogue);
       }
       const blob = await buildProgramTemplate(catalogue);
@@ -236,7 +234,7 @@ export function ProgramCreate(props: {
         wateringType: 'Unknown',
       };
       const catalogue =
-        products.length > 0 ? products : await apiGetAllInputProducts();
+        products.length > 0 ? products : await apiGetProgramProducts();
       const aiLines = await apiGenerateAiProgram(soilReq);
 
       aiLines.forEach((l: any) => {
