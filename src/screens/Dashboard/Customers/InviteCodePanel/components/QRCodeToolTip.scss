@@ -1,0 +1,46 @@
+@use "../../../../../assets/styles/colors.scss" as *;
+
+/* tooltip bubble */
+.qr-tooltip-body {
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  padding: 16px 20px;
+  border-radius: 8px;
+  max-width: none;          /* let our 400-px card fit */
+  z-index: 999;
+  padding-right: 100px
+}
+
+/* inner card (used by html2canvas download elsewhere) */
+.qr-card {
+  width: 400px;
+  height: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* text styles */
+.qr-supplier {
+  font: 500 18px/1 'Inter', sans-serif;
+  margin-top: 8px;
+}
+
+.qr-company {
+  font: 400 14px/1.3 'Inter', sans-serif;
+  color: $secondary-grey;
+  margin-bottom: 12px;
+}
+
+.qr-code-label {
+  margin-top: 12px;
+  font: 400 14px/1.2 'Inter', sans-serif;
+}
+
+.qr-invite {
+  font: 600 20px/1.2 'Inter', sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #043333;
+}

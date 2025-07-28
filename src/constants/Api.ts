@@ -2446,6 +2446,7 @@ export async function apiGetSupportCustomers(): Promise<ISupportCustomer[]> {
       const query = `
           query {
             supplierGetLinkedCustomers{
+              farmerAccepted
               lastMessage{
                 id
                 from{
@@ -3523,6 +3524,32 @@ export async function apiFarmerCreate(
   });
 }
 
+export async function apiFarmerInvite(
+  emails: string[],
+): Promise<IGenericResponse> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {emails};
+    return new Promise((resolve, reject) => {
+      const query = `
+          mutation variables($emails: [String!]!){
+              supplierFarmerInvitation(emails: $emails) {
+                message
+                success
+              }
+          }`;
+      graphqlRequestHandler(
+        'supplierFarmerInvitation',
+        query,
+        variables,
+        headers,
+      )
+        .then((response: IGenericResponse) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetFarmer(email: string): Promise<IFarmer> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -3606,6 +3633,35 @@ export async function apiGetFarmer(email: string): Promise<IFarmer> {
 
                       }
                     }
+                  }
+              }
+            }`;
+      graphqlRequestHandler('farmerByEmail', query, variables, headers)
+        .then((response: IFarmer) => resolve(response))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
+export async function apiFarmerExists(email: string): Promise<IFarmer> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {email};
+    return new Promise((resolve, reject) => {
+      const query = `
+          query variables($email: String){
+              farmerByEmail(email: $email) {
+                  id
+                  name
+                  surname
+                  email
+                  phone
+                  image
+                  address
+                  userId
+                  farm{
+                    id
+                    name
                   }
               }
             }`;
