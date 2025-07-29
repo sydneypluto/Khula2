@@ -789,6 +789,7 @@ export interface IPolygonInfoInput {
 export interface ISupportCustomer {
   farmer: IFarmer;
   lastMessage?: ISupportMessage;
+  farmerAccepted: boolean;
 }
 
 export interface ISupportCustomer2 {
