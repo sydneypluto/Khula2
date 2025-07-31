@@ -25,6 +25,7 @@ export type InventoryCsvRow = {
   'Stock On Hand'?: number;
 };
 
+// eslint-disable-next-line @typescript-eslint/naming-convention
 function isNumber(value?: string | number): boolean {
   return (
     value !== null &&
@@ -34,6 +35,7 @@ function isNumber(value?: string | number): boolean {
   );
 }
 
+// eslint-disable-next-line @typescript-eslint/naming-convention
 export function generateInventoryCsv(
   depots: IDepot[],
   products: IFarmInputProduct[],

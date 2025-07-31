@@ -28,9 +28,6 @@ type DepotProps = {
   depotState: DepotState;
 };
 
-/**
- * Component used to display depots
- */
 export class Depots extends React.Component<DepotProps> {
   state: {
     isLoading: boolean;
@@ -127,12 +124,8 @@ export class Depots extends React.Component<DepotProps> {
   render() {
     const {depotState} = this.props;
     const {lastUpdate, depots} = depotState;
-    const {
-      isLoading,
-      isRefreshing,
-      showRefreshedSnackbar,
-      depotToRemove,
-    } = this.state;
+    const {isLoading, isRefreshing, showRefreshedSnackbar, depotToRemove} =
+      this.state;
 
     const mapRowToDepot = (row: Row) =>
       // @ts-ignore

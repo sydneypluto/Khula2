@@ -43,7 +43,7 @@ const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 /* ───────── DevTools enhancer ───────── */
 const composeEnhancers =
-  (process.env.NODE_ENV === 'development' &&
+  (process.env.REACT_APP_ENV === 'development' &&
     (window as any).__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
   compose;
 
@@ -56,6 +56,6 @@ export const STORE = createStore(
 export const PERSISTOR = persistStore(STORE);
 
 /* expose store in dev console for quick testing */
-if (process.env.NODE_ENV === 'development') {
+if (process.env.REACT_APP_ENV === 'development') {
   (window as any).STORE = STORE;
 }

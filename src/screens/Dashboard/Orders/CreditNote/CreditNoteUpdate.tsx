@@ -83,7 +83,7 @@ export function CreditNoteUpdate(props: {
       lineItems
         .filter((item) => !!item.price && !!item.qty)
         .map((item) => ({
-          orderId: (item.order.id as any) as number,
+          orderId: item.order.id as any as number,
           quantity: parseFloat(item.qty!),
           price: parseFloat(item.price!),
         }));

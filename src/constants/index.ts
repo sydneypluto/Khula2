@@ -1,9 +1,7 @@
 import configFile from '../config.json';
 import {IFdApplicationType} from 'constants/interfaces';
 const moment = require('moment');
-const dotenv = require('dotenv');
 
-dotenv.config();
 const config: any = configFile;
 const environment: any = process.env.REACT_APP_ENV ?? 'development';
 export const IMAGE_API_ROOT = config[environment].imageApiRoot;

@@ -23,8 +23,7 @@ import {
   Button,
   Tooltip,
 } from '@material-ui/core';
-import {PermissionsService} from 'services/PermissionsService';
-import {formatDate, ESupplierUserPermissions} from 'constants/index';
+import {formatDate} from 'constants/index';
 import {Breakpoint} from '@material-ui/core/styles/createBreakpoints';
 import axios from 'axios';
 
@@ -40,7 +39,7 @@ export function CustomerFinancials(props: {
   }
   const {user, customerUserId} = props;
 
-  const [tabIndex, setTabIndex] = useState(0);
+  const [tabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
 
   const [isLoadingCustomer, setIsLoadingCustomer] = useState<boolean>(false);
@@ -49,7 +48,7 @@ export function CustomerFinancials(props: {
   const [accounts, setAccounts] = useState<Array<ICOA>>([]);
 
   const [filteredAccounts, setFilteredAccounts] = useState<Array<ICOA>>([]);
-  const [allAccounts, setAllAccounts] = useState<Array<ICOA>>([]);
+  const [, setAllAccounts] = useState<Array<ICOA>>([]);
   const [searchedAccounts, setSearchedAccounts] = useState<Array<ICOA>>([]);
   const [selectedAccount, setSelectedAccount] = useState<ICOA | null>(null);
   const [transactions, setTransactions] = useState<Array<IcoaTransactions>>([]);
@@ -182,10 +181,6 @@ export function CustomerFinancials(props: {
       }
     }
   };
-  const permissions = new PermissionsService(props.user);
-  const canReadChat = permissions.hasPermission(
-    ESupplierUserPermissions.CUSTOMER_CHAT_READ,
-  );
 
   return (
     <div className="order-detail">

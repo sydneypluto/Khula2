@@ -19,12 +19,12 @@ import {Skeleton} from '@material-ui/lab';
 import {PermissionsService} from 'services/PermissionsService';
 import {ESupplierUserPermissions} from 'constants/index';
 
- const AddOrUpdateInventory=(props: {
+const AddOrUpdateInventory = (props: {
   user: ISupplierUserProfile;
   allDepots: IDepot[];
   product: IFarmInputProduct;
   depotIds: string[];
-})=> {
+}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
 
@@ -128,5 +128,5 @@ import {ESupplierUserPermissions} from 'constants/index';
       readonly={!canWriteDepotProduct}
     />
   );
-}
-export default AddOrUpdateInventory
+};
+export default AddOrUpdateInventory;

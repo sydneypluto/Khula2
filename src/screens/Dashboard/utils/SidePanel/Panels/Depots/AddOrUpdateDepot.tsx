@@ -13,16 +13,14 @@ import {apiDepotSave} from 'constants/Api';
 import {PermissionsService} from 'services/PermissionsService';
 import {ESupplierUserPermissions} from 'constants/index';
 
-const AddOrUpdateDepot=(props: {
+const AddOrUpdateDepot = (props: {
   user: ISupplierUserProfile;
   depot?: IDepot;
-})=> {
+}) => {
   const [depot, setDepot] = useState(props.depot);
   const [isLoading, setIsLoading] = useState(false);
-  const [
-    hasSuccessfullyCreatedDepot,
-    setHasSuccessfullyCreatedDepot,
-  ] = useState(false);
+  const [hasSuccessfullyCreatedDepot, setHasSuccessfullyCreatedDepot] =
+    useState(false);
 
   const isAdding = !props.depot;
 
@@ -113,6 +111,6 @@ const AddOrUpdateDepot=(props: {
       readonly={!canWrite}
     />
   );
-}
+};
 
-export default AddOrUpdateDepot
+export default AddOrUpdateDepot;

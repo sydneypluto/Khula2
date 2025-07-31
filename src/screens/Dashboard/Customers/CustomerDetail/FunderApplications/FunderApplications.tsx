@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { RouteComponentProps, Link } from 'react-router-dom';
-import { Box, Typography, Breadcrumbs, Tabs, Tab } from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
-import { connect } from 'react-redux';
+import React, {useEffect, useState} from 'react';
+import {RouteComponentProps, Link} from 'react-router-dom';
+import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
+import {Skeleton} from '@material-ui/lab';
+import {connect} from 'react-redux';
 
-import { ISupplierUserProfile, IUser } from 'constants/interfaces';
-import { apiGetUser } from 'constants/Api';
+import {ISupplierUserProfile, IUser} from 'constants/interfaces';
+import {apiGetUser} from 'constants/Api';
 
 // Import each tab component
 import SnapShotTab from './FunderApplicationTabs/SnapShotTab/SnapShotTab';
@@ -34,7 +34,7 @@ interface FundingApplicationsProps
 }
 
 function FundingApplications(props: FundingApplicationsProps) {
-  const { customerUserId } = props.match.params;
+  const {customerUserId} = props.match.params;
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customerData, setCustomerData] = useState<IUser | null>(null);
 
@@ -67,18 +67,22 @@ function FundingApplications(props: FundingApplicationsProps) {
 
   return (
     <Box className="funder-applications-container">
-      <Breadcrumbs aria-label="breadcrumb" className="breadcrumb-row" separator=" / ">
+      <Breadcrumbs
+        aria-label="breadcrumb"
+        className="breadcrumb-row"
+        separator=" / "
+      >
         {origin === 'applications' ? (
           <Link
             to="/applications"
-            style={{ textDecoration: 'none', color: '#267373' }}
+            style={{textDecoration: 'none', color: '#267373'}}
           >
             Applications
           </Link>
         ) : (
           <Link
             to="/customers"
-            style={{ textDecoration: 'none', color: '#267373' }}
+            style={{textDecoration: 'none', color: '#267373'}}
           >
             Farmers
           </Link>
@@ -90,12 +94,12 @@ function FundingApplications(props: FundingApplicationsProps) {
               ? `/applications/${customerUserId}`
               : `/customers/dashboard/${customerUserId}`
           }
-          style={{ textDecoration: 'none', color: '#267373' }}
+          style={{textDecoration: 'none', color: '#267373'}}
         >
           {farmName}
         </Link>
 
-        <Typography color="textPrimary" style={{ fontWeight: 700 }}>
+        <Typography color="textPrimary" style={{fontWeight: 700}}>
           Funding applications
         </Typography>
       </Breadcrumbs>

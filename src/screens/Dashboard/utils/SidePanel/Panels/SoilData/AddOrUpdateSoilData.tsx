@@ -1,19 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { Skeleton } from '@material-ui/lab';
-import { reduxToggleSidePanel } from 'appredux/actions';
-import NavigationService from 'services/NavigationService';
-import { SoilDataForm } from 'components/SoilDataForm/SoilDataForm'; // <— Make sure this path is correct
-import { ISoilData } from 'components/SoilDataForm/SoilDataForm'; // The interface for your soil data
+import React, {useEffect, useState} from 'react';
+import {Skeleton} from '@material-ui/lab';
+import {reduxToggleSidePanel} from 'appredux/actions';
+import {SoilDataForm} from 'components/SoilDataForm/SoilDataForm'; // <— Make sure this path is correct
+import {ISoilData} from 'components/SoilDataForm/SoilDataForm'; // The interface for your soil data
 
-/**
- * Props for AddOrUpdateSoilData
- */
 export default function AddOrUpdateSoilData(props: {
-  soilData?: ISoilData;  // existing soil data if editing
+  soilData?: ISoilData; // existing soil data if editing
 }) {
   // If no soilData is passed, assume we are "adding"
   const [soilData] = useState<ISoilData | undefined>(props.soilData);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading] = useState<boolean>(false);
 
   // If you need to load references or some lookup data, do it here.
   // For example, if you needed a server call:
@@ -41,7 +37,7 @@ export default function AddOrUpdateSoilData(props: {
   // If data is loading, show a skeleton
   if (isLoading) {
     return (
-      <div style={{ padding: '1rem' }}>
+      <div style={{padding: '1rem'}}>
         <Skeleton variant="rect" height={600} />
       </div>
     );

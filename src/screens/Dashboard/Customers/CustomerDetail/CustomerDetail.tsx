@@ -26,26 +26,25 @@ export function CustomerDetail(props: {
 }) {
   const {user, customerUserId} = props;
 
-  const [tabIndex, setTabIndex] = useState(0);
+  const [tabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
 
-  const [isLoadingCustomer, setIsLoadingCustomer] = useState<boolean>(false);
+  const [, setIsLoadingCustomer] = useState<boolean>(false);
   const [customer, setCustomer] = useState<IUser>();
   const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
   // eslint-disable-next-line no-unused-vars
-  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
-    false,
-  );
+  const [isRefreshingMessages, setIsRefreshingMessages] =
+    useState<boolean>(false);
   const [messages, setMessages] = useState<ISupportMessage[]>([]);
-  const [isLoadingForms, setIsLoadingForms] = useState<boolean>(false);
-  const [forms, setForms] = useState<ICompletedSupportForm[]>([]);
+  const [, setIsLoadingForms] = useState<boolean>(false);
+  const [, setForms] = useState<ICompletedSupportForm[]>([]);
   const {newCustomerMessage} = useSocketEvents();
 
-  const customerFullName = customer?.farmer
-    ? customer.farmer.name + ' ' + customer.farmer.surname
-    : customer
-    ? customer.name + ' ' + customer.surname
-    : '';
+  // const customerFullName = customer?.farmer
+  //   ? customer.farmer.name + ' ' + customer.farmer.surname
+  //   : customer
+  //   ? customer.name + ' ' + customer.surname
+  //   : '';
 
   const loadCustomer = useCallback((customerUserId: string) => {
     setIsLoadingCustomer(true);
@@ -154,7 +153,7 @@ export function CustomerDetail(props: {
   );
 
   return (
-    <Grid >
+    <Grid>
       <Grid
         xs={12}
         md={12}

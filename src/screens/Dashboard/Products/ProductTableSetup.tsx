@@ -8,7 +8,7 @@ import {
   IFarmInputProductInput,
   IFarmInputProductSubSubCategory,
 } from 'constants/interfaces';
-import React, { useState } from 'react';
+import React, {useState} from 'react';
 import {
   Badge,
   Box,
@@ -17,15 +17,14 @@ import {
   IconButton,
   Tooltip,
 } from '@material-ui/core';
-import { _NumberWithSpaces } from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 import CheckIcon from '@material-ui/icons/Check';
 import CloseIcon from '@material-ui/icons/Close';
 import FilterNoneIcon from '@material-ui/icons/FilterNone';
-import { apiUpdateInputProduct } from 'constants/Api';
-import { reduxUpdateProduct } from 'appredux/actions';
+import {apiUpdateInputProduct} from 'constants/Api';
+import {reduxUpdateProduct} from 'appredux/actions';
 
-/** Table headers */
 export const productTableHeaders = (args: {
   canPromote: boolean;
 }): HeaderConfig[] => [
@@ -82,14 +81,14 @@ export const productTableHeaders = (args: {
   },
   ...(args.canPromote
     ? [
-      {
-        field: 'promotionActions',
-        title: 'Promotion',
-        isSortable: false,
-        isSearchable: false,
-        isCenterAligned: true,
-      },
-    ]
+        {
+          field: 'promotionActions',
+          title: 'Promotion',
+          isSortable: false,
+          isSearchable: false,
+          isCenterAligned: true,
+        },
+      ]
     : []),
   {
     field: 'productIsActiveCheckbox',
@@ -108,11 +107,6 @@ export const productTableHeaders = (args: {
   },
 ];
 
-/**
- * Build row array for the table,
- * removing the ...product spread and
- * explicitly listing columns that match Row constraints.
- */
 export const productTableRows = (
   products: IFarmInputProduct[],
   subSubCategories: IFarmInputProductSubSubCategory[],
@@ -161,7 +155,6 @@ export const productTableRows = (
       /** If you need a hidden or boolean for searching/filtering by isPromoted: */
       isPromoted: Boolean(product.promotedPrice),
 
-      /** The promotion action buttons */
       promotionActions: (
         <PromotionActions
           isPromoted={!!product.promotedPrice}
@@ -170,9 +163,11 @@ export const productTableRows = (
         />
       ),
 
-      /** The row's "actions" cell with edit/copy icons */
       actions: (
-        <ProductRowIcons onEdit={() => onEdit(product)} onCopy={() => onCopy(product)} />
+        <ProductRowIcons
+          onEdit={() => onEdit(product)}
+          onCopy={() => onCopy(product)}
+        />
       ),
 
       /**
@@ -184,8 +179,7 @@ export const productTableRows = (
   });
 };
 
-/** A small React element for displaying price + discount badge */
-function ProductPrice(props: { retailPrice: number; promotedPrice?: number }) {
+function ProductPrice(props: {retailPrice: number; promotedPrice?: number}) {
   const discount = !props.promotedPrice
     ? 0
     : props.retailPrice - props.promotedPrice;
@@ -207,7 +201,7 @@ function ProductPrice(props: { retailPrice: number; promotedPrice?: number }) {
   );
 }
 
-function ProductRowIcons(props: { onEdit: () => void; onCopy: () => void }) {
+function ProductRowIcons(props: {onEdit: () => void; onCopy: () => void}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
@@ -225,7 +219,7 @@ function ProductRowIcons(props: { onEdit: () => void; onCopy: () => void }) {
           aria-label="copy product"
           size="small"
           onClick={props.onCopy}
-          style={{ marginLeft: 8 }}
+          style={{marginLeft: 8}}
         >
           <FilterNoneIcon fontSize="inherit" />
         </IconButton>
@@ -268,7 +262,6 @@ function PromotionActions(props: {
   );
 }
 
-/** Active/inactive checkbox that updates the product's isActive. */
 const ProductIsActiveCheckbox = (props: {
   product: IFarmInputProduct;
   disabled: boolean;

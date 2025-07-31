@@ -28,9 +28,8 @@ export function PurchaseOrderDetailCard(props: {
   purchaseOrderStatuses: IGenericType[];
   isLoading?: boolean;
 }) {
-  const [isEditingTrackingReference, setIsEditingTrackingReference] = useState(
-    false,
-  );
+  const [isEditingTrackingReference, setIsEditingTrackingReference] =
+    useState(false);
   const [trackingReference, setTrackingReference] = useState<string>();
 
   useEffect(() => {

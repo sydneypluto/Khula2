@@ -1,20 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { RouteComponentProps, Link } from 'react-router-dom';
-import {
-  Box,
-  Typography,
-  Breadcrumbs,
-  Tabs,
-  Tab,
-} from '@material-ui/core';
-import { connect } from 'react-redux';
+import React, {useEffect, useState} from 'react';
+import {RouteComponentProps, Link} from 'react-router-dom';
+import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
+import {connect} from 'react-redux';
 import axios from 'axios';
 
 import Lottie from 'react-lottie';
 import IntelligenceLoader from '../../../../../assets/images/IntelligenceLoader.json';
 
-import { ISupplierUserProfile, IUser, ICOA, IcoaTransactions } from 'constants/interfaces';
-import { apiGetUser } from 'constants/Api';
+import {
+  ISupplierUserProfile,
+  IUser,
+  ICOA,
+  IcoaTransactions,
+} from 'constants/interfaces';
+import {apiGetUser} from 'constants/Api';
 
 import Overview from './Overview/Overview';
 import ChartOfAccounts from './ChartOfAccounts/ChartOfAccounts';
@@ -31,13 +30,15 @@ interface AIBookkeeperProps extends RouteComponentProps<MatchParams> {
 }
 
 function AIBookkeeper(props: AIBookkeeperProps) {
-  const { customerUserId } = props.match.params;
+  const {customerUserId} = props.match.params;
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customerData, setCustomerData] = useState<IUser | null>(null);
 
   // Centralized account/transaction data
   const [allAccounts, setAllAccounts] = useState<ICOA[]>([]);
-  const [allTransactions, setAllTransactions] = useState<IcoaTransactions[]>([]);
+  const [allTransactions, setAllTransactions] = useState<IcoaTransactions[]>(
+    [],
+  );
 
   // Tab handling
   const [tabValue, setTabValue] = useState<number>(0);
@@ -53,7 +54,7 @@ function AIBookkeeper(props: AIBookkeeperProps) {
 
         // 1) Fetch user accounts
         const accountsRes = await axios.get(
-          `http://khuladev.co.za:4010/accounts/user/${fetchedUser.id}`
+          `http://khuladev.co.za:4010/accounts/user/${fetchedUser.id}`,
         );
         const userAccounts = accountsRes.data as ICOA[];
         setAllAccounts(userAccounts);
@@ -61,8 +62,10 @@ function AIBookkeeper(props: AIBookkeeperProps) {
         // 2) For each account, fetch transactions
         const promises = userAccounts.map((acct) =>
           axios
-            .get(`http://khuladev.co.za:4010/accounts/transactions/${acct._id}/${fetchedUser.id}`)
-            .then((res) => res.data as IcoaTransactions[])
+            .get(
+              `http://khuladev.co.za:4010/accounts/transactions/${acct._id}/${fetchedUser.id}`,
+            )
+            .then((res) => res.data as IcoaTransactions[]),
         );
         const results = await Promise.all(promises);
 
@@ -78,12 +81,11 @@ function AIBookkeeper(props: AIBookkeeperProps) {
       });
   }, [customerUserId]);
 
-  const farmName = customerData?.farmer?.farm?.name || 'Farm Name';
   const customerFullName = customerData?.farmer
     ? `${customerData.farmer.name} ${customerData.farmer.surname}`
     : customerData
-      ? `${customerData.name} ${customerData.surname}`
-      : 'Customer';
+    ? `${customerData.name} ${customerData.surname}`
+    : 'Customer';
 
   // Lottie loader configuration
   const lottieOptions = {
@@ -99,16 +101,19 @@ function AIBookkeeper(props: AIBookkeeperProps) {
     <Box className="ai-bookkeeper-container">
       {/* Breadcrumb */}
       <Breadcrumbs aria-label="breadcrumb" className="breadcrumb-row">
-        <Link to="/customers" style={{ textDecoration: 'none', color: '#267373' }}>
+        <Link
+          to="/customers"
+          style={{textDecoration: 'none', color: '#267373'}}
+        >
           Farmers
         </Link>
         <Link
           to={`/customers/dashboard/${customerUserId}`}
-          style={{ textDecoration: 'none', color: '#267373' }}
+          style={{textDecoration: 'none', color: '#267373'}}
         >
           {customerFullName}
         </Link>
-        <Typography color="textPrimary" style={{ fontWeight: 700 }}>
+        <Typography color="textPrimary" style={{fontWeight: 700}}>
           AI Bookkeeper
         </Typography>
       </Breadcrumbs>
@@ -141,10 +146,15 @@ function AIBookkeeper(props: AIBookkeeperProps) {
             />
           )}
 
-          {tabValue === 1 && (
-            isLoading ? (
+          {tabValue === 1 &&
+            (isLoading ? (
               // Show the Lottie loader in the transactions section
-              <Box display="flex" justifyContent="center" alignItems="center" height="300px">
+              <Box
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+                height="300px"
+              >
                 <Lottie options={lottieOptions} height={200} width={200} />
               </Box>
             ) : (
@@ -154,8 +164,7 @@ function AIBookkeeper(props: AIBookkeeperProps) {
                 accounts={allAccounts}
                 allTransactions={allTransactions}
               />
-            )
-          )}
+            ))}
 
           {tabValue === 2 && <Reports />}
         </Box>

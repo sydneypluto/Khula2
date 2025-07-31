@@ -78,13 +78,10 @@ export function InventoryForm(props: {
     };
   };
 
-  const {
-    handleSubmit,
-    control,
-    setValue,
-  } = useForm<IFarmInputProductDepotInfoInput>({
-    defaultValues: getDefaultValues(),
-  });
+  const {handleSubmit, control, setValue} =
+    useForm<IFarmInputProductDepotInfoInput>({
+      defaultValues: getDefaultValues(),
+    });
 
   const onSubmit = (input: IFarmInputProductDepotInfoInput) => {
     const updates: IFarmInputProductDepotInfoInput[] = selectedDepots.map(

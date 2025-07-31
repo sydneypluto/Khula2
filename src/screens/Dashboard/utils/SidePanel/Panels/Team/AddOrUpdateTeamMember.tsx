@@ -19,11 +19,11 @@ import {UserForm} from 'components/UserForm/UserForm';
 import {PermissionsService} from 'services/PermissionsService';
 import {ESidePanelView, ESupplierUserPermissions} from 'constants/index';
 
-const  AddOrUpdateTeamMember=(props: {
+const AddOrUpdateTeamMember = (props: {
   loggedInUser: ISupplierUserProfile;
   user?: ISupplierUserProfile;
   depots: IDepot[];
-})=> {
+}) => {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
 
@@ -139,5 +139,5 @@ const  AddOrUpdateTeamMember=(props: {
       readonly={!canWrite}
     />
   );
-}
-export  default  AddOrUpdateTeamMember
+};
+export default AddOrUpdateTeamMember;

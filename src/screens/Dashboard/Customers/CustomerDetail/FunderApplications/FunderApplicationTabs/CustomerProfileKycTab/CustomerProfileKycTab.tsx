@@ -1,12 +1,12 @@
 import React from 'react';
-import { Box, Typography, Paper, Divider } from '@material-ui/core';
+import {Box, Typography, Paper, Divider} from '@material-ui/core';
 import {
   faUser as faUserThin,
   faIdCard as faIdCardThin,
   faPhone as faPhoneThin,
   faMapMarkerAlt as faMapMarkerAltThin,
 } from '@fortawesome/pro-thin-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import './CustomerProfileKycTab.scss';
 
 const relatedPartiesData = [
@@ -45,10 +45,6 @@ function getCreditScoreColor(score: number) {
   return '#E53935'; // red
 }
 
-/**
- * Returns the color for the radial gradient plus
- * the position of the dot as a percentage.
- */
 function getCreditScoreBarStyles(score: number) {
   let color = '#57DB9D'; // default "good"
   if (score > 600) color = '#57DB9D';
@@ -61,7 +57,7 @@ function getCreditScoreBarStyles(score: number) {
   const range = maxScore - minScore;
   const percent = ((clamped - minScore) / range) * 100;
 
-  return { color, dotPosition: percent };
+  return {color, dotPosition: percent};
 }
 
 const CustomerProfileKycTab: React.FC = () => {
@@ -76,7 +72,9 @@ const CustomerProfileKycTab: React.FC = () => {
         {/* Data Rows */}
         <Box className="detail-row">
           <Typography className="detail-label">Registration name</Typography>
-          <Typography className="detail-value">ABC Trading (Pty) Ltd</Typography>
+          <Typography className="detail-value">
+            ABC Trading (Pty) Ltd
+          </Typography>
         </Box>
         <Box className="detail-row">
           <Typography className="detail-label">Trading name</Typography>
@@ -119,7 +117,9 @@ const CustomerProfileKycTab: React.FC = () => {
 
           <Box className="related-parties-grid">
             {relatedPartiesData.map((party, index) => {
-              const { color, dotPosition } = getCreditScoreBarStyles(party.creditScore);
+              const {color, dotPosition} = getCreditScoreBarStyles(
+                party.creditScore,
+              );
               const category = getCreditScoreLabel(party.creditScore);
               const labelColor = getCreditScoreColor(party.creditScore);
 
@@ -134,31 +134,48 @@ const CustomerProfileKycTab: React.FC = () => {
 
                   {/* ID Number */}
                   <Box className="party-detail-row">
-                    <FontAwesomeIcon icon={faIdCardThin} className="detail-icon" />
+                    <FontAwesomeIcon
+                      icon={faIdCardThin}
+                      className="detail-icon"
+                    />
                     <Typography className="detail-label">ID number:</Typography>
-                    <Typography className="detail-value">{party.idNumber}</Typography>
+                    <Typography className="detail-value">
+                      {party.idNumber}
+                    </Typography>
                   </Box>
 
                   {/* Phone */}
                   <Box className="party-detail-row">
-                    <FontAwesomeIcon icon={faPhoneThin} className="detail-icon" />
+                    <FontAwesomeIcon
+                      icon={faPhoneThin}
+                      className="detail-icon"
+                    />
                     <Typography className="detail-label">Phone:</Typography>
-                    <Typography className="detail-value">{party.phone}</Typography>
+                    <Typography className="detail-value">
+                      {party.phone}
+                    </Typography>
                   </Box>
 
                   {/* Address */}
                   <Box className="party-detail-row">
-                    <FontAwesomeIcon icon={faMapMarkerAltThin} className="detail-icon" />
+                    <FontAwesomeIcon
+                      icon={faMapMarkerAltThin}
+                      className="detail-icon"
+                    />
                     <Typography className="detail-label">Address:</Typography>
-                    <Typography className="detail-value">{party.address}</Typography>
+                    <Typography className="detail-value">
+                      {party.address}
+                    </Typography>
                   </Box>
 
                   {/* Credit Score */}
                   <Box className="party-detail-row credit-score-row">
-                    <Typography className="detail-label">Credit score:</Typography>
+                    <Typography className="detail-label">
+                      Credit score:
+                    </Typography>
                     <Typography
                       className="detail-value credit-score-label"
-                      style={{ color: labelColor }}
+                      style={{color: labelColor}}
                     >
                       {party.creditScore} {category}
                     </Typography>

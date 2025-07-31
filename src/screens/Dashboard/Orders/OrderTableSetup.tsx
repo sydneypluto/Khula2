@@ -181,9 +181,6 @@ function OrderRowIcons(props: {onSelect: () => any}) {
   );
 }
 
-/**
- * Payment status selector component
- */
 const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   const [isPaid, setIsPaid] = React.useState(props.invoice.isPaid);
   const [tempIsPaid, setTempIsPaid] = React.useState(props.invoice.isPaid);
@@ -247,9 +244,6 @@ const PaymentStatusSelect = (props: {invoice: IFarmInputInvoice}) => {
   );
 };
 
-/**
- * Order status selector component
- */
 const OrderStatusSelect = (props: {
   invoice: IFarmInputInvoice;
   disabled: boolean;

@@ -58,7 +58,7 @@ export default class Invoice extends React.Component<InvoiceProp> {
         </div>
         <div className="product-table">
           {data.vouchers.map((voucher: IVoucherDetails, index: number) => (
-            <div>
+            <div key={index}>
               {index + 1}.{' '}
               {voucher.categories ? voucher.categories.toString() : ''}
             </div>

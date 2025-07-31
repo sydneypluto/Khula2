@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Box, Typography, Paper, Divider } from '@material-ui/core';
+import React, {useState} from 'react';
+import {Box, Typography, Paper, Divider} from '@material-ui/core';
 import {
   LineChart,
   Line,
@@ -10,8 +10,8 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 
-import { faLeaf as faLeafThin } from '@fortawesome/pro-thin-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {faLeaf as faLeafThin} from '@fortawesome/pro-thin-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 
 import './FarmProfileTab.scss';
 
@@ -60,15 +60,15 @@ const productionData = [
 
 const colorMap: Record<string, string> = {
   potato: '#FF9800', // orange
-  maize: '#FFD700',  // gold
+  maize: '#FFD700', // gold
   chillies: '#9C27B0', // purple
 };
 
 const legendItems = [
-  { key: 'all', label: 'Show all', color: '#333' },
-  { key: 'potato', label: 'Potato', color: colorMap.potato },
-  { key: 'maize', label: 'Yellow maize', color: colorMap.maize },
-  { key: 'chillies', label: 'Chillies', color: colorMap.chillies },
+  {key: 'all', label: 'Show all', color: '#333'},
+  {key: 'potato', label: 'Potato', color: colorMap.potato},
+  {key: 'maize', label: 'Yellow maize', color: colorMap.maize},
+  {key: 'chillies', label: 'Chillies', color: colorMap.chillies},
 ];
 
 const yearFormatter = (val: number) =>
@@ -78,11 +78,6 @@ const yearFormatter = (val: number) =>
 const areaKeys = ['potatoArea', 'maizeArea', 'chilliesArea'];
 const yieldKeys = ['potatoYield', 'maizeYield', 'chilliesYield'];
 
-/**
- * For each key (e.g. "potatoArea"), we extract two slices:
- *   - indices [0..2] for 2022 -> 2024 (solid)
- *   - indices [2..3] for 2024 -> 2025 (dotted)
- */
 function sliceDataForLine(fullKey: string, start: number, end: number) {
   return productionData.slice(start, end + 1).map((item) => ({
     year: item.year,
@@ -99,13 +94,13 @@ const teamData = {
 
 // Example customers/suppliers
 const customersData = [
-  { name: 'AFGRI', products: ['Compost', 'Fresh produce', 'Dairy products'] },
-  { name: 'Senwes', products: ['Fresh produce', 'Compost', 'Dairy products'] },
-  { name: 'VKB', products: ['Fresh produce', 'Dairy products'] },
+  {name: 'AFGRI', products: ['Compost', 'Fresh produce', 'Dairy products']},
+  {name: 'Senwes', products: ['Fresh produce', 'Compost', 'Dairy products']},
+  {name: 'VKB', products: ['Fresh produce', 'Dairy products']},
 ];
 
 const suppliersData = [
-  { name: 'AGT', supplies: ['Seeds', 'Fertiliser', 'Grains', 'Compost'] },
+  {name: 'AGT', supplies: ['Seeds', 'Fertiliser', 'Grains', 'Compost']},
 ];
 
 // Some risk data
@@ -116,6 +111,7 @@ const risksData = [
     description:
       'Prolonged periods of low rainfall reduce water availability, leading to poor crop yields and livestock stress.',
     mitigation:
+      // eslint-disable-next-line max-len
       'Implemented drought-resistant crop varieties, efficient irrigation systems (drip irrigation), soil moisture conservation (mulching), and water storage solutions.',
   },
   {
@@ -132,21 +128,26 @@ const risksData = [
     description:
       'Changes in customer demand, price fluctuations, or late payments can lead to financial instability.',
     mitigation:
+      // eslint-disable-next-line max-len
       'Diversify market channels, build strong customer relationships, adopt direct-to-consumer sales models, and center on cooperative or smaller markets.',
   },
   {
     icon: 'Transport risk',
     name: 'Transport risk',
     description:
+      // eslint-disable-next-line max-len
       'Delays, poor infrastructure, or spoilage during transit can lead to financial losses and supply chain disruptions.',
     mitigation:
+      // eslint-disable-next-line max-len
       'Optimise logistics planning, invest in proper storage and cold chain solutions, establish contingency routes, and work with reliable transport providers.',
   },
 ];
 
 const FarmProfileTab: React.FC = () => {
   const [viewOption, setViewOption] = useState<'area' | 'yield'>('area');
-  const [activeCrop, setActiveCrop] = useState<'all' | 'potato' | 'maize' | 'chillies'>('all');
+  const [activeCrop, setActiveCrop] = useState<
+    'all' | 'potato' | 'maize' | 'chillies'
+  >('all');
 
   // Decide which data keys to use based on the toggle
   const lineKeys = viewOption === 'area' ? areaKeys : yieldKeys;
@@ -167,7 +168,8 @@ const FarmProfileTab: React.FC = () => {
     return '#ccc'; // gray out inactive
   }
 
-  const yAxisLabel = viewOption === 'area' ? 'Area planted (ha)' : 'Yield (t/ha)';
+  const yAxisLabel =
+    viewOption === 'area' ? 'Area planted (ha)' : 'Yield (t/ha)';
 
   return (
     <Box className="farm-profile-tab">
@@ -214,13 +216,17 @@ const FarmProfileTab: React.FC = () => {
 
             <Box className="ph-toggle">
               <Box
-                className={`toggle-option ${viewOption === 'area' ? 'selected' : ''}`}
+                className={`toggle-option ${
+                  viewOption === 'area' ? 'selected' : ''
+                }`}
                 onClick={() => setViewOption('area')}
               >
                 Area planted
               </Box>
               <Box
-                className={`toggle-option ${viewOption === 'yield' ? 'selected' : ''}`}
+                className={`toggle-option ${
+                  viewOption === 'yield' ? 'selected' : ''
+                }`}
                 onClick={() => setViewOption('yield')}
               >
                 Yield per hectare
@@ -231,7 +237,7 @@ const FarmProfileTab: React.FC = () => {
           <Box className="ph-chart-wrapper">
             <ResponsiveContainer width="100%" height={300}>
               {/* We remove data={productionData} at the <LineChart> level */}
-              <LineChart margin={{ top: 20, right: 20, left: 20, bottom: 20 }}>
+              <LineChart margin={{top: 20, right: 20, left: 20, bottom: 20}}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
                   dataKey="year"
@@ -273,8 +279,8 @@ const FarmProfileTab: React.FC = () => {
                         type="linear"
                         dataKey={lk}
                         stroke={stroke}
-                        dot={{ r: 3 }}
-                        activeDot={{ r: 5 }}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
                         strokeDasharray="0"
                       />
                       {/* Dotted line (2024->2025) */}
@@ -283,8 +289,8 @@ const FarmProfileTab: React.FC = () => {
                         type="linear"
                         dataKey={lk}
                         stroke={stroke}
-                        dot={{ r: 3 }}
-                        activeDot={{ r: 5 }}
+                        dot={{r: 3}}
+                        activeDot={{r: 5}}
                         strokeDasharray="4 4"
                       />
                     </React.Fragment>
@@ -303,8 +309,8 @@ const FarmProfileTab: React.FC = () => {
                     ? item.color
                     : '#f2f2f2'
                   : isActive
-                    ? item.color
-                    : '#f2f2f2';
+                  ? item.color
+                  : '#f2f2f2';
 
               const textColor =
                 isActive || (item.key === 'all' && activeCrop === 'all')
@@ -316,7 +322,7 @@ const FarmProfileTab: React.FC = () => {
                   key={item.key}
                   className="legend-button"
                   onClick={() => setActiveCrop(item.key as typeof activeCrop)}
-                  style={{ backgroundColor: bgColor, color: textColor }}
+                  style={{backgroundColor: bgColor, color: textColor}}
                 >
                   {item.label}
                 </Box>
@@ -416,7 +422,9 @@ const FarmProfileTab: React.FC = () => {
           <Box className="risks-header">
             <Typography className="risks-col-heading">TOP RISKS</Typography>
             <Typography className="risks-col-heading">Description</Typography>
-            <Typography className="risks-col-heading">Mitigation method</Typography>
+            <Typography className="risks-col-heading">
+              Mitigation method
+            </Typography>
           </Box>
 
           <Box className="risks-table">
