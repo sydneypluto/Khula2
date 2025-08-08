@@ -118,13 +118,8 @@ class Orders extends React.Component<OrdersProps> {
   render() {
     const {invoiceState} = this.props;
     const {lastUpdate, invoices} = invoiceState;
-    const {
-      isLoading,
-      isRefreshing,
-      showRefreshedSnackbar,
-      fetchSize,
-      user,
-    } = this.state;
+    const {isLoading, isRefreshing, showRefreshedSnackbar, fetchSize, user} =
+      this.state;
 
     const isAdmin = this.props.user.isAdmin;
     const permissionsService = new PermissionsService(this.props.user);

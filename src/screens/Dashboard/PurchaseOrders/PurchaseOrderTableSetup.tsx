@@ -15,7 +15,7 @@ import {
   EPurchaseOrderSupportingDocs,
   VAT,
 } from 'constants/index';
-import React, { useMemo, useState } from 'react';
+import React, {useMemo, useState} from 'react';
 import {
   Box,
   Button,
@@ -36,8 +36,8 @@ import {
   apiSavePurchaseOrderSupportingDocument,
   apiUpdatePurchaseOrderStatus,
 } from 'constants/Api';
-import { reduxUpdatePurchaseOrder } from 'appredux/actions';
-import { AddOrUpdateSupportingDocumentDialog } from 'components/SupportingDocuments/SupportingDocuments';
+import {reduxUpdatePurchaseOrder} from 'appredux/actions';
+import {AddOrUpdateSupportingDocumentDialog} from 'components/SupportingDocuments/SupportingDocuments';
 
 export const purchaseOrderTableHeaders = (): HeaderConfig[] => [
   {
@@ -131,10 +131,6 @@ export function purchaseOrderTotal(order: IFarmInputPurchaseOrder) {
   return lineItemTotal + (order.invoice.logisticsCost || 0);
 }
 
-/**
- * Build row data explicitly, avoiding ...order spread
- * so we don't break the Row type with fields like `currStatusName` or `bugs`.
- */
 export const purchaseOrderTableRows = (
   orders: IFarmInputPurchaseOrder[],
   statuses: IGenericType[],
@@ -191,8 +187,7 @@ export const purchaseOrderTableRows = (
   });
 };
 
-/** The row icons for "View purchase order" */
-function PurchaseOrderRowIcons(props: { onSelect: () => any }) {
+function PurchaseOrderRowIcons(props: {onSelect: () => any}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="View purchase order" aria-label="View purchase order">
@@ -220,13 +215,14 @@ function PurchaseOrderStatusSelect(props: {
   }, [props.purchaseOrder, props.purchaseOrderStatuses]);
 
   const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
-  const [isDeliveryNoteUploadOpen, setIsDeliveryNoteUploadOpen] = useState(false);
+  const [isDeliveryNoteUploadOpen, setIsDeliveryNoteUploadOpen] =
+    useState(false);
   const [isUploadingDeliveryNote, setIsUploadingDeliveryNote] = useState(false);
   const [isInvoiceUploadOpen, setIsInvoiceUploadOpen] = useState(false);
   const [isUploadingInvoice, setIsUploadingInvoice] = useState(false);
   const [statusId, setStatusId] = useState<number>(currStatus?.id);
 
-  const handleChange = (event: React.ChangeEvent<{ value: unknown }>) => {
+  const handleChange = (event: React.ChangeEvent<{value: unknown}>) => {
     const newStatusId = parseInt(event.target.value as string);
     setStatusId(newStatusId);
     if (newStatusId === IPurchaseOrderStatus.Delivered) {
@@ -240,7 +236,9 @@ function PurchaseOrderStatusSelect(props: {
 
   const handleAccept = async () => {
     apiUpdatePurchaseOrderStatus(props.purchaseOrder.id, statusId)
-      .then((updatedPurchaseOrder) => reduxUpdatePurchaseOrder(updatedPurchaseOrder))
+      .then((updatedPurchaseOrder) =>
+        reduxUpdatePurchaseOrder(updatedPurchaseOrder),
+      )
       .catch((error) => {
         alert('Error updating order status');
         console.error('Error updating order status: ', error);
@@ -256,7 +254,9 @@ function PurchaseOrderStatusSelect(props: {
     setStatusId(currStatus?.id);
   };
 
-  const handleDeliveryNoteUpload = async (doc: IQuoteSupportingDocumentInput) => {
+  const handleDeliveryNoteUpload = async (
+    doc: IQuoteSupportingDocumentInput,
+  ) => {
     setIsUploadingDeliveryNote(true);
     return apiSavePurchaseOrderSupportingDocument({
       ...doc,
@@ -286,7 +286,7 @@ function PurchaseOrderStatusSelect(props: {
           !props.purchaseOrder.expectedPaymentDate
         ) {
           return apiGpayWalletTransfer(props.purchaseOrder.id)
-            .then(() => apiGetPurchaseOrder({ id: props.purchaseOrder.id }))
+            .then(() => apiGetPurchaseOrder({id: props.purchaseOrder.id}))
             .then(reduxUpdatePurchaseOrder);
         }
       })
@@ -360,7 +360,7 @@ function PurchaseOrderStatusSelect(props: {
       <AddOrUpdateSupportingDocumentDialog
         open={isDeliveryNoteUploadOpen}
         isLoading={isUploadingDeliveryNote}
-        document={{ title: EPurchaseOrderSupportingDocs.DeliveryNote }}
+        document={{title: EPurchaseOrderSupportingDocs.DeliveryNote}}
         onUpdate={handleDeliveryNoteUpload}
         onCancel={handleCancel}
         titleOptions={[EPurchaseOrderSupportingDocs.DeliveryNote]}
@@ -370,7 +370,7 @@ function PurchaseOrderStatusSelect(props: {
       <AddOrUpdateSupportingDocumentDialog
         open={isInvoiceUploadOpen}
         isLoading={isUploadingInvoice}
-        document={{ title: EPurchaseOrderSupportingDocs.Invoice }}
+        document={{title: EPurchaseOrderSupportingDocs.Invoice}}
         onUpdate={handleInvoiceUpload}
         onCancel={handleCancel}
         titleOptions={[EPurchaseOrderSupportingDocs.Invoice]}

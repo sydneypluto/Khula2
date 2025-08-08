@@ -49,6 +49,7 @@ const operatingCosts2025 = [
   {
     id: '1',
     monthlyCosts:
+      // eslint-disable-next-line max-len
       '{"total":"80000","months":["January","March","April","May","June","July","August","October","December"],"quarters":[],"frequency":"monthly"}',
     year: 2025,
     expense: {id: '6', name: 'Garage Card'},
@@ -70,6 +71,7 @@ const operatingCosts2025 = [
   {
     id: '4',
     monthlyCosts:
+      // eslint-disable-next-line max-len
       '{"total":"40000","months":["January","February","March","April","May","June"],"quarters":[],"frequency":"monthly"}',
     year: 2025,
     expense: {id: '14', name: 'Utilities'},
@@ -403,12 +405,6 @@ const SnapShotTab: React.FC = () => {
       barChartData[idx].yield = selectedCropPlan.estimatedYield;
     }
   }
-
-  // Colors for bars
-  const yieldColorPast = '#bfbfbf';
-  const yieldColorProjected = '#2AB573';
-  const hectaresColorPast = '#9e9e9e';
-  const hectaresColorProjected = '#013333';
 
   return (
     <Box className="snapshot-tab">

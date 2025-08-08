@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   Box,
   Typography,
@@ -12,16 +12,20 @@ import {
   TableRow,
   Button,
   InputBase,
-  Tooltip
+  Tooltip,
 } from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
+import {Skeleton} from '@material-ui/lab';
 import axios from 'axios';
-import { ISupplierUserProfile, IUser, ICOA, IcoaTransactions } from 'constants/interfaces';
-import { formatDate } from 'constants/index';
-import { PermissionsService } from 'services/PermissionsService';
-import { apiUploadFile } from 'constants/Api';
-import { faUpload } from '@fortawesome/pro-regular-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  ISupplierUserProfile,
+  IUser,
+  ICOA,
+  IcoaTransactions,
+} from 'constants/interfaces';
+import {formatDate} from 'constants/index';
+import {apiUploadFile} from 'constants/Api';
+import {faUpload} from '@fortawesome/pro-regular-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import SearchIcon from '@material-ui/icons/Search';
 
 // Lottie imports
@@ -46,18 +50,16 @@ interface ChartOfAccountsProps {
 }
 
 function ChartOfAccounts({
-                           user,
-                           customerData,
-                           accounts,
-                           allTransactions,
-                         }: ChartOfAccountsProps) {
+  user,
+  customerData,
+  accounts,
+  allTransactions,
+}: ChartOfAccountsProps) {
   const [selectedAccount, setSelectedAccount] = useState<ICOA | null>(null);
   const [accountFilter, setAccountFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [docState, setDocState] = useState<DocStates>(DocStates.IDLE);
-  const [uploadDoc, setUploadDoc] = useState<boolean>(false);
-
-  const permissions = new PermissionsService(user);
+  const [, setUploadDoc] = useState<boolean>(false);
 
   // Lottie loader options
   const defaultOptions = {
@@ -71,15 +73,15 @@ function ChartOfAccounts({
 
   // Array of messages to cycle through when analyzing
   const messages = [
-    "Analysing your transactions",
-    "Verifying chart of accounts",
-    "Verifying the Approach",
-    "Reading through transactions",
-    "Mapping account data",
-    "Matching transactions to accounts",
-    "Optimizing data accuracy",
-    "Cross-referencing entries",
-    "Finalizing account insights"
+    'Analysing your transactions',
+    'Verifying chart of accounts',
+    'Verifying the Approach',
+    'Reading through transactions',
+    'Mapping account data',
+    'Matching transactions to accounts',
+    'Optimizing data accuracy',
+    'Cross-referencing entries',
+    'Finalizing account insights',
   ];
 
   const [messageIndex, setMessageIndex] = useState<number>(0);
@@ -88,7 +90,7 @@ function ChartOfAccounts({
     let interval: NodeJS.Timeout;
     if (docState === DocStates.ANALYSING) {
       interval = setInterval(() => {
-        setMessageIndex(prev => (prev + 1) % messages.length);
+        setMessageIndex((prev) => (prev + 1) % messages.length);
       }, 6000);
     } else {
       setMessageIndex(0);
@@ -99,7 +101,9 @@ function ChartOfAccounts({
   }, [docState, messages.length]);
 
   // Handle PDF upload
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     if (!event.target.files || event.target.files.length === 0) return;
     setUploadDoc(true);
     setDocState(DocStates.UPLOADING);
@@ -115,7 +119,7 @@ function ChartOfAccounts({
 
       // Call the AI endpoint
       await axios.get(
-        `http://khuladev.co.za:4010/transactions/openai?customerId=${customerData?.id}&file=${fileUrlEncoded}`
+        `http://khuladev.co.za:4010/transactions/openai?customerId=${customerData?.id}&file=${fileUrlEncoded}`,
       );
 
       // Done analyzing
@@ -133,7 +137,9 @@ function ChartOfAccounts({
   }
 
   // Build unique list of account types for filtering
-  const uniqueTypes = Array.from(new Set(accounts.map((a) => a.account_type))).sort();
+  const uniqueTypes = Array.from(
+    new Set(accounts.map((a) => a.account_type)),
+  ).sort();
   uniqueTypes.unshift('All');
 
   // Filter accounts by type and search
@@ -144,7 +150,7 @@ function ChartOfAccounts({
 
   if (searchQuery.trim() !== '') {
     filteredAccounts = filteredAccounts.filter((a) =>
-      a.account_name.toLowerCase().includes(searchQuery.toLowerCase())
+      a.account_name.toLowerCase().includes(searchQuery.toLowerCase()),
     );
   }
 
@@ -161,12 +167,25 @@ function ChartOfAccounts({
   return (
     <Box className="chart-of-accounts-container">
       {/* Main header (title) */}
-      <Box className="coa-header" display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+      <Box
+        className="coa-header"
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        mb={2}
+      >
         <Typography variant="subtitle1">Chart of Accounts</Typography>
       </Box>
 
       {/* Subheader row: Search bar + Filter + Upload */}
-      <Box className="coa-subheader" display="flex" alignItems="center" justifyContent="space-between" mt={2} mb={2}>
+      <Box
+        className="coa-subheader"
+        display="flex"
+        alignItems="center"
+        justifyContent="space-between"
+        mt={2}
+        mb={2}
+      >
         {/* Left grouping: search bar + filter */}
         <Box display="flex" alignItems="center">
           <Paper component="form" className="search-paper">
@@ -176,7 +195,7 @@ function ChartOfAccounts({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
-              inputProps={{ 'aria-label': 'search accounts' }}
+              inputProps={{'aria-label': 'search accounts'}}
             />
           </Paper>
           <Box ml={1}>
@@ -197,7 +216,7 @@ function ChartOfAccounts({
         <Box>
           <input
             accept="application/pdf"
-            style={{ display: 'none' }}
+            style={{display: 'none'}}
             id="upload-pdf"
             type="file"
             onChange={handleFileUpload}
@@ -231,20 +250,29 @@ function ChartOfAccounts({
                   </TableHead>
                   <TableBody>
                     {filteredAccounts.map((account) => (
-                      <Tooltip key={account._id} title={account.description} arrow>
+                      <Tooltip
+                        key={account._id}
+                        title={account.description}
+                        arrow
+                      >
                         <TableRow
                           onClick={() => setSelectedAccount(account)}
                           style={{
                             cursor: 'pointer',
                             backgroundColor:
-                              selectedAccount?._id === account._id ? 'lightgreen' : 'transparent'
+                              selectedAccount?._id === account._id
+                                ? 'lightgreen'
+                                : 'transparent',
                           }}
                           onMouseEnter={(e) =>
-                            (e.currentTarget.style.backgroundColor = 'lightgreen')
+                            (e.currentTarget.style.backgroundColor =
+                              'lightgreen')
                           }
                           onMouseLeave={(e) =>
                             (e.currentTarget.style.backgroundColor =
-                              selectedAccount?._id === account._id ? 'lightgreen' : 'transparent')
+                              selectedAccount?._id === account._id
+                                ? 'lightgreen'
+                                : 'transparent')
                           }
                         >
                           <TableCell>{account.account_name}</TableCell>

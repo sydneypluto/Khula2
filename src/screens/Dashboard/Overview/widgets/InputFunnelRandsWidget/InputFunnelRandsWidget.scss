@@ -1,0 +1,33 @@
+/*  src/screens/Dashboard/Overview/widgets/InputFunnelRandsWidget/InputFunnelRandsWidget.scss  */
+@use 'src/assets/styles/colors' as *;
+
+/* identical base-styles – tweak only what differs */
+.funnel-widget {
+  display: flex;
+  flex-direction: column;
+
+  .widget-heading {
+    font: 600 12px/1.25 'Inter', sans-serif;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: $khula-charcoal;
+    margin-bottom: 12px;
+  }
+
+  .funnel-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .widget-value {
+    font: 800 20px/1.1 'Inter', sans-serif;
+    color: $khula-primary;
+  }
+
+  .row-label {
+    font: 500 12px/1.15 'Inter', sans-serif;
+    color: $khula-charcoal;
+  }
+}

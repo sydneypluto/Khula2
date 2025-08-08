@@ -178,15 +178,14 @@ export default function AddOrUpdateProduct(props: {
       .then(async (productUpdate) => {
         const singlePriceList = !props.user.company?.depotPriceList;
         if (singlePriceList) {
-          const inventoryUpdates: IFarmInputProductDepotInfoInput[] = props.allDepots.map(
-            (depot) => ({
+          const inventoryUpdates: IFarmInputProductDepotInfoInput[] =
+            props.allDepots.map((depot) => ({
               depotId: depot.id.toString(),
               productId: productUpdate.id.toString(),
               isActive: true,
               price: productUpdate.price,
               costPrice: productUpdate.costPrice,
-            }),
-          );
+            }));
           await apiSaveProductDepotInfo(inventoryUpdates);
 
           const productIds = [productUpdate.id.toString()];

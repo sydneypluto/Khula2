@@ -13,6 +13,8 @@ import notifications from './reducer-notifications';
 import createProgram from './reducer-create-program';
 import programs from './reducer-programs';
 import applications from './reducer-applications';
+import rdwDateFilter from './reducer-date-filter';
+import reduxDashboardWidgets from './reducer-dashboard-widgets';
 
 const rootReducer = combineReducers({
   user,
@@ -29,6 +31,8 @@ const rootReducer = combineReducers({
   createProgram,
   programs,
   applications,
+  reduxDashboardWidgets,
+  rdwDateFilter,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

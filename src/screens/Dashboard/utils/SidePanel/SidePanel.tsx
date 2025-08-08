@@ -68,6 +68,7 @@ import AddOrUpdateFdCustomers from 'screens/Dashboard/utils/SidePanel/Panels/App
 import AddOrUpdateFdSuppliers from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdSuppliers';
 import AddOrUpdateFdRisks from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdRisks';
 import AddOrUpdateFdFundingAsk from 'screens/Dashboard/utils/SidePanel/Panels/Applications/AddOrUpdateFdFundingAsk';
+import CustomizeOverviewPanel from 'screens/Dashboard/utils/SidePanel/Panels/Overview/CustomizeOverviewPanel';
 
 /**
  * Example shape for passing "inventory" data to the side panel
@@ -668,6 +669,9 @@ const SidePanel = (props: SidePanelProps) => {
           />
         );
       }
+
+      case ESidePanelView.CUSTOMISE_OVERVIEW:
+        return <CustomizeOverviewPanel />;
 
       default:
         return null;

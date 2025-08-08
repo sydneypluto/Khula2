@@ -12,9 +12,12 @@ import {
   TableRow,
   Grid,
 } from '@material-ui/core';
-import { Skeleton } from '@material-ui/lab';
-import { ISupplierUserProfile, IUser, ICOA, IcoaTransactions } from 'constants/interfaces';
-import { formatDate } from 'constants/index';
+import {
+  ISupplierUserProfile,
+  IUser,
+  ICOA,
+  IcoaTransactions,
+} from 'constants/interfaces';
 import {
   BarChart,
   Bar,
@@ -27,14 +30,10 @@ import {
 } from 'recharts';
 
 // Import images for wallet designs (even if unused, left for reference)
-import iconGrid from '../../../../../../assets/images/icongrid.png';
-import khulaLogo from '../../../../../../assets/images/khulawhite.png';
-import patternImage from '../../../../../../assets/images/patternImage.png';
-import absaLogo from '../../../../../../assets/images/absa.png';
 
 // Import your SCSS for styling
 import './Overview.scss';
-import {faUser,faUpload} from '@fortawesome/pro-regular-svg-icons';
+import {faUpload} from '@fortawesome/pro-regular-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 
 interface OverviewProps {
@@ -44,18 +43,16 @@ interface OverviewProps {
   transactions: IcoaTransactions[];
 }
 
-function Overview({ user, customerData, accounts, transactions }: OverviewProps) {
+function Overview({user, customerData, accounts, transactions}: OverviewProps) {
   if (!customerData) {
     return <Typography>Loading overview data...</Typography>;
   }
 
-  const isLoading = false;
-
-  /********************************************************
+  /** ******************************************************
    * 1) TOP EXPENSE CATEGORIES (by account_name)
    *    Summing negative transactions.
    ********************************************************/
-  const expenseMap: { [accountName: string]: number } = {};
+  const expenseMap: {[accountName: string]: number} = {};
   transactions
     .filter((t) => t.amount < 0)
     .forEach((t) => {
@@ -75,7 +72,7 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
   expenseCategories.sort((a, b) => b.total - a.total);
   const topExpenseCategories = expenseCategories.slice(0, 5);
 
-  /********************************************************
+  /** ******************************************************
    * 2) MONTHLY INCOME VS EXPENSES (Bar Graph)
    ********************************************************/
   interface MonthlyData {
@@ -83,12 +80,14 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
     income: number;
     expense: number;
   }
-  const monthlyDataMap: { [key: string]: MonthlyData } = {};
+  const monthlyDataMap: {[key: string]: MonthlyData} = {};
   transactions.forEach((t) => {
     const date = new Date(t.date);
-    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const monthKey = `${date.getFullYear()}-${String(
+      date.getMonth() + 1,
+    ).padStart(2, '0')}`;
     if (!monthlyDataMap[monthKey]) {
-      monthlyDataMap[monthKey] = { month: monthKey, income: 0, expense: 0 };
+      monthlyDataMap[monthKey] = {month: monthKey, income: 0, expense: 0};
     }
     if (t.amount > 0) {
       monthlyDataMap[monthKey].income += t.amount;
@@ -97,7 +96,7 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
     }
   });
   const monthlyData = Object.values(monthlyDataMap).sort((a, b) =>
-    a.month.localeCompare(b.month)
+    a.month.localeCompare(b.month),
   );
 
   return (
@@ -109,10 +108,7 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
         </Typography>
 
         {/* Updated Upload Transactions button */}
-        <Button
-          variant="contained"
-          className="upload-transactions-btn"
-        >
+        <Button variant="contained" className="upload-transactions-btn">
           <FontAwesomeIcon className="fa fa-upload" icon={faUpload} />
           Upload Transactions
         </Button>
@@ -123,7 +119,7 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
         <Grid container spacing={4}>
           {/* Left Column: Monthly Bar Graph */}
           <Grid item xs={12} md={6}>
-            <Paper style={{ padding: 16 }}>
+            <Paper style={{padding: 16}}>
               <Typography variant="subtitle1" gutterBottom>
                 Monthly Income vs Expenses
               </Typography>
@@ -131,12 +127,18 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
                 <Typography>No monthly transaction data available.</Typography>
               ) : (
                 <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={monthlyData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <BarChart
+                    data={monthlyData}
+                    margin={{top: 20, right: 30, left: 20, bottom: 5}}
+                  >
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" tick={{ fill: '#013333', fontSize: 12 }} />
-                    <YAxis tick={{ fill: '#013333', fontSize: 12 }} />
+                    <XAxis
+                      dataKey="month"
+                      tick={{fill: '#013333', fontSize: 12}}
+                    />
+                    <YAxis tick={{fill: '#013333', fontSize: 12}} />
                     <Tooltip />
-                    <Legend wrapperStyle={{ color: '#013333', fontSize: 12 }} />
+                    <Legend wrapperStyle={{color: '#013333', fontSize: 12}} />
                     <Bar dataKey="income" fill="#267373" name="Income" />
                     <Bar dataKey="expense" fill="#97180C" name="Expenses" />
                   </BarChart>
@@ -147,7 +149,7 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
 
           {/* Right Column: Top Expense Categories */}
           <Grid item xs={12} md={6}>
-            <Paper style={{ padding: 16 }}>
+            <Paper style={{padding: 16}}>
               <Typography variant="subtitle1" gutterBottom>
                 Top Expense Categories
               </Typography>
@@ -166,7 +168,9 @@ function Overview({ user, customerData, accounts, transactions }: OverviewProps)
                       {topExpenseCategories.map((item, idx) => (
                         <TableRow key={idx}>
                           <TableCell>{item.accountName}</TableCell>
-                          <TableCell align="right">{item.total.toFixed(2)}</TableCell>
+                          <TableCell align="right">
+                            {item.total.toFixed(2)}
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

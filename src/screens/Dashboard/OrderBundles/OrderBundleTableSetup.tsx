@@ -1,9 +1,9 @@
-import { HeaderConfig, Row } from 'components/Table/KhulaSupplierTable';
-import { IInvoiceBundle } from 'constants/interfaces';
+import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
+import {IInvoiceBundle} from 'constants/interfaces';
 import moment from 'moment';
-import { _NumberWithSpaces } from 'constants/index';
+import {_NumberWithSpaces} from 'constants/index';
 import React from 'react';
-import { Box, Link } from '@material-ui/core';
+import {Box, Link} from '@material-ui/core';
 import NavigationService from 'services/NavigationService';
 
 export const orderBundleTableHeaders = (): HeaderConfig[] => [
@@ -79,7 +79,7 @@ export const orderBundleTableRows = (
     const id = Number(invoiceBundle.id) || 0;
     const formattedId = formattedOrderBundleId(invoiceBundle);
     const formattedDate = moment(
-      parseInt(invoiceBundle.insertedOn || '0', 10)
+      parseInt(invoiceBundle.insertedOn || '0', 10),
     ).format('YYYY-MM-DD');
     const farmerFullName = formattedFarmerFullName(invoiceBundle);
     const formattedNumOrders = invoiceBundle.invoices.length;
@@ -101,18 +101,22 @@ export const orderBundleTableRows = (
 export const OrderBundleTableFilters = [];
 
 // Minimal row icons example
-function OrderBundleRowIcons(props: { onSelect: () => any }) {
-  return <Box display="flex" flexDirection="row">{/* Icons here */}</Box>;
+function OrderBundleRowIcons(props: {onSelect: () => any}) {
+  return (
+    <Box display="flex" flexDirection="row">
+      {/* Icons here */}
+    </Box>
+  );
 }
 
 // Minimal order list example
-function OrderList(props: { orderBundle: IInvoiceBundle }) {
+function OrderList(props: {orderBundle: IInvoiceBundle}) {
   return (
     <Box display="flex" flexDirection="column">
       {props.orderBundle.invoices.map((invoice) => (
         <Link
           key={invoice.id}
-          style={{ color: 'blue' }}
+          style={{color: 'blue'}}
           onClick={() => NavigationService.navigate(`/orders/${invoice.id}`)}
         >
           Khula-{invoice.id}

@@ -41,10 +41,8 @@ export function InviteSupplierForm(props: {
 }) {
   const [activeStep, setActiveStep] = React.useState(0);
   const [company, setCompany] = React.useState<ISupplierCompanyProfile>();
-  const [
-    companyPermissions,
-    setCompanyPermissions,
-  ] = React.useState<ISupplierCompanyPermissionsInput>();
+  const [companyPermissions, setCompanyPermissions] =
+    React.useState<ISupplierCompanyPermissionsInput>();
   const [defaultDepot, setDefaultDepot] = React.useState<IDepot>();
   const [adminUser, setAdminUser] = React.useState<ISupplierUserInput>();
 

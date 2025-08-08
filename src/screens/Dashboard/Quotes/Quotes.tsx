@@ -124,13 +124,8 @@ class Quotes extends React.Component<QuotesProps> {
   render() {
     const {quoteState} = this.props;
     const {lastUpdate, quotes} = quoteState;
-    const {
-      isLoading,
-      isRefreshing,
-      showRefreshedSnackbar,
-      fetchSize,
-      user,
-    } = this.state;
+    const {isLoading, isRefreshing, showRefreshedSnackbar, fetchSize, user} =
+      this.state;
 
     const isAdmin = this.props.user.isAdmin;
 

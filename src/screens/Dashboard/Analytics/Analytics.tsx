@@ -39,11 +39,11 @@ import {
   toOrderTypeData,
   toQuoteTypeData,
 } from 'screens/Dashboard/Analytics/AnalyticsPieChart';
-import {
-  AnalyticsLineChart,
-  toProductViewsData,
-  toStoreViewsData,
-} from 'screens/Dashboard/Analytics/AnalyticsLineChart';
+// import {
+//   AnalyticsLineChart,
+//   toProductViewsData,
+//   toStoreViewsData,
+// } from 'screens/Dashboard/Analytics/AnalyticsLineChart';
 import {
   AnalyticsEngagementList,
   toTopProductsData,
@@ -276,20 +276,20 @@ function Analytics(props: AnalyticsProps) {
                 </AnalyticsCard>
               </Grid>
               <Grid item xs={12} lg={6}>
-                <AnalyticsCard
-                  title="Store Views"
-                  subTitle="The number of times the supplier store has been engaged with"
-                >
-                  <AnalyticsLineChart data={toStoreViewsData(analytics)} />
-                </AnalyticsCard>
-              </Grid>
-              <Grid item xs={12} lg={6}>
-                <AnalyticsCard
-                  title="Product Views"
-                  subTitle="The number of times a product has been engaged with"
-                >
-                  <AnalyticsLineChart data={toProductViewsData(analytics)} />
-                </AnalyticsCard>
+                {/*  <AnalyticsCard*/}
+                {/*    title="Store Views"*/}
+                {/*    subTitle="The number of times the supplier store has been engaged with"*/}
+                {/*  >*/}
+                {/*    <AnalyticsLineChart data={toStoreViewsData(analytics)} />*/}
+                {/*  </AnalyticsCard>*/}
+                {/* </Grid>*/}
+                {/* <Grid item xs={12} lg={6}>*/}
+                {/*  <AnalyticsCard*/}
+                {/*    title="Product Views"*/}
+                {/*    subTitle="The number of times a product has been engaged with"*/}
+                {/*  >*/}
+                {/*    <AnalyticsLineChart data={toProductViewsData(analytics)} />*/}
+                {/*  </AnalyticsCard>*/}
               </Grid>
             </Grid>
           </Paper>

@@ -12,6 +12,7 @@ import {reduxAddNotification} from 'appredux/actions';
 import NotificationSound from 'assets/sounds/notification.mp3';
 import {useLocation} from 'react-router-dom';
 
+// eslint-disable-next-line @typescript-eslint/naming-convention
 export function useNotificationListener() {
   const {
     newCustomerMessage,

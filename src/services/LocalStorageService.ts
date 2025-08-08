@@ -1,8 +1,5 @@
 import {IAuthResponse, IGenericResponse} from 'constants/interfaces';
-const {
-  encrypt: mainEncrypt,
-  decrypt: mainDecrypt,
-} = require('../../node_modules/caesar-encrypt');
+const {encrypt: mainEncrypt, decrypt: mainDecrypt} = require('caesar-encrypt');
 const ENCRYPTION_CONSTANT = 1;
 enum ELshKeys {
   TOKEN = 'token',

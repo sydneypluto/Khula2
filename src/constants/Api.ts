@@ -110,6 +110,8 @@ import {
   IPerformCompanyCreditCheckDto,
   IFdFundingAsk,
   IFdFundingRequestCost,
+  IWidget,
+  IWidgetInput,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5770,6 +5772,7 @@ export async function apiUpdateFdFinancialPerformance(
             revenue
             expenses
             profit
+            notes
           }
         }
       `;
@@ -6936,4 +6939,64 @@ export async function apiDeleteCustomerSupplier(payload: {
       .then((res) => resolve(Boolean(res)))
       .catch(reject),
   );
+}
+
+export async function apiGetWidgets(
+  limit?: number,
+  offset?: number,
+): Promise<IWidget[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {limit, offset};
+    const query = `
+      query variables($limit: Int, $offset: Int) {
+        supplierWidgets(limit: $limit, offset: $offset) {
+          id
+          supplierId
+          name
+          x
+          y
+          width
+          height
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler('supplierWidgets', query, variables, headers)
+        .then(resolve)
+        .catch(reject);
+    });
+  });
+}
+
+export async function apiReplaceSupplierWidgets(
+  inputs: IWidgetInput[],
+): Promise<IWidget[]> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    const variables = {input: inputs};
+    const mutation = `
+      mutation variables($input: [SupplierWidgetInput!]!) {
+        supplierWidgetsReplaceAll(input: $input) {
+          id
+          supplierId
+          name
+          x
+          y
+          width
+          height
+        }
+      }
+    `;
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'supplierWidgetsReplaceAll',
+        mutation,
+        variables,
+        headers,
+      )
+        .then(resolve)
+        .catch(reject);
+    });
+  });
 }

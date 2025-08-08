@@ -128,12 +128,8 @@ class PurchaseOrders extends React.Component<PurchaseOrderProps> {
     const {purchaseOrderState, purchaseOrderStatusesState} = this.props;
     const {lastUpdate, purchaseOrders} = purchaseOrderState;
     const {purchaseOrderStatuses} = purchaseOrderStatusesState;
-    const {
-      isLoading,
-      isRefreshing,
-      showRefreshedSnackbar,
-      fetchSize,
-    } = this.state;
+    const {isLoading, isRefreshing, showRefreshedSnackbar, fetchSize} =
+      this.state;
 
     return (
       <>

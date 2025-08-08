@@ -48,3 +48,14 @@ export const SET_APPLICATIONS_LIST = 'SET_APPLICATIONS_LIST';
 export const ADD_APPLICATION = 'ADD_APPLICATION';
 export const UPDATE_APPLICATION = 'UPDATE_APPLICATION';
 export const SET_CURRENT_APPLICATION = 'SET_CURRENT_APPLICATION';
+
+/* ───────── Widget dashboard ───────── */
+export const RDW_SET_LAYOUT = 'dashboard/SET_WIDGET_LAYOUT' as const;
+export const RDW_UPDATE_SIZE = 'dashboard/UPDATE_WIDGET_SIZE' as const;
+
+export const RDW_ADD_WIDGET = 'dashboard/ADD_WIDGET' as const;
+export const RDW_REMOVE_WIDGET = 'dashboard/REMOVE_WIDGET' as const;
+
+/* ───────── Global Date Filter ───────── */
+export const DF_SET_PRESET_RANGE = 'dateFilter/SET_PRESET_RANGE' as const;
+export const DF_SET_CUSTOM_RANGE = 'dateFilter/SET_CUSTOM_RANGE' as const;

@@ -41,21 +41,20 @@ import {SupportingDocuments} from 'components/SupportingDocuments/SupportingDocu
 import {PurchaseOrderGpayTransfer} from 'screens/Dashboard/PurchaseOrders/PurchaseOrderDetail/PurchaseOrderGpayTransfer';
 import {reduxUpdatePurchaseOrder} from 'appredux/actions';
 
-export const PurchaseOrderDetail=(props: {
+export const PurchaseOrderDetail = (props: {
   user: ISupplierUserProfile;
   purchaseOrderId: number;
   productState: ProductState;
   purchaseOrderStatusesState: PurchaseOrderStatusesState;
   width: Breakpoint;
-})=> {
+}) => {
   const {purchaseOrderId, purchaseOrderStatusesState} = props;
 
   const [tabIndex, setTabIndex] = useState(0);
   const showTabs = props.width === 'xs' || props.width === 'sm';
 
-  const [isLoadingPurchaseOrder, setIsLoadingPurchaseOrder] = useState<boolean>(
-    false,
-  );
+  const [isLoadingPurchaseOrder, setIsLoadingPurchaseOrder] =
+    useState<boolean>(false);
   const [purchaseOrder, setPurchaseOrder] = useState<IFarmInputPurchaseOrder>();
 
   const loadPurchaseOrder = useCallback((purchaseOrderId: number) => {
@@ -83,11 +82,11 @@ export const PurchaseOrderDetail=(props: {
     if (newWindow) newWindow.opener = null;
   };
 
-  const createCacheAvoidingUrl=(url: string)=> {
+  const createCacheAvoidingUrl = (url: string) => {
     const searchParamToAvoidCache = `date=${new Date().getTime()}`;
     const appendChar = url.includes('?') ? '&' : '?';
     return `${url}${appendChar}${searchParamToAvoidCache}`;
-  }
+  };
 
   const invoiceExclVat = useMemo(() => {
     if (!purchaseOrder) return undefined;
@@ -289,4 +288,4 @@ export const PurchaseOrderDetail=(props: {
       </Grid>
     </div>
   );
-}
+};

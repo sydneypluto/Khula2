@@ -39,14 +39,10 @@ export function SupportingDocuments(props: {
   const [isUpdating, setIsUpdating] = useState(false);
   const [documents, setDocuments] = useState<ISupportingDocument[]>([]);
   const [isUpdateDialogOpen, setIsUpdateDialogOpen] = useState(false);
-  const [
-    documentToUpdate,
-    setDocumentToUpdate,
-  ] = useState<ISupportingDocument>();
-  const [
-    documentToRemove,
-    setDocumentToRemove,
-  ] = useState<ISupportingDocument>();
+  const [documentToUpdate, setDocumentToUpdate] =
+    useState<ISupportingDocument>();
+  const [documentToRemove, setDocumentToRemove] =
+    useState<ISupportingDocument>();
 
   const loadSupportingDocuments = useCallback(() => {
     setIsLoading(true);

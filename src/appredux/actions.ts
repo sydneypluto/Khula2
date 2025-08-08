@@ -39,6 +39,12 @@ import {
   ADD_APPLICATION,
   UPDATE_APPLICATION,
   SET_CURRENT_APPLICATION,
+  RDW_ADD_WIDGET,
+  RDW_REMOVE_WIDGET,
+  RDW_SET_LAYOUT,
+  RDW_UPDATE_SIZE,
+  DF_SET_PRESET_RANGE,
+  DF_SET_CUSTOM_RANGE,
 } from './actionTypes';
 
 import {STORE} from 'appredux/index';
@@ -58,6 +64,10 @@ import {
   IFarmInputProgramLineInput,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
+import {IGridItem} from './reducers/reducer-dashboard-widgets';
+import type {WdgId} from 'screens/Dashboard/Overview/widgets';
+
+import {PresetRange} from './reducers/reducer-date-filter';
 
 export function reduxClearAll() {
   reduxSetUser(undefined);
@@ -374,5 +384,43 @@ export function reduxSetCurrentApplication(applicationId: string) {
   return STORE.dispatch({
     type: SET_CURRENT_APPLICATION,
     payload: applicationId,
+  });
+}
+export const rdwSetWidgetLayout = (l: IGridItem[]) => ({
+  type: RDW_SET_LAYOUT,
+  payload: l,
+});
+
+export const rdwUpdateWidgetSize = (id: WdgId, w: 4 | 5 | 9) => ({
+  type: RDW_UPDATE_SIZE,
+  payload: {id, w},
+});
+
+/* helpers */
+export const rdwAddWidget = (
+  id: WdgId,
+): {type: typeof RDW_ADD_WIDGET; payload: WdgId} => ({
+  type: RDW_ADD_WIDGET,
+  payload: id,
+});
+
+export const rdwRemoveWidget = (
+  id: WdgId,
+): {type: typeof RDW_REMOVE_WIDGET; payload: WdgId} => ({
+  type: RDW_REMOVE_WIDGET,
+  payload: id,
+});
+
+export function reduxSetPresetDateRange(preset: PresetRange) {
+  return STORE.dispatch({
+    type: DF_SET_PRESET_RANGE,
+    payload: preset,
+  });
+}
+
+export function reduxSetCustomDateRange(start: Date, end: Date) {
+  return STORE.dispatch({
+    type: DF_SET_CUSTOM_RANGE,
+    payload: {start, end},
   });
 }

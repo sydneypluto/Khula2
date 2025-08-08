@@ -22,23 +22,27 @@ const AddOrUpdateFdFinancialHistory = (props: {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSuccessfullyUpdated, setHasSuccessfullyUpdated] = useState(false);
 
+  /* cancel */
   const handleCancel = () => {
     reduxToggleSidePanel(false, null);
   };
 
+  /* submit */
   const handleSubmit = (submission: Partial<FinancialSubmission>[]) => {
     setIsLoading(true);
+
     Promise.all(
-      submission.map((item) => {
-        return apiUpdateFdFinancialPerformance({
+      submission.map((item) =>
+        apiUpdateFdFinancialPerformance({
           year: item.year!,
           revenue: item.revenue!,
           expenses: item.expenses!,
           profit: item.profit!,
+          notes: item.notes ?? '', // NEW
           companyId: props.companyId,
           applicationId: props.applicationId,
-        });
-      }),
+        }),
+      ),
     )
       .then(() => setHasSuccessfullyUpdated(true))
       .catch((err) => {
@@ -52,24 +56,29 @@ const AddOrUpdateFdFinancialHistory = (props: {
 
   const canWrite = true;
 
+  /* build default rows */
   const formData = useMemo(() => {
-    const formData: Partial<IFdFinancialPerformance>[] = [];
-    const prevYears = [2024, 2023, 2022];
-    for (const prevYear of prevYears) {
-      const existing = props.allHistory.find((item) => item.year === prevYear);
-      if (existing)
-        formData.push({
-          id: existing.id,
-          year: existing.year,
-          revenue: existing.revenue,
-          expenses: existing.expenses,
-          profit: existing.profit,
-        });
-      else formData.push({year: prevYear});
+    const rows: Partial<IFdFinancialPerformance>[] = [];
+    const years = [2024, 2023, 2022];
+    for (const yr of years) {
+      const found = props.allHistory.find((h) => h.year === yr);
+      rows.push(
+        found
+          ? {
+              id: found.id,
+              year: found.year,
+              revenue: found.revenue,
+              expenses: found.expenses,
+              profit: found.profit,
+              notes: found.notes ?? '', // NEW
+            }
+          : {year: yr},
+      );
     }
-    return formData;
+    return rows;
   }, [props.allHistory]);
 
+  /* success screen */
   if (hasSuccessfullyUpdated) {
     return (
       <Route
@@ -80,19 +89,15 @@ const AddOrUpdateFdFinancialHistory = (props: {
                 <CheckIcon />
               </div>
               <div className="success-msg">
-                {'Financial history updated successfully'}
+                Financial history updated successfully
               </div>
             </div>
             <div className="btn-container">
               <Button
                 className="primary-btn"
-                type="submit"
                 variant="outlined"
                 color="primary"
-                disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
+                onClick={() => window.location.reload()}
               >
                 Refresh
               </Button>
@@ -103,13 +108,14 @@ const AddOrUpdateFdFinancialHistory = (props: {
     );
   }
 
+  /* render form */
   return (
     <FdFinancialHistoryForm
       defaultValues={formData}
       isLoading={isLoading}
-      submitButtonTitle={'Update'}
+      submitButtonTitle="Update"
       onSubmit={handleSubmit}
-      cancelButtonTitle={'Cancel'}
+      cancelButtonTitle="Cancel"
       onCancel={handleCancel}
       readonly={!canWrite}
     />

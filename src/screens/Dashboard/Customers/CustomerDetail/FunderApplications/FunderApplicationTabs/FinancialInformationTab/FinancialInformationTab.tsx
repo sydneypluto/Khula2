@@ -27,6 +27,7 @@ const operatingCosts2025 = [
   {
     id: '1',
     monthlyCosts:
+      // eslint-disable-next-line max-len
       '{"total":"80000","months":["January","March","April","May","June","July","August","October","December"],"frequency":"monthly"}',
   },
   {
@@ -118,9 +119,6 @@ function getRevenueFor2025() {
   return total;
 }
 
-/**
- * Build an array: 2022..2025 => { year, revenue, costOfSales, operatingCosts, grossProfit, netProfit }
- */
 function buildFinancialProjectionData() {
   // map 2022..2024
   const data = financialPerformances.map((fp) => ({
@@ -156,12 +154,14 @@ function buildFinancialProjectionData() {
    2) BUILD THE CROP CARDS
    =========================== */
 
+// eslint-disable-next-line valid-jsdoc
 /**
  * For each item in productionPlan2025, find its matching productionCostsData
  * and compute:
  * - revenue = hectares * yield * price
  * - totalProductionCost = seed + fertilizer + chemicals
  * - grossProfit = revenue - totalProductionCost
+ *
  */
 function buildCropCardData() {
   return productionPlan2025.map((plan) => {

@@ -1,250 +1,117 @@
 @use '../../../assets/styles/colors' as *;
 
+$gutter : 8px;
+$radius : 12px;
 
-.overview-container {
-    padding: 0;
+/* ───────── layout shell ───────── */
+.overview-container { padding: 0 }
 
-    .overview-body-container{
-        margin-top: 2rem;
-        color: $khula-charcoal;
-
-        .overview-title{
-            font-size:1.4rem;
-            margin-bottom: 2rem;
-            color: $khula-charcoal;
-            font-weight: 300;
-        }
-
-        .summary-stats{
-            margin-bottom: 1rem;
-            align-items: flex-end;
-
-            .order-count-card .MuiCardContent-root{
-                padding: 0;
-            }
-
-            .order-count-card{
-                border-radius: 8px;
-
-                .list-item{
-                    text-decoration: none;
-                    color: $khula-charcoal;
-                }
-
-                .list-item span{
-                    font-weight: 300;
-                }
-            }
-        }
-
-        .overview-subtitle{
-            font-size:1.2rem;
-            margin-bottom: 2rem;
-            color: $khula-charcoal;
-        }
-
-        .quick-links{
-
-            .MuiButton-outlined{
-                width: 185px;
-            }
-
-        }
-
+/* ---------- greeting strip ---------- */
+.overview-header {
+    padding-left: 14px;
+    .greeting {
+        margin-bottom: -16px;
+        font: 400 16px/1.8 'Inter', sans-serif;
+        color: #57534E;
     }
-
 }
 
-.overview-banner-container{
-    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-    padding: 3rem 3rem;
+/* ---------- headline row (+ customise) ---------- */
+.overview-heading {
+    /* headline becomes a flex row */
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;                 /* space between title and button   */
+    //margin-bottom: 18px;
+    padding-left: 14px;
 
-    .overview-banner-img img{
-        height: 140px;
-    }
-
-    .overview-banner-main-container{
-
-        .overview-banner-text-container{
-
-            margin: 0 3rem;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-
-            .overview-banner-title{
-                color: $white;
-                font-size: 1.5rem;
-                font-weight: 500;
-                margin-bottom: 1rem;
-            }
-
-            .overview-banner-subtitle{
-                color: $white;
-                font-size: 1rem;
-                font-weight: 100;
-                margin-bottom: 1rem;
-            }
-        }
-
-        .overview-banner-partnership-container{
-
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            align-items: flex-end;
-
-            .overview-banner-partnership-img img{
-                width: 130px;
-            }
-
-            .overview-banner-subtitle{
-                color: $white;
-                font-size: 1rem;
-                font-weight: 300;
-                margin-bottom: 1rem;
-                margin-right: .9rem;
-            }
-
-        }
+    /* left-hand text */
+    .title {
+        font: 900 31px/1.15 'Inter', sans-serif;
+        color: #013333;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
 
     }
 
-}
-
-.order-stats-card{
-    background: linear-gradient(214deg, #69B373 1%, #3E7D40 89%);
-    padding: 0;
-    color: white;
-    border-radius: 8px !important;
-
-    .MuiCardContent-root:last-child{
-        padding-bottom: 0;
-    }
-
-    .MuiCardContent-root{
+    /* date-range dropdown inside the title */
+    .date-btn {
+        background: none;
+        border: none;
         padding: 0;
+        font: inherit;           /* inherits 31 px 900 */
+        color: #267373;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+
+        &:hover { text-decoration: underline; }
     }
 
-    .title-row{
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        color: white;
+    /* ---------- customise button ---------- */
+    .customise-btn {
+        margin-inline-start: auto;          /* pushes button to far right */
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        font: 600 14px/1 'Inter', sans-serif;
+        border: 1px solid #ACECCE;
+        border-radius: $radius;
+        background: #ACECCE;
+        color: #013333;
+        cursor: pointer;
 
-        .order-stats-card-title{
+        &:hover { background: darken(#ACECCE, 5%); }
 
-        }
-
-        .action-btn{
-            background-color:rgba(0,0,0,0.2);
-            padding: 0.3rem 1rem;
-            border-bottom-left-radius: 10px;
-            margin-top: -1rem;
-            margin-right: -1rem;
-
-            .MuiButton-label{
-                font-weight: 300;
-                font-size: 0.6rem;
-                margin-top: 2px;
-            }
-
-            .MuiIconButton-root{
-                padding: 0;
-            }
-        }
-    }
-
-    .order-stats-card-subtitle-container{
-        display: flex;
-        flex-direction: row;
-        align-items: flex-end;
-        margin-bottom: 1rem;
-
-        .stat{
-            color: $white;
-            font-size: 2rem;
-            margin-right: 0.3rem;
-        }
-
-        .text{
-            color: $white;
-            font-size: 1rem;
-            margin-bottom: 0.35rem;
-            font-weight: 100;
-        }
-    }
-
-    .MuiCardActions-root{
-        justify-content: flex-end;
-    }
-
-    .button{
-        color: $white;
-    }
-
-    .summary-stats-container{
-        display: flex;
-        flex-direction: row;
-
-        .stat-container-link{
-            flex: 1;
-            text-decoration: none;
-        }
-
-        .stat-container{
-            flex: 1;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            align-items: start;
-
-            .title-row{
-                align-items: center;
-            }
-
-            .stat-line{
-                display: flex;
-                flex-direction: row;
-                color: white;
-            }
-
-            .prev-stat-line{
-                display: flex;
-                flex-direction: row;
-                justify-content: center;
-                color: rgba(255, 255, 255, 0.8);
-            }
-
-            .title{
-                color: $white;
-                font-weight: 100;
-            }
-
-            .icon{
-                color: $white;
-            }
-
-            .stat{
-                color: $white;
-                font-size: 1.6rem;
-                margin-right: 0.3rem;
-            }
-
-            .text{
-                color: $white;
-                font-weight: 100;
-                margin-bottom: 0.2rem;
-            }
-
-            .today-icon{
-                color: #F8BD83;
-            }
-        }
+        .customise-icon { font-size: 16px; }
     }
 }
 
+/* ---------- generic button base (kept for reuse) ---------- */
+.btn {
+    display: inline-block;
+    padding: 10px 14px;
+    border: 1px solid $silver;
+    border-radius: $radius;
+    font: 600 14px/1 'Inter', sans-serif;
+    text-decoration: none;
+    color: $khula-charcoal;
+    cursor: pointer;
 
+    &:hover { background: $secondary-accent-grey; }
+}
+
+/* ---------- main grid ---------- */
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr) minmax(280px, 3fr);
+    column-gap: $gutter;
+    align-items: start;
+}
+
+.grid-canvas { grid-column: 1 / span 9; }
+
+.grid-aside  {
+    grid-column: 10 / -1;
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+
+/* ════════════════════════════════════════════════════════════ */
+/*  Drag placeholder colour override for React-Grid-Layout      */
+/* ════════════════════════════════════════════════════════════ */
+
+.widget-grid {
+    .react-grid-placeholder {
+        background: #E7E5E4 !important;
+        border-radius: 4px;
+        opacity: 0.8;
+    }
+}

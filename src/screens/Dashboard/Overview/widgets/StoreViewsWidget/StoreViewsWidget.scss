@@ -1,0 +1,40 @@
+@use '../../../../../assets/styles/colors' as *;
+
+.store-views-widget {
+  position: relative;
+  height: 100%;
+
+  /* header */
+  .widget-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .widget-heading {
+    font: 600 12px/1.2 'Inter', sans-serif;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    color: $khula-charcoal;
+  }
+
+  .widget-sub { color: $secondary-grey; }
+
+  /* light grid tint */
+  .recharts-cartesian-grid-horizontal line,
+  .recharts-cartesian-grid-vertical line {
+    stroke: rgba($secondary-accent-grey, .35);
+  }
+
+  /* tooltip */
+  .sv-tooltip {
+    background: #fff;
+    border: 1px solid $secondary-accent-grey;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font: 500 12px/1.3 'Inter', sans-serif;
+    color: $khula-charcoal;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  }
+}

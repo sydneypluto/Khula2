@@ -1,7 +1,6 @@
 import React from 'react';
 import {connect} from 'react-redux';
 import {Switch, Route, useHistory} from 'react-router-dom';
-import dotenv from 'dotenv';
 import 'App.css';
 import 'assets/styles/index.css';
 import NavigationService from 'services/NavigationService';
@@ -50,7 +49,6 @@ class App extends React.Component<AppProps> {
     const {user, history} = this.props;
     NavigationService.setTopLevelNavigator(history);
     SocketService.setupSocket();
-    dotenv.config();
     console.log('Environment:', process.env.REACT_APP_ENV);
     if (JSON.stringify(user) === '{}') {
       this.setState({loading: true}, () => {

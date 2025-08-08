@@ -4,13 +4,15 @@ import {
   HeaderConfig,
   Row,
 } from 'components/Table/KhulaSupplierTable';
-import { IFarmInputProduct } from 'constants/interfaces';
+import {IFarmInputProduct} from 'constants/interfaces';
 import React from 'react';
-import { Box, IconButton, Tooltip } from '@material-ui/core';
-import { _NumberWithSpaces } from 'constants/index';
+import {Box, IconButton, Tooltip} from '@material-ui/core';
+import {_NumberWithSpaces} from 'constants/index';
 import EditIcon from '@material-ui/icons/Edit';
 
-export const inventoryTableHeaders = (depotPriceList?: boolean): HeaderConfig[] => [
+export const inventoryTableHeaders = (
+  depotPriceList?: boolean,
+): HeaderConfig[] => [
   {
     field: 'idFormatted',
     title: 'Product',
@@ -45,15 +47,15 @@ export const inventoryTableHeaders = (depotPriceList?: boolean): HeaderConfig[] 
   },
   ...(depotPriceList
     ? [
-      {
-        field: 'depotPriceFormatted',
-        title: 'Price',
-        isSortable: true,
-        sortField: 'depotPrice',
-        isSearchable: false,
-        isRightAligned: true,
-      },
-    ]
+        {
+          field: 'depotPriceFormatted',
+          title: 'Price',
+          isSortable: true,
+          sortField: 'depotPrice',
+          isSearchable: false,
+          isRightAligned: true,
+        },
+      ]
     : []),
   {
     field: 'minOrderQuantity',
@@ -110,7 +112,7 @@ export const inventoryTableRows = (
 
     return {
       // (1) Provide the actual "id" field for Row
-      id: actualId,   // must exist to satisfy Row interface
+      id: actualId, // must exist to satisfy Row interface
       // (2) Provide any extra fields for columns
       idFormatted,
       stockCode: product.stockCode ?? '',
@@ -125,11 +127,15 @@ export const inventoryTableRows = (
     };
   });
 
-function ProductRowIcons(props: { onEdit: () => any }) {
+function ProductRowIcons(props: {onEdit: () => any}) {
   return (
     <Box display="flex" flexDirection="row">
       <Tooltip title="Edit product" aria-label="edit product">
-        <IconButton aria-label="edit product" size="small" onClick={props.onEdit}>
+        <IconButton
+          aria-label="edit product"
+          size="small"
+          onClick={props.onEdit}
+        >
           <EditIcon fontSize="inherit" />
         </IconButton>
       </Tooltip>

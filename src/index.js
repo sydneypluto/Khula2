@@ -13,6 +13,8 @@ import SocketEventProvider from 'appsockets/SocketEventProvider';
 import {PersistGate} from 'redux-persist/integration/react';
 import {AppLoader} from './AppLoader';
 import {createRoot} from 'react-dom/client';
+import process from 'process';
+window.process = process;
 
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();

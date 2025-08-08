@@ -672,18 +672,43 @@ export interface IDepotStatistics {
   rejectedQuotesCount: number;
 }
 
+/* ------------------------------------------------------------------ */
+/*  Add-ons are **optional** so existing code keeps compiling          */
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/*  Shared DTOs / contract                                            */
+/* ------------------------------------------------------------------ */
+export interface ITimeSeriesPoint {
+  /** ISO date string (“YYYY-MM-DD”) */
+  date: string;
+  /** canonical key (new BE)        */
+  count: number;
+  /** legacy key (old BE)           */
+  numberOfViews?: number;
+}
+
 export interface ISupplierAnalytics {
-  userViewData: {
-    date: string;
-    numberOfViews: number;
-  }[];
-  productViews: {
-    date: string;
-    storeViews: number;
-  }[];
+  /* ───────── views ───────── */
+  /** daily *store* views – new canonical field */
+  storeViews?: ITimeSeriesPoint[];
+
+  /** ← legacy alias (optional) */
+  userViewData?: {date: string; numberOfViews: number}[];
+
+  /** daily *product* views – new canonical field */
+  productViews?: ITimeSeriesPoint[];
+
+  /** ← legacy alias occasionally returned */
+  productViewsData?: {date: string; numberOfViews: number}[];
+
+  /* ───────── top products ───────── */
   mostPopular: {
     productId: number;
-    numberOfViews: number;
+    /** canonical key (new BE) */
+    units?: number;
+    /** legacy fallback        */
+    numberOfViews?: number;
+    /** hydrated client-side */
     product?: IFarmInputProduct;
   }[];
 }
@@ -1552,6 +1577,7 @@ export interface ISaveFdFinancialPerformance {
   profit: number;
   companyId: number;
   applicationId: number;
+  notes?: string;
 }
 
 export interface ISaveFdDoc {
@@ -1760,4 +1786,23 @@ export interface IPerformCompanyCreditCheckDto {
   regNumber2: string;
   regNumber3: string;
   refresh: boolean;
+}
+
+export interface IWidget {
+  id: string;
+  supplierId: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface IWidgetInput {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }

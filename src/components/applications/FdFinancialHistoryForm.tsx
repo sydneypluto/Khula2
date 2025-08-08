@@ -2,13 +2,18 @@ import React from 'react';
 import {Controller, useFieldArray, useForm} from 'react-hook-form';
 import {Button, Grid, TextField, Typography} from '@material-ui/core';
 
+/* ---------- types ---------- */
+
 export type FinancialSubmission = {
   id?: string;
   year: number;
   revenue: number;
   expenses: number;
   profit: number;
+  notes?: string; // NEW
 };
+
+/* ---------- component ---------- */
 
 export function FdFinancialHistoryForm(props: {
   defaultValues?: Partial<FinancialSubmission>[];
@@ -32,9 +37,8 @@ export function FdFinancialHistoryForm(props: {
     name: 'financials',
   });
 
-  const onSubmit = (data: {financials: Partial<FinancialSubmission>[]}) => {
+  const onSubmit = (data: {financials: Partial<FinancialSubmission>[]}) =>
     props.onSubmit(data.financials);
-  };
 
   return (
     <div className="generic-form-container financial-history-form">
@@ -42,6 +46,7 @@ export function FdFinancialHistoryForm(props: {
         <form className="form" onSubmit={handleSubmit(onSubmit)}>
           {fields.map((field, index) => (
             <Grid container spacing={2} className="form-section" key={field.id}>
+              {/* YEAR (read-only) */}
               <Grid item xs={12}>
                 <Controller
                   name={`financials.${index}.year`}
@@ -53,6 +58,8 @@ export function FdFinancialHistoryForm(props: {
                   )}
                 />
               </Grid>
+
+              {/* REVENUE */}
               <Grid item xs={4}>
                 <Controller
                   name={`financials.${index}.revenue`}
@@ -63,18 +70,20 @@ export function FdFinancialHistoryForm(props: {
                       variant="outlined"
                       fullWidth
                       type="number"
-                      value={value || ''}
+                      value={value ?? ''}
                       onChange={(e) =>
-                        onChange(parseFloat(e.target.value) || '')
+                        onChange(parseFloat(e.target.value) || undefined)
                       }
                       error={!!error}
-                      helperText={error ? error.message : null}
+                      helperText={error?.message}
                       disabled={props.readonly}
                     />
                   )}
                   rules={{required: 'Revenue is required'}}
                 />
               </Grid>
+
+              {/* EXPENSES */}
               <Grid item xs={4}>
                 <Controller
                   name={`financials.${index}.expenses`}
@@ -85,18 +94,20 @@ export function FdFinancialHistoryForm(props: {
                       variant="outlined"
                       fullWidth
                       type="number"
-                      value={value || ''}
+                      value={value ?? ''}
                       onChange={(e) =>
-                        onChange(parseFloat(e.target.value) || '')
+                        onChange(parseFloat(e.target.value) || undefined)
                       }
                       error={!!error}
-                      helperText={error ? error.message : null}
+                      helperText={error?.message}
                       disabled={props.readonly}
                     />
                   )}
                   rules={{required: 'Expenses are required'}}
                 />
               </Grid>
+
+              {/* PROFIT */}
               <Grid item xs={4}>
                 <Controller
                   name={`financials.${index}.profit`}
@@ -107,20 +118,42 @@ export function FdFinancialHistoryForm(props: {
                       variant="outlined"
                       fullWidth
                       type="number"
-                      value={value || ''}
+                      value={value ?? ''}
                       onChange={(e) =>
-                        onChange(parseFloat(e.target.value) || '')
+                        onChange(parseFloat(e.target.value) || undefined)
                       }
                       error={!!error}
-                      helperText={error ? error.message : null}
+                      helperText={error?.message}
                       disabled={props.readonly}
                     />
                   )}
                   rules={{required: 'Profit is required'}}
                 />
               </Grid>
+
+              {/* NOTES (NEW) */}
+              <Grid item xs={12}>
+                <Controller
+                  name={`financials.${index}.notes`}
+                  control={control}
+                  render={({field: {onChange, value}}) => (
+                    <TextField
+                      label="Notes"
+                      variant="outlined"
+                      fullWidth
+                      multiline
+                      rows={3}
+                      value={value ?? ''}
+                      onChange={onChange}
+                      disabled={props.readonly}
+                    />
+                  )}
+                />
+              </Grid>
             </Grid>
           ))}
+
+          {/* ACTION BUTTONS */}
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
               {props.cancelButtonTitle && (
@@ -141,6 +174,7 @@ export function FdFinancialHistoryForm(props: {
                 variant="contained"
                 fullWidth
                 color="primary"
+                disabled={props.isLoading}
               >
                 {props.submitButtonTitle}
               </Button>
