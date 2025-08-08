@@ -1,17 +1,19 @@
-import React, {useCallback, useMemo} from 'react';
-import {WidthProvider, Responsive, Layout, Layouts} from 'react-grid-layout';
-import {useSelector, useDispatch} from 'react-redux';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {Layout, Layouts, Responsive, WidthProvider} from 'react-grid-layout';
+import {useDispatch, useSelector} from 'react-redux';
 
 import {RootState} from 'appredux/reducers';
 import {rdwSetWidgetLayout, rdwUpdateWidgetSize} from 'appredux/actions';
 
-import {widgetComponentMap} from './index';
 import type {WdgId} from './index';
+import {widgetComponentMap} from './index';
 import {reduxSnapItem} from './snapToZones';
 
 import 'react-grid-layout/css/styles.css';
 import 'react-resizable/css/styles.css';
 import WidgetFrame from './WidgetFrame';
+import {apiGetWidgets, apiReplaceSupplierWidgets} from 'constants/Api';
+import {IWidgetInput} from 'constants/interfaces';
 
 /* -------- types -------- */
 export interface IGridItem extends Layout {
@@ -32,12 +34,56 @@ export default function WidgetWorkspace(): React.ReactElement {
     [layout],
   );
 
+  const [loadingLayout, setLoadingLayout] = useState(true);
+
   /* helper (snap → dispatch) */
   const saveLayout = useCallback(
-    (items: Layout[]) =>
-      dispatch(rdwSetWidgetLayout(items.map(reduxSnapItem) as IGridItem[])),
-    [dispatch],
+    (items: Layout[]) => {
+      if (loadingLayout) return;
+      const snappedLayout = items.map(reduxSnapItem) as IGridItem[];
+      apiReplaceSupplierWidgets(
+        snappedLayout.map(
+          (item) =>
+            ({
+              name: item.i as WdgId,
+              x: item.x,
+              y: item.y,
+              width: item.w,
+              height: item.h,
+            } as IWidgetInput),
+        ),
+      ).catch((error) => {
+        alert(
+          'Failed to save widget layout at the moment. Please try again later.',
+        );
+        console.error('Failed to save widget layout:', error);
+      });
+      dispatch(rdwSetWidgetLayout(snappedLayout));
+    },
+    [dispatch, loadingLayout],
   );
+
+  useEffect(() => {
+    apiGetWidgets()
+      .then((widgets) => {
+        if (!widgets || !widgets.length) {
+          console.info('No widgets saved, using default layout');
+          return;
+        }
+        const items = widgets.map(
+          (widget) =>
+            ({
+              i: widget.name as WdgId,
+              x: widget.x,
+              y: widget.y,
+              w: widget.width,
+              h: widget.height,
+            } as IGridItem),
+        );
+        dispatch(rdwSetWidgetLayout(items.map(reduxSnapItem) as IGridItem[]));
+      })
+      .finally(() => setLoadingLayout(false));
+  }, []);
 
   /* live drag */
   const handleLayoutChange = useCallback(

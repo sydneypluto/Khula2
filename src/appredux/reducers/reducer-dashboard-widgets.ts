@@ -20,7 +20,7 @@ const {compact} = (RGL as any).utils;
 
 /* ──────────────────────────────────────────────────────────── */
 /* 1️⃣  Canonical desktop sizes (w = columns, h = rows × 32 px) */
-const widgetDefaults: Record<WdgId, {w: number; h: number}> = {
+export const widgetDefaults: Record<WdgId, {w: number; h: number}> = {
   /* classic seven */
   ordersStats: {w: 5, h: 4},
   ordersCount: {w: 5, h: 4},

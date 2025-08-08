@@ -1787,3 +1787,22 @@ export interface IPerformCompanyCreditCheckDto {
   regNumber3: string;
   refresh: boolean;
 }
+
+export interface IWidget {
+  id: string;
+  supplierId: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface IWidgetInput {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
