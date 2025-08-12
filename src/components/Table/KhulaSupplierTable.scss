@@ -1,16 +1,15 @@
 // Example variables you can keep or adjust:
 $table-font-weight: 400;
-$table-font-colour: #57534E; // Updated to #57534E
+$table-font-colour: #57534e; // Updated to #57534E
 $table-head-colour: #267373; // For the header
 $table-head-font-size: 12px;
 $table-body-font-size: 14px;
 
 // Use the new Sass module system with an alias for clarity:
-@use "../../assets/styles/colors" as colors;
+@use '../../assets/styles/colors' as colors;
 
 // The main container for the supplier table
 .khula-supplier-table-container {
-
   .khula-supplier-table-header-container {
     display: flex;
     flex-direction: row;
@@ -22,12 +21,12 @@ $table-body-font-size: 14px;
     }
 
     .refresh-button {
-      background-color: #FFFFFF;
+      background-color: #ffffff;
     }
 
     .select-filter {
       width: 15rem;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       margin-right: -2px;
 
       .MuiOutlinedInput-notchedOutline {
@@ -79,17 +78,17 @@ $table-body-font-size: 14px;
 
     /* (2) Table Headings */
     .MuiTableCell-head {
-      color: $table-head-colour;         // #267373
-      font-size: $table-head-font-size;  // 12px
-      font-weight: 600;                  // or 500, if you want lighter
+      color: $table-head-colour; // #267373
+      font-size: $table-head-font-size; // 12px
+      font-weight: 600; // or 500, if you want lighter
       border-radius: 150px;
     }
 
     /* (3) Row text */
     .MuiTableCell-body {
-      color: $table-font-colour;         // #57534E
-      font-size: $table-body-font-size;  // 14px
-      font-weight: $table-font-weight;   // 400
+      color: $table-font-colour; // #57534E
+      font-size: $table-body-font-size; // 14px
+      font-weight: $table-font-weight; // 400
     }
 
     .MuiInput-root {
@@ -109,7 +108,7 @@ $table-body-font-size: 14px;
 
     // Hover effect on rows
     .khula-supplier-table-row:hover {
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       cursor: pointer;
     }
   }

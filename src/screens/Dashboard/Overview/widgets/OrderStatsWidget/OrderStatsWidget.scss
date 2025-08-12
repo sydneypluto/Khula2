@@ -4,10 +4,10 @@
 .order-stats-widget {
   .widget-heading {
     font: 600 12px/1.2 'Inter', sans-serif;
-    letter-spacing: .35px;
+    letter-spacing: 0.35px;
     text-transform: uppercase;
     color: $khula-charcoal;
-    margin: 0 0 8px;  /* space above the card */
+    margin: 0 0 8px; /* space above the card */
   }
 }
 
@@ -23,21 +23,38 @@
     padding: 32px 0;
 
     /* thin dividers between columns */
-    > * + * { border-left: 1px solid $secondary-accent-grey; }
+    > * + * {
+      border-left: 1px solid $secondary-accent-grey;
+    }
   }
 
   /* clickable column */
-  .stat-link { color: inherit; text-decoration: none; }
+  .stat-link {
+    color: inherit;
+    text-decoration: none;
+  }
 
   /* horizontal breathing room between text & divider */
-  .stat-col { padding: 0 24px; }
+  .stat-col {
+    padding: 0 24px;
+  }
 
   /* …same text styles as before … */
-  .stat-title   { color: $secondary-grey; letter-spacing: .5px; }
-  .stat-value   { color: $khula-charcoal; font-weight: 700; }
-  .stat-compare {
-    display:flex; align-items:center; gap:4px;
+  .stat-title {
+    color: $secondary-grey;
+    letter-spacing: 0.5px;
+  }
+  .stat-value {
     color: $khula-charcoal;
-    svg { font-size: 1rem; }
+    font-weight: 700;
+  }
+  .stat-compare {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: $khula-charcoal;
+    svg {
+      font-size: 1rem;
+    }
   }
 }

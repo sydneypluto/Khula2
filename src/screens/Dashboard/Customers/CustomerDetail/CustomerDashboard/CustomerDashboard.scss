@@ -18,7 +18,7 @@
 
   /* Reusable card styling */
   .card-section {
-    background: #F5F5F4;
+    background: #f5f5f4;
     border-radius: 12px;
     padding: 16px;
     position: relative;
@@ -57,7 +57,7 @@
   }
 
   .profile-picture.default {
-    background-color: #D5EDED;
+    background-color: #d5eded;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -100,9 +100,9 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background-color: #F5F5F4;
+    background-color: #f5f5f4;
     color: #013333;
-    border: 1px solid #E7E5E4;
+    border: 1px solid #e7e5e4;
     border-radius: 8px;
     padding: 12px;
     cursor: pointer;
@@ -110,7 +110,7 @@
 
     .chat-icon {
       font-size: 16px;
-      color: #259D64;
+      color: #259d64;
     }
   }
 
@@ -118,10 +118,10 @@
      WALLET & MAP SECTIONS
   -------------------------------------------------------- */
   .wallet-section.card-section {
-    background: none !important;  /* Remove the parent grey background */
-    overflow: visible !important;  /* Allow child wallet cards to show fully */
-    border-radius: 0 !important;   /* Let the .wallet-card manage its own radius */
-    padding: 0 !important;         /* Remove extra padding around the wallets */
+    background: none !important; /* Remove the parent grey background */
+    overflow: visible !important; /* Allow child wallet cards to show fully */
+    border-radius: 0 !important; /* Let the .wallet-card manage its own radius */
+    padding: 0 !important; /* Remove extra padding around the wallets */
   }
 
   .wallet-section {
@@ -206,7 +206,7 @@
   }
 
   .absa-card {
-    background-color: #97180C; /* ABSA red */
+    background-color: #97180c; /* ABSA red */
     border-radius: 12px;
     position: relative;
     overflow: hidden;
@@ -285,11 +285,11 @@
         bottom: 10px;
 
         button {
-          border-radius: 100px;    /* 100px radius */
+          border-radius: 100px; /* 100px radius */
           background-color: #f5f5f4; /* Light gray background */
-          color: #013333;           /* Text color */
-          font-size: 14px;          /* Font size */
-          padding: 8px 16px;        /* Some padding for a neat button size */
+          color: #013333; /* Text color */
+          font-size: 14px; /* Font size */
+          padding: 8px 16px; /* Some padding for a neat button size */
           border: none;
           cursor: pointer;
           outline: none;
@@ -369,7 +369,9 @@
     grid-row: 5 / span 1;
   }
 
-  .quotes-card, .orders-card, .contracts-card {
+  .quotes-card,
+  .orders-card,
+  .contracts-card {
     cursor: pointer;
   }
 
@@ -392,16 +394,16 @@
       padding: 12px 0;
       border-radius: 8px;
       cursor: pointer;
-      border-bottom: 2px solid #FFFFFF;
+      border-bottom: 2px solid #ffffff;
 
       &:hover {
-        background-color: #ECF9F9;
+        background-color: #ecf9f9;
       }
 
       .icon-container {
         width: 32px;
         height: 32px;
-        background-color: #D5EDED;
+        background-color: #d5eded;
         border-radius: 8px;
         display: flex;
         align-items: center;
@@ -445,7 +447,7 @@
   .icon-container {
     width: 40px;
     height: 40px;
-    background-color: #D5EDED;
+    background-color: #d5eded;
     border-radius: 8px;
     display: flex;
     align-items: center;
@@ -498,7 +500,7 @@
     .icon-container {
       width: 32px;
       height: 32px;
-      background-color: #D5EDED;
+      background-color: #d5eded;
       border-radius: 8px;
       display: flex;
       align-items: center;

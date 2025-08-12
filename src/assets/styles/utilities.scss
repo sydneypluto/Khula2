@@ -1,5 +1,5 @@
 /* This files helps with quick spacing of elements  and helper classes*/
- 
+
 /**
  Below i have a loop that goes from 1 to 30 and create spacing helper functions
   p-{NUMBER} -> Generates padding for top,bottom,left,right
@@ -13,36 +13,36 @@
 */
 @for $i from 1 through 30 {
   .p-#{$i} {
-    padding-top:  #{$i*0.25}rem;
-    padding-bottom:  #{$i*0.25}rem;
-    padding-left:  #{$i*0.25}rem;
-    padding-right:  #{$i*0.25}rem;
+    padding-top: #{$i * 0.25}rem;
+    padding-bottom: #{$i * 0.25}rem;
+    padding-left: #{$i * 0.25}rem;
+    padding-right: #{$i * 0.25}rem;
   }
   .py-#{$i} {
-    padding-top:  #{$i*0.25}rem;
-    padding-bottom:  #{$i*0.25}rem;
+    padding-top: #{$i * 0.25}rem;
+    padding-bottom: #{$i * 0.25}rem;
   }
   .px-#{$i} {
-    padding-left:  #{$i*0.25}rem;
-    padding-right:  #{$i*0.25}rem;
+    padding-left: #{$i * 0.25}rem;
+    padding-right: #{$i * 0.25}rem;
   }
   .mx-#{$i} {
-    margin-left:  #{$i*0.25}rem;
-    margin-right:  #{$i*0.25}rem;
+    margin-left: #{$i * 0.25}rem;
+    margin-right: #{$i * 0.25}rem;
   }
   .my-#{$i} {
-    margin-top:  #{$i*0.25}rem;
-    margin-bottom:  #{$i*0.25}rem;
+    margin-top: #{$i * 0.25}rem;
+    margin-bottom: #{$i * 0.25}rem;
   }
 
   .-mb-#{$i} {
-    margin-bottom: #{-$i*0.25}rem;
+    margin-bottom: #{-$i * 0.25}rem;
   }
   .m-#{$i} {
-    margin-top:  #{$i*0.25}rem;
-    margin-bottom:  #{$i*0.25}rem;
-    margin-left:  #{$i*0.25}rem;
-    margin-right:  #{$i*0.25}rem;
+    margin-top: #{$i * 0.25}rem;
+    margin-bottom: #{$i * 0.25}rem;
+    margin-left: #{$i * 0.25}rem;
+    margin-right: #{$i * 0.25}rem;
   }
   @if $i % 2 == 0 {
     @if $i >= 8 {
@@ -51,40 +51,40 @@
       }
     }
   }
-  
-  .font-weight-#{$i*100}{
-    font-weight: #{$i*100}
+
+  .font-weight-#{$i*100} {
+    font-weight: #{$i * 100};
   }
   .w-#{$i*2} {
-    width:  #{$i*0.25}rem;
+    width: #{$i * 0.25}rem;
   }
   .h-#{$i*2} {
-    height:  #{$i*0.25}rem;
+    height: #{$i * 0.25}rem;
   }
 }
 
 /* Quick class to convert cursor to be a pointer */
-.k-cursor-pointer{
+.k-cursor-pointer {
   cursor: pointer;
 }
 
-.k-content-center{
+.k-content-center {
   align-content: center;
 }
 
 /* removes the border of an element */
 .k-no-border {
-  border:0 !important;
+  border: 0 !important;
 }
 
 /* Applies 100% border-radius */
-.k-rounded{
-  border-radius: 100%
+.k-rounded {
+  border-radius: 100%;
 }
 
 /* Applies 0.5rem border-radius */
-.k-rounded-lg{
-  border-radius: 0.5rem
+.k-rounded-lg {
+  border-radius: 0.5rem;
 }
 
 /* A basic card with a shadow */
@@ -95,7 +95,8 @@
 
 /* A larger card with a shadow */
 .k-card-lg {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
 /* An outlined card */
@@ -111,11 +112,11 @@
 }
 
 /* Floats elements to the right */
-.float-right{
-  float:right;
+.float-right {
+  float: right;
 }
 
 /* Floats elements to the left */
-.float-left{
-  float:left;
+.float-left {
+  float: left;
 }

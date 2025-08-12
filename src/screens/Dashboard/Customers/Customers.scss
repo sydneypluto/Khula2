@@ -1,4 +1,4 @@
-@use "../../../assets/styles/colors.scss";
+@use '../../../assets/styles/colors.scss';
 
 .customers-container {
   padding: 0;
@@ -22,12 +22,12 @@
       align-items: center;
       width: 300px;
       box-shadow: none;
-      border: 1px solid #E7E5E4;
+      border: 1px solid #e7e5e4;
       border-radius: 25px;
       padding: 2px 8px;
 
       .search-icon {
-        color: #259D64;  // same green as Programs
+        color: #259d64; // same green as Programs
         margin-right: 8px;
       }
 
@@ -80,7 +80,7 @@
   .table-container {
     border-radius: 12px;
     box-shadow: none;
-    border: 1px solid #E7E5E4;
+    border: 1px solid #e7e5e4;
 
     .MuiTableHead-root {
       .MuiTableCell-head {
@@ -90,7 +90,7 @@
     }
 
     .MuiTableCell-root {
-      border-bottom: 1px solid #E7E5E4;
+      border-bottom: 1px solid #e7e5e4;
       color: #57534e;
       font-size: 14px;
     }

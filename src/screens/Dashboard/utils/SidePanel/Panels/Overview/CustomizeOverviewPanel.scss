@@ -3,140 +3,162 @@
 @use 'sass:color';
 
 /* ─── Tokens ─────────────────────────────────────────────── */
-$divider:      #E7E5E4;
-$cta-add-bg:   #ACECCE;
-$cta-remove-bg:#FBEBEC;
-$cta-remove:   #C62828;
-$grey-700:     #6B7280;
-$radius-card:  8px;
-$radius-pill:  9999px;
-$space-card:   16px;
+$divider: #e7e5e4;
+$cta-add-bg: #acecce;
+$cta-remove-bg: #fbebec;
+$cta-remove: #c62828;
+$grey-700: #6b7280;
+$radius-card: 8px;
+$radius-pill: 9999px;
+$space-card: 16px;
 
 /* ─── Headings & copy ────────────────────────────────────── */
-.cso-section { font: 700 16px 'Inter', sans-serif; color:#013333; margin:0 0 4px; }
-.cso-copy    { font: 400 13px/1.5 'Inter', sans-serif; color:$grey-700; margin:0 0 12px; }
+.cso-section {
+  font: 700 16px 'Inter', sans-serif;
+  color: #013333;
+  margin: 0 0 4px;
+}
+.cso-copy {
+  font: 400 13px/1.5 'Inter', sans-serif;
+  color: $grey-700;
+  margin: 0 0 12px;
+}
 
 /* ─── Empty-state ────────────────────────────────────────── */
-.cso-empty{
-  display:grid;
-  place-items:center;
-  text-align:center;
-  gap:12px;
-  padding:64px 0;
+.cso-empty {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 64px 0;
 
-  .glyph{
-    width:80px;
-    height:80px;
-    background:$divider;
-    border-radius:20%;
-    opacity:.4;
+  .glyph {
+    width: 80px;
+    height: 80px;
+    background: $divider;
+    border-radius: 20%;
+    opacity: 0.4;
     //mask:url('/assets/khula-glyph.svg') center / contain no-repeat;
   }
 
-  p{
-    font:400 14px/1.3 'Inter';
-    color:#013333;
-    margin:0;
+  p {
+    font: 400 14px/1.3 'Inter';
+    color: #013333;
+    margin: 0;
   }
 
-  .btn-manage{
-    padding:6px 16px;
-    border:1px solid #267373;
-    background:none;
-    color:#267373;
-    font:600 13px 'Inter';
-    border-radius:$radius-pill;
-    cursor:pointer;
+  .btn-manage {
+    padding: 6px 16px;
+    border: 1px solid #267373;
+    background: none;
+    color: #267373;
+    font: 600 13px 'Inter';
+    border-radius: $radius-pill;
+    cursor: pointer;
 
-    &:hover{ background:rgba(#267373,.05); }
+    &:hover {
+      background: rgba(#267373, 0.05);
+    }
   }
 }
 
 /* ─── Card list ──────────────────────────────────────────── */
-.cso-list{
-  display:flex;
-  flex-direction:column;
-  gap:20px;
-  margin-top:12px;
-  overflow-y:auto;
-  max-height:calc(100vh - 220px);  /* header & footer allowance */
+.cso-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 12px;
+  overflow-y: auto;
+  max-height: calc(100vh - 220px); /* header & footer allowance */
 }
 
 /* ─── Card ───────────────────────────────────────────────── */
-.cso-card{
-  position: relative;              /* ⭐ enable absolute-pos child */
-  box-sizing:border-box;
-  width:100%;
-  min-height:180px;
-  background:#FFF;
-  border:1px solid $divider;
-  border-radius:$radius-card;
-  padding:$space-card;
-  display:flex;                    /* flex-column keeps natural flow */
-  flex-direction:column;
-  gap:$space-card;
-  transition:box-shadow .15s;
+.cso-card {
+  position: relative; /* ⭐ enable absolute-pos child */
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180px;
+  background: #fff;
+  border: 1px solid $divider;
+  border-radius: $radius-card;
+  padding: $space-card;
+  display: flex; /* flex-column keeps natural flow */
+  flex-direction: column;
+  gap: $space-card;
+  transition: box-shadow 0.15s;
 
-  &:hover        { box-shadow:0 4px 12px rgba(0,0,0,.04); }
-  &:focus-within { outline:2px solid #267373; outline-offset:2px; }
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  }
+  &:focus-within {
+    outline: 2px solid #267373;
+    outline-offset: 2px;
+  }
 
   /* Title + skeleton wrapper (unchanged) ------------------ */
-  .card-main{
-    display:flex;
-    flex-direction:column;
-    gap:12px;                      /* space between title & skeleton */
+  .card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* space between title & skeleton */
   }
 
-  .card-title{
-    font:600 14px 'Inter';
-    color:#013333;
-    margin:0;
+  .card-title {
+    font: 600 14px 'Inter';
+    color: #013333;
+    margin: 0;
   }
 
-  .card-skel{
-    display:grid;
-    gap:6px;
+  .card-skel {
+    display: grid;
+    gap: 6px;
     margin-top: 10px;
 
-    div{
-      height:32px;
-      border-radius:8px;
-      background:#F3F4F6;
+    div {
+      height: 32px;
+      border-radius: 8px;
+      background: #f3f4f6;
     }
   }
 
   /* CTA buttons – now absolutely positioned top-right ------ */
   .btn-add,
-  .btn-remove{
-    position:absolute;
-    top:$space-card;
-    right:$space-card;
-    padding:6px 14px;
-    font:600 13px 'Inter';
-    border-radius:$radius-pill;
-    cursor:pointer;
+  .btn-remove {
+    position: absolute;
+    top: $space-card;
+    right: $space-card;
+    padding: 6px 14px;
+    font: 600 13px 'Inter';
+    border-radius: $radius-pill;
+    cursor: pointer;
   }
 
-  .btn-add{
-    border:0;
-    background:$cta-add-bg;
-    color:#013333;
+  .btn-add {
+    border: 0;
+    background: $cta-add-bg;
+    color: #013333;
 
-    &:hover{ background:color.scale($cta-add-bg,$lightness:-5%); }
+    &:hover {
+      background: color.scale($cta-add-bg, $lightness: -5%);
+    }
   }
 
-  .btn-remove{
-    border:1px solid $cta-remove;
-    background:$cta-remove-bg;
-    color:$cta-remove;
+  .btn-remove {
+    border: 1px solid $cta-remove;
+    background: $cta-remove-bg;
+    color: $cta-remove;
 
-    &:hover{ background:color.scale($cta-remove-bg,$lightness:-5%); }
+    &:hover {
+      background: color.scale($cta-remove-bg, $lightness: -5%);
+    }
   }
 }
 
-
 /* ─── Mobile tweaks ─────────────────────────────────────── */
-@media(max-width:480px){
-  .cso-card  { padding:12px; }
-  .card-skel div{ height:12px; }
+@media (max-width: 480px) {
+  .cso-card {
+    padding: 12px;
+  }
+  .card-skel div {
+    height: 12px;
+  }
 }

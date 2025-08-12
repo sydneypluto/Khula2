@@ -1,15 +1,33 @@
+/* components/FinancialInformationTab.scss
+ * GRID-layout + fixed sidebar width (≥ 240 px)
+ * ─────────────────────────────────────────── */
 .financial-information-tab {
-  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  /* 10 equal columns */
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: auto;
   gap: 16px;
   padding: 16px;
+  /* small inset so cards don't touch main container edge */
+  margin: 0 8px;
+  /* prevent grid children from forcing overflow */
+  > * {
+    min-width: 0;
+  }
 
-  /* Left column => Financial History */
+  /* ───────── FIRST ROW ───────── */
   .financial-history-card {
-    width: 27%;
+    grid-column: 1 / span 6;
+    min-width: 240px;
+
+    max-height: 420px;
+    overflow: auto;
     border: 1px solid #e7e5e4;
     border-radius: 8px;
     padding: 16px;
-    background-color: #fff;
+    background: #fff;
     box-sizing: border-box;
 
     .history-heading {
@@ -21,7 +39,7 @@
 
     .history-toggle {
       display: inline-flex;
-      background-color: #f5f5f4;
+      background: #f5f5f4;
       border: 1px solid #e7e5e4;
       border-radius: 100px;
       overflow: hidden;
@@ -32,12 +50,12 @@
         padding: 6px 12px;
         color: #267373;
         font-size: 12px;
-        text-align: center;
         min-width: 60px;
+        text-align: center;
         border-radius: 100px;
 
         &.selected {
-          background-color: #fff;
+          background: #fff;
           color: #013333;
         }
       }
@@ -60,13 +78,11 @@
           font-weight: 500;
           text-align: left;
         }
-
         .pnl-value {
           font-size: 14px;
           font-weight: 600;
           text-align: right;
         }
-
         .pnl-change {
           font-size: 12px;
           text-align: right;
@@ -79,17 +95,17 @@
       align-items: center;
       justify-content: center;
       width: 95%;
-      background-color: #acecce;
+      background: #acecce;
       color: #013333;
       font-size: 14px;
       font-weight: 500;
       padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
-      transition: background-color 0.2s ease;
+      transition: background 0.2s;
 
       &:hover {
-        background-color: #9ddcc0;
+        background: #9ddcc0;
       }
       svg {
         margin-left: 6px;
@@ -97,404 +113,362 @@
     }
   }
 
-  /* Right section => stacked cards */
-  .right-section {
-    width: 73%;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  /* Right column card in row 1 */
+  .funding-ask-card {
+    grid-column: 7 / span 4;
+  }
 
-    .projected-revenue-card,
-    .operating-costs-card,
-    .assets-card,
-    .liabilities-card {
+  /* ───────── FULL-WIDTH ROWS ───────── */
+  .projected-revenue-card {
+    grid-column: 1 / -1;
+  }
+  .operating-costs-card {
+    grid-column: 1 / -1;
+  }
+
+  /* ───────── THIRD ROW: 5 + 5 columns ───────── */
+  .assets-card {
+    grid-column: 1 / span 5;
+  }
+  .liabilities-card {
+    grid-column: 6 / span 5;
+  }
+
+  /* Shared “card” chrome */
+  .funding-ask-card,
+  .projected-revenue-card,
+  .operating-costs-card,
+  .assets-card,
+  .liabilities-card {
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fff;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  /* ───────── Projected-Revenue (crop grid) ───────── */
+  .projected-revenue-card {
+    .proj-rev-heading {
+      font-size: 12px;
+      color: #79716b;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .heading-divider {
+      margin-bottom: 16px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .crop-card {
       border: 1px solid #e7e5e4;
       border-radius: 8px;
       padding: 16px;
-      background-color: #fff;
-      box-sizing: border-box;
-    }
+      background: #fafafa;
 
-    /* Projected Revenue Card */
-    .projected-revenue-card {
-      .proj-rev-heading {
-        font-size: 12px;
-        color: #79716b;
-        font-weight: 500;
-        margin-bottom: 8px;
-      }
-
-      .heading-divider {
+      .crop-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
         margin-bottom: 16px;
-      }
 
-      .cards-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-
-      .crop-card {
-        border: 1px solid #e7e5e4;
-        border-radius: 8px;
-        padding: 16px;
-        background-color: #fafafa;
-
-        .crop-card-header {
+        .crop-icon-wrapper {
+          background: #d4f5e6;
+          color: #259d64;
+          border-radius: 5px;
+          width: 32px;
+          height: 32px;
           display: flex;
           align-items: center;
-          gap: 8px;
-          margin-bottom: 16px;
-
-          .crop-icon-wrapper {
-            background-color: #d4f5e6;
-            color: #259d64;
-            border-radius: 5px;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-
-          .crop-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: #013333;
-          }
+          justify-content: center;
         }
-
-        .gp-row {
-          margin-bottom: 20px;
-        }
-        .revenue-row {
-          margin-bottom: 20px;
-        }
-
-        .row-between {
-          display: flex;
-          justify-content: space-between;
-        }
-
-        .heading-16 {
-          font-size: 16px;
-          font-weight: 500;
-          color: #013333;
-        }
-
-        .row-value {
+        .crop-title {
           font-size: 14px;
           font-weight: 600;
           color: #013333;
         }
-
-        .gross-margin {
-          font-size: 12px;
-          color: #a8a29d;
-          text-align: right;
-          margin-top: 2px;
-          display: block;
-        }
-
-        .prod-costs-title {
-          margin: 12px 0 8px 0;
-        }
-
-        .cost-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 4px;
-
-          .cost-left {
-            display: flex;
-            align-items: center;
-          }
-
-          .cost-label {
-            font-size: 12px;
-            color: #57534e;
-          }
-
-          .cost-value {
-            font-size: 14px;
-            font-weight: 600;
-            color: #013333;
-          }
-        }
       }
-    }
 
-    /* Operating Costs Card */
-    .operating-costs-card {
-      .op-costs-heading {
-        font-size: 12px;
-        color: #79716b;
+      .gp-row {
+        margin-bottom: 20px;
+      }
+      .revenue-row {
+        margin-bottom: 20px;
+      }
+
+      .row-between {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .heading-16 {
+        font-size: 16px;
         font-weight: 500;
-        margin-bottom: 8px;
-      }
-
-      .heading-divider {
-        margin-bottom: 16px;
-      }
-
-      .op-costs-total {
-        font-size: 26px;
-        font-weight: 900;
         color: #013333;
-        margin-bottom: 16px;
+      }
+      .row-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #013333;
       }
 
-      .op-costs-bar-container {
-        padding: 20px 0; /* vertical padding around the bar */
-      }
-
-      .op-costs-bar {
-        position: relative;
-        width: 100%;
-        height: 16px;
-        border-radius: 8px;
-        overflow: hidden;
-        display: flex;
-        background-color: #e0e0e0; /* base background */
-      }
-
-      .op-costs-segment {
-        height: 100%;
-      }
-
-      .op-costs-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 24px;
-        margin-top: 16px;
-
-        .op-costs-legend-item {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-
-          .legend-color-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-          }
-
-          .legend-label {
-            font-size: 14px;
-            color: #013333;
-          }
-        }
-      }
-    }
-
-    /* Assets Card */
-    .assets-card {
-      /* heading => #79716B, 12px, 500 */
-      .assets-heading {
+      .gross-margin {
         font-size: 12px;
-        color: #79716b;
-        font-weight: 500;
-        margin-bottom: 8px;
-      }
-      .heading-divider {
-        margin-bottom: 16px;
+        color: #a8a29d;
+        text-align: right;
+        margin-top: 2px;
       }
 
-      .assets-grid {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-top: 0; /* we already have spacing from .heading-divider */
-
-        .asset-item {
-          background-color: #e9faf2;
-          border-radius: 8px;
-          padding: 16px;
-          min-width: 180px;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-
-          .asset-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-          }
-
-          /* Icon => top-left, color #267373, 18px wide */
-          .asset-icon {
-            color: #267373;
-            font-size: 18px;
-          }
-
-          /* Name => #267373, 12px, 500 */
-          .asset-name {
-            font-size: 12px;
-            font-weight: 500;
-            color: #267373;
-          }
-
-          /* "year | Rvalue | condition" => #267373, 12px, 400 */
-          .asset-info {
-            font-size: 12px;
-            font-weight: 400;
-            color: #267373;
-          }
-        }
-      }
-    }
-
-    /* Liabilities Card */
-    .liabilities-card {
-      /* (1) heading => 12px, #79716B, 500 weight */
-      .liabilities-heading {
-        font-size: 12px;
-        color: #79716b;
-        font-weight: 500;
-        margin-bottom: 8px;
+      .prod-costs-title {
+        margin: 12px 0 8px;
       }
 
-      .heading-divider {
-        margin-bottom: 16px;
-      }
-
-      .liabilities-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-top: 0; /* We already have spacing from .heading-divider */
-
-        /* (2) Each liability item => 50% width => 2 per row */
-        .liability-item {
-          width: calc(50% - 8px);
-          border: 1px solid #e7e5e4;
-          border-radius: 8px;
-          padding: 16px;
-          background-color: #fafafa;
-          box-sizing: border-box;
-
-          /* Top row => type (left) + status chip (right) */
-          .liability-top-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-          }
-
-          /* (3.1) type => 16px, #013333 */
-          .liability-type {
-            font-size: 16px;
-            color: #013333;
-            font-weight: 500; /* or 600, as needed */
-          }
-
-          /* (4) status chip => background + text color depending on overdue/current */
-          .liability-status {
-            font-size: 12px;
-            font-weight: 500;
-            padding: 4px 8px;
-            border-radius: 8px;
-
-            &.overdue {
-              background-color: #fbebec;
-              color: #972830;
-            }
-            &.current {
-              background-color: #e9faf2;
-              color: #267373;
-            }
-          }
-
-          /* (3.2) lender => #57534E, 14px, 400 */
-          .liability-lender {
-            color: #57534e;
-            font-size: 14px;
-            font-weight: 400;
-            margin-bottom: 12px;
-          }
-
-          /* (3.3) row with 3 data points => label above value */
-          .liability-details-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-
-            .detail-col {
-              display: flex;
-              flex-direction: column;
-
-              .detail-label {
-                font-size: 12px;
-                font-weight: 400;
-                color: #79716b;
-                margin-bottom: 4px;
-              }
-
-              .detail-value {
-                font-size: 14px;
-                font-weight: 500;
-                color: #013333;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    /* … keep everything that is already in the file … */
-
-    /* --------------------------------------------------
-       FUNDING ASK CARD  (same look-and-feel as others)
-       -------------------------------------------------- */
-    .funding-ask-card {
-      border: 1px solid #e7e5e4;
-      border-radius: 8px;
-      padding: 16px;
-      background-color: #fff;          /* identical to other cards */
-      box-sizing: border-box;
-
-      /* heading */
-      .funding-ask-heading {
-        font-size: 12px;
-        color: #79716b;
-        font-weight: 500;
-        margin-bottom: 8px;
-      }
-
-      .heading-divider {
-        margin-bottom: 12px;           /* same vertical rhythm */
-      }
-
-      /* each cost line */
-      .funding-ask-row {
+      .cost-row {
         display: flex;
         justify-content: space-between;
         margin-bottom: 4px;
 
-        .funding-ask-label {
+        .cost-label {
           font-size: 12px;
           color: #57534e;
-          font-weight: 500;
         }
-
-        .funding-ask-value {
+        .cost-value {
           font-size: 14px;
           font-weight: 600;
           color: #013333;
         }
       }
+    }
+  }
 
-      /* total */
-      .funding-ask-total {
+  /* ───────── Operating-Costs ───────── */
+  .operating-costs-card {
+    .op-costs-heading {
+      font-size: 12px;
+      color: #79716b;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .heading-divider {
+      margin-bottom: 16px;
+    }
+
+    .op-costs-total {
+      font-size: 26px;
+      font-weight: 900;
+      color: #013333;
+      margin-bottom: 16px;
+    }
+
+    .op-costs-bar-container {
+      padding: 20px 0;
+    }
+    .op-costs-bar {
+      position: relative;
+      width: 100%;
+      height: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      background: #e0e0e0;
+    }
+    .op-costs-segment {
+      height: 100%;
+    }
+
+    .op-costs-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 16px;
+
+      .op-costs-legend-item {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        .legend-color-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+        }
+        .legend-label {
+          font-size: 14px;
+          color: #013333;
+        }
+      }
+    }
+  }
+
+  /* ───────── Assets ───────── */
+  .assets-card {
+    .assets-heading {
+      font-size: 12px;
+      color: #79716b;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .heading-divider {
+      margin-bottom: 16px;
+    }
+
+    .assets-grid {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+
+      .asset-item {
+        background: #e9faf2;
+        border-radius: 8px;
+        padding: 16px;
+        min-width: 180px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        .asset-row {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+        }
+        .asset-icon {
+          color: #267373;
+          font-size: 18px;
+        }
+        .asset-name {
+          font-size: 12px;
+          font-weight: 500;
+          color: #267373;
+        }
+        .asset-info {
+          font-size: 12px;
+          font-weight: 400;
+          color: #267373;
+        }
+      }
+    }
+  }
+
+  /* ───────── Liabilities ───────── */
+  .liabilities-card {
+    .liabilities-heading {
+      font-size: 12px;
+      color: #79716b;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .heading-divider {
+      margin-bottom: 16px;
+    }
+
+    .liabilities-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+
+      .liability-item {
+        width: calc(50% - 8px);
+        border: 1px solid #e7e5e4;
+        border-radius: 8px;
+        padding: 16px;
+        background: #fafafa;
+
+        .liability-top-row {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 8px;
+        }
+        .liability-type {
+          font-size: 16px;
+          color: #013333;
+          font-weight: 500;
+        }
+
+        .liability-status {
+          font-size: 12px;
+          font-weight: 500;
+          padding: 4px 8px;
+          border-radius: 8px;
+
+          &.overdue {
+            background: #fbebec;
+            color: #972830;
+          }
+          &.current {
+            background: #e9faf2;
+            color: #267373;
+          }
+        }
+
+        .liability-lender {
+          font-size: 14px;
+          color: #57534e;
+          margin-bottom: 12px;
+        }
+
+        .liability-details-row {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+
+          .detail-col {
+            .detail-label {
+              font-size: 12px;
+              color: #79716b;
+              margin-bottom: 4px;
+            }
+            .detail-value {
+              font-size: 14px;
+              font-weight: 500;
+              color: #013333;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /* ───────── Funding Ask ───────── */
+  .funding-ask-card {
+    .funding-ask-heading {
+      font-size: 12px;
+      color: #79716b;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .heading-divider {
+      margin-bottom: 12px;
+    }
+
+    .funding-ask-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+
+      .funding-ask-label {
+        font-size: 12px;
+        color: #57534e;
+        font-weight: 500;
+      }
+      .funding-ask-value {
         font-size: 14px;
-        font-weight: 700;
+        font-weight: 600;
         color: #013333;
-        text-align: right;
-        margin-top: 4px;
       }
     }
 
-
+    .funding-ask-total {
+      font-size: 14px;
+      font-weight: 700;
+      color: #013333;
+      text-align: right;
+      margin-top: 4px;
+    }
   }
 }

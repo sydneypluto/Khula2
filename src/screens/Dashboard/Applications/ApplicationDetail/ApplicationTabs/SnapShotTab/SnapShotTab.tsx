@@ -35,7 +35,6 @@ import {
   YAxis,
 } from 'recharts';
 import './SnapShotTab.scss';
-
 import {IFdApplicationType, ITraderApplication} from 'constants/interfaces';
 import {EApplicationStateType} from 'constants/index';
 import {
@@ -43,11 +42,13 @@ import {
   _TotalFundingAsk,
   ESidePanelView,
 } from 'constants/index';
+
 import {
   getProductionPlanRevenue,
   getTotalOperatingCosts,
   getTotalProductionCosts,
-} from '../FinancialInformationTab/FinancialInformationTab';
+} from '../FinancialInformationTab/utils/financialCalculations';
+
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {
   FinancialHistorySidePanelData,

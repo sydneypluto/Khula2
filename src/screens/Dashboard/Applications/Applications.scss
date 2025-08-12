@@ -68,11 +68,12 @@
     border-radius: 12px;
     box-shadow: none;
     border: 1px solid #e7e5e4;
+    overflow-x: auto;
 
     .MuiTableHead-root {
       .MuiTableCell-head {
         color: #267373;
-        font-size: 12px;
+        font-size: 11px;
       }
     }
 
@@ -80,11 +81,12 @@
       border-bottom: 1px solid #e7e5e4;
       color: #57534e;
       font-size: 14px;
+      padding: 8px 10px;
     }
   }
 
   .table-action-button {
-    background-color: #d9d9d9 !important;
+    background-color: #e6e6e6 !important; /* subtler */
     color: #013333 !important;
     border-radius: 25px !important;
     font-size: 12px !important;
@@ -98,5 +100,9 @@
       align-items: center;
       gap: 8px;
     }
+  }
+
+  .clickable-row {
+    cursor: pointer;
   }
 }

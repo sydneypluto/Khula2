@@ -2,45 +2,45 @@
 @use 'components/FlipCard.scss';
 
 .contracts-panel {
-    height: calc(100vh - 155px);
-    display: flex;
-    flex-direction: column;
-    .panel-content-container {
-        padding: 0 25px;
+  height: calc(100vh - 155px);
+  display: flex;
+  flex-direction: column;
+  .panel-content-container {
+    padding: 0 25px;
+    flex: 1;
+    overflow-y: auto;
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #013333;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 20px;
+    }
+    .row {
+      align-items: center;
+      margin-bottom: 30px;
+      .col-6 {
         flex: 1;
-        overflow-y: auto;
-        .title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #013333;
-            font-family: 'Inter', sans-serif;
-            margin-bottom: 20px;
-        }
-        .row {
-            align-items: center;
-            margin-bottom: 30px;
-            .col-6{
-                flex: 1;
-            }
-        }
+      }
     }
-    .panel-footer {
-        height: 100px;
-        border-top: 1px rgb(222, 221, 221) solid;
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        padding: 0 20px;
-        .footer-button{
-            background-color: #013333;
-            padding: 0px 30px;
-            border-radius: 25px;
-            min-width: 150px;
-            height: 45px;
-            color: #3DD78D;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+  }
+  .panel-footer {
+    height: 100px;
+    border-top: 1px rgb(222, 221, 221) solid;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 20px;
+    .footer-button {
+      background-color: #013333;
+      padding: 0px 30px;
+      border-radius: 25px;
+      min-width: 150px;
+      height: 45px;
+      color: #3dd78d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+  }
 }

@@ -10,19 +10,23 @@
 
 /* ───────── accordion block ───────── */
 .aside-accordions {
-  border: 1px solid #E7E5E4;
+  border: 1px solid #e7e5e4;
   border-radius: 8px;
-  background: #FCFCFD;
+  background: #fcfcfd;
   overflow: hidden;
 
-  .MuiPaper-root { box-shadow: none; }
+  .MuiPaper-root {
+    box-shadow: none;
+  }
 
   .MuiAccordion-root + .MuiAccordion-root {
-    border-top: 1px solid #E7E5E4;
+    border-top: 1px solid #e7e5e4;
   }
 
   /* remove default gutters */
-  .sum-content { margin: 0 !important; }
+  .sum-content {
+    margin: 0 !important;
+  }
 
   .MuiAccordionSummary-root {
     min-height: 48px;
@@ -36,52 +40,62 @@
   }
 
   .notif-badge .MuiBadge-badge {
-    background: #26D07C;
+    background: #26d07c;
     color: #fff;
     font-weight: 700;
     min-width: 24px;
-    height:     24px;
+    height: 24px;
   }
 
-  .acc-details { padding: 8px 16px 16px; }
+  .acc-details {
+    padding: 8px 16px 16px;
+  }
 
-  .feed-title { font-weight: 600; }
-  .feed-list  .MuiListItem-root { padding: 8px 0; }
+  .feed-title {
+    font-weight: 600;
+  }
+  .feed-list .MuiListItem-root {
+    padding: 8px 0;
+  }
 }
 
 /* ───────── quick-action tiles ───────── */
 .quick-tiles {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(3, 1fr);   /* exactly three across */
+  grid-template-columns: repeat(3, 1fr); /* exactly three across */
 }
 
 .tile {
   position: relative;
-  padding: 10px 10px 12px;   /* extra bottom padding for 2-line text */
-  background: #D5EDED;
+  padding: 10px 10px 12px; /* extra bottom padding for 2-line text */
+  background: #d5eded;
   border-radius: 8px;
   color: $khula-primary;
   font: 600 14px/1.25 'Inter', sans-serif;
   text-decoration: none;
-  word-break: break-word;        /* wrap long words if needed */
-  transition: background .15s ease;
+  word-break: break-word; /* wrap long words if needed */
+  transition: background 0.15s ease;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;       /* icon + text start at left */
+  align-items: flex-start; /* icon + text start at left */
   gap: 12px;
 
-  &:hover { background: darken(#D5EDED, 4%); }
+  &:hover {
+    background: darken(#d5eded, 4%);
+  }
 
   .tile-icon {
-    background: #ECF9F9;
+    background: #ecf9f9;
     padding: 6px;
     border-radius: 5px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    svg { font-size: 16px; }
+    svg {
+      font-size: 16px;
+    }
   }
 
   .tile-text {

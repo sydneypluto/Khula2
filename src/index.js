@@ -16,6 +16,8 @@ import {createRoot} from 'react-dom/client';
 import process from 'process';
 window.process = process;
 
+import './suppressResizeObserverError';
+
 firebase.initializeApp(FIREBASE_CONFIG);
 firebase.analytics();
 

@@ -1,4 +1,4 @@
-@use "../../../assets/styles/colors.scss";
+@use '../../../assets/styles/colors.scss';
 
 .analytics-container {
   display: flex;
@@ -11,90 +11,89 @@
     margin-bottom: 2rem !important;
   }
 
-  .header-container{
+  .header-container {
     margin: 0;
 
-    .filter-row{
+    .filter-row {
       display: flex;
       flex-direction: row;
       align-content: center;
       margin-top: 1.5rem;
     }
 
-    .date-range-select{
+    .date-range-select {
       background-color: white;
-      .MuiOutlinedInput-notchedOutline{
+      .MuiOutlinedInput-notchedOutline {
         border-color: #e0e0e0;
       }
     }
 
-    .date-picker{
+    .date-picker {
       background-color: white;
-      .MuiOutlinedInput-notchedOutline{
+      .MuiOutlinedInput-notchedOutline {
         border-color: #e0e0e0;
       }
       margin-right: 0.5rem;
     }
   }
 
-  .body-container{
+  .body-container {
     overflow-y: scroll;
     overflow-x: hidden;
     padding: 0rem;
     padding-bottom: 10rem;
   }
 
-  .analytics-card{
+  .analytics-card {
     padding: 1.5rem;
 
-    .chart-container{
+    .chart-container {
       height: 20rem;
     }
 
-    .recharts-cartesian-axis-tick-value{
+    .recharts-cartesian-axis-tick-value {
       font-size: 12px;
       font-weight: normal;
     }
-    .recharts-label{
+    .recharts-label {
       font-size: 12px;
       font-weight: normal;
     }
-    .recharts-rectangle{
+    .recharts-rectangle {
       fill: colors.$blue;
     }
-    .recharts-custom-tooltip{
+    .recharts-custom-tooltip {
       padding: 0.5rem;
       min-width: 5rem;
-      .title{
+      .title {
         font-size: 14px;
       }
-      .value{
+      .value {
         font-size: 14px;
         font-weight: bold;
       }
     }
-    .recharts-default-legend{
-      li{
+    .recharts-default-legend {
+      li {
         margin-bottom: 0.25rem;
       }
     }
-    .recharts-legend-item-text{
+    .recharts-legend-item-text {
       color: inherit !important;
       font-size: 12px;
     }
-    .recharts-pie-label-text{
+    .recharts-pie-label-text {
       //noinspection CssInvalidPropertyValue
       fill: inherit;
       font-size: 14px;
     }
-    .recharts-sector{
+    .recharts-sector {
       stroke: white;
       stroke-width: 2px;
     }
-    .recharts-line-curve{
+    .recharts-line-curve {
       stroke: colors.$blue;
       stroke-width: 2px;
     }
   }
-
 }

@@ -185,8 +185,8 @@
           .doc-row-status,
           .row-actions {
             display: table-cell;
-            vertical-align: middle;   /* center vertically */
-            padding: 0 8px;          /* if you want some horizontal spacing */
+            vertical-align: middle; /* center vertically */
+            padding: 0 8px; /* if you want some horizontal spacing */
           }
 
           .doc-row-name {
@@ -197,8 +197,8 @@
           }
 
           .doc-row-status {
-            width: 80px;             /* fixed column width */
-            text-align: center;      /* horizontal centering */
+            width: 80px; /* fixed column width */
+            text-align: center; /* horizontal centering */
             font-size: 12px;
             font-weight: 500;
             color: #a8a29d;
@@ -219,9 +219,7 @@
             }
           }
         }
-
       }
     }
   }
 }
-

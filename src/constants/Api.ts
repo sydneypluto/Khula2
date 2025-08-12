@@ -112,6 +112,8 @@ import {
   IFdFundingRequestCost,
   IWidget,
   IWidgetInput,
+  IApplicationOwnershipType,
+  ICreateApplicationOwnershipDto,
 } from 'constants/interfaces';
 import {reduxClearAll, reduxSetUser} from 'appredux/actions';
 import SocketService from 'services/SocketService';
@@ -5047,6 +5049,27 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
                   name
                 }
               }
+              applicationOwnerships{
+                id
+                owner{
+                  id
+                  name
+                  surname
+                  pictureUrl
+                }
+                ownerId
+                reportingTo{
+                  id
+                  name
+                  surname
+                  pictureUrl
+                }
+                reportingToId
+                notes
+                state
+                createdAt
+                updatedAt
+              }
             }
           }`;
       graphqlRequestHandler('getAllFDApplications', query, variables, headers)
@@ -5879,6 +5902,29 @@ export async function apiUpsertFdOperatingCost(
   });
 }
 
+// Delete an Operating Cost row by id
+export async function apiDeleteFdOperatingCost(id: number): Promise<boolean> {
+  return lshGETAUTH().then((data) => {
+    const headers = {Authorization: data};
+    const variables = {id};
+    return new Promise((resolve, reject) => {
+      const mutation = `
+        mutation deleteFDOperatingCost($id: Float!) {
+          deleteFDOperatingCost(id: $id)
+        }
+      `;
+      graphqlRequestHandler(
+        'deleteFDOperatingCost',
+        mutation,
+        variables,
+        headers,
+      )
+        .then((deleted: boolean) => resolve(deleted))
+        .catch((error) => reject(error));
+    });
+  });
+}
+
 export async function apiGetFdAssets(): Promise<IFdFarmAssetList[]> {
   return lshGETAUTH().then((data) => {
     const headers = {Authorization: data};
@@ -6289,6 +6335,58 @@ export async function apiUpdateFdApplicationState(
         headers,
       )
         .then((updated: IFdApplicationType) => resolve(updated))
+        .catch(reject);
+    });
+  });
+}
+
+/**
+ * Create or update application ownership (assign owner and reporting-to).
+ * @param applicationOwnership Ownership payload
+ */
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export async function apiCreateOrUpdateFDApplicationOwnership(
+  applicationOwnership: ICreateApplicationOwnershipDto,
+): Promise<IApplicationOwnershipType> {
+  return lshGETAUTH().then((token) => {
+    const headers = {Authorization: token};
+    // Map to backend expected input field names
+    const mapped = {
+      id: applicationOwnership.id,
+      applicationId: String(applicationOwnership.applicationId),
+      ownerId: String(applicationOwnership.ownerId),
+      reportingToId: String(applicationOwnership.reportingToId),
+      state: applicationOwnership.state,
+      notes: applicationOwnership.notes,
+      handOver: applicationOwnership.handOver,
+    } as any;
+    const variables = {applicationOwnership: mapped};
+    const query = `
+      mutation variables($applicationOwnership: CreateApplicationOwnershipDTO!) {
+        createOrUpdateFDApplicationOwnership(
+          applicationOwnership: $applicationOwnership
+        ) {
+          id
+          owner { id name surname }
+          ownerId
+          reportingTo { id name surname }
+          reportingToId
+          state
+          notes
+          createdAt
+          updatedAt
+        }
+      }
+    `;
+
+    return new Promise((resolve, reject) => {
+      graphqlRequestHandler(
+        'createOrUpdateFDApplicationOwnership',
+        query,
+        variables,
+        headers,
+      )
+        .then((resp: IApplicationOwnershipType) => resolve(resp))
         .catch(reject);
     });
   });

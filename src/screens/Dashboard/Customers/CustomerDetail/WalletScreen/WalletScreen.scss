@@ -69,7 +69,6 @@
           cursor: pointer;
           transition: background-color 0.2s ease;
 
-
           .wallet-title {
             font-weight: 600;
             color: #013333;
@@ -199,11 +198,10 @@
           display: flex;
           align-items: center;
           width: 300px;
-          border: 1px solid #E7E5E4;
+          border: 1px solid #e7e5e4;
           border-radius: 25px;
           padding: 10px 10px;
           background-color: #fff;
-
 
           .search-icon {
             color: #259d64;
@@ -233,13 +231,13 @@
             font-size: 14px;
             color: #013333;
             background-color: #fff;
-            outline: none;;
+            outline: none;
             width: 140px; /* or whatever width you prefer */
 
             /* Remove default webkit styles (some browsers) */
             &::-webkit-calendar-picker-indicator {
               filter: invert(37%) sepia(14%) saturate(1822%) hue-rotate(134deg)
-              brightness(88%) contrast(88%);
+                brightness(88%) contrast(88%);
               cursor: pointer;
               margin-right: 2px;
             }
@@ -254,7 +252,6 @@
             }
           }
         }
-
       }
     }
 

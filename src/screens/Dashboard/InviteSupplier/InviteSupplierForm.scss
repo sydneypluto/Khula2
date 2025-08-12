@@ -1,12 +1,12 @@
-.invite-supplier-form-container{
+.invite-supplier-form-container {
   display: flex;
   flex-direction: column;
 
-  .stepper-container{
+  .stepper-container {
     margin-bottom: 1rem;
   }
 
-  .step-content-container{
+  .step-content-container {
     flex: 1;
     padding: 2rem;
     padding-top: 0;
@@ -14,47 +14,47 @@
     flex-direction: column;
     align-items: center;
 
-    .step-content{
+    .step-content {
       margin-bottom: 1rem;
       min-height: 16rem;
     }
 
-    form{
+    form {
       width: 40rem;
     }
   }
 
   .generic-form-container {
-
-    .form-container{
+    .form-container {
       width: auto;
 
-      .form{
+      .form {
         margin: 0;
 
-        .company-picture-container, .user-picture-container{
+        .company-picture-container,
+        .user-picture-container {
           display: flex;
           justify-content: center;
           padding-bottom: 1rem;
 
-          .avatar{
+          .avatar {
             width: 80px;
             height: 80px;
           }
         }
 
-        .google-places-search-container .google-places-search-inner-container{
-          input{
+        .google-places-search-container .google-places-search-inner-container {
+          input {
             background-color: white !important;
           }
         }
 
-        .btns-row, .btns{
+        .btns-row,
+        .btns {
           display: flex;
           flex-direction: row;
           justify-content: space-between;
         }
-
       }
     }
   }

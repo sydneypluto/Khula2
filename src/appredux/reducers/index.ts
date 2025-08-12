@@ -15,6 +15,7 @@ import programs from './reducer-programs';
 import applications from './reducer-applications';
 import rdwDateFilter from './reducer-date-filter';
 import reduxDashboardWidgets from './reducer-dashboard-widgets';
+import operatingCosts from './reducer-operating-costs';
 
 const rootReducer = combineReducers({
   user,
@@ -33,6 +34,7 @@ const rootReducer = combineReducers({
   applications,
   reduxDashboardWidgets,
   rdwDateFilter,
+  operatingCosts,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

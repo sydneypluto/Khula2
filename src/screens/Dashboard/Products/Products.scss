@@ -1,32 +1,30 @@
 @use '../../../assets/styles/colors' as *;
 
-.products-container{
-
-  .discount-badge .MuiBadge-badge{
+.products-container {
+  .discount-badge .MuiBadge-badge {
     background-color: $blue;
     color: white;
   }
 
-  .promote-button{
+  .promote-button {
     background-color: $blue;
     color: white;
     font-size: 12px;
   }
 
-  .cancel-button{
+  .cancel-button {
     background-color: $error-txt-red;
     color: white;
     font-size: 12px;
   }
-
 }
 
-.product-picture-container{
+.product-picture-container {
   display: flex;
   justify-content: center;
   padding-bottom: 1rem;
 
-  .avatar{
+  .avatar {
     width: 100px;
     height: 100px;
   }

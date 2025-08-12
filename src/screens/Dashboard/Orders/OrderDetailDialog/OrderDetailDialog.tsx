@@ -34,14 +34,12 @@ export function OrderDetailDialog(props: {
 
   const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(false);
   // eslint-disable-next-line no-unused-vars
-  const [isRefreshingMessages, setIsRefreshingMessages] = useState<boolean>(
-    false,
-  );
+  const [isRefreshingMessages, setIsRefreshingMessages] =
+    useState<boolean>(false);
   const [messages, setMessages] = useState<IInputMessage[]>([]);
 
-  const [isLoadingAllProducts, setIsLoadingAllProducts] = useState<boolean>(
-    false,
-  );
+  const [isLoadingAllProducts, setIsLoadingAllProducts] =
+    useState<boolean>(false);
   const [allProducts, setAllProducts] = useState<IFarmInputProduct[]>([]);
 
   const loadMessages = (invoiceId: number) => {

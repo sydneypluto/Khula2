@@ -45,6 +45,11 @@ import {
   RDW_UPDATE_SIZE,
   DF_SET_PRESET_RANGE,
   DF_SET_CUSTOM_RANGE,
+  // Operating Costs
+  SET_OPERATING_COSTS,
+  ADD_OPERATING_COST,
+  UPDATE_OPERATING_COST,
+  REMOVE_OPERATING_COST,
 } from './actionTypes';
 
 import {STORE} from 'appredux/index';
@@ -62,6 +67,7 @@ import {
   IGenericType,
   IFarmInputProgramInput,
   IFarmInputProgramLineInput,
+  IFdOperatingCost,
 } from 'constants/interfaces';
 import AuthenticatedUserService from 'services/AuthenticatedUserService';
 import {IGridItem} from './reducers/reducer-dashboard-widgets';
@@ -422,5 +428,34 @@ export function reduxSetCustomDateRange(start: Date, end: Date) {
   return STORE.dispatch({
     type: DF_SET_CUSTOM_RANGE,
     payload: {start, end},
+  });
+}
+
+/* ───────── Operating Costs (Applications) ───────── */
+export function reduxSetOperatingCosts(rows: IFdOperatingCost[]) {
+  return STORE.dispatch({
+    type: SET_OPERATING_COSTS,
+    payload: rows,
+  });
+}
+
+export function reduxAddOperatingCost(row: IFdOperatingCost) {
+  return STORE.dispatch({
+    type: ADD_OPERATING_COST,
+    payload: row,
+  });
+}
+
+export function reduxUpdateOperatingCost(row: IFdOperatingCost) {
+  return STORE.dispatch({
+    type: UPDATE_OPERATING_COST,
+    payload: row,
+  });
+}
+
+export function reduxRemoveOperatingCost(id: number | string) {
+  return STORE.dispatch({
+    type: REMOVE_OPERATING_COST,
+    payload: id,
   });
 }

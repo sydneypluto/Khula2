@@ -1,14 +1,13 @@
-.teams-container{
-
+.teams-container {
 }
 
-.team-member-picture-container{
-    display: flex;
-    justify-content: center;
-    padding-bottom: 1rem;
+.team-member-picture-container {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 1rem;
 
-    .avatar{
-        width: 100px;
-        height: 100px;
-    }
+  .avatar {
+    width: 100px;
+    height: 100px;
+  }
 }

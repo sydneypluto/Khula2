@@ -1,20 +1,20 @@
-.order-logistics-card{
+.order-logistics-card {
   border-radius: 0.5rem !important;
 
-  .row{
+  .row {
     padding: 1rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
 
-    .bold{
+    .bold {
       font-weight: 500;
     }
 
-    .product-container{
+    .product-container {
       flex: 3;
     }
 
-    .quantity-container{
+    .quantity-container {
       //flex: 1;
       width: 2rem;
       display: flex;
@@ -22,9 +22,8 @@
       padding-right: 2rem;
     }
 
-    .logistics-name-container{
+    .logistics-name-container {
       flex: 2;
     }
-
   }
 }

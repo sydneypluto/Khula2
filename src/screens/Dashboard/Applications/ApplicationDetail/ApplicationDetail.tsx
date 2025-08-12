@@ -8,7 +8,7 @@ import {connect} from 'react-redux';
 import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
 import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/CustomerProfileKycTab';
 import FarmProfileTab from './ApplicationTabs/FarmProfileTab/FarmProfileTab';
-import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab/FinancialInformationTab';
+import FinancialInformationTab from './ApplicationTabs/FinancialInformationTab';
 import ProgramsTab from './ApplicationTabs/ProgramsTab/ProgramsTab';
 import DocumentsTab from './ApplicationTabs/DocumentsTab/DocumentsTab';
 import PreviousApplicationsTab from './ApplicationTabs/PreviousApplicationsTab/PreviousApplicationsTab';

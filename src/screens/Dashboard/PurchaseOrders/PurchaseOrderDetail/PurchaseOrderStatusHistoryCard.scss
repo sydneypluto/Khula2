@@ -1,26 +1,26 @@
-.purchase-order-status-history-card{
+.purchase-order-status-history-card {
   border-radius: 0.5rem !important;
 
-  .row{
+  .row {
     padding: 1rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
 
-    .bold{
+    .bold {
       font-weight: 500;
     }
 
-    .date-container{
+    .date-container {
       width: 6rem;
     }
 
-    .user-container{
+    .user-container {
       flex: 1;
       display: flex;
       padding-right: 2rem;
     }
 
-    .status-container{
+    .status-container {
       flex: 1;
     }
   }

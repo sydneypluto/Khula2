@@ -1,90 +1,89 @@
-.form{
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
+.form {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  width: 20rem;
+  margin: auto;
+  margin-top: 1rem;
+  .MuiInputBase-input {
+    height: 0.8rem;
+  }
+  .MuiOutlinedInput-input {
+    padding: 18.5px 14px;
+    font-size: 18px;
+  }
+  .MuiTypography-body1 {
+    font-size: 0.8rem;
+    font-weight: 100;
+  }
+  .form-header {
+    font-size: 1.2rem;
+    font-weight: 200;
+    text-align: left;
+  }
+  .text-input {
     width: 20rem;
-    margin: auto;
+    height: 60px;
     margin-top: 1rem;
-    .MuiInputBase-input {
-        height: 0.8rem;
+  }
+  .form-helper-btns {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 100;
+    font-size: 13px;
+    margin-top: 8px;
+    cursor: pointer;
+    .forgot-pswd {
+      margin-top: 10px;
+      cursor: pointer;
     }
-    .MuiOutlinedInput-input {
-        padding: 18.5px 14px;
-        font-size: 18px;
+  }
+  .MuiFormLabel-root {
+    &.Mui-focused {
+      color: #387c3f;
     }
-    .MuiTypography-body1 {
-        font-size: 0.8rem;
-        font-weight: 100;
+    font-size: 0.8rem;
+  }
+  .MuiOutlinedInput-root {
+    &.Mui-focused {
+      .MuiOutlinedInput-notchedOutline {
+        border-color: #387c3f;
+      }
     }
-    .form-header{
-        font-size: 1.2rem;
-        font-weight: 200;
-        text-align: left;
+  }
+  .MuiCheckbox-colorPrimary {
+    &.Mui-checked {
+      color: #387c3f;
     }
-    .text-input{
-        width: 20rem;
-        height: 60px;
-        margin-top: 1rem;
-    }
-    .form-helper-btns{
-        display: flex;
-        justify-content: space-between;
-        font-weight: 100;
-        font-size:13px;
-        margin-top: 8px;
-        cursor: pointer;
-        .forgot-pswd{
-            margin-top: 10px;
-            cursor: pointer;
-            
-        }
-    }
-    .MuiFormLabel-root {
-        &.Mui-focused{
-            color: #387C3F; 
-        }
-        font-size: 0.8rem;
-    }
-    .MuiOutlinedInput-root{
-        &.Mui-focused{
-            .MuiOutlinedInput-notchedOutline{
-                border-color: #387C3F; 
-            }
-        }
-    }
-    .MuiCheckbox-colorPrimary{
-        &.Mui-checked{
-            color: #387C3F; 
-        }
-    }
-    .MuiFormHelperText-contained {
-        margin-right: 0px;
-        margin-bottom: 0px;
-    }
-    .MuiFormHelperText-root{
-        color: #F71202;
-        margin-left: 5px;
-        font-size: 0.75rem;
-    }
+  }
+  .MuiFormHelperText-contained {
+    margin-right: 0px;
+    margin-bottom: 0px;
+  }
+  .MuiFormHelperText-root {
+    color: #f71202;
+    margin-left: 5px;
+    font-size: 0.75rem;
+  }
 }
 .MuiPickersDay-daySelected {
-    background-color: #387C3F !important;
+  background-color: #387c3f !important;
 }
 .MuiPickersDay-current {
-    color:#FFC107 !important
+  color: #ffc107 !important;
 }
 .MuiIconButton-root:hover {
-    background-color: rgba(56, 124, 63, 0.2);
+  background-color: rgba(56, 124, 63, 0.2);
 }
 .MuiInputBase-root {
-    //padding-left: 10px !important;
+  //padding-left: 10px !important;
 }
 .MuiInput-underline:before {
-    border: solid 1px #387C3F !important;
-    border-radius: 5px !important;
-    height: 45px !important;
-    bottom: unset !important;
+  border: solid 1px #387c3f !important;
+  border-radius: 5px !important;
+  height: 45px !important;
+  bottom: unset !important;
 }
 .MuiInput-underline:after {
-    border-bottom: 2px solid #fff !important;
+  border-bottom: 2px solid #fff !important;
 }

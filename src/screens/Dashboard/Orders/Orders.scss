@@ -1,57 +1,54 @@
-@use "FarmerDetailCard/FarmDetailCard";
-@use "OrderChat/OrderChat";
-@use "OrderDetail/OrderDetail";
-@use "OrderDetailDialog/OrderDetailDialog";
-@use "OrderLogisticsCard/OrderLogisticsCard";
-@use "OrderProducts/OrderProducts";
-@use "CreditNote/CreditNoteEditTable";
+@use 'FarmerDetailCard/FarmDetailCard';
+@use 'OrderChat/OrderChat';
+@use 'OrderDetail/OrderDetail';
+@use 'OrderDetailDialog/OrderDetailDialog';
+@use 'OrderLogisticsCard/OrderLogisticsCard';
+@use 'OrderProducts/OrderProducts';
+@use 'CreditNote/CreditNoteEditTable';
 @use '../../../assets/styles/colors' as *;
 
-
 .orders-container {
-
-  .farmer-avatar{
+  .farmer-avatar {
     height: 25px;
     width: 25px;
     margin-right: -0.5rem;
   }
 }
 
-.order-confirmation-dialog{
-
+.order-confirmation-dialog {
 }
 
-.order-detail-container{
+.order-detail-container {
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: scroll;
 
-  .header{
+  .header {
     font-size: 1.5rem;
     margin: 1.5rem 0 0 1.5rem;
     display: flex;
     align-items: center;
     color: $khula-charcoal;
-    .icon-ios-people{
+    .icon-ios-people {
       margin: 0 0.5rem;
     }
   }
 
-  .sub-header{
+  .sub-header {
     font-weight: 100;
     margin: 0.5rem 0 0 1.5rem;
     padding-bottom: 1rem;
   }
 
-  .mid-section{
+  .mid-section {
     height: 600px;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
   }
 
-  .order-detail-column{
+  .order-detail-column {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -59,96 +56,94 @@
     overflow-x: hidden;
   }
 
-  .farm-information-container, .order-products-container, .order-chat-container{
-
-    .heading{
-      font-size: .875rem;
+  .farm-information-container,
+  .order-products-container,
+  .order-chat-container {
+    .heading {
+      font-size: 0.875rem;
       color: $khula-charcoal;
     }
 
-    .MuiAccordionSummary-root{
+    .MuiAccordionSummary-root {
       padding: 0 1.5rem;
     }
 
-    .MuiAccordionDetails-root{
+    .MuiAccordionDetails-root {
       padding-top: 0;
     }
   }
 
-  .order-products-header-container{
+  .order-products-header-container {
     padding: 1rem;
   }
 
-  .farm-information-container{
-    font-size: .875rem;
+  .farm-information-container {
+    font-size: 0.875rem;
     position: -webkit-sticky; /* Safari */
     position: sticky;
     top: 0;
 
-    .farm-information-card{
-
+    .farm-information-card {
     }
-
   }
 }
 
-.order-products-container{
-
-  .hidden{
+.order-products-container {
+  .hidden {
     visibility: hidden;
   }
 
-  .order-products-table-container{
+  .order-products-table-container {
     display: flex;
     flex-direction: column;
     border-radius: 4px;
     padding: 0.5rem;
     padding-bottom: 2rem;
 
-    .header-row{
+    .header-row {
       display: flex;
       flex-direction: row;
       justify-content: space-between;
       padding-left: 0.5rem;
       padding-right: 0.5rem;
 
-      button{
+      button {
         font-size: 0.75rem;
       }
     }
 
-    .primary-button{
+    .primary-button {
       color: $khula-green;
     }
 
-    .order-products-table{
+    .order-products-table {
       width: 100%;
 
-      .order-product-row:hover{
+      .order-product-row:hover {
         background-color: $hover-background;
       }
 
-      .MuiTableCell-root{
+      .MuiTableCell-root {
         font-size: 0.75rem;
       }
 
-      .MuiTableCell-sizeSmall{
+      .MuiTableCell-sizeSmall {
         padding: 0.5rem;
       }
 
-      .order-product-name{
+      .order-product-name {
         width: 40%;
       }
 
-      .order-product-qty{
+      .order-product-qty {
         width: 20%;
       }
 
-      .MuiTableCell-head{
+      .MuiTableCell-head {
         color: $khula-charcoal;
       }
 
-      .MuiTableCell-body{
+      .MuiTableCell-body {
         color: $khula-charcoal;
         font-weight: 300;
       }
@@ -157,7 +152,7 @@
         padding: 0 !important;
       }
 
-      .MuiInputBase-input{
+      .MuiInputBase-input {
         font-weight: 300;
         font-size: 0.75rem;
         padding: 0.4rem;
@@ -167,14 +162,14 @@
         border: none !important;
       }
 
-      .total{
+      .total {
         font-weight: 500;
       }
     }
   }
 }
 
-.order-chat-container{
+.order-chat-container {
   width: 100%;
   flex: 1;
   display: flex;
@@ -182,7 +177,7 @@
   overflow: scroll;
   overflow-x: hidden;
 
-  .order-chat-heading-container{
+  .order-chat-heading-container {
     width: 100%;
     height: 3rem;
     padding: 0 1.5rem;
@@ -192,21 +187,21 @@
     position: absolute;
   }
 
-  .order-chat-comp-inner{
+  .order-chat-comp-inner {
     padding: 1.5rem;
     padding-bottom: 4rem;
     overflow: scroll;
     flex: 1;
     background-color: $bg-color;
 
-    .received-message-container{
+    .received-message-container {
       width: 100%;
       display: flex;
       flex-direction: row;
       margin-bottom: 1rem;
     }
 
-    .sent-message-container{
+    .sent-message-container {
       width: 100%;
       display: flex;
       flex-direction: row;
@@ -214,42 +209,41 @@
       margin-bottom: 1rem;
     }
 
-    .MuiCardContent-root{
+    .MuiCardContent-root {
       padding: 0.5rem;
     }
 
-    .sent-message{
-      background-color: #F2FFFA;
+    .sent-message {
+      background-color: #f2fffa;
     }
 
-    .message-text{
+    .message-text {
       font-size: 0.75rem;
       color: $khula-charcoal;
       font-weight: 300;
     }
 
-    .product-replace-message{
-
-      .text{
+    .product-replace-message {
+      .text {
         font-size: 0.75rem;
         color: $khula-charcoal;
         font-weight: 300;
       }
 
-      .text-highlight{
+      .text-highlight {
         font-size: 0.75rem;
         color: $khula-green;
         font-weight: 500;
       }
 
-      .product-replace-container{
+      .product-replace-container {
         width: 100%;
         display: flex;
         flex-direction: row;
         align-items: center;
         margin-bottom: 0.5rem;
 
-        .product-replace-info{
+        .product-replace-info {
           flex: 1;
 
           .image {
@@ -258,7 +252,7 @@
         }
       }
 
-      .response-container{
+      .response-container {
         width: 100%;
         display: flex;
         flex-direction: row;
@@ -267,7 +261,7 @@
     }
   }
 
-  .order-chat-input-container{
+  .order-chat-input-container {
     width: 100%;
     background-color: $bg-color;
     //position: absolute;
@@ -276,31 +270,31 @@
     flex-direction: row;
     padding: 1rem;
 
-    .text-input{
+    .text-input {
       flex: 1;
       font-size: 0.875rem;
     }
 
-    .text-input .MuiOutlinedInput-root{
+    .text-input .MuiOutlinedInput-root {
       border-radius: 50px;
       border-width: 0;
       background-color: $white;
       margin-right: 1rem;
     }
 
-    .MuiInputBase-input{
+    .MuiInputBase-input {
       font-weight: 300;
       font-size: 0.75rem;
       color: $khula-charcoal;
     }
 
-    .send-button{
+    .send-button {
       margin-right: 2rem;
     }
   }
 }
 
-.MuiAutocomplete-option{
+.MuiAutocomplete-option {
   font-weight: 300;
   font-size: 0.75rem;
   color: $khula-charcoal;

@@ -1,28 +1,28 @@
-.product-replacement-container{
-
-  .title-container, .footer-container{
+.product-replacement-container {
+  .title-container,
+  .footer-container {
     //padding: 0.5rem;
   }
 
-  .message-container{
+  .message-container {
     //padding: 0.5rem;
   }
 
-  .MuiDivider-root{
+  .MuiDivider-root {
     //background-color: white;
   }
 
-  .product-replacement-card{
+  .product-replacement-card {
     display: flex;
     flex-direction: row;
     border-radius: 8px;
     //border-width: 0;
 
-    .MuiCardContent-root:last-child{
+    .MuiCardContent-root:last-child {
       padding-bottom: 0.5rem;
     }
 
-    .image{
+    .image {
       width: 100px;
       height: 100px;
     }
@@ -35,15 +35,14 @@
       padding: 0.5rem;
     }
 
-    .row{
+    .row {
       padding: 0.5rem;
       padding-top: 0;
       padding-bottom: 0;
     }
 
-    .total{
+    .total {
       font-weight: 500;
     }
-
   }
 }

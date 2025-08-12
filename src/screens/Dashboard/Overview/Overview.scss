@@ -1,107 +1,118 @@
 @use '../../../assets/styles/colors' as *;
 
-$gutter : 8px;
-$radius : 12px;
+$gutter: 8px;
+$radius: 12px;
 
 /* ───────── layout shell ───────── */
-.overview-container { padding: 0 }
+.overview-container {
+  padding: 0;
+}
 
 /* ---------- greeting strip ---------- */
 .overview-header {
-    padding-left: 14px;
-    .greeting {
-        margin-bottom: -16px;
-        font: 400 16px/1.8 'Inter', sans-serif;
-        color: #57534E;
-    }
+  padding-left: 14px;
+  .greeting {
+    margin-bottom: -16px;
+    font: 400 16px/1.8 'Inter', sans-serif;
+    color: #57534e;
+  }
 }
 
 /* ---------- headline row (+ customise) ---------- */
 .overview-heading {
-    /* headline becomes a flex row */
+  /* headline becomes a flex row */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px; /* space between title and button   */
+  //margin-bottom: 18px;
+  padding-left: 14px;
+
+  /* left-hand text */
+  .title {
+    font: 900 31px/1.15 'Inter', sans-serif;
+    color: #013333;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;                 /* space between title and button   */
-    //margin-bottom: 18px;
-    padding-left: 14px;
+  }
 
-    /* left-hand text */
-    .title {
-        font: 900 31px/1.15 'Inter', sans-serif;
-        color: #013333;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
+  /* date-range dropdown inside the title */
+  .date-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit; /* inherits 31 px 900 */
+    color: #267373;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  /* ---------- customise button ---------- */
+  .customise-btn {
+    margin-inline-start: auto; /* pushes button to far right */
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    font: 600 14px/1 'Inter', sans-serif;
+    border: 1px solid #acecce;
+    border-radius: $radius;
+    background: #acecce;
+    color: #013333;
+    cursor: pointer;
+
+    &:hover {
+      background: darken(#acecce, 5%);
     }
 
-    /* date-range dropdown inside the title */
-    .date-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        font: inherit;           /* inherits 31 px 900 */
-        color: #267373;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-
-        &:hover { text-decoration: underline; }
+    .customise-icon {
+      font-size: 16px;
     }
-
-    /* ---------- customise button ---------- */
-    .customise-btn {
-        margin-inline-start: auto;          /* pushes button to far right */
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
-        font: 600 14px/1 'Inter', sans-serif;
-        border: 1px solid #ACECCE;
-        border-radius: $radius;
-        background: #ACECCE;
-        color: #013333;
-        cursor: pointer;
-
-        &:hover { background: darken(#ACECCE, 5%); }
-
-        .customise-icon { font-size: 16px; }
-    }
+  }
 }
 
 /* ---------- generic button base (kept for reuse) ---------- */
 .btn {
-    display: inline-block;
-    padding: 10px 14px;
-    border: 1px solid $silver;
-    border-radius: $radius;
-    font: 600 14px/1 'Inter', sans-serif;
-    text-decoration: none;
-    color: $khula-charcoal;
-    cursor: pointer;
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid $silver;
+  border-radius: $radius;
+  font: 600 14px/1 'Inter', sans-serif;
+  text-decoration: none;
+  color: $khula-charcoal;
+  cursor: pointer;
 
-    &:hover { background: $secondary-accent-grey; }
+  &:hover {
+    background: $secondary-accent-grey;
+  }
 }
 
 /* ---------- main grid ---------- */
 .overview-grid {
-    display: grid;
-    grid-template-columns: repeat(9, 1fr) minmax(280px, 3fr);
-    column-gap: $gutter;
-    align-items: start;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr) minmax(280px, 3fr);
+  column-gap: $gutter;
+  align-items: start;
 }
 
-.grid-canvas { grid-column: 1 / span 9; }
+.grid-canvas {
+  grid-column: 1 / span 9;
+}
 
-.grid-aside  {
-    grid-column: 10 / -1;
-    position: sticky;
-    top: 96px;
-    display: flex;
-    flex-direction: column;
-    gap: 0px;
+.grid-aside {
+  grid-column: 10 / -1;
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
 }
 
 /* ════════════════════════════════════════════════════════════ */
@@ -109,9 +120,9 @@ $radius : 12px;
 /* ════════════════════════════════════════════════════════════ */
 
 .widget-grid {
-    .react-grid-placeholder {
-        background: #E7E5E4 !important;
-        border-radius: 4px;
-        opacity: 0.8;
-    }
+  .react-grid-placeholder {
+    background: #e7e5e4 !important;
+    border-radius: 4px;
+    opacity: 0.8;
+  }
 }

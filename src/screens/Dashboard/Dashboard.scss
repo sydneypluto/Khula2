@@ -1,112 +1,140 @@
 /* ------------------------------------------------------------------
    core utility modules
    ------------------------------------------------------------------ */
-@use "utils/index.scss";
-@use "utils/Drawer/Drawer" as Drawer;
+@use 'utils/index.scss';
+@use 'utils/Drawer/Drawer' as Drawer;
 
 /* ------------------------------------------------------------------
    section stylesheets
    ------------------------------------------------------------------ */
-@use "Analytics/Analytics.scss";
-@use "Company/Company.scss";
-@use "Customers/Customers.scss";
-@use "Depots/Depots.scss";
-@use "Inventory/Inventory.scss";
-@use "InviteSupplier/InviteSupplier.scss";
-@use "Orders/Orders.scss";
-@use "Programs/Programs.scss";
-@use "PurchaseOrders/PurchaseOrders.scss";
-@use "Overview/Overview.scss";
-@use "Products/Products.scss";
-@use "Quotes/Quotes.scss";
-@use "Team/Team.scss";
-@use "Wallet/Wallet.scss";
-@use "Contracts/Contracts.scss";
+@use 'Analytics/Analytics.scss';
+@use 'Company/Company.scss';
+@use 'Customers/Customers.scss';
+@use 'Depots/Depots.scss';
+@use 'Inventory/Inventory.scss';
+@use 'InviteSupplier/InviteSupplier.scss';
+@use 'Orders/Orders.scss';
+@use 'Programs/Programs.scss';
+@use 'PurchaseOrders/PurchaseOrders.scss';
+@use 'Overview/Overview.scss';
+@use 'Products/Products.scss';
+@use 'Quotes/Quotes.scss';
+@use 'Team/Team.scss';
+@use 'Wallet/Wallet.scss';
+@use 'Contracts/Contracts.scss';
 
 /* star-export the colour variables */
-@use "../../assets/styles/colors" as *;
+@use '../../assets/styles/colors' as *;
 
 /* ------------------------------------------------------------------
    STYLES
    ------------------------------------------------------------------ */
 .dashboard-container {
-    background-color: #F5F5F4;
-    overflow: hidden;
-    min-height: 100vh;
+  background-color: #f5f5f4;
+  overflow: hidden;
+  min-height: 100vh;
 
-    .body-section {
-        display: flex;
+  .body-section {
+    display: flex;
 
-        &.no-sidebars {
-            .drawer-section,
-            .right-sidebar-section { display: none !important; }
+    &.no-sidebars {
+      .drawer-section,
+      .right-sidebar-section {
+        display: none !important;
+      }
 
-            .content-section {
-                width: 100vw;
-                height: 100vh;
+      .content-section {
+        width: 100vw;
+        height: 100vh;
 
-                .main-content-container {
-                    width: 100vw !important;
-                    height: 100vh !important;
-                    margin: 0;
-                    padding: 0;
-                    border: none;
-                    border-radius: 0;
-                    box-shadow: none;
-                }
-            }
+        .main-content-container {
+          width: 100vw !important;
+          height: 100vh !important;
+          margin: 0;
+          padding: 0;
+          border: none;
+          border-radius: 0;
+          box-shadow: none;
         }
-
-        .drawer-section { position: relative; z-index: 10; }
-
-        .content-section {
-            position: relative;
-            transition: all 0.3s ease-in-out;
-            overflow: auto;
-            color: $khula-charcoal;
-
-            .main-content-container {
-                /* ORIGINAL width values retained */
-                background-color: #fff;
-                width: 81.5vw;            /* drawer open */
-                height: 95vh;
-                border-radius: 8px;
-                margin: 1.1rem 0;
-                border: 1px solid Drawer.$border-color-light;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
-                padding: 2rem;
-                overflow: auto;
-                transition: width 0.3s ease-in-out;
-            }
-
-            &.minimized .main-content-container {
-                /* when drawer collapsed to ~80 px */
-                width: calc(97.2vw - 80px);
-            }
-        }
+      }
     }
 
-    /* misc */
-    .card              { box-shadow: 0 3px 6px #00000029; }
-    a:-webkit-any-link { text-decoration: none;          }
-
-    .page-title    { font-weight: 700; margin-bottom: .25rem; color: #013333; }
-    .page-subtitle { margin-bottom: 1rem; color: #6b6b6b;                    }
-
-    .MuiListItem-root.Mui-selected { background-color: $khula-green !important; color: #fff; }
-    .warning-button                { color: $error-txt-red !important;                     }
-
-    .table-screen {
-        margin: 0; padding: 0;
-
-        .actions-row {
-            display: flex;
-            margin-bottom: 1rem;
-
-            .MuiButtonGroup-groupedTextHorizontal:not(:last-child) { border: none; }
-        }
+    .drawer-section {
+      position: relative;
+      z-index: 10;
     }
 
-    .MuiButton-root { text-transform: none !important; }
-    .pac-container  { z-index: 10000; }
+    .content-section {
+      position: relative;
+      transition: all 0.3s ease-in-out;
+      overflow: auto;
+      color: $khula-charcoal;
+
+      .main-content-container {
+        /* ORIGINAL width values retained */
+        background-color: #fff;
+        width: 81.5vw; /* drawer open */
+        height: 95vh;
+        border-radius: 8px;
+        margin: 1.1rem 0;
+        border: 1px solid Drawer.$border-color-light;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        padding: 2rem;
+        overflow: auto;
+        transition: width 0.3s ease-in-out;
+      }
+
+      &.minimized .main-content-container {
+        /* when drawer collapsed to ~80 px */
+        width: calc(97.2vw - 80px);
+      }
+    }
+  }
+
+  /* misc */
+  .card {
+    box-shadow: 0 3px 6px #00000029;
+  }
+  a:-webkit-any-link {
+    text-decoration: none;
+  }
+
+  .page-title {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    color: #013333;
+  }
+  .page-subtitle {
+    margin-bottom: 1rem;
+    color: #6b6b6b;
+  }
+
+  .MuiListItem-root.Mui-selected {
+    background-color: $khula-green !important;
+    color: #fff;
+  }
+  .warning-button {
+    color: $error-txt-red !important;
+  }
+
+  .table-screen {
+    margin: 0;
+    padding: 0;
+
+    .actions-row {
+      display: flex;
+      margin-bottom: 1rem;
+
+      .MuiButtonGroup-groupedTextHorizontal:not(:last-child) {
+        border: none;
+      }
+    }
+  }
+
+  .MuiButton-root {
+    text-transform: none !important;
+  }
+  .pac-container {
+    z-index: 10000;
+  }
 }

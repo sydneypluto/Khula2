@@ -1,29 +1,27 @@
 @use '../../assets/styles/colors' as *;
 
+.notifications-list {
+  .MuiListSubheader-root {
+    background-color: white;
+    line-height: 40px;
+  }
 
-.notifications-list{
+  .notification-line-item {
+    text-decoration: none;
+    color: inherit;
 
-    .MuiListSubheader-root{
-        background-color: white;
-        line-height: 40px;
+    .MuiListItem-container {
+      min-width: 350px;
     }
 
-    .notification-line-item{
-        text-decoration: none;
-        color: inherit;
-
-        .MuiListItem-container{
-            min-width: 350px;
-        }
-
-        & .read {
-            background-color: $bg-color;
-        }
-
-        & .unread {
-            & .MuiTypography-root{
-                font-weight: 500;
-            }
-        }
+    & .read {
+      background-color: $bg-color;
     }
+
+    & .unread {
+      & .MuiTypography-root {
+        font-weight: 500;
+      }
+    }
+  }
 }

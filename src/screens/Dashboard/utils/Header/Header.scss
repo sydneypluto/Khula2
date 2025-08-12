@@ -1,41 +1,39 @@
 @use '../../../../assets/styles/colors' as *;
 
 .header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
 
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  &.MuiAppBar-colorPrimary {
+    background-color: $white;
+  }
 
-    &.MuiAppBar-colorPrimary {
-        background-color: $white;
+  .logo-container {
+    margin-top: 0.2rem;
+    margin-right: 1rem;
+    img {
+      height: 1rem;
+      object-fit: contain;
     }
+  }
 
-    .logo-container{
-        margin-top: 0.2rem;
-        margin-right: 1rem;
-        img {
-            height: 1rem;
-            object-fit: contain;
-        }
+  .company-logo-container {
+    img {
+      height: 2rem;
+      object-fit: contain;
+      margin-right: 0.5rem;
     }
+  }
 
-    .company-logo-container{
-        img {
-            height: 2rem;
-            object-fit: contain;
-            margin-right: 0.5rem;
-        }
-    }
+  .header-padding {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+  }
 
-    .header-padding{
-        flex: 1;
-        align-items: center;
-        justify-content: center;
-        display: flex;
-    }
-
-    .title-container{
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-    }
-
+  .title-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
 }

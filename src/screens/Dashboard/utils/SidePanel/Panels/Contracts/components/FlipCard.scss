@@ -1,41 +1,41 @@
 $input-height: 30px;
 $input-width: 200px;
 .flip-card-content {
-    position: relative;
-    margin-top: 1px;
-    margin-left: 3px;
-    width: $input-width;
-    height: $input-height;
-    transform-style: preserve-3d;
-    perspective: 1000px;
+  position: relative;
+  margin-top: 1px;
+  margin-left: 3px;
+  width: $input-width;
+  height: $input-height;
+  transform-style: preserve-3d;
+  perspective: 1000px;
 
-    .flip-card-front,
-    .flip-card-back {
-      width: 100%;
-      position: absolute;
-      height: 100%;
-      backface-visibility: hidden;
-      transform-origin: 50% 50% 0px;
-      transition: all 0.5s ease-in-out;
-    }
+  .flip-card-front,
+  .flip-card-back {
+    width: 100%;
+    position: absolute;
+    height: 100%;
+    backface-visibility: hidden;
+    transform-origin: 50% 50% 0px;
+    transition: all 0.5s ease-in-out;
+  }
 
+  .flip-card-front {
+    z-index: 1;
+  }
+  .flip-card-back {
+  }
+  .row {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &.flipped {
     .flip-card-front {
+    }
+    .flip-card-back {
+      display: block;
       z-index: 1;
     }
-    .flip-card-back {
-    }
-    .row {
-      display: flex !important;
-      flex-direction: row;
-      align-items: center;
-    }
-
-    &.flipped {
-      .flip-card-front {
-      }
-      .flip-card-back {
-        display: block;
-        z-index: 1;
-      }
-    }
+  }
 }

@@ -1,28 +1,14 @@
 {
-    "compilerOptions": {
-        "baseUrl": "src",
-        "paths": {
-            "appredux/*": [
-                "./appredux/*"
-            ],
-            "appsockets/*": [
-                "./appsockets/*"
-            ],
-            "assets/*": [
-                "./assets/*"
-            ],
-            "components/*": [
-                "./components/*"
-            ],
-            "constants/*": [
-                "./constants/*"
-            ],
-            "screens/*": [
-                "./screens/*"
-            ],
-            "services/*": [
-                "./services/*"
-            ]
-        }
+  "compilerOptions": {
+    "baseUrl": "src",
+    "paths": {
+      "appredux/*": ["./appredux/*"],
+      "appsockets/*": ["./appsockets/*"],
+      "assets/*": ["./assets/*"],
+      "components/*": ["./components/*"],
+      "constants/*": ["./constants/*"],
+      "screens/*": ["./screens/*"],
+      "services/*": ["./services/*"]
     }
+  }
 }

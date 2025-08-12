@@ -1,0 +1,53 @@
+.ag-theme-alpine .ag-rich-select-list,
+.ag-theme-alpine .ag-select-list,
+.ag-theme-alpine .ag-popup-editor {
+  max-height: 260px !important;
+  overflow-y: auto !important;
+}
+.operating-costs-grid {
+  width: 100%;
+  min-height: 200px;
+
+  .ag-root-wrapper {
+    border-radius: 8px;
+  }
+
+  .ag-header {
+    font-size: 12px;
+    line-height: 40px;
+  }
+
+  .ag-header-cell,
+  .ag-header-group-cell {
+    padding: 0 8px;
+  }
+
+  .ag-cell {
+    font-size: 13px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    &[col-id='label'],
+    &[col-id='notes'] {
+      justify-content: flex-start;
+    }
+
+    &[col-id='_act_'] {
+      justify-content: center;
+    }
+  }
+
+  .ag-floating-bottom {
+    font-weight: 700;
+  }
+}
+
+.grid-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}

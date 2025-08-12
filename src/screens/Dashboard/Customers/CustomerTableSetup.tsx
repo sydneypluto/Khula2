@@ -1,6 +1,5 @@
-import { HeaderConfig, Row } from 'components/Table/KhulaSupplierTable';
-import { ISupportCustomer } from 'constants/interfaces';
-import moment from 'moment';
+import {HeaderConfig, Row} from 'components/Table/KhulaSupplierTable';
+import {ISupportCustomer} from 'constants/interfaces';
 
 // We only need these columns:
 // 1) Farmer
@@ -51,6 +50,12 @@ export const customerTableFilters = [];
 /**
  * The row data to pass into KhulaSupplierTable.
  * We ONLY include fields that match `Row`—no `farmer` or `lastMessage`.
+ */
+/**
+ * Build row data for KhulaSupplierTable.
+ * @param {Array.<ISupportCustomer>} customers - Customers to render in the table
+ * @param {Function} onSelect - Callback invoked when a row action is triggered
+ * @return {Array.<Row>} Table rows matching the required Row shape
  */
 export const customerTableRows = (
   customers: ISupportCustomer[],

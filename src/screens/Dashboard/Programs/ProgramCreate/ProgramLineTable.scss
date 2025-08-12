@@ -1,5 +1,5 @@
-@use "sass:color";
-@use "../../../../assets/styles/colors.scss";
+@use 'sass:color';
+@use '../../../../assets/styles/colors.scss';
 
 .empty-lines-container {
   display: flex;
@@ -10,7 +10,7 @@
   text-align: center;
 
   .seedling-icon {
-    color: #3DD78D; /* or your chosen color */
+    color: #3dd78d; /* or your chosen color */
     font-size: 3rem;
     margin-bottom: 1rem;
   }
@@ -24,7 +24,7 @@
 
   .empty-subheading {
     font-size: 1rem;
-    color: #57534E;
+    color: #57534e;
     max-width: 350px; /* optional to limit text width */
   }
 }
@@ -49,14 +49,14 @@
   tbody tr {
     background-color: #fff;
     td {
-      color: #57534E;
+      color: #57534e;
       font-size: 14px;
       border-bottom: 1px solid #ccc; /* optional separation line */
     }
   }
 
   .program-line-table-row:hover {
-    background-color: color.adjust(#E7E5E4, $lightness: -3%);
+    background-color: color.adjust(#e7e5e4, $lightness: -3%);
     .actions {
       visibility: visible;
     }

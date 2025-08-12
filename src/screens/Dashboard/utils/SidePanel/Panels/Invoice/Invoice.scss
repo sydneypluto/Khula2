@@ -1,61 +1,59 @@
 @use '../../../../../../assets/styles/colors' as *;
 
-
-.panel-content-container{
-    &.invoice{
-        margin: 1rem 30px;
-        margin-top: 3rem;
-        color: $light-text-grey;
-        font-weight: 400;
+.panel-content-container {
+  &.invoice {
+    margin: 1rem 30px;
+    margin-top: 3rem;
+    color: $light-text-grey;
+    font-weight: 400;
+  }
+  .khula-info {
+    justify-content: space-between;
+    .company-logo {
+      width: 70px;
     }
-    .khula-info{
-        justify-content: space-between;
-        .company-logo{
-            width:70px;
+  }
+  .client-info {
+    justify-content: space-between;
+    margin-top: 1rem;
+    .invoice-details {
+      font-size: 12px;
+      line-height: 1.4rem;
+      text-align: end;
+      font-weight: 600;
+      .icon {
+        font-size: 1rem;
+        text-align: end;
+        .ic {
+          margin: 0 0 0 0.5rem;
         }
-        
+      }
     }
-    .client-info{
-        justify-content: space-between;
-        margin-top: 1rem;
-        .invoice-details{
-            font-size: 12px;
-            line-height: 1.4rem;
-            text-align: end;
-            font-weight: 600;
-            .icon{
-                font-size: 1rem;
-                text-align: end;
-                .ic{
-                    margin: 0 0 0 0.5rem;
-                }
-            }
-        }
+  }
+  .address {
+    font-size: 12px;
+  }
+  .payment-details {
+    line-height: 1.4rem;
+  }
+  .product-table {
+    margin: 2rem 0;
+    .billing-card-user {
+      border-bottom: 1px solid $secondary-accent-grey;
+      text-transform: capitalize;
+      justify-content: space-between;
+      &:last-child {
+        border: 0;
+      }
+      .row {
+        flex: 1;
+      }
     }
-    .address{
-        font-size: 12px;
+    .total {
+      justify-content: space-between;
     }
-    .payment-details{
-        line-height: 1.4rem;
-    }
-    .product-table{
-        margin: 2rem 0;
-        .billing-card-user{
-            border-bottom: 1px solid $secondary-accent-grey;
-            text-transform: capitalize;
-            justify-content: space-between;
-            &:last-child{
-                border: 0;
-            }
-            .row{
-                flex:1;
-            }
-        }
-        .total{
-            justify-content: space-between;
-        }
-    }
-    .bold{
-        font-weight: 600;
-    }
+  }
+  .bold {
+    font-weight: 600;
+  }
 }

@@ -1,37 +1,36 @@
-.add-quote{
+.add-quote {
   display: flex;
   flex-direction: column;
   padding: 1rem;
 
-  .farmer-search-container{
+  .farmer-search-container {
     display: flex;
     flex-direction: row;
     align-items: center;
     flex: 1;
     margin-bottom: 1rem;
 
-    .farmer-search-input{
+    .farmer-search-input {
       flex: 1;
       padding: 0.25rem;
       padding-left: 1rem;
     }
 
-    .search-icon{
+    .search-icon {
       margin: 0 0.5rem;
     }
   }
 
-  .farmer-list{
+  .farmer-list {
     max-height: 20rem;
     margin-bottom: 1rem;
     overflow-y: scroll;
   }
 
-  .btns-row{
+  .btns-row {
     margin-top: 1rem;
     display: flex;
     flex-direction: row;
     justify-content: flex-end;
   }
-
 }

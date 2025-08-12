@@ -1,25 +1,25 @@
-.supporting-documents-card{
+.supporting-documents-card {
   border-radius: 0.5rem !important;
 
-  .row{
+  .row {
     padding: 1rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
     align-items: center;
 
-    .bold{
+    .bold {
       font-weight: 500;
     }
 
-    .date-container{
+    .date-container {
       width: 12rem;
     }
 
-    .title-container{
+    .title-container {
       flex: 1;
     }
 
-    .actions-container{
+    .actions-container {
       padding: 0;
     }
   }

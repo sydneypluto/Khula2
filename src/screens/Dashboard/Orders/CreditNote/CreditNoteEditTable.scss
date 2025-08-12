@@ -1,14 +1,13 @@
 @use '../../../../assets/styles/colors' as *;
 
-.credit-note-table-container{
-  border-radius: 0.5rem ;
+.credit-note-table-container {
+  border-radius: 0.5rem;
   flex: 1;
   display: flex;
   flex-direction: column;
 
-  .credit-note-table{
-
-    .credit-note-table-row:hover{
+  .credit-note-table {
+    .credit-note-table-row:hover {
       background-color: $hover-background;
     }
 
@@ -18,31 +17,31 @@
       padding-bottom: 0.5rem;
     }
 
-    .product-name{
+    .product-name {
       //min-width: 10%;
     }
 
-    .price{
+    .price {
       //min-width: 10%;
     }
 
-    .qty{
+    .qty {
       //width: 10%;
       min-width: 20px;
     }
 
-    .MuiInputBase-input{
+    .MuiInputBase-input {
       font-weight: 300;
       font-size: 0.75rem;
       padding: 0.4rem;
     }
 
-    .total{
+    .total {
       font-weight: 500;
     }
 
-    .footer{
-      .MuiTableCell-root{
+    .footer {
+      .MuiTableCell-root {
         border-width: 0;
       }
     }

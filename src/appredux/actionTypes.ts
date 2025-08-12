@@ -49,6 +49,12 @@ export const ADD_APPLICATION = 'ADD_APPLICATION';
 export const UPDATE_APPLICATION = 'UPDATE_APPLICATION';
 export const SET_CURRENT_APPLICATION = 'SET_CURRENT_APPLICATION';
 
+// Operating Costs (Applications)
+export const SET_OPERATING_COSTS = 'SET_OPERATING_COSTS';
+export const ADD_OPERATING_COST = 'ADD_OPERATING_COST';
+export const UPDATE_OPERATING_COST = 'UPDATE_OPERATING_COST';
+export const REMOVE_OPERATING_COST = 'REMOVE_OPERATING_COST';
+
 /* ───────── Widget dashboard ───────── */
 export const RDW_SET_LAYOUT = 'dashboard/SET_WIDGET_LAYOUT' as const;
 export const RDW_UPDATE_SIZE = 'dashboard/UPDATE_WIDGET_SIZE' as const;

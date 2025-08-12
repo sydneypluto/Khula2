@@ -22,7 +22,7 @@ import Programs from 'screens/Dashboard/Programs/Programs';
 import CustomerDashboard from 'screens/Dashboard/Customers/CustomerDetail/CustomerDashboard/CustomerDashboard';
 import Applications from 'screens/Dashboard/Applications/Applications';
 
-import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
+// import FundingApplications from 'screens/Dashboard/Customers/CustomerDetail/FunderApplications/FunderApplications';
 import AIBookkeeper from 'screens/Dashboard/Customers/CustomerDetail/AIBookkeeper/AIBookkeeper';
 
 import './Dashboard.scss';
@@ -131,13 +131,7 @@ class Dashboard extends React.Component<DashboardProps> {
                     component={Contracts}
                   />
                 )}
-                {permissionsService.shouldShowFundingApplications() && (
-                  <Route
-                    path="/customers/dashboard/:customerUserId/funding-applications"
-                    exact
-                    component={FundingApplications}
-                  />
-                )}
+
                 {/* AI Bookkeeper */}
                 {permissionsService.shouldShowFundingApplications() && (
                   <Route

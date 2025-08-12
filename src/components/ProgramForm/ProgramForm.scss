@@ -1,5 +1,5 @@
 /* -----------------  ProgramForm.scss  ----------------- */
-@use "../../assets/styles/colors.scss";
+@use '../../assets/styles/colors.scss';
 
 // make the outer container a flex box so the form can grow/shrink with the panel height
 .program-form-container {
@@ -10,10 +10,10 @@
   /* FORM — *this* is now the only scroll container inside the side-panel */
   /* ------------------------------------------------------------------ */
   .form {
-    flex: 1;                 // fill the full height that .side-panel-view gives us
+    flex: 1; // fill the full height that .side-panel-view gives us
     display: flex;
     flex-direction: column;
-    overflow-y: auto;        // internal scrolling lives here
+    overflow-y: auto; // internal scrolling lives here
     height: auto;
 
     /* ---------------------------------------------------------------- */
@@ -23,8 +23,8 @@
       display: grid;
       grid-template-columns: 25% 1fr;
       gap: 15px;
-      flex: 0 0 auto;        // don’t grow — let .form handle scroll
-      padding-bottom: 50px;  // space so last field isn’t hidden by sticky bar
+      flex: 0 0 auto; // don’t grow — let .form handle scroll
+      padding-bottom: 50px; // space so last field isn’t hidden by sticky bar
     }
 
     .form-row {
@@ -50,10 +50,10 @@
     .new-farmer-search-bar {
       display: flex;
       align-items: center;
-      border: 1px solid #E7E5E4;
+      border: 1px solid #e7e5e4;
       border-radius: 8px;
       width: 100%;
-      background-color: #FFFFFF;
+      background-color: #ffffff;
       padding: 8px 12px;
 
       .search-input {
@@ -73,7 +73,7 @@
       .search-icon {
         font-size: 1rem;
         color: #013333;
-        margin-left: 8px;   // pinned to far-right
+        margin-left: 8px; // pinned to far-right
       }
     }
 
@@ -89,8 +89,8 @@
       gap: 10px;
       padding: 10px 0;
       width: 100%;
-      background: #FFFFFF;
-      border-top: 1px solid #E7E5E4;
+      background: #ffffff;
+      border-top: 1px solid #e7e5e4;
       z-index: 10;
 
       .left-button,
@@ -115,18 +115,18 @@
       }
 
       .ai-auto-create-btn {
-        background: linear-gradient(90deg, #DEF3C2, #ACECCE);
+        background: linear-gradient(90deg, #def3c2, #acecce);
         color: #013333;
       }
 
       .cancel-button {
-        background-color: #FFFFFF;
+        background-color: #ffffff;
         box-shadow: none;
       }
 
       .create-btn {
         background-color: #013333;
-        color: #3DD78D;
+        color: #3dd78d;
       }
     }
   }

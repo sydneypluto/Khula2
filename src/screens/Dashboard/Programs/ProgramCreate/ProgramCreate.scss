@@ -1,4 +1,4 @@
-@use "../../../../assets/styles/colors.scss";
+@use '../../../../assets/styles/colors.scss';
 
 .create-program {
   background-color: #fff; // entire background white
@@ -195,8 +195,13 @@
   }
 
   @keyframes fadeInOut {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 1; }
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
   }
 
   .ai-loader-message {

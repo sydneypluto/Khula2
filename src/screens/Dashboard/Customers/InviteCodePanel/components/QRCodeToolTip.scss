@@ -1,4 +1,4 @@
-@use "../../../../../assets/styles/colors.scss" as *;
+@use '../../../../../assets/styles/colors.scss' as *;
 
 /* tooltip bubble */
 .qr-tooltip-body {
@@ -6,9 +6,9 @@
   border: 1px solid #ffffff;
   padding: 16px 20px;
   border-radius: 8px;
-  max-width: none;          /* let our 400-px card fit */
+  max-width: none; /* let our 400-px card fit */
   z-index: 999;
-  padding-right: 100px
+  padding-right: 100px;
 }
 
 /* inner card (used by html2canvas download elsewhere) */

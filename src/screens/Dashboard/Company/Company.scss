@@ -1,18 +1,17 @@
-.company-container{
+.company-container {
+  .company-tabs {
+    background-color: white;
+    z-index: 1;
+  }
 
-    .company-tabs{
-        background-color: white;
-        z-index: 1;
+  .form-outer-container {
+    //padding: 1rem;
+    //padding-top: 2rem;
+    //padding-bottom: 2rem;
+    width: 40rem;
+
+    .form {
+      width: 40rem;
     }
-
-    .form-outer-container{
-        //padding: 1rem;
-        //padding-top: 2rem;
-        //padding-bottom: 2rem;
-        width: 40rem;
-
-        .form{
-            width: 40rem;
-        }
-    }
+  }
 }

@@ -1,7 +1,6 @@
 image: node:14.17.4 # same as prod server
 
 pipelines:
-
   default:
     - step:
         name: build
@@ -19,7 +18,6 @@ pipelines:
           - echo "Unit tests should run here..."
 
   branches:
-
     develop:
       - step:
           name: build

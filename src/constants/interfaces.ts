@@ -1201,6 +1201,36 @@ export interface IFdApplicationType {
   liabilities?: IFdLiability[];
   applicationDocuments?: IFdApplicationDocType[];
   productionHistory?: IFdProductionHistory[];
+  applicationOwnerships?: IApplicationOwnershipType[];
+}
+
+/**
+ * Ownership assignment for an FD application
+ */
+export interface IApplicationOwnershipType {
+  id: string;
+  application?: IFdApplicationType;
+  owner?: ISupplierUserProfile;
+  ownerId?: string;
+  reportingTo?: ISupplierUserProfile;
+  reportingToId?: string;
+  notes?: string;
+  state: string; // EApplicationOwnershipState on the API
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * DTO for creating/updating ownership
+ */
+export interface ICreateApplicationOwnershipDto {
+  id?: string;
+  applicationId: string;
+  ownerId: string;
+  reportingToId: string;
+  state?: string; // EApplicationOwnershipState
+  notes?: string;
+  handOver?: boolean;
 }
 
 export interface IFdFarmAssetType {

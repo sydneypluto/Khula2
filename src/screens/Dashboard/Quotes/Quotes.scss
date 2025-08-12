@@ -1,88 +1,85 @@
-@use "QuoteCreate/QuoteCreate";
+@use 'QuoteCreate/QuoteCreate';
 @use '../../../assets/styles/colors' as *;
 
-
 .quotes-container {
-
 }
 
-.quote-confirmation-dialog{
-
-  .heading h2{
-    font-size:1.2rem;
+.quote-confirmation-dialog {
+  .heading h2 {
+    font-size: 1.2rem;
     color: $khula-charcoal;
     font-weight: 300;
   }
 
-  .body{
+  .body {
     color: $khula-charcoal;
   }
 
-  .accept-button{
+  .accept-button {
     color: $khula-green;
   }
 }
 
-.quote-detail-container{
+.quote-detail-container {
   height: 100%;
   display: flex;
   flex-direction: column;
   overflow: scroll;
 
-  .header{
+  .header {
     font-size: 1.5rem;
     margin: 1.5rem 0 0 1.5rem;
     display: flex;
     align-items: center;
     color: $khula-charcoal;
-    .icon-ios-people{
+    .icon-ios-people {
       margin: 0 0.5rem;
     }
   }
 
-  .sub-header{
+  .sub-header {
     font-weight: 100;
     margin: 0.5rem 0 0 1.5rem;
     padding-bottom: 1rem;
   }
 
-  .mid-section{
+  .mid-section {
     height: 600px;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
   }
 
-  .farm-information-container, .quote-products-container, .quote-chat-container{
+  .farm-information-container,
+  .quote-products-container,
+  .quote-chat-container {
     width: 100%;
 
-    .heading{
-      font-size: .875rem;
+    .heading {
+      font-size: 0.875rem;
       color: $khula-charcoal;
     }
 
-    .MuiAccordionSummary-root{
+    .MuiAccordionSummary-root {
       padding: 0 1.5rem;
     }
 
-    .MuiAccordionDetails-root{
+    .MuiAccordionDetails-root {
       padding-top: 0;
     }
   }
 
-  .farm-information-container{
-    font-size: .875rem;
+  .farm-information-container {
+    font-size: 0.875rem;
 
-    .farm-information-card{
+    .farm-information-card {
       width: 100%;
     }
-
   }
 }
 
-.quote-products-container{
-
-  .quote-products-table-container{
+.quote-products-container {
+  .quote-products-table-container {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -91,30 +88,30 @@
     padding: 0.5rem;
     padding-bottom: 2rem;
 
-    .quote-products-table{
+    .quote-products-table {
       width: 100%;
 
-      .MuiTableCell-root{
+      .MuiTableCell-root {
         font-size: 0.75rem;
       }
 
-      .MuiTableCell-sizeSmall{
+      .MuiTableCell-sizeSmall {
         padding: 0.5rem;
       }
 
-      .quote-product-name{
+      .quote-product-name {
         width: 40%;
       }
 
-      .quote-product-qty{
+      .quote-product-qty {
         width: 20%;
       }
 
-      .MuiTableCell-head{
+      .MuiTableCell-head {
         color: $khula-charcoal;
       }
 
-      .MuiTableCell-body{
+      .MuiTableCell-body {
         color: $khula-charcoal;
         font-weight: 300;
       }
@@ -123,7 +120,7 @@
         padding: 0 !important;
       }
 
-      .MuiInputBase-input{
+      .MuiInputBase-input {
         font-weight: 300;
         font-size: 0.75rem;
         padding: 0.4rem;
@@ -133,21 +130,21 @@
         border: none !important;
       }
 
-      .total{
+      .total {
         font-weight: 500;
       }
     }
   }
 }
 
-.quote-chat-container{
+.quote-chat-container {
   width: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
   overflow: scroll;
 
-  .quote-chat-heading-container{
+  .quote-chat-heading-container {
     width: 100%;
     height: 3rem;
     padding: 0 1.5rem;
@@ -157,7 +154,7 @@
     position: absolute;
   }
 
-  .quote-chat-comp-inner{
+  .quote-chat-comp-inner {
     padding: 1.5rem;
     margin-top: 3rem;
     margin-bottom: 4rem;
@@ -165,14 +162,14 @@
     flex: 1;
     background-color: $bg-color;
 
-    .received-message-container{
+    .received-message-container {
       width: 100%;
       display: flex;
       flex-direction: row;
       margin-bottom: 1rem;
     }
 
-    .sent-message-container{
+    .sent-message-container {
       width: 100%;
       display: flex;
       flex-direction: row;
@@ -180,42 +177,41 @@
       margin-bottom: 1rem;
     }
 
-    .MuiCardContent-root{
+    .MuiCardContent-root {
       padding: 0.5rem;
     }
 
-    .sent-message{
-      background-color: #F2FFFA;
+    .sent-message {
+      background-color: #f2fffa;
     }
 
-    .message-text{
+    .message-text {
       font-size: 0.75rem;
       color: $khula-charcoal;
       font-weight: 300;
     }
 
-    .product-replace-message{
-
-      .text{
+    .product-replace-message {
+      .text {
         font-size: 0.75rem;
         color: $khula-charcoal;
         font-weight: 300;
       }
 
-      .text-highlight{
+      .text-highlight {
         font-size: 0.75rem;
         color: $khula-green;
         font-weight: 500;
       }
 
-      .product-replace-container{
+      .product-replace-container {
         width: 100%;
         display: flex;
         flex-direction: row;
         align-items: center;
         margin-bottom: 0.5rem;
 
-        .product-replace-info{
+        .product-replace-info {
           flex: 1;
 
           .image {
@@ -224,7 +220,7 @@
         }
       }
 
-      .response-container{
+      .response-container {
         width: 100%;
         display: flex;
         flex-direction: row;
@@ -233,7 +229,7 @@
     }
   }
 
-  .quote-chat-input-container{
+  .quote-chat-input-container {
     width: 100%;
     background-color: $bg-color;
     position: absolute;
@@ -242,51 +238,50 @@
     flex-direction: row;
     padding: 1rem;
 
-    .text-input{
+    .text-input {
       flex: 1;
       font-size: 0.875rem;
     }
 
-    .text-input .MuiOutlinedInput-root{
+    .text-input .MuiOutlinedInput-root {
       border-radius: 50px;
       border-width: 0;
       background-color: $white;
       margin-right: 1rem;
     }
 
-    .MuiInputBase-input{
+    .MuiInputBase-input {
       font-weight: 300;
       font-size: 0.75rem;
       color: $khula-charcoal;
     }
 
-    .send-button{
+    .send-button {
       margin-right: 2rem;
     }
   }
 }
 
-.MuiAutocomplete-option{
+.MuiAutocomplete-option {
   font-weight: 300;
   font-size: 0.75rem;
   color: $khula-charcoal;
 }
 
-.quote-line-item-remove-confirmation-dialog{
-
-  .accept-button{
+.quote-line-item-remove-confirmation-dialog {
+  .accept-button {
     color: $error-txt-red;
   }
 
-  &.positive-dialog{
-    .accept-button{
+  &.positive-dialog {
+    .accept-button {
       color: $khula-green;
     }
   }
 }
 
-.quote-create-order-dialog{
-  .MuiDialog-paper{
+.quote-create-order-dialog {
+  .MuiDialog-paper {
     min-width: 30rem;
   }
 }

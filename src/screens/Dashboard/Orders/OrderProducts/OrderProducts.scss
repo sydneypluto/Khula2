@@ -1,20 +1,18 @@
 @use '../../../../assets/styles/colors' as *;
 
-
-.order-products-table-container-2{
+.order-products-table-container-2 {
   border-radius: 0.5rem !important;
   flex: 1;
 
-  &.header-row{
+  &.header-row {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     margin-bottom: 0.5rem;
   }
 
-  .order-products-table{
-
-    .order-product-row:hover{
+  .order-products-table {
+    .order-product-row:hover {
       background-color: $hover-background;
     }
 
@@ -24,31 +22,31 @@
       padding-bottom: 0.5rem;
     }
 
-    .order-product-name{
+    .order-product-name {
       min-width: 10%;
     }
 
-    .order-product-price{
+    .order-product-price {
       //min-width: 10%;
     }
 
-    .order-product-qty{
+    .order-product-qty {
       //width: 10%;
       min-width: 20px;
     }
 
-    .MuiInputBase-input{
+    .MuiInputBase-input {
       font-weight: 300;
       font-size: 0.75rem;
       padding: 0.4rem;
     }
 
-    .total{
+    .total {
       font-weight: 500;
     }
 
-    .footer{
-      .MuiTableCell-root{
+    .footer {
+      .MuiTableCell-root {
         border-width: 0;
       }
     }
