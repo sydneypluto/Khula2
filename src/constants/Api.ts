@@ -5028,6 +5028,7 @@ export async function apiGetAllFdApplications(): Promise<IFdApplicationType[]> {
                 ownedHectares
                 irrigatedHectares
                 drylandHectares
+                province
               }
               progress
               createdAt
@@ -5130,6 +5131,7 @@ export async function apiGetFdApplication(
                 workforceNumber
                 workerTrust
                 employmentBeforeAndAfter
+                province
               }
               progress
               createdAt

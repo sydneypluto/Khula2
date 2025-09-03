@@ -360,6 +360,7 @@ const Applications = () => {
   const [scoreMin, setScoreMin] = useState<number | ''>('');
   const [scoreMax, setScoreMax] = useState<number | ''>('');
   const [cropF, setCropF] = useState<'ALL' | string>('ALL');
+  const [provinceF, setProvinceF] = useState<'ALL' | string>('ALL');
   const [ownerF, setOwnerF] = useState<'ALL' | string>('ALL');
   const [reportingF, setReportingF] = useState<'ALL' | string>('ALL');
   // const [ownersF, setOwnersF] = useState<string[]>([]);
@@ -391,6 +392,16 @@ const Applications = () => {
     apps.forEach((a) =>
       a.productionPlans?.forEach((p) => p.crop?.name && set.add(p.crop.name)),
     );
+    return Array.from(set).sort();
+  }, [apps]);
+
+  /* unique province list */
+  const provinceOptions = useMemo(() => {
+    const set = new Set<string>();
+    apps.forEach((a) => {
+      const prov = a.farm?.province;
+      if (prov) set.add(prov);
+    });
     return Array.from(set).sort();
   }, [apps]);
 
@@ -472,6 +483,9 @@ const Applications = () => {
       )
         return false;
 
+      if (provinceF !== 'ALL' && (a.farm?.province || '') !== provinceF)
+        return false;
+
       if (
         ownerF !== 'ALL' &&
         !a.applicationOwnerships?.some(
@@ -543,6 +557,7 @@ const Applications = () => {
     search,
     statusF,
     cropF,
+    provinceF,
     ownerF,
     reportingF,
     dateFrom,
@@ -632,6 +647,21 @@ const Applications = () => {
           {cropOptions.map((c) => (
             <MenuItem key={c} value={c}>
               {c}
+            </MenuItem>
+          ))}
+        </Select>
+
+        {/* province */}
+        <Select
+          value={provinceF}
+          onChange={(e) => setProvinceF(e.target.value as any)}
+          variant="outlined"
+          style={{height: 36, fontSize: 13, minWidth: 160}}
+        >
+          <MenuItem value="ALL">All provinces</MenuItem>
+          {provinceOptions.map((p) => (
+            <MenuItem key={p} value={p}>
+              {p}
             </MenuItem>
           ))}
         </Select>
@@ -799,6 +829,7 @@ const Applications = () => {
               >
                 Farm
               </TableCell>
+              <TableCell>Province</TableCell>
               <TableCell>Applicant</TableCell>
 
               {/* sortable headers */}
@@ -842,6 +873,9 @@ const Applications = () => {
                   </TableCell>
                   <TableCell>
                     <Skeleton variant="text" width={140} />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton variant="text" width={100} />
                   </TableCell>
                   <TableCell>
                     <Skeleton variant="text" width={140} />
@@ -914,6 +948,13 @@ const Applications = () => {
                       <Tooltip title={a.farm?.name || ''}>
                         <Typography noWrap variant="inherit">
                           {a.farm?.name}
+                        </Typography>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell>
+                      <Tooltip title={a.farm?.province || ''}>
+                        <Typography noWrap variant="inherit">
+                          {a.farm?.province || ''}
                         </Typography>
                       </Tooltip>
                     </TableCell>

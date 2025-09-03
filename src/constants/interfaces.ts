@@ -1151,6 +1151,7 @@ export interface IFdFarm {
   id: string;
   name: string;
   address: string;
+  province?: string;
   description: string;
   numberOfLeasedHectares: number;
   leaseEndDate: number;
