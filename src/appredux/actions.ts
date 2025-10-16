@@ -50,6 +50,7 @@ import {
   ADD_OPERATING_COST,
   UPDATE_OPERATING_COST,
   REMOVE_OPERATING_COST,
+  SET_PANEL_EDIT_STATE,
 } from './actionTypes';
 
 import {STORE} from 'appredux/index';
@@ -108,6 +109,15 @@ export function reduxToggleSidePanel(
       panelInfo,
       withoutOverlay,
     },
+  });
+}
+
+export function reduxSetSidePanelEditState(
+  state: 'idle' | 'editing' | 'saved',
+) {
+  return STORE.dispatch({
+    type: SET_PANEL_EDIT_STATE,
+    payload: state,
   });
 }
 

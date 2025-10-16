@@ -7,21 +7,39 @@ const path = require('path');
 const app = express();
 const server = http.createServer(app);
 
+// CORS headers
 app.use(function (req, res, next) {
-  // res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
-  // res.header('Expires', '-1');
-  // res.header('Pragma', 'no-cache');
-  res.header('Cache-Control', 'public, max-age=31536000');
   res.header('Access-Control-Allow-Origin', '*');
   res.header(
     'Access-Control-Allow-Headers',
     'Origin, X-Requested-With, Content-Type, Accept',
   );
+
+  // Cache policy:
+  //  - HTML (including index.html) should NOT be cached => ensures new bundles are picked up
+  //  - Static assets (js/css/images) can be cached aggressively (hashed filenames)
+  if (req.path.endsWith('.html') || req.headers.accept?.includes('text/html')) {
+    res.setHeader(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate, proxy-revalidate',
+    );
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+  } else {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  }
   next();
 });
 
-app.get('index.html', function (req, res, next) {
-  res.header('Cache-Control', 'no-cache');
+// Ensure index.html is not cached explicitly
+app.get('/index.html', function (req, res, next) {
+  res.setHeader(
+    'Cache-Control',
+    'no-store, no-cache, must-revalidate, proxy-revalidate',
+  );
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   next();
 });
 

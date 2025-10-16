@@ -19,7 +19,7 @@ import {IFdApplicationType} from 'constants/interfaces';
 import {reduxToggleSidePanel} from 'appredux/actions';
 import {ESidePanelView} from 'constants/index';
 
-type Props = {application?: IFdApplicationType};
+type Props = {application?: IFdApplicationType; onAssetUpserted?: () => void};
 
 type NormalizedAsset = {
   id: string | number;
@@ -65,7 +65,7 @@ const normalizeAssets = (app?: IFdApplicationType): NormalizedAsset[] => {
   });
 };
 
-export default function AssetsCard({application}: Props) {
+export default function AssetsCard({application, onAssetUpserted}: Props) {
   const assets = useMemo(() => normalizeAssets(application), [application]);
 
   const handleEditAssets = () => {
@@ -77,6 +77,7 @@ export default function AssetsCard({application}: Props) {
           ? parseInt(String(application.farm.id))
           : -1,
         assets: (application as any)?.assets || [],
+        onAssetUpserted,
       },
     });
   };

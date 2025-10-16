@@ -4,11 +4,12 @@ import {
   IFdFarmAssetList,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {reduxToggleSidePanel} from 'appredux/actions';
+import {
+  reduxToggleSidePanel,
+  reduxSetSidePanelEditState,
+} from 'appredux/actions';
 import {apiGetFdAssets, apiUpsertFarmAsset} from 'constants/Api';
-import {Route} from 'react-router-dom';
-import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Box, Button} from '@material-ui/core';
+import {Box} from '@material-ui/core';
 import {
   FdFarmAssetForm,
   Submission,
@@ -21,6 +22,7 @@ const AddOrUpdateFdAsset = (props: {
   asset?: IFdFarmAssetType;
   applicationId: number;
   farmId: number;
+  onAssetUpserted?: () => void;
 }) => {
   const [allAssets, setAllAssets] = useState<IFdFarmAssetList[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,12 +31,18 @@ const AddOrUpdateFdAsset = (props: {
   const isAdding = !props.asset?.id;
 
   useEffect(() => {
+    // signal edit started for ApplicationDetail to react
+    reduxSetSidePanelEditState('editing');
     apiGetFdAssets()
       .then((assets) => setAllAssets(assets))
       .catch((err) => {
         alert('Failed to load asset list. Please try again later.');
         console.error('Failed to load asset list', err);
       });
+    return () => {
+      // reset when panel unmounts if not saved
+      reduxSetSidePanelEditState('idle');
+    };
   }, []);
 
   const handleCancel = () => {
@@ -62,6 +70,8 @@ const AddOrUpdateFdAsset = (props: {
     })
       .then(() => {
         setHasSuccessfullyUpdated(true);
+        // mark as saved
+        reduxSetSidePanelEditState('saved');
       })
       .catch((err) => {
         alert('Failed to update asset at the moment. Please try again later');
@@ -73,41 +83,15 @@ const AddOrUpdateFdAsset = (props: {
   };
 
   const canWrite = true;
+  // Close + refresh via side-effect after success
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      props.onAssetUpserted?.();
+      reduxToggleSidePanel(false, null);
+    }
+  }, [hasSuccessfullyUpdated]);
 
-  if (hasSuccessfullyUpdated) {
-    return (
-      <Route
-        render={() => (
-          <div className="side-panel-success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                {isAdding
-                  ? 'Asset added successfully'
-                  : 'Asset updated successfully'}
-              </div>
-            </div>
-            <div className="btn-container">
-              <Button
-                className="primary-btn"
-                type="submit"
-                variant="outlined"
-                color="primary"
-                disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
-              >
-                Refresh
-              </Button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  }
+  if (hasSuccessfullyUpdated) return null;
 
   if (!allAssets.length) {
     return (

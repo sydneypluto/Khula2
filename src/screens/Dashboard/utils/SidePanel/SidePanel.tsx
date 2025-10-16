@@ -119,12 +119,14 @@ export type AssetsSidePanelData = {
   applicationId: number;
   farmId: number;
   assets: IFdFarmAssetType[];
+  onAssetUpserted?: () => void;
 };
 
 export type AssetSidePanelData = {
   applicationId: number;
   farmId: number;
   asset?: IFdFarmAssetType;
+  onAssetUpserted?: () => void;
 };
 
 export type LiabilitiesSidePanelData = {
@@ -542,7 +544,7 @@ const SidePanel = (props: SidePanelProps) => {
         );
       }
       case ESidePanelView.EDIT_FD_ASSETS: {
-        const {applicationId, farmId, assets} =
+        const {applicationId, farmId, assets, onAssetUpserted} =
           sidePanelData as AssetsSidePanelData;
         return (
           <EditFdAssets
@@ -550,11 +552,12 @@ const SidePanel = (props: SidePanelProps) => {
             applicationId={applicationId}
             farmId={farmId}
             assets={assets}
+            onAssetUpserted={onAssetUpserted}
           />
         );
       }
       case ESidePanelView.EDIT_FD_ASSET: {
-        const {applicationId, farmId, asset} =
+        const {applicationId, farmId, asset, onAssetUpserted} =
           sidePanelData as AssetSidePanelData;
         return (
           <AddOrUpdateFdAsset
@@ -562,6 +565,7 @@ const SidePanel = (props: SidePanelProps) => {
             applicationId={applicationId}
             farmId={farmId}
             asset={asset}
+            onAssetUpserted={onAssetUpserted}
           />
         );
       }

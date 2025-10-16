@@ -2,6 +2,7 @@
 
 export const SET_USER = 'SET_USER';
 export const SET_PANEL_OPEN = 'SET_PANEL_OPEN';
+export const SET_PANEL_EDIT_STATE = 'SET_PANEL_EDIT_STATE';
 export const SET_VOUCHER = 'SET_VOUCHER';
 export const SET_CART = 'SET_CART';
 export const SET_NOTIFICATIONS = 'SET_NOTIFICATIONS';

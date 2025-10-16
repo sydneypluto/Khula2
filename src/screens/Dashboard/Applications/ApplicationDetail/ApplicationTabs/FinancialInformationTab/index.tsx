@@ -25,10 +25,13 @@ import './FinancialInformationTab.scss';
 
 export interface FinancialInformationTabProps {
   application?: IFdApplicationType;
+  // Called when an asset is added/updated to refresh the application in-place
+  onAssetUpserted?: () => void;
 }
 
 export default function FinancialInformationTab({
   application,
+  onAssetUpserted,
 }: FinancialInformationTabProps) {
   /* fetch master list of operating-cost expense categories */
   const [allExpenses, setAllExpenses] = useState<IGenericType[]>([]);
@@ -69,7 +72,7 @@ export default function FinancialInformationTab({
       />
 
       {/* ❺  Assets */}
-      <AssetsCard application={application} />
+      <AssetsCard application={application} onAssetUpserted={onAssetUpserted} />
 
       {/* ❻  Liabilities */}
       <LiabilitiesCard application={application} />

@@ -4,11 +4,12 @@ import {
   IGenericType,
   IFdLiability,
 } from 'constants/interfaces';
-import {reduxToggleSidePanel} from 'appredux/actions';
+import {
+  reduxToggleSidePanel,
+  reduxSetSidePanelEditState,
+} from 'appredux/actions';
 import {apiGetFdLiabilities, apiUpsertFdLiability} from 'constants/Api';
-import {Route} from 'react-router-dom';
-import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Box, Button} from '@material-ui/core';
+import {Box} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
 import {
   FdLiabilityForm,
@@ -27,12 +28,18 @@ const AddOrUpdateFdLiability = (props: {
   const isAdding = !props.liability?.id;
 
   useEffect(() => {
+    // signal edit started
+    reduxSetSidePanelEditState('editing');
     apiGetFdLiabilities()
       .then((liabilities) => setAllLiabilities(liabilities))
       .catch((err) => {
         alert('Failed to load liabilities. Please try again later.');
         console.error('Failed to load liabilities', err);
       });
+    return () => {
+      // reset when panel unmounts if not saved
+      reduxSetSidePanelEditState('idle');
+    };
   }, []);
 
   const handleCancel = () => {
@@ -53,6 +60,8 @@ const AddOrUpdateFdLiability = (props: {
     })
       .then(() => {
         setHasSuccessfullyUpdated(true);
+        // mark as saved for ApplicationDetail to refetch
+        reduxSetSidePanelEditState('saved');
       })
       .catch((err) => {
         alert(
@@ -66,41 +75,14 @@ const AddOrUpdateFdLiability = (props: {
   };
 
   const canWrite = true;
+  // Close via side-effect after success
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      reduxToggleSidePanel(false, null);
+    }
+  }, [hasSuccessfullyUpdated]);
 
-  if (hasSuccessfullyUpdated) {
-    return (
-      <Route
-        render={() => (
-          <div className="side-panel-success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                {isAdding
-                  ? 'Liability added successfully'
-                  : 'Liability updated successfully'}
-              </div>
-            </div>
-            <div className="btn-container">
-              <Button
-                className="primary-btn"
-                type="submit"
-                variant="outlined"
-                color="primary"
-                disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
-              >
-                Refresh
-              </Button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  }
+  if (hasSuccessfullyUpdated) return null;
 
   if (!allLiabilities.length) {
     return (

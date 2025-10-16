@@ -348,6 +348,8 @@ export interface ISidePanel {
   open: boolean;
   panelInfo?: IPanelTypeInformation;
   withoutOverlay?: boolean;
+  // Optional: lifecycle state for edit panels. Values: 'idle' | 'editing' | 'saved'
+  editState?: 'idle' | 'editing' | 'saved';
 }
 
 export interface IFarmInputInvoice {

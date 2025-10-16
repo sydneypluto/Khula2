@@ -1,9 +1,10 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {IFdProductionCost, ISupplierUserProfile} from 'constants/interfaces';
-import {reduxToggleSidePanel} from 'appredux/actions';
-import {Route} from 'react-router-dom';
-import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Button} from '@material-ui/core';
+import {
+  reduxToggleSidePanel,
+  reduxSetSidePanelEditState,
+} from 'appredux/actions';
+// ...existing code...
 import {
   FdProductionCostForm,
   Submission,
@@ -49,37 +50,22 @@ const AddOrUpdateFdProductionCost = (props: {
 
   const canWrite = true;
 
-  if (hasSuccessfullyUpdated) {
-    return (
-      <Route
-        render={() => (
-          <div className="side-panel-success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                {isAdding
-                  ? 'Production Cost added successfully'
-                  : 'Production Cost updated successfully'}
-              </div>
-            </div>
-            <div className="btn-container">
-              <Button
-                className="primary-btn"
-                variant="outlined"
-                color="primary"
-                disabled={isLoading}
-                onClick={() => window.location.reload()}
-              >
-                Refresh
-              </Button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  }
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      reduxSetSidePanelEditState('saved');
+      reduxToggleSidePanel(false, null);
+    }
+  }, [hasSuccessfullyUpdated]);
+
+  if (hasSuccessfullyUpdated) return null;
+  useEffect(() => {
+    // signal edit started
+    reduxSetSidePanelEditState('editing');
+    return () => {
+      // reset when panel unmounts if not saved
+      reduxSetSidePanelEditState('idle');
+    };
+  }, []);
 
   return (
     <FdProductionCostForm

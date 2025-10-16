@@ -19,6 +19,7 @@ const EditFdAssets = (props: {
   applicationId: number;
   farmId: number;
   assets: IFdFarmAssetType[];
+  onAssetUpserted?: () => void;
 }) => {
   const handleEdit = (asset: IFdFarmAssetType) => {
     const type = {
@@ -27,6 +28,7 @@ const EditFdAssets = (props: {
         applicationId: props.applicationId,
         farmId: props.farmId,
         asset: asset,
+        onAssetUpserted: props.onAssetUpserted,
       } as AssetSidePanelData,
     };
     reduxToggleSidePanel(true, type, false);
@@ -38,6 +40,7 @@ const EditFdAssets = (props: {
       data: {
         applicationId: props.applicationId,
         farmId: props.farmId,
+        onAssetUpserted: props.onAssetUpserted,
       } as AssetSidePanelData,
     };
     reduxToggleSidePanel(true, type, false);

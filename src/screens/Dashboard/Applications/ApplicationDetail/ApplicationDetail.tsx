@@ -3,7 +3,9 @@ import React, {useEffect, useState} from 'react';
 import {RouteComponentProps, Link} from 'react-router-dom';
 import {Box, Typography, Breadcrumbs, Tabs, Tab} from '@material-ui/core';
 import {Skeleton} from '@material-ui/lab';
-import {connect} from 'react-redux';
+import {connect, useSelector} from 'react-redux';
+import {reduxSetSidePanelEditState} from 'appredux/actions';
+import type {RootState} from 'appredux/reducers';
 
 import SnapShotTab from './ApplicationTabs/SnapShotTab/SnapShotTab';
 import CustomerProfileKycTab from './ApplicationTabs/CustomerProfileKycTab/CustomerProfileKycTab';
@@ -46,6 +48,9 @@ interface ApplicationDetailProps
 /* ─────────────────────── component ───────────────────── */
 function ApplicationDetail(props: ApplicationDetailProps) {
   const {applicationId} = props.match.params;
+  const editState = useSelector(
+    (state: RootState) => state.sidepanel?.editState,
+  );
 
   /* ---------- App + KYC data ---------- */
   const [isLoading, setIsLoading] = useState(true);
@@ -88,6 +93,25 @@ function ApplicationDetail(props: ApplicationDetailProps) {
       .finally(() => setIsLoading(false));
   }, [applicationId]);
 
+  // When a sidepanel save occurs, refetch the application to reflect latest data
+  useEffect(() => {
+    if (editState === 'saved') {
+      (async () => {
+        try {
+          const refreshed = await apiGetFdApplication(Number(applicationId));
+          setApplication(refreshed || undefined);
+          // reset sidepanel edit flag back to idle after successful refresh
+          reduxSetSidePanelEditState('idle');
+        } catch (e) {
+          console.error(
+            'Failed to refresh application after sidepanel save',
+            e,
+          );
+        }
+      })();
+    }
+  }, [editState, applicationId]);
+
   /* ─────────── Excel download (existing) ─────────── */
   const handleDownload = async () => {
     try {
@@ -128,6 +152,16 @@ function ApplicationDetail(props: ApplicationDetailProps) {
   const handleDownloadPlan = () => {
     if (!planData) return;
     exportBusinessPlanToDocx(planData);
+  };
+
+  // Real-time refresh after edits in side panels (e.g., Assets)
+  const handleApplicationRefresh = async () => {
+    try {
+      const refreshed = await apiGetFdApplication(Number(applicationId));
+      setApplication(refreshed || undefined);
+    } catch (e) {
+      console.error('Failed to refresh application after update', e);
+    }
   };
 
   /* ─────────────────────── render ───────────────────── */
@@ -213,7 +247,10 @@ function ApplicationDetail(props: ApplicationDetailProps) {
               )}
               {tabValue === 2 && <FarmProfileTab application={application} />}
               {tabValue === 3 && (
-                <FinancialInformationTab application={application} />
+                <FinancialInformationTab
+                  application={application}
+                  onAssetUpserted={handleApplicationRefresh}
+                />
               )}
               {tabValue === 4 && (
                 <ProgramsTab applicationId={application?.id} />
