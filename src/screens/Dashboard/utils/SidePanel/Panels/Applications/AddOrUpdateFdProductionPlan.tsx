@@ -4,15 +4,15 @@ import {
   IFdProductionPlan,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {reduxToggleSidePanel} from 'appredux/actions';
+import {
+  reduxToggleSidePanel,
+  reduxSetSidePanelEditState,
+} from 'appredux/actions';
 import {apiGetFdCrops, apiUpdateFdProductionPlans} from 'constants/Api';
 import {
   FdProductionPlanForm,
   Submission,
 } from 'components/applications/FdProductionPlanForm';
-import {Route} from 'react-router-dom';
-import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Button} from '@material-ui/core';
 
 const AddOrUpdateFdProductionPlan = (props: {
   user: ISupplierUserProfile;
@@ -27,9 +27,17 @@ const AddOrUpdateFdProductionPlan = (props: {
 
   /* ─────────── Load crops once ─────────── */
   useEffect(() => {
+    // Signal edit started
+    reduxSetSidePanelEditState('editing');
+
     apiGetFdCrops()
       .then(setCrops)
       .catch((err) => console.error('failed to load crops', err));
+
+    return () => {
+      // reset when panel unmounts if not saved
+      reduxSetSidePanelEditState('idle');
+    };
   }, []);
 
   const handleCancel = () => reduxToggleSidePanel(false, null);
@@ -54,7 +62,11 @@ const AddOrUpdateFdProductionPlan = (props: {
         notes: submission.notes ?? '',
       },
     ])
-      .then(() => setHasSuccessfullyUpdated(true))
+      .then(() => {
+        setHasSuccessfullyUpdated(true);
+        // Immediately signal that a save has occurred to trigger data refresh
+        reduxSetSidePanelEditState('saved');
+      })
       .catch((err) => {
         alert(
           'Failed to update production plan at the moment. Please try again later',
@@ -66,38 +78,17 @@ const AddOrUpdateFdProductionPlan = (props: {
 
   const canWrite = true; // adjust per-role if needed
 
-  /* ─────────── Success screen ─────────── */
-  if (hasSuccessfullyUpdated) {
-    return (
-      <Route
-        render={() => (
-          <div className="side-panel-success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                {isAdding
-                  ? 'Production Plan added successfully'
-                  : 'Production Plan updated successfully'}
-              </div>
-            </div>
-            <div className="btn-container">
-              <Button
-                className="primary-btn"
-                variant="outlined"
-                color="primary"
-                disabled={isLoading}
-                onClick={() => window.location.reload()}
-              >
-                Refresh
-              </Button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  }
+  // Close panel after successful update
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      // Close the side panel after a short delay to allow data refresh
+      setTimeout(() => {
+        reduxToggleSidePanel(false, null);
+      }, 100);
+    }
+  }, [hasSuccessfullyUpdated]);
+
+  if (hasSuccessfullyUpdated) return null;
 
   /* ─────────── Form ─────────── */
   return (

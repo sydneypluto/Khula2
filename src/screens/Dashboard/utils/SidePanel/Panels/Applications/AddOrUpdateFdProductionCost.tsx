@@ -4,7 +4,6 @@ import {
   reduxToggleSidePanel,
   reduxSetSidePanelEditState,
 } from 'appredux/actions';
-// ...existing code...
 import {
   FdProductionCostForm,
   Submission,
@@ -38,7 +37,11 @@ const AddOrUpdateFdProductionCost = (props: {
       chemical: submission.chemical,
       notes: submission.notes ?? '',
     })
-      .then(() => setHasSuccessfullyUpdated(true))
+      .then(() => {
+        setHasSuccessfullyUpdated(true);
+        // Immediately signal that a save has occurred to trigger data refresh
+        reduxSetSidePanelEditState('saved');
+      })
       .catch((err) => {
         alert(
           'Failed to update production cost at the moment. Please try again later',
@@ -50,22 +53,26 @@ const AddOrUpdateFdProductionCost = (props: {
 
   const canWrite = true;
 
+  // Signal edit started on mount
   useEffect(() => {
-    if (hasSuccessfullyUpdated) {
-      reduxSetSidePanelEditState('saved');
-      reduxToggleSidePanel(false, null);
-    }
-  }, [hasSuccessfullyUpdated]);
-
-  if (hasSuccessfullyUpdated) return null;
-  useEffect(() => {
-    // signal edit started
     reduxSetSidePanelEditState('editing');
     return () => {
       // reset when panel unmounts if not saved
       reduxSetSidePanelEditState('idle');
     };
   }, []);
+
+  // Close panel after successful update
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      // Close the side panel after a short delay to allow data refresh
+      setTimeout(() => {
+        reduxToggleSidePanel(false, null);
+      }, 100);
+    }
+  }, [hasSuccessfullyUpdated]);
+
+  if (hasSuccessfullyUpdated) return null;
 
   return (
     <FdProductionCostForm

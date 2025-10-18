@@ -4,14 +4,15 @@ import {
   IGenericType,
   ISupplierUserProfile,
 } from 'constants/interfaces';
-import {reduxToggleSidePanel} from 'appredux/actions';
+import {
+  reduxToggleSidePanel,
+  reduxSetSidePanelEditState,
+} from 'appredux/actions';
 import {
   apiGetFdOperatingExpenses,
   apiUpsertFdOperatingCost,
 } from 'constants/Api';
-import {Route} from 'react-router-dom';
-import CheckIcon from 'components/CheckIcon/CheckIcon';
-import {Box, Button} from '@material-ui/core';
+import {Box} from '@material-ui/core';
 import {
   FdOperatingCostForm,
   Submission,
@@ -30,12 +31,19 @@ const AddOrUpdateFdOperatingCost = (props: {
   const isAdding = !props.operatingCost?.id;
 
   useEffect(() => {
+    // Signal edit started
+    reduxSetSidePanelEditState('editing');
     apiGetFdOperatingExpenses()
       .then((expenses) => setExpenses(expenses))
       .catch((err) => {
         alert('Failed to load expenses. Please try again later.');
         console.error('failed to load expenses', err);
       });
+
+    return () => {
+      // reset when panel unmounts if not saved
+      reduxSetSidePanelEditState('idle');
+    };
   }, []);
 
   const handleCancel = () => {
@@ -67,7 +75,11 @@ const AddOrUpdateFdOperatingCost = (props: {
       monthlyCosts,
       notes: submission.notes ?? '',
     })
-      .then(() => setHasSuccessfullyUpdated(true))
+      .then(() => {
+        setHasSuccessfullyUpdated(true);
+        // Immediately signal that a save has occurred to trigger data refresh
+        reduxSetSidePanelEditState('saved');
+      })
       .catch((err) => {
         alert(
           'Failed to update operating cost at the moment. Please try again later',
@@ -79,40 +91,17 @@ const AddOrUpdateFdOperatingCost = (props: {
 
   const canWrite = true;
 
-  if (hasSuccessfullyUpdated) {
-    return (
-      <Route
-        render={() => (
-          <div className="side-panel-success-container">
-            <div className="mid-section">
-              <div className="success-gif">
-                <CheckIcon />
-              </div>
-              <div className="success-msg">
-                {isAdding
-                  ? 'Operating Expense added successfully'
-                  : 'Operating Expense updated successfully'}
-              </div>
-            </div>
-            <div className="btn-container">
-              <Button
-                className="primary-btn"
-                type="submit"
-                variant="outlined"
-                color="primary"
-                disabled={isLoading}
-                onClick={() => {
-                  window.location.reload();
-                }}
-              >
-                Refresh
-              </Button>
-            </div>
-          </div>
-        )}
-      />
-    );
-  }
+  // Close panel after successful update
+  useEffect(() => {
+    if (hasSuccessfullyUpdated) {
+      // Close the side panel after a short delay to allow data refresh
+      setTimeout(() => {
+        reduxToggleSidePanel(false, null);
+      }, 100);
+    }
+  }, [hasSuccessfullyUpdated]);
+
+  if (hasSuccessfullyUpdated) return null;
 
   if (!expenses.length) {
     return (
